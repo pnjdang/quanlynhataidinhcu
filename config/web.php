@@ -164,6 +164,9 @@ $config = [
         'api' => [
             'class' => 'app\modules\api\Module'
         ],
+        'chudautu' => [
+            'class' => 'app\modules\chudautu\Module'
+        ],
 
     ],
     'layout' => '@app/views/layouts/topmenu/main'

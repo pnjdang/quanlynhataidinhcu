@@ -4,7 +4,7 @@ return [
     'adminEmail' => 'admin@example.com',
     'senderEmail' => 'noreply@example.com',
     'senderName' => 'Example.com mailer',
-    'siteName' => 'Dự báo biến động mặt đất thành phố Hồ Chí Minh',
+    'siteName' => 'Hệ thống quản lý và bố trí nhà tái định cư',
     'logoUrl' => '/images/logo.png',
     'logoMobile' => '',
     'loginPage' => [

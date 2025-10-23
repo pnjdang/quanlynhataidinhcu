@@ -38,5 +38,10 @@ class menulist
             ],
 
         ],
+        [
+            'name' => 'Danh sách dự án đầu tư công',
+            'icon' => 'fa fa-clipboard-list',
+            'url' => '/chudautu/duan'
+        ],
     ];
 }
