@@ -1,0 +1,14 @@
+[
+  {
+    "domain": "https://thuduc-maps.hcmgis.vn/thuducserver/gwc/service/wmts?layer=thuduc:thuduc_maps&style=&tilematrixset=EPSG:900913&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/png&TileMatrix=EPSG:900913:{z}&TileCol={x}&TileRow={y}",
+    "minZoom": 0,
+    "maxZoom": 25,
+    "attribution": "HCMGIS Maps"
+  },
+  {
+    "domain": "https://map-proxy.hcmgis.vn/tphcm/{z}/{x}/{y}",
+    "minZoom": 0,
+    "maxZoom": 19,
+    "attribution": "Bản đồ nền TPHCM"
+  }
+]

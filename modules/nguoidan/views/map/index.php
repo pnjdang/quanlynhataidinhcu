@@ -7,13 +7,8 @@ LeafletAsset::register($this);
 <div class="card card-body p-0">
     <div class="row px-3">
         <div class="col-6 my-3">
-            <h5 class="mb-3">Bản đồ người dân</h5>
-            <p>Hiển thị các dự án tái định cư trên địa bàn Quận Thủ Đức.</p>
-            <ul>
-                <li>Sử dụng thư viện <a href="https://leafletjs.com/" target="_blank">Leaflet.js</a> để hiển thị bản đồ.</li>
-                <li>Dữ liệu bản đồ nền từ <a href="https://hcmgis.vn" target="_blank">HCMGIS</a>.</li>
-                <li>Dữ liệu dự án tái định cư từ file GeoJSON mẫu.</li>
-            </ul>
+            <h5 class="mb-3">Thông tin chi tiết chung cư</h5>
+
         </div>
         <div class="col-6 p-0">
             <div id="mapNguoidanContainer" v-scope="NguoidanMap()" @vue:mounted="mounted">
@@ -34,13 +29,48 @@ LeafletAsset::register($this);
             async mounted() {
                 const map = L.map('map').setView([10.789773010041397, 106.69825428278688], 11);
 
-                L.tileLayer('https://thuduc-maps.hcmgis.vn/thuducserver/gwc/service/wmts?layer=thuduc:thuduc_maps&style=&tilematrixset=EPSG:900913&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/png&TileMatrix=EPSG:900913:{z}&TileCol={x}&TileRow={y}', {
-                    attribution: '&copy; <a href="https://hcmgis.vn">HCMGIS</a>'
-                }).addTo(map);
+                const baseLayersData = await get('/data/baseLayers.json')
+                // Create base layers from the fetched data and add to control layer
+                const baseLayers = {};
+                baseLayersData.forEach(layerInfo => {
+                    const layer = L.tileLayer(layerInfo.domain, layerInfo);
+                    baseLayers[layerInfo.attribution] = layer;
+                });
+                // Add first base layer to the map
+                const firstLayerKey = Object.keys(baseLayers)[0];
+                baseLayers[firstLayerKey].addTo(map);
+
+
+
 
                 const wmsUrl = 'https://hcmgis-geoserver.hcmgis.vn/geoserver/ows'
-                const layers = ['kinhte_vanhoa_xahoi_hcm:YTe_NhaThuoc', 'kinhte_vanhoa_xahoi_hcm:GiaoDuc_TruongHoc']
-
+                const layers = [{
+                        key: 'kinhte_vanhoa_xahoi_hcm:YTe_NhaThuoc',
+                        name: 'Y Tế - Nhà Thuốc'
+                    },
+                    {
+                        key: 'kinhte_vanhoa_xahoi_hcm:GiaoDuc_TruongHoc',
+                        name: 'Giáo Dục - Trường Học'
+                    },
+                    {
+                        key: 'kinhte_vanhoa_xahoi_hcm:CT_Cho',
+                        name: 'Chợ'
+                    },
+                    {
+                        key: 'kinhte_vanhoa_xahoi_hcm:DL_NhaHang',
+                        name: 'Nhà Hàng'
+                    }
+                ]
+                const overlayLayers = {};
+                for (const layer of layers) {
+                    const wmsLayer = L.tileLayer.wms(wmsUrl, {
+                        layers: layer.key,
+                        format: 'image/png',
+                        transparent: true,
+                    }).addTo(map);
+                    overlayLayers[layer.name] = wmsLayer;
+                }
+                L.control.layers(baseLayers, overlayLayers).addTo(map);
 
 
                 const customIcon = L.icon({
@@ -50,8 +80,8 @@ LeafletAsset::register($this);
                     popupAnchor: [0, -28]
                 });
 
-                const data = await get('/data/demo-duan-tdc.geojson');
-                L.geoJSON(data, {
+                const demoData = await get('/data/demo-duan-tdc.geojson');
+                L.geoJSON(demoData, {
                     pointToLayer: function(feature, latlng) {
                         return L.marker(latlng, { icon: customIcon });
                     },
