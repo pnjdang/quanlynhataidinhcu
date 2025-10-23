@@ -1,0 +1,29 @@
+.navbar, .header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 999;
+    background-color: var(--bs-body-bg); /* hoặc màu bạn muốn */
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* tạo đổ bóng nếu cần */
+}
+
+body {
+    padding-top: 60px; /* Tùy thuộc vào chiều cao của header */
+}
+
+.icon-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem; /* khoảng cách giữa icon và chữ */
+}
+
+.icon-text iconify-icon {
+    vertical-align: middle;
+    display: inline-block;
+    line-height: 1;
+}
+
+footer .footer-widget .footerLogo img {
+    max-width: 100% !important;
+}

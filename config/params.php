@@ -1,0 +1,29 @@
+<?php
+
+return [
+    'adminEmail' => 'admin@example.com',
+    'senderEmail' => 'noreply@example.com',
+    'senderName' => 'Example.com mailer',
+    'siteName' => 'Dự báo biến động mặt đất thành phố Hồ Chí Minh',
+    'logoUrl' => '/images/logo.png',
+    'logoMobile' => '',
+    'loginPage' => [
+        'logoUrl' => '/images/logo.png',
+        'backgroundUrl' => '/images/background.webp'
+    ],
+    'copyright' => 'HCMGIS',
+    'bsVersion' => '5',
+    'bsDependencyEnabled' => false,
+    'mapCenter' => [10.76339721720485, 106.64591338421559],
+    'mapUrl' => 'https://gis-tpthuduc.tphcm.gov.vn/map/?slug=',
+    'hcmgisApi' => [
+        'client_id' => 'iOnQRA8nFYJ22FSJytVdLL8ureka',
+        'client_secret' => 'xt8duhB5S8J0hQTltWaZU8RR6nAXE4ohop2cVumYFRoa'
+    ],
+    'jwt' => [
+        'issuer' => 'hcmgis_3030', // Configures the issuer (iss claim)
+        'audience' => 'hcmgis_audience', // Configures the audience 
+        'id' => 'hcmgis_3030', // Configures the id (jti claim)
+        'expire' => 3600 * 24, // Expiration time in seconds
+    ],
+];

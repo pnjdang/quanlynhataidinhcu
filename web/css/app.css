@@ -1,0 +1,33 @@
+[v-cloak] {
+    display: none;
+}
+
+#page-footer {
+    min-height: 2rem;
+}
+
+.wb-header .wb-col{
+    background-color: var(--wb-active-column-color);
+}
+.control-label {
+    font-weight: 500;
+}
+
+.action-button {
+    margin-right: 6px;
+}
+.required label::after {
+    content: ' *';
+    color: red;
+}
+
+.has-error>.help-block {
+    color: red
+}
+
+.nav-main-horizontal .nav-main-submenu
+{
+    white-space: nowrap !important;
+    width: auto !important;
+    min-width: 220px;
+}
