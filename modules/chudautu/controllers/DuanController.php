@@ -5,10 +5,6 @@ namespace app\modules\chudautu\controllers;
 use Yii;
 use app\modules\base\BaseController;
 use yii\data\ArrayDataProvider;
-use \yii\web\Response;
-use yii\helpers\Html;
-use yii\helpers\Url;
-use yii\httpclient\Client;
 
 /**
  * DuanController implements the CRUD actions for Duan model.

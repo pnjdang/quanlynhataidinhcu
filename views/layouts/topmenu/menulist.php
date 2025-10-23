@@ -39,7 +39,7 @@ class menulist
 
         ],
         [
-            'name' => 'Phường xã',
+            'name' => 'Chủ đầu tư',
             'icon' => 'fa fa-list',
             'items' => [
                 [
@@ -47,12 +47,12 @@ class menulist
                     'icon' => 'fa fa-clipboard-list',
                     'url' => '/chudautu/duan',
                 ],
-                   [
-                    'name' => 'Danh sách đợt đăng ký tái định cư',
-                    'icon' => 'fa fa-clipboard-list',
-                    'url' => '/chudautu/dangky',
-                ],
             ],
+        ],
+        [
+            'name' => 'Phường xã',
+            'icon' => 'fa fa-list',
+            'url' => '/phuongxa/duan',
         ],
     ];
 }

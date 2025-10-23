@@ -167,6 +167,9 @@ $config = [
         'chudautu' => [
             'class' => 'app\modules\chudautu\Module'
         ],
+        'phuongxa' => [
+            'class' => 'app\modules\phuongxa\Module'
+        ],
 
     ],
     'layout' => '@app/views/layouts/topmenu/main'

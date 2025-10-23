@@ -1,16 +1,13 @@
 <?php
 
-use app\services\UtilityService;
-use yii\helpers\Html;
 use app\widgets\crud\CrudAsset;
-use kartik\export\ExportMenu;
 use yii\bootstrap5\Modal;
 use kartik\grid\GridView;
 
 /* @var $this yii\web\View */
 /* @var $dataProvider yii\data\ActiveDataProvider */
 
-$this->title = (isset($const['title'])) ? $const['title'] : 'Danh sách dự án đầu tư công';
+$this->title = (isset($const['title'])) ? $const['title'] : 'Phường xã';
 $this->params['breadcrumbs'][] = $this->title;
 
 CrudAsset::register($this);
@@ -26,7 +23,24 @@ CrudAsset::register($this);
         'panel' => [
             'type' => ' block-themed',
             'headingOptions' => ['class' => 'block-header d-block'],
-            'heading' => '<i class="fa fa-list"></i> ' .  $this->title,
+            'heading' => '<i class="fa fa-list"></i> ' .  'Danh sách dự án đầu tư công',
+            'footerOptions' => ['class' => 'ps-4 pb-3']
+        ]
+    ]) ?>
+</div>
+
+<div class="dangky-list-index">
+    <?= GridView::widget([
+        'dataProvider' => $dataProvider2,
+        'columns' => require(__DIR__ . '/_columns2.php'),
+        'striped' => true,
+        'condensed' => true,
+        'responsive' => false,
+        'panelPrefix' => 'block ',
+        'panel' => [
+            'type' => ' block-themed',
+            'headingOptions' => ['class' => 'block-header d-block'],
+            'heading' => '<i class="fa fa-list"></i> ' .  'Danh sách đợt đăng ký tái định cư',
             'footerOptions' => ['class' => 'ps-4 pb-3']
         ]
     ]) ?>

@@ -1,11 +1,14 @@
 <?php
 
+use app\services\UtilityService;
+use yii\data\ArrayDataProvider;
 use yii\helpers\Html;
-use yii\helpers\Url;
+use kartik\grid\GridView;
 
 $this->title = 'Chi tiết đợt đăng ký tái định cư';
 $this->params['breadcrumbs'][] = ['label' => 'Danh sách đợt đăng ký tái định cư', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
+
 ?>
 
 <div class="block block-themed">
@@ -87,33 +90,78 @@ $this->params['breadcrumbs'][] = $this->title;
         <!-- Danh sách công dân -->
         <div class="row pb-3">
             <div class="col-lg-12">
-                <h4 class="content-heading">Danh sách công dân đủ điều kiện tái định cư</h4>
-                <table class="table table-bordered table-striped">
-                    <thead>
-                        <tr>
-                            <th>Họ tên</th>
-                            <th>SĐT</th>
-                            <th>Email</th>
-                            <th>Địa chỉ nhà/đất bị thu hồi</th>
-                            <th>Diện tích nhà/đất bị thu hồi</th>
-                            <th>Số lượng nhân khẩu theo hộ</th>
-                            <th>Giới hạn diện tích có quyền chọn</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($detail['dan_cu'] as $row): ?>
-                            <tr>
-                                <td><?= $row['ho_ten'] ?></td>
-                                <td><?= $row['sdt'] ?></td>
-                                <td><?= $row['email'] ?></td>
-                                <td><?= $row['dia_chi'] ?></td>
-                                <td><?= $row['dien_tich'] ?></td>
-                                <td><?= $row['nhan_khau'] ?></td>
-                                <td><?= $row['gioi_han'] ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
+                <?= GridView::widget([
+                    'dataProvider' => $dataProvider,
+                    'columns' => [
+                        ['class' => 'kartik\grid\SerialColumn'],
+                        [
+                            'attribute' => 'ho_ten',
+                            'label' => 'Họ tên',
+                        ],
+                        [
+                            'attribute' => 'sdt',
+                            'label' => 'SĐT',
+                        ],
+                        [
+                            'attribute' => 'email',
+                            'label' => 'Email',
+                        ],
+                        [
+                            'attribute' => 'dia_chi',
+                            'label' => 'Địa chỉ nhà/đất bị thu hồi',
+                        ],
+                        [
+                            'attribute' => 'dien_tich',
+                            'label' => 'Diện tích nhà/đất bị thu hồi',
+                        ],
+                        [
+                            'attribute' => 'nhan_khau',
+                            'label' => 'Số lượng nhân khẩu theo hộ',
+                        ],
+                        [
+                            'attribute' => 'gioi_han',
+                            'label' => 'Giới hạn diện tích có quyền chọn',
+                        ],
+                        [
+                            'class' => 'kartik\grid\ActionColumn',
+                            'header' => 'Hành động',
+                            'template' => '{update} {delete}',
+                            'width' => '120px',
+                            'buttons' => [
+                                'update' => function ($url, $model, $key) {
+                                    return Html::a('<span class="fa fa-pen"></span>', '#', ['class' => 'btn btn-warning btn-sm action-button', 'data-pjax' => 0, 'title' => 'Cập nhật']);
+                                },
+                                'delete' => function ($url, $model, $key) {
+                                    return Html::a('<span class="fa fa-trash"></span>', '#', ['class' => 'btn btn-danger btn-sm action-button', 'role' => 'modal-remote', 'title' => 'Xóa']);
+                                },
+                            ],
+                        ],
+                    ],
+                    'striped' => true,
+                    'condensed' => true,
+                    'responsive' => false,
+                    'toolbar' => [
+                        [
+                            'content' =>
+                            Html::a(
+                                '<i class="fa fa-plus"></i> Thêm mới',
+                                ['create'],
+                                [
+                                    'data-pjax' => 0,
+                                    'title' => 'Thêm mới',
+                                    'class' => 'btn btn-success' . (UtilityService::checkMobileAccess() ? ' mt-2' : '')
+                                ]
+                            )
+                        ],
+                    ],
+                    'panelPrefix' => 'block ',
+                    'panel' => [
+                        'type' => ' block-themed',
+                        'headingOptions' => ['class' => 'block-header d-block'],
+                        'heading' => '<i class="fa fa-list"></i> ' .  'Danh sách công dân đủ điều kiện tái định cư',
+                        'footerOptions' => ['class' => 'ps-4 pb-3']
+                    ]
+                ]) ?>
             </div>
         </div>
     </div>
