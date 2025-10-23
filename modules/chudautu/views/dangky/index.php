@@ -1,0 +1,39 @@
+<?php
+
+use app\services\UtilityService;
+use yii\helpers\Html;
+use app\widgets\crud\CrudAsset;
+use kartik\export\ExportMenu;
+use yii\bootstrap5\Modal;
+use kartik\grid\GridView;
+
+/* @var $this yii\web\View */
+/* @var $dataProvider yii\data\ActiveDataProvider */
+
+$this->title = (isset($const['title'])) ? $const['title'] : 'Danh sách dự án đầu tư công';
+$this->params['breadcrumbs'][] = $this->title;
+
+CrudAsset::register($this);
+?>
+<div class="duan-list-index">
+    <?= GridView::widget([
+        'dataProvider' => $dataProvider,
+        'columns' => require(__DIR__ . '/_columns.php'),
+        'striped' => true,
+        'condensed' => true,
+        'responsive' => false,
+        'panelPrefix' => 'block ',
+        'panel' => [
+            'type' => ' block-themed',
+            'headingOptions' => ['class' => 'block-header d-block'],
+            'heading' => '<i class="fa fa-list"></i> ' .  $this->title,
+            'footerOptions' => ['class' => 'ps-4 pb-3']
+        ]
+    ]) ?>
+</div>
+<?php Modal::begin([
+    "id" => "ajaxCrudModal",
+    "size" => Modal::SIZE_LARGE,
+    "footer" => "", // always need it for jquery plugin
+]) ?>
+<?php Modal::end(); ?>

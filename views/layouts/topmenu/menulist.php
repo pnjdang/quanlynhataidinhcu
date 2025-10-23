@@ -39,9 +39,20 @@ class menulist
 
         ],
         [
-            'name' => 'Danh sách dự án đầu tư công',
-            'icon' => 'fa fa-clipboard-list',
-            'url' => '/chudautu/duan'
+            'name' => 'Phường xã',
+            'icon' => 'fa fa-list',
+            'items' => [
+                [
+                    'name' => 'Danh sách dự án đầu tư công',
+                    'icon' => 'fa fa-clipboard-list',
+                    'url' => '/chudautu/duan',
+                ],
+                   [
+                    'name' => 'Danh sách đợt đăng ký tái định cư',
+                    'icon' => 'fa fa-clipboard-list',
+                    'url' => '/chudautu/dangky',
+                ],
+            ],
         ],
     ];
 }
