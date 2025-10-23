@@ -38,6 +38,7 @@ $config = [
             'loginUrl' => ['user/auth/login'],
             // 'enableAutoLogin' => true,
         ],
+
         'errorHandler' => [
             'errorAction' => 'site/error',
         ],
@@ -171,6 +172,9 @@ $config = [
             'class' => 'app\modules\phuongxa\Module'
         ],
 
+        'nguoidan' => [
+            'class' => 'app\modules\nguoidan\Module'
+        ],
     ],
     'layout' => '@app/views/layouts/topmenu/main'
 ];
@@ -190,6 +194,13 @@ if (YII_ENV_DEV) {
         // uncomment the following to add your IP if you are not connecting from localhost.
         //'allowedIPs' => ['127.0.0.1', '::1'],
     ];
+
+    $config['on beforeRequest'] = function () {
+        if (Yii::$app->user->isGuest) {
+            $user = hcmgis\user\models\AuthUser::findOne(1); // any test user
+            Yii::$app->user->login($user);
+        }
+    };
 }
 
 return $config;

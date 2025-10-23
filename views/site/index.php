@@ -194,10 +194,8 @@ JS
                 <h5 class="card-header bg-white fw-semibold border-0">
                     Bản đồ chung cư tái định cư
                 </h5>
-                <div class="card-body text-center p-3">
-                    <div class="bg-light d-flex justify-content-center align-items-center rounded" style="height:410px;">
-                        <span class="text-muted">Bản đồ</span>
-                    </div>
+                <div class="card-body text-center p-0">
+                    <?= $this->render('map'); ?>
                 </div>
             </div>
         </div>
@@ -212,7 +210,7 @@ JS
                     <span class="fw-bold text-primary fs-3">10</span>
                 </div>
 
-                <div class="card-body px-4 pt-0 pb-3">
+                <div class="card-body px-4 pt-0 pb-0">
                     <div class="table-responsive">
                         <table class="table mb-0 align-middle">
                             <thead style="border-bottom: 1px solid #f0f0f0;">
