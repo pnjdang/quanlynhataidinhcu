@@ -10,24 +10,6 @@ AppAsset::register($this);
 $this->title = ArrayHelper::getValue(Yii::$app->params, 'siteName', 'siteName');
 
 $this->registerJsVar("APP", "{}");
-$moduleId = Yii::$app->controller->module->id;
-
-switch ($moduleId) {
-    case 'phuongxa':
-        $homeLabel = 'Phường Chánh Hưng';
-        $homeUrl = ['/site/index'];
-        break;
-
-    case 'chudautu':
-        $homeLabel = 'UBND TP.HCM';
-        $homeUrl = ['/site/index'];
-        break;
-
-    default:
-        $homeLabel = Yii::t('yii', 'Trang chủ');
-        $homeUrl = ['/site/index'];
-        break;
-}
 ?>
 <?php $this->beginPage() ?>
 <!DOCTYPE html>
@@ -56,8 +38,8 @@ switch ($moduleId) {
                         <?= Breadcrumbs::widget([
                             'tag' => 'ol',
                             'homeLink' => [
-                                'label' => Html::encode($homeLabel),
-                                'url' => Yii::$app->urlManager->createUrl($homeUrl),
+                                'label' => Html::encode(Yii::t('yii', 'Trang chủ')),
+                                'url' => Yii::$app->urlManager->createUrl(''),
                                 'encode' => false,
                             ],
                             'links' => $this->params['breadcrumbs'] ?? [],
