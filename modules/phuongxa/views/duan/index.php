@@ -12,47 +12,43 @@ $this->params['breadcrumbs'][] = $this->title;
 
 CrudAsset::register($this);
 ?>
-<div class="block-content">
-    <div class="row">
-        <div class="col-lg-12">
-            <h4 class="content-heading">Phường Chánh Hưng</h4>
-            <div class="duan-list-index">
-                <?= GridView::widget([
-                    'dataProvider' => $dataProvider,
-                    'columns' => require(__DIR__ . '/_columns.php'),
-                    'striped' => true,
-                    'condensed' => true,
-                    'responsive' => false,
-                    'panelPrefix' => 'block ',
-                    'panel' => [
-                        'type' => ' block-themed',
-                        'headingOptions' => ['class' => 'block-header d-block'],
-                        'heading' => '<i class="fa fa-list"></i> ' .  'Danh sách dự án đầu tư công',
-                        'footerOptions' => ['class' => 'ps-4 pb-3']
-                    ]
-                ]) ?>
-            </div>
-
-            <div class="dangky-list-index">
-                <?= GridView::widget([
-                    'dataProvider' => $dataProvider2,
-                    'columns' => require(__DIR__ . '/_columns2.php'),
-                    'striped' => true,
-                    'condensed' => true,
-                    'responsive' => false,
-                    'panelPrefix' => 'block ',
-                    'panel' => [
-                        'type' => ' block-themed',
-                        'headingOptions' => ['class' => 'block-header d-block'],
-                        'heading' => '<i class="fa fa-list"></i> ' .  'Danh sách đợt đăng ký tái định cư',
-                        'footerOptions' => ['class' => 'ps-4 pb-3']
-                    ]
-                ]) ?>
-            </div>
+<div class="row">
+    <div class="col-lg-12">
+        <h4 class="content-heading">Phường Chánh Hưng</h4>
+        <div class="duan-list-index">
+            <?= GridView::widget([
+                'dataProvider' => $dataProvider,
+                'columns' => require(__DIR__ . '/_columns.php'),
+                'striped' => true,
+                'condensed' => true,
+                'responsive' => false,
+                'panelPrefix' => 'block ',
+                'panel' => [
+                    'type' => ' block-themed',
+                    'headingOptions' => ['class' => 'block-header d-block'],
+                    'heading' => '<i class="fa fa-list"></i> ' .  'Danh sách dự án đầu tư công',
+                    'footerOptions' => ['class' => 'ps-4 pb-3']
+                ]
+            ]) ?>
+        </div>
+        <div class="dangky-list-index">
+            <?= GridView::widget([
+                'dataProvider' => $dataProvider2,
+                'columns' => require(__DIR__ . '/_columns2.php'),
+                'striped' => true,
+                'condensed' => true,
+                'responsive' => false,
+                'panelPrefix' => 'block ',
+                'panel' => [
+                    'type' => ' block-themed',
+                    'headingOptions' => ['class' => 'block-header d-block'],
+                    'heading' => '<i class="fa fa-list"></i> ' .  'Danh sách đợt đăng ký tái định cư',
+                    'footerOptions' => ['class' => 'ps-4 pb-3']
+                ]
+            ]) ?>
         </div>
     </div>
 </div>
-
 <?php Modal::begin([
     "id" => "ajaxCrudModal",
     "size" => Modal::SIZE_LARGE,
