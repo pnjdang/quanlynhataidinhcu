@@ -10,15 +10,15 @@ LeafletAsset::register($this);
             <div class="row pb-3">
                 <div class="image-slider-container">
                     <div class="main-image-wrapper">
-                        <img id="mainImage" class="main-image" :src="images[0]" alt="Property Image">
+                        <img class="main-image" :src="mainImage" alt="Property Image">
 
-                        <button class="nav-button prev" id="prevBtn">
+                        <button class="nav-button prev" @click="showImage(currentIndex - 1)">
                             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                                 <path d="M12 16L6 10L12 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                             </svg>
                         </button>
 
-                        <button class="nav-button next" id="nextBtn">
+                        <button class="nav-button next" @click="showImage(currentIndex + 1)">
                             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                                 <path d="M8 4L14 10L8 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                             </svg>
@@ -28,7 +28,7 @@ LeafletAsset::register($this);
                     </div>
 
                     <div class="thumbnail-container">
-                        <div v-for="(image, index) in images" class="thumbnail-wrapper" @click="showImage(index)">
+                        <div v-for="(image, index) in images" class="thumbnail-wrapper" :class="{active: index==currentIndex}" @click="showImage(index)">
                             <img class="thumbnail" :src="image" alt="Thumbnail">
                         </div>
 
@@ -91,47 +91,29 @@ LeafletAsset::register($this);
                 "/images/chungcu/chungcu9.jpg"
             ],
             currentIndex: 0,
+            thumbnails: [],
+            get mainImage() {
+                return this.images[this.currentIndex];
+            },
             get imagesCount() {
                 return this.images.length;
             },
             showImage(index) {
-                const images = this.images;
-                if (index < 0) index = images.length - 1;
-                if (index >= images.length) index = 0;
+                if (index < 0) index = this.imagesCount - 1;
+                if (index >= this.imagesCount) index = 0;
 
                 this.currentIndex = index;
 
-                // Update main image
-                $('#mainImage').attr('src', images[index]);
-
-                // Update counter
-                $('#imageCounter').text((index + 1) + ' / ' + images.length);
-
-                // Update active thumbnail
-                $('.thumbnail-wrapper').removeClass('active');
-                $('.thumbnail-wrapper').eq(index).addClass('active');
-
-                // Scroll thumbnail into view
-                const thumbnail = $('.thumbnail-wrapper').eq(index)[0];
+                this.scrollToThumbnail()
+            },
+            scrollToThumbnail() {
+                const thumbnail = this.thumbnails[this.currentIndex];
                 if (thumbnail) {
                     thumbnail.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
                 }
             },
             mounted() {
-                this.showImage(0);
-
-                $('#prevBtn').click(() => {
-                    this.showImage(this.currentIndex - 1);
-                });
-
-                $('#nextBtn').click(() => {
-                    this.showImage(this.currentIndex + 1);
-                });
-
-                // $('.thumbnail-wrapper').click(() => {
-                //     const index = $(this).data('index');
-                //     this.showImage(index);
-                // });
+                this.thumbnails = document.querySelectorAll('.thumbnail-wrapper');
 
                 // Keyboard navigation
                 $(document).keydown((e) => {
