@@ -39,17 +39,17 @@ LeafletAsset::register($this);
             </div>
 
             <div class="card-text">
-                <h5>1. Vị trí & Khung cảnh</h5>
+                <h5>Vị trí & Khung cảnh</h5>
                 <p>Chung cư <strong>Khối nhà C – Lô CD</strong> thuộc <strong>Khu tái định cư Bình Khánh</strong>,
                     nằm tại phường Bình Khánh, TP. Thủ Đức (trước đây là Quận 2), TP. Hồ Chí Minh.
                     Vị trí gần sông Sài Gòn, giao thông thuận tiện, dễ dàng di chuyển đến trung tâm Quận 1, Thủ Thiêm và Bình Thạnh.</p>
 
-                <h5>2. Đặc điểm chung cư</h5>
+                <h5>Đặc điểm chung cư</h5>
                 <p>Các căn hộ có diện tích phổ biến khoảng <strong>62.6 m²</strong>, bố trí <strong>2 phòng ngủ, 2 phòng vệ sinh</strong>.
                     Thiết kế thoáng mát, nhiều căn có <strong>view sông hoặc view Landmark 81</strong>, đặc biệt với các căn góc và tầng cao.</p>
                 <p>Dự án đã bàn giao, dân cư vào ở ổn định, khu vực đang được nâng cấp hạ tầng và bổ sung nhiều tiện ích mới.</p>
 
-                <h5>3. Tiện ích & Môi trường xung quanh</h5>
+                <h5>Tiện ích & Môi trường xung quanh</h5>
                 <ul>
                     <li>Gần công viên, trường học các cấp, siêu thị và khu vực dịch vụ.</li>
                     <li>Có khu để xe 2 tầng, khuôn viên cây xanh rộng.</li>
