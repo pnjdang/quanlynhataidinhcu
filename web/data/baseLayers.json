@@ -10,5 +10,11 @@
     "minZoom": 0,
     "maxZoom": 19,
     "attribution": "Bản đồ nền TPHCM"
+  },
+  {
+    "domain": "http://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}",
+    "minZoom": 0,
+    "maxZoom": 25,
+    "attribution": "Ảnh vệ tinh"
   }
 ]
