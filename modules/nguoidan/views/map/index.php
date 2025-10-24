@@ -35,7 +35,7 @@ LeafletAsset::register($this);
                     </div>
                 </div>
                 <h3 class="card-title"> Chung cư khối nhà C-lô CD </h3>
-                <p class="card-subtitle text-muted"> Phường 22, Q.Bình Thạnh (Phường Thạnh Mỹ Tây)</p>
+                <p class="card-subtitle text-muted"> Phường Phường Bình Khánh, Quận Quận 2, TP. Hồ Chí Minh</p>
             </div>
 
             <div class="card-text">
