@@ -17,7 +17,7 @@ CrudAsset::register($this);
 ?>
 <div class="row">
     <div class="col-lg-12">
-        <h4 class="content-heading">UBND TP.HCM</h4>
+        <h4 class="content-heading">Ban Quản lý dự án các công trình xây dựng</h4>
         <?= GridView::widget([
             'dataProvider' => $dataProvider,
             'toolbar' => [
