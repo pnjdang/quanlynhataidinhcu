@@ -32,23 +32,23 @@ return [
         'buttons' => [
             'nhap-nhu-cau' => function ($url, $model, $key) {
                 return Html::a(
-                    'Nhập nhu cầu tái định cư',
+                    'Nhập nhu cầu TĐC',
                     '#',
                     [
                         'class' => 'btn btn-info btn-sm action-button',
                         'data-pjax' => 0,
-                        'title' => 'Nhập nhu cầu tái định cư'
+                        'title' => 'Nhập nhu cầu TĐC'
                     ]
                 );
             },
             'tao-dot-dang-ky' => function ($url, $model, $key) {
                 return Html::a(
-                    'Tạo đợt đăng ký tái định cư',
+                    'Tạo đợt đăng ký TĐC',
                     '#',
                     [
                         'class' => 'btn btn-warning btn-sm action-button',
                         'data-pjax' => 0,
-                        'title' => 'Tạo đợt đăng ký tái định cư'
+                        'title' => 'Tạo đợt đăng ký TĐC'
                     ]
                 );
             },
