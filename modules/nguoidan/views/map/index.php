@@ -45,20 +45,39 @@ LeafletAsset::register($this);
 
                 const wmsUrl = 'https://hcmgis-geoserver.hcmgis.vn/geoserver/ows'
                 const layers = [{
-                        key: 'kinhte_vanhoa_xahoi_hcm:YTe_NhaThuoc',
-                        name: 'Y Tế - Nhà Thuốc'
-                    },
-                    {
-                        key: 'kinhte_vanhoa_xahoi_hcm:GiaoDuc_TruongHoc',
-                        name: 'Giáo Dục - Trường Học'
-                    },
-                    {
                         key: 'kinhte_vanhoa_xahoi_hcm:CT_Cho',
-                        name: 'Chợ'
+                        name: 'Chợ',
+                        active: true
+                    },
+                    {
+                        key: 'kinhte_vanhoa_xahoi_hcm:CT_TTTM',
+                        name: 'Trung tâm thương mại',
+                        active: true
                     },
                     {
                         key: 'kinhte_vanhoa_xahoi_hcm:DL_NhaHang',
-                        name: 'Nhà Hàng'
+                        name: 'Nhà Hàng',
+                        active: true
+                    },
+                    {
+                        key: 'kinhte_vanhoa_xahoi_hcm:YTe_NhaThuoc',
+                        name: 'Cơ sở Y tế',
+                        active: false
+                    },
+                    {
+                        key: 'kinhte_vanhoa_xahoi_hcm:GiaoDuc_TruongHoc',
+                        name: 'Cơ sở giáo dục',
+                        active: false
+                    },
+                    {
+                        key: 'kinhte_vanhoa_xahoi_hcm:CT_TramXangDau',
+                        name: 'Trạm xăng dầu',
+                        active: false
+                    },
+                    {
+                        key: 'kinhte_vanhoa_xahoi_hcm:CT_ATM',
+                        name: 'Cây ATM',
+                        active: false
                     }
                 ]
                 const overlayLayers = {};
@@ -67,7 +86,10 @@ LeafletAsset::register($this);
                         layers: layer.key,
                         format: 'image/png',
                         transparent: true,
-                    }).addTo(map);
+                    })
+                    if (layer.active) {
+                        wmsLayer.addTo(map);
+                    }
                     overlayLayers[layer.name] = wmsLayer;
                 }
                 L.control.layers(baseLayers, overlayLayers).addTo(map);
