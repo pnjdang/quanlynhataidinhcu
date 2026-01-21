@@ -2,7 +2,7 @@
 
 $db = [
     'class' => 'yii\db\Connection',
-    'dsn' => 'pgsql:host=192.168.1.95;port=6432;dbname=mophong_lun',
+    'dsn' => 'pgsql:host=192.168.1.95;port=6432;dbname=taidinhcu',
     'password' => '123!@#123',
     'username' => 'postgres',
     'charset' => 'utf8',
@@ -14,7 +14,7 @@ $db = [
 ];
 
 if (YII_ENV_DEV) {
-    $db['dsn'] = 'pgsql:host=192.168.1.95;port=6432;dbname=mophong_lun';
+    $db['dsn'] = 'pgsql:host=192.168.1.95;port=6432;dbname=taidinhcu';
     $db['enableSchemaCache'] = false;
 }
 
