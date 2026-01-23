@@ -15,8 +15,8 @@ LeafletAsset::register($this);
             async mounted() {
                 const map = L.map('map').setView([10.789773010041397, 106.69825428278688], 11);
 
-                L.tileLayer('https://thuduc-maps.hcmgis.vn/thuducserver/gwc/service/wmts?layer=thuduc:thuduc_maps&style=&tilematrixset=EPSG:900913&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/png&TileMatrix=EPSG:900913:{z}&TileCol={x}&TileRow={y}', {
-                    attribution: '&copy; <a href="https://hcmgis.vn">HCMGIS</a>'
+                L.tileLayer('https://bando.tphcm.gov.vn/service/gisp/tile/HCMGIS/{z}/{x}/{y}', {
+                    attribution: 'Bản đồ TP.HCM',
                 }).addTo(map);
 
                 const wmsUrl = 'https://hcmgis-geoserver.hcmgis.vn/geoserver/ows'
