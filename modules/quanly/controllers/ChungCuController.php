@@ -34,7 +34,7 @@ class ChungCuController extends BaseController
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
-            'danhmuc' => DanhmucServices::getCategories(),
+            'danhmuc' => DanhmucServices::getDanhmuc(),
         ]);
     }
 
