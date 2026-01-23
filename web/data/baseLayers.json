@@ -3,7 +3,7 @@
     "domain": "https://bando.tphcm.gov.vn/service/gisp/tile/HCMGIS/{z}/{x}/{y}",
     "minZoom": 0,
     "maxZoom": 19,
-    "attribution": "Bản đồ nền TPHCM"
+    "attribution": "Bản đồ TP.HCM"
   },
   {
     "domain": "http://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}",
