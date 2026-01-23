@@ -23,6 +23,7 @@ class AppAsset extends AssetBundle
     public $css = [
         'css/dashmix.css',
         'css/app.css',
+        'css/custom.css',
     ];
     public $js = [
         'https://unpkg.com/petite-vue@0.4.1/dist/petite-vue.iife.js',

@@ -53,47 +53,47 @@ class menulist
             'icon' => 'fa fa-list',
             'url' => '/nguoidan/map',
         ],
-        [
-            'name' => 'Chung cư / Căn hộ',
-            'icon' => 'fa fa-list',
-            'items' => [
-                [
-                    'name' => 'Chung cư',
-                    'icon' => 'fa fa-building',
-                    'url' => '/quanly/chung-cu',
-                ],
-                [
-                    'name' => 'Căn hộ',
-                    'icon' => 'fa fa-home',
-                    'url' => '/quanly/can-ho',
-                ],
-            ],
-        ],
-        [
-            'name' => 'Nền đất',
-            'icon' => 'fa fa-square',
-            'url' => '/quanly/nen-dat/index',
-        ],
-        [
-            'name' => 'Danh mục',
-            'icon' => 'fa fa-folder',
-            'items' => [
-                [
-                    'name' => 'Trạng thái sử dụng',
-                    'icon' => 'fa fa-caret-right',
-                    'url' => '/danhmuc/dm-trangthaisudung',
-                ],
-                [
-                    'name' => 'Pháp lý',
-                    'icon' => 'fa fa-caret-right',
-                    'url' => '/danhmuc/dm-phaply',
-                ],
-                [
-                    'name' => 'Tình trạng vật lý',
-                    'icon' => 'fa fa-caret-right',
-                    'url' => '/danhmuc/dm-tinhtrang-vatly',
-                ],
-            ],
-        ],
+        // [
+        //     'name' => 'Chung cư / Căn hộ',
+        //     'icon' => 'fa fa-list',
+        //     'items' => [
+        //         [
+        //             'name' => 'Chung cư',
+        //             'icon' => 'fa fa-building',
+        //             'url' => '/quanly/chung-cu',
+        //         ],
+        //         [
+        //             'name' => 'Căn hộ',
+        //             'icon' => 'fa fa-home',
+        //             'url' => '/quanly/can-ho',
+        //         ],
+        //     ],
+        // ],
+        // [
+        //     'name' => 'Nền đất',
+        //     'icon' => 'fa fa-square',
+        //     'url' => '/quanly/nen-dat/index',
+        // ],
+        // [
+        //     'name' => 'Danh mục',
+        //     'icon' => 'fa fa-folder',
+        //     'items' => [
+        //         [
+        //             'name' => 'Trạng thái sử dụng',
+        //             'icon' => 'fa fa-caret-right',
+        //             'url' => '/danhmuc/dm-trangthaisudung',
+        //         ],
+        //         [
+        //             'name' => 'Pháp lý',
+        //             'icon' => 'fa fa-caret-right',
+        //             'url' => '/danhmuc/dm-phaply',
+        //         ],
+        //         [
+        //             'name' => 'Tình trạng vật lý',
+        //             'icon' => 'fa fa-caret-right',
+        //             'url' => '/danhmuc/dm-tinhtrang-vatly',
+        //         ],
+        //     ],
+        // ],
     ];
 }
