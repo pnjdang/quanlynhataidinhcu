@@ -349,139 +349,163 @@ CSS
 
 $this->registerJs(<<<JS
 $(document).ready(function() {
-    // Initialize charts
-    initializeCharts();
-    
     // Initialize map
     initializeGISMap();
+
+    // Initialize charts when tab is shown
+    $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+        if ($(e.target).attr('data-bs-target') === '#tab-reports') {
+            initializeCharts();
+        }
+    });
 });
 
 function initializeCharts() {
     // Chart 1: Căn hộ còn trống theo tháng
     const chartDom1 = document.getElementById('chart-container-1');
     if (chartDom1) {
-        const myChart1 = echarts.init(chartDom1);
-        const option1 = {
-            tooltip: {
-                trigger: 'axis',
-                axisPointer: { type: 'shadow' }
-            },
-            grid: {
-                left: '3%',
-                right: '4%',
-                bottom: '3%',
-                containLabel: true
-            },
-            xAxis: {
-                type: 'category',
-                data: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12']
-            },
-            yAxis: { type: 'value' },
-            series: [{
-                name: 'Căn hộ còn trống',
-                type: 'bar',
-                data: [280, 270, 260, 240, 220, 200, 180, 160, 140, 120, 100, 80],
-                itemStyle: { color: '#4CAF50' }
-            }]
-        };
-        myChart1.setOption(option1);
+        let myChart1 = echarts.getInstanceByDom(chartDom1);
+        if (!myChart1) {
+            myChart1 = echarts.init(chartDom1);
+            const option1 = {
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'shadow' }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12']
+                },
+                yAxis: { type: 'value' },
+                series: [{
+                    name: 'Căn hộ còn trống',
+                    type: 'bar',
+                    data: [280, 270, 260, 240, 220, 200, 180, 160, 140, 120, 100, 80],
+                    itemStyle: { color: '#4CAF50' }
+                }]
+            };
+            myChart1.setOption(option1);
+        } else {
+            myChart1.resize();
+        }
     }
 
     // Chart 2: Tỷ lệ bố trí qua các năm
     const chartDom2 = document.getElementById('chart-container-2');
     if (chartDom2) {
-        const myChart2 = echarts.init(chartDom2);
-        const option2 = {
-            tooltip: { trigger: 'axis' },
-            legend: { bottom: 0, data: ['Đã cấp', 'Còn trống'] },
-            grid: {
-                left: '3%',
-                right: '4%',
-                bottom: '10%',
-                containLabel: true
-            },
-            xAxis: {
-                type: 'category',
-                boundaryGap: false,
-                data: ['2020', '2021', '2022', '2023', '2024', '2025']
-            },
-            yAxis: { type: 'value' },
-            series: [
-                {
-                    name: 'Đã cấp',
-                    type: 'line',
-                    symbol: 'circle',
-                    data: [400, 500, 600, 700, 800, 900],
-                    itemStyle: { color: '#2a5298' },
-                    lineStyle: { color: '#2a5298' }
+        let myChart2 = echarts.getInstanceByDom(chartDom2);
+        if (!myChart2) {
+            myChart2 = echarts.init(chartDom2);
+            const option2 = {
+                tooltip: { trigger: 'axis' },
+                legend: { bottom: 0, data: ['Đã cấp', 'Còn trống'] },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '10%',
+                    containLabel: true
                 },
-                {
-                    name: 'Còn trống',
-                    type: 'line',
-                    symbol: 'circle',
-                    data: [3200, 2800, 2400, 2000, 1600, 1276],
-                    itemStyle: { color: '#4CAF50' },
-                    lineStyle: { color: '#4CAF50' }
-                }
-            ]
-        };
-        myChart2.setOption(option2);
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: ['2020', '2021', '2022', '2023', '2024', '2025']
+                },
+                yAxis: { type: 'value' },
+                series: [
+                    {
+                        name: 'Đã cấp',
+                        type: 'line',
+                        symbol: 'circle',
+                        data: [400, 500, 600, 700, 800, 900],
+                        itemStyle: { color: '#2a5298' },
+                        lineStyle: { color: '#2a5298' }
+                    },
+                    {
+                        name: 'Còn trống',
+                        type: 'line',
+                        symbol: 'circle',
+                        data: [3200, 2800, 2400, 2000, 1600, 1276],
+                        itemStyle: { color: '#4CAF50' },
+                        lineStyle: { color: '#4CAF50' }
+                    }
+                ]
+            };
+            myChart2.setOption(option2);
+        } else {
+            myChart2.resize();
+        }
     }
 
     // Chart 3: Căn hộ theo phường
     const chartDom3 = document.getElementById('chart-container-3');
     if (chartDom3) {
-        const myChart3 = echarts.init(chartDom3);
-        const option3 = {
-            tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-            grid: {
-                left: '3%',
-                right: '4%',
-                bottom: '3%',
-                containLabel: true
-            },
-            xAxis: {
-                type: 'category',
-                data: ['P. Gò Vấp', 'P. Tam Thắng', 'P. Tân Khánh', 'X. Dầu Tiếng', 'X. Long Hải', 'P. Phú An', 'X. Long Hòa', 'X. Vĩnh Lộc']
-            },
-            yAxis: { type: 'value' },
-            series: [{
-                name: 'Số căn hộ',
-                type: 'bar',
-                data: [1500, 1200, 950, 800, 700, 1100, 1050, 900],
-                itemStyle: { color: '#2a5298' }
-            }]
-        };
-        myChart3.setOption(option3);
+        let myChart3 = echarts.getInstanceByDom(chartDom3);
+        if (!myChart3) {
+            myChart3 = echarts.init(chartDom3);
+            const option3 = {
+                tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['P. Gò Vấp', 'P. Tam Thắng', 'P. Tân Khánh', 'X. Dầu Tiếng', 'X. Long Hải', 'P. Phú An', 'X. Long Hòa', 'X. Vĩnh Lộc']
+                },
+                yAxis: { type: 'value' },
+                series: [{
+                    name: 'Số căn hộ',
+                    type: 'bar',
+                    data: [1500, 1200, 950, 800, 700, 1100, 1050, 900],
+                    itemStyle: { color: '#2a5298' }
+                }]
+            };
+            myChart3.setOption(option3);
+        } else {
+            myChart3.resize();
+        }
     }
 
     // Chart 4: Tiến độ xử lý hồ sơ
     const chartDom4 = document.getElementById('chart-container-4');
     if (chartDom4) {
-        const myChart4 = echarts.init(chartDom4);
-        const option4 = {
-            tooltip: { trigger: 'item' },
-            legend: { bottom: 0 },
-            series: [{
-                name: 'Hồ sơ',
-                type: 'pie',
-                radius: '50%',
-                data: [
-                    { value: 1200, name: 'Đã phê duyệt', itemStyle: { color: '#4CAF50' } },
-                    { value: 182, name: 'Đang xử lý', itemStyle: { color: '#FFC107' } },
-                    { value: 85, name: 'Thiếu giấy tờ', itemStyle: { color: '#f44336' } },
-                    { value: 45, name: 'Từ chối', itemStyle: { color: '#9c27b0' } }
-                ],
-                emphasis: {
-                    itemStyle: {
-                        shadowBlur: 10,
-                        shadowOffsetX: 0,
-                        shadowColor: 'rgba(0, 0, 0, 0.5)'
+        let myChart4 = echarts.getInstanceByDom(chartDom4);
+        if (!myChart4) {
+            myChart4 = echarts.init(chartDom4);
+            const option4 = {
+                tooltip: { trigger: 'item' },
+                legend: { bottom: 0 },
+                series: [{
+                    name: 'Hồ sơ',
+                    type: 'pie',
+                    radius: '50%',
+                    data: [
+                        { value: 1200, name: 'Đã phê duyệt', itemStyle: { color: '#4CAF50' } },
+                        { value: 182, name: 'Đang xử lý', itemStyle: { color: '#FFC107' } },
+                        { value: 85, name: 'Thiếu giấy tờ', itemStyle: { color: '#f44336' } },
+                        { value: 45, name: 'Từ chối', itemStyle: { color: '#9c27b0' } }
+                    ],
+                    emphasis: {
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowOffsetX: 0,
+                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        }
                     }
-                }
-            }]
-        };
-        myChart4.setOption(option4);
+                }]
+            };
+            myChart4.setOption(option4);
+        } else {
+            myChart4.resize();
+        }
     }
 }
 
@@ -507,21 +531,21 @@ JS
 );
 ?>
 <!-- Dashboard Header -->
-<div class="dashboard-header mt-3">
-    <div class="text-center w-100 py-3">
-        <div class="d-flex justify-content-center">
-            <div class="input-group input-group-lg" style="max-width: 800px;">
-                <input type="text" class="form-control border-0" placeholder="Nhập từ khóa tìm kiếm dự án, chung cư, nền đất..." style="border-radius: 30px 0 0 30px; padding-left: 25px;">
-                <button class="btn btn-light px-4" type="button" style="border-radius: 0 30px 30px 0; color: #2a5298; font-weight: 600;">
-                    <i class="fa fa-search me-2"></i> Tìm kiếm
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
+<!--<div class="dashboard-header mt-3">-->
+<!--    <div class="text-center w-100 py-3">-->
+<!--        <div class="d-flex justify-content-center">-->
+<!--            <div class="input-group input-group-lg" style="max-width: 800px;">-->
+<!--                <input type="text" class="form-control border-0" placeholder="Nhập từ khóa tìm kiếm dự án, chung cư, nền đất..." style="border-radius: 30px 0 0 30px; padding-left: 25px;">-->
+<!--                <button class="btn btn-light px-4" type="button" style="border-radius: 0 30px 30px 0; color: #2a5298; font-weight: 600;">-->
+<!--                    <i class="fa fa-search me-2"></i> Tìm kiếm-->
+<!--                </button>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--    </div>-->
+<!--</div>-->
 
 <!-- Top Metrics -->
-<div class="metrics-grid">
+<div class="metrics-grid mt-3">
     <div class="metric-card">
         <div class="metric-icon">
             <i class="fa fa-city"></i>
@@ -594,11 +618,11 @@ JS
                 <i class="fa fa-edit me-1"></i> Quản lý Đăng ký & Xử lý
             </button>
         </li>
-        <li class="nav-item">
-            <button class="nav-link" id="tab-reports-tab" data-bs-toggle="tab" data-bs-target="#tab-reports" type="button" role="tab" aria-controls="tab-reports" aria-selected="false">
-                <i class="fa fa-chart-bar me-1"></i> Báo cáo & Thống kê
-            </button>
-        </li>
+<!--        <li class="nav-item">-->
+<!--            <button class="nav-link" id="tab-reports-tab" data-bs-toggle="tab" data-bs-target="#tab-reports" type="button" role="tab" aria-controls="tab-reports" aria-selected="false">-->
+<!--                <i class="fa fa-chart-bar me-1"></i> Báo cáo & Thống kê-->
+<!--            </button>-->
+<!--        </li>-->
         <li class="nav-item">
             <button class="nav-link" id="tab-process-tab" data-bs-toggle="tab" data-bs-target="#tab-process" type="button" role="tab" aria-controls="tab-process" aria-selected="false">
                 <i class="fa fa-tasks me-1"></i> Quy trình Đăng ký (Công dân)
@@ -637,7 +661,6 @@ JS
                     <option>Đang chờ xác nhận</option>
                 </select>
                 <button class="btn-action"><i class="fa fa-search"></i> Lọc</button>
-                <button class="btn-action secondary"><i class="fa fa-plus"></i> Thêm chung cư</button>
             </div>
 
             <div class="table-responsive" style="margin-top: 20px;">
@@ -650,7 +673,6 @@ JS
                             <th>Còn trống</th>
                             <th>Tình trạng</th>
                             <th>Năm bàn giao</th>
-                            <th>Hành động</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -661,10 +683,6 @@ JS
                             <td>8</td>
                             <td><span class="status-badge occupied">Đã bố trí</span></td>
                             <td>2022</td>
-                            <td>
-                                <button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Xem</button>
-                                <button class="btn-action secondary" style="padding: 4px 8px; font-size: 12px;">Sửa</button>
-                            </td>
                         </tr>
                         <tr>
                             <td><strong>Chung cư B</strong></td>
@@ -673,10 +691,6 @@ JS
                             <td>42</td>
                             <td><span class="status-badge empty">Còn trống</span></td>
                             <td>2023</td>
-                            <td>
-                                <button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Xem</button>
-                                <button class="btn-action secondary" style="padding: 4px 8px; font-size: 12px;">Sửa</button>
-                            </td>
                         </tr>
                         <tr>
                             <td><strong>Chung cư C</strong></td>
@@ -685,10 +699,6 @@ JS
                             <td>15</td>
                             <td><span class="status-badge occupied">Đã bố trí</span></td>
                             <td>2023</td>
-                            <td>
-                                <button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Xem</button>
-                                <button class="btn-action secondary" style="padding: 4px 8px; font-size: 12px;">Sửa</button>
-                            </td>
                         </tr>
                         <tr>
                             <td><strong>Chung cư D</strong></td>
@@ -697,10 +707,6 @@ JS
                             <td>35</td>
                             <td><span class="status-badge pending">Đang chờ xác nhận</span></td>
                             <td>2024</td>
-                            <td>
-                                <button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Xem</button>
-                                <button class="btn-action secondary" style="padding: 4px 8px; font-size: 12px;">Sửa</button>
-                            </td>
                         </tr>
                     </tbody>
                 </table>
