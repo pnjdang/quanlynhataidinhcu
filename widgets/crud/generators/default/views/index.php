@@ -18,8 +18,8 @@ use yii\helpers\Url;
 use yii\helpers\Html;
 use yii\bootstrap5\Modal;
 use app\widgets\crud\CrudAsset;
-use kartik\export\ExportMenu;
-use kartik\grid\GridView;
+use app\widgets\export\ExportMenu;
+use app\widgets\gridview\GridView;
 use yii\web\View;
 
 /* @var $this yii\web\View */
@@ -32,7 +32,7 @@ $this->params['breadcrumbs'][] = $this->title;
 CrudAsset::register($this);
 
 ?>
-<div class="<?= Inflector::camel2id(StringHelper::basename($generator->modelClass)) ?>-index">
+<div class="<?= Inflector::camel2id(StringHelper::basename($generator->modelClass)) ?>-index block">
     <div id="ajaxCrudDatatable">
         <?="<?php"?> $fullExportMenu = ExportMenu::widget([
             'dataProvider' => $dataProvider,
@@ -48,7 +48,13 @@ CrudAsset::register($this);
                 ExportMenu::FORMAT_EXCEL => false,
                 ExportMenu::FORMAT_PDF => false,
             ],
-            'columnSelectorOptions' => ['class' => 'btn btn-outline-info','label' => 'Chọn cột'],
+            'columnSelectorOptions' => [
+                'class' => 'btn btn-outline-info',
+                'label' => 'Chọn cột',
+            ],
+            'columnSelectorMenuOptions' => [
+                'header' => 'Chọn tất cả',
+            ],
             'dropdownOptions' => [
                 'label' => 'XUẤT FILE',
                 'itemsBefore' => [
@@ -66,19 +72,33 @@ CrudAsset::register($this);
             'toolbar'=> [
                 $fullExportMenu,
                 ['content'=>
-                    Html::a('<i class="fa fa-plus"></i> Thêm mới', ['create'],
+                    Html::a('Thêm mới', ['create'],
                     ['role'=>'modal-remote','title'=> 'Thêm mới <?= $generator->title?>','class'=>'btn btn-success'])
                 ],
             ],          
             'striped' => true,
             'condensed' => true,
             'responsive' => false,
-            'panelPrefix' => 'block ',
+            'summary' => 'Từ {begin} đến {end} trên tổng {totalCount} <?= $generator->title?>',
+            'emptyText' => '<div class="text-center text-muted">Không tìm thấy dữ liệu!</div>',
+            'panelPrefix' => '<?= $generator->panelPrefix?> ',
             'panel' => [
-                'type' => ' block-themed',
+                'type' => 'block block-themed',
                 'headingOptions' => ['class' => 'block-header d-block'],
                 'heading' => '<i class="fa fa-list"></i> ' .  $this->title,
-                'footerOptions' => ['class' => 'ps-4 pb-3']
+                'titleOptions' => ['class' => 'text-white m-0'],
+                'footerOptions' => ['class' => 'ps-4 pb-3'],
+                'before' =>
+                Html::beginForm(Url::current(), 'get', ['class' => 'd-inline']) .
+                    Html::input('number', 'per-page', Yii::$app->request->get('per-page', 20), [
+                        'min' => 1,
+                        'max' => 200,
+                        'class' => 'form-control d-inline-block',
+                        'style' => 'width:80px;',
+                        'title' => 'Số dòng/trang',
+                        'placeholder' => 'Số dòng'
+                    ]) .
+                    Html::endForm()
             ]
         ])<?="?>\n"?>
     </div>
@@ -86,6 +106,7 @@ CrudAsset::register($this);
 <?='<?php Modal::begin([
     "id"=>"ajaxCrudModal",
     "size" => Modal::SIZE_LARGE,
+    "footerOptions" => ["class" => "d-block"],
     "footer"=>"",// always need it for jquery plugin
 ])?>'."\n"?>
 <?='<?php Modal::end(); ?>'?>

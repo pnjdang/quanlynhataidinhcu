@@ -156,6 +156,9 @@ $config = [
         'danhmuc' => [
             'class' => 'app\modules\danhmuc\Module'
         ],
+        'quanly' => [
+            'class' => 'app\modules\quanly\Module'
+        ],
         'contrib' => [
             'class' => 'hcmgis\contrib\Module',
         ],
@@ -193,6 +196,15 @@ if (YII_ENV_DEV) {
         'class' => 'yii\gii\Module',
         // uncomment the following to add your IP if you are not connecting from localhost.
         //'allowedIPs' => ['127.0.0.1', '::1'],
+    ];
+    $config['modules']['gii'] = [
+        'class' => 'yii\gii\Module',
+        'generators' => [
+            'DCrud' => [
+                'class' => 'app\widgets\crud\generators\Generator',
+            ]
+        ],
+        'allowedIPs' => ['127.0.0.1', '::1'],
     ];
 
     $config['on beforeRequest'] = function () {

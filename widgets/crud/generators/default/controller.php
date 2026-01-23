@@ -42,6 +42,7 @@ use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use \yii\web\Response;
 use yii\helpers\Html;
+use yii\helpers\Url;
 
 /**
  * <?= $controllerClass ?> implements the CRUD actions for <?= $modelClass ?> model.
@@ -49,28 +50,7 @@ use yii\helpers\Html;
 class <?= $controllerClass ?> extends <?= StringHelper::basename($generator->baseControllerClass) . "\n" ?>
 {
 
-    public $const;
-
-    public function init(){
-        parent::init();
-            $this->const = [
-            'title' => '<?= $title ?>',
-            'label' => [
-                'index' => 'Tìm kiếm',
-                'create' => 'Thêm mới',
-                'update' => 'Cập nhật',
-                'view' => 'Thông tin chi tiết',
-                'statistic' => 'Thống kê',
-            ],
-            'url' => [
-                'index' => 'Thêm mới',
-                'create' => 'Thêm mới',
-                'update' => 'Cập nhật',
-                'view' => 'Thông tin chi tiết',
-                'statistic' => 'Thống kê',
-            ],
-        ];
-    }
+    public $title = "<?= $title?>";
 
     /**
      * Lists all <?= $modelClass ?> models.
@@ -85,7 +65,6 @@ class <?= $controllerClass ?> extends <?= StringHelper::basename($generator->bas
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
-            'const' => $this->const
         ]);
 <?php else: ?>
         $dataProvider = new ActiveDataProvider([
@@ -113,15 +92,13 @@ class <?= $controllerClass ?> extends <?= StringHelper::basename($generator->bas
                     'title'=> "<?= $title ?> #".<?= $actionParams ?>,
                     'content'=>$this->renderAjax('view', [
                         'model' => $this->findModel(<?= $actionParams ?>),
-                        'const' => $this->const,
                     ]),
-                    'footer'=> Html::button('Đóng',['class'=>'btn btn-light float-right','data-bs-dismiss'=>"modal"]).
-                            Html::a('Cập nhật',['update','<?= substr($actionParams,1) ?>'=><?= $actionParams ?>],['class'=>'btn btn-primary float-left','role'=>'modal-remote'])
+                    'footer'=> Html::a('Cập nhật',['update','<?= substr($actionParams,1) ?>'=><?= $actionParams ?>],['class'=>'btn btn-primary float-start','role'=>'modal-remote']).
+                            Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
                 ];
         }else{
             return $this->render('view', [
                 'model' => $this->findModel(<?= $actionParams ?>),
-                'const' => $this->const,
             ]);
         }
     }
@@ -147,28 +124,26 @@ class <?= $controllerClass ?> extends <?= StringHelper::basename($generator->bas
                     'title'=> "Thêm mới <?= $title ?>",
                     'content'=>$this->renderAjax('create', [
                         'model' => $model,
-                        'const' => $this->const,
                     ]),
-                    'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-left','type'=>"submit"]).
-                            Html::button('Đóng',['class'=>'btn btn-light float-right','data-bs-dismiss'=>"modal"])
+                    'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
+                            Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
                 ];
             }else if($model->load($request->post()) && $model->save()){
                 return [
                     'forceReload'=>'#crud-datatable-pjax',
                     'title'=> "Thêm mới <?= $title ?>",
                     'content'=>'<span class="text-success">Thêm mới <?= $title ?> thành công</span>',
-                    'footer'=> Html::button('Đóng',['class'=>'btn btn-light float-right','data-bs-dismiss'=>"modal"]).
-                            Html::a('Tiếp tục thêm mới',['create'],['class'=>'btn btn-primary float-left','role'=>'modal-remote'])
+                    'footer'=> Html::a('Tiếp tục thêm mới',['create'],['class'=>'btn btn-primary float-start','role'=>'modal-remote']).
+                            Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
                 ];
             }else{
                 return [
-                    'title'=> "Create new <?= $title ?>",
+                    'title'=> "Thêm mới <?= $title ?>",
                     'content'=>$this->renderAjax('create', [
                         'model' => $model,
-                        'const' => $this->const,
                     ]),
-                    'footer'=> Html::button('Đóng',['class'=>'btn btn-light float-right','data-bs-dismiss'=>"modal"]).
-                                Html::button('Lưu',['class'=>'btn btn-primary float-left','type'=>"submit"])
+                    'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
+                            Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
 
                 ];
             }
@@ -181,7 +156,6 @@ class <?= $controllerClass ?> extends <?= StringHelper::basename($generator->bas
             } else {
                 return $this->render('create', [
                     'model' => $model,
-                    'const' => $this->const,
                 ]);
             }
         }
@@ -210,10 +184,9 @@ class <?= $controllerClass ?> extends <?= StringHelper::basename($generator->bas
                     'title'=> "Cập nhật <?= $title ?> #".<?= $actionParams ?>,
                     'content'=>$this->renderAjax('update', [
                         'model' => $model,
-                        'const' => $this->const,
                     ]),
-                    'footer'=> Html::button('Đóng',['class'=>'btn btn-light float-right','data-bs-dismiss'=>"modal"]).
-                                Html::button('Lưu',['class'=>'btn btn-primary float-left','type'=>"submit"])
+                    'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
+                            Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
                 ];
             }else if($model->load($request->post()) && $model->save()){
                 return [
@@ -221,20 +194,18 @@ class <?= $controllerClass ?> extends <?= StringHelper::basename($generator->bas
                     'title'=> "<?= $title ?> #".<?= $actionParams ?>,
                     'content'=>$this->renderAjax('view', [
                         'model' => $model,
-                        'const' => $this->const,
                     ]),
-                    'footer'=> Html::button('Đóng',['class'=>'btn btn-light float-right','data-bs-dismiss'=>"modal"]).
-                            Html::a('Cập nhật',['update','<?= substr($actionParams,1) ?>'=><?= $actionParams ?>],['class'=>'btn btn-primary float-left','role'=>'modal-remote'])
+                    'footer'=> Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"]).
+                            Html::a('Cập nhật',['update','<?= substr($actionParams,1) ?>'=><?= $actionParams ?>],['class'=>'btn btn-primary float-start','role'=>'modal-remote'])
                 ];
             }else{
                  return [
                     'title'=> "Cập nhật <?= $title ?> #".<?= $actionParams ?>,
                     'content'=>$this->renderAjax('update', [
                         'model' => $model,
-                        'const' => $this->const,
                     ]),
-                    'footer'=> Html::button('Đóng',['class'=>'btn btn-light float-right','data-bs-dismiss'=>"modal"]).
-                                Html::button('Lưu',['class'=>'btn btn-primary float-left','type'=>"submit"])
+                    'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
+                            Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
                 ];
             }
         }else{
@@ -246,7 +217,6 @@ class <?= $controllerClass ?> extends <?= StringHelper::basename($generator->bas
             } else {
                 return $this->render('update', [
                     'model' => $model,
-                    'const' => $this->const,
                 ]);
             }
         }
@@ -270,18 +240,17 @@ class <?= $controllerClass ?> extends <?= StringHelper::basename($generator->bas
                 $model->status = 0;
                 $model->save();
                 return [
-                'forcedClose' => true,
-                'redirect' => Url::to(['index'])
+                    'forcedClose' => true,
+                    'redirect' => Url::to(['index'])
                 ];
             } else {
                 return [
-                'title' => "Xoá <?= $title ?> #" . <?= $actionParams ?>,
-                'content' => $this->renderAjax('delete', [
-                'model' => $model,
-                'const' => $this->const,
-                ]),
-                'footer' => Html::button('Đóng', ['class' => 'btn btn-light float-right', 'data-dismiss' => "modal"]) .
-                Html::submitButton('Xóa', ['class' => 'btn btn-danger'])
+                    'title' => "Xoá <?= $title ?> #" . <?= $actionParams ?>,
+                    'content' => $this->renderAjax('delete', [
+                        'model' => $model,
+                    ]),
+                    'footer'=> Html::button('Xóa',['class'=>'btn btn-danger float-start','type'=>"submit"]).
+                        Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
                 ];
             }
         } else {

@@ -64,7 +64,7 @@ class <?= $searchModelClass ?> extends <?= isset($modelAlias) ? $modelAlias : $m
      */
     public function search($params)
     {
-        $query = <?= isset($modelAlias) ? $modelAlias : $modelClass ?>::find();
+        $query = <?= isset($modelAlias) ? $modelAlias : $modelClass ?>::find()->where(['status' => 1]);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
@@ -89,7 +89,8 @@ class <?= $searchModelClass ?> extends <?= isset($modelAlias) ? $modelAlias : $m
             [
                 'class' => 'kartik\grid\SerialColumn',
             ],
-            <?= implode("\n        ", $exportColumns)?>
-        ];
+            <?= implode("\n            ", $exportColumns)?>
+        <?= "\n        "?>
+];
     }
 }

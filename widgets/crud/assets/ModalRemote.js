@@ -104,10 +104,10 @@ function ModalRemote(modalId) {
    */
   this.setTitle = function (title) {
     // remove old title
-    $(this.header).find("h4.modal-title").remove();
+    $(this.header).find("h6.modal-title").remove();
     $(this.header).find("button.btn-close").remove();
     // add new title
-    $(this.header).append('<h4 class="modal-title">' + title + "</h4>");
+    $(this.header).append('<h6 class="modal-title">' + title + "</h6>");
     $(this.header).append(
       '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>'
     );
@@ -249,6 +249,7 @@ function ModalRemote(modalId) {
       );
     }
     if (response.redirect !== undefined && response.redirect) {
+      console.log(response.redirect);
       window.location.replace(response.redirect);
     }
   }

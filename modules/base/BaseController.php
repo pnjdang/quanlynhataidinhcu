@@ -20,6 +20,20 @@ use yii\web\ForbiddenHttpException;
 class BaseController extends \hcmgis\user\controllers\BaseController
 {
 
+    public $code;
+
+    public $title;
+
+    public $url;
+
+    public $label = [
+        'index' => 'Danh sách',
+        'search' => 'Tìm kiếm',
+        'create' => 'Thêm mới',
+        'update' => 'Cập nhật',
+        'view' => 'Thông tin chi tiết',
+        'delete' => 'Xóa',
+    ];
 
     public function beforeAction($action)
     {

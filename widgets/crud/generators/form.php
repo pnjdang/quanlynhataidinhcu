@@ -10,5 +10,6 @@ echo $form->field($generator, 'controllerClass');
 echo $form->field($generator, 'viewPath');
 echo $form->field($generator, 'baseControllerClass');
 echo $form->field($generator, 'title');
+echo $form->field($generator, 'panelPrefix');
 echo $form->field($generator, 'enableI18N')->checkbox();
 echo $form->field($generator, 'messageCategory');
