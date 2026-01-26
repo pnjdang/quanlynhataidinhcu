@@ -344,23 +344,224 @@ $this->registerCss(<<<CSS
         height: 300px;
     }
 }
+
+.sub-tab-content {
+    display: none;
+}
+
+.sub-tab-content.active-tab {
+    display: block;
+}
+
+.report-card {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: all 0.3s;
+    cursor: pointer;
+    border: 1px solid #eee;
+}
+.report-card:hover {
+    background: #e9ecef;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+}
+.report-card .report-icon {
+    font-size: 22px;
+    color: #2a5298;
+    width: 40px;
+    text-align: center;
+}
+.report-card .report-title {
+    font-weight: 500;
+    font-size: 14px;
+    color: #333;
+    line-height: 1.4;
+}
 CSS
 );
 
 $this->registerJs(<<<JS
-$(document).ready(function() {
+$(document).ready(function () {
+    // Tab functionality for Dashboard/Statistics
+    $('.tab-toggle').on('click', function() {
+        const targetId = $(this).data('target');
+
+        // Don't do anything if the tab is already active
+        if ($(this).hasClass('btn-primary')) {
+            return;
+        }
+
+        // Toggle button styles
+        $('.tab-toggle').removeClass('btn-primary').addClass('btn-alt-secondary');
+        $(this).removeClass('btn-alt-secondary').addClass('btn-primary');
+
+        // Toggle content visibility
+        $('.sub-tab-content').removeClass('active-tab');
+        $('#' + targetId).addClass('active-tab');
+
+        // Special case for statistics tab to initialize/resize charts
+        if (targetId === 'thongke-data') {
+            // A small delay might be needed for the container to be visible before initializing/resizing
+            setTimeout(function() {
+                initializeAllCharts();
+            }, 10);
+        }
+
+        // Resize map when map tab is active
+        if (targetId === 'bando-data') {
+            setTimeout(function() {
+                if (window.dashboardMapInstance) {
+                    window.dashboardMapInstance.invalidateSize();
+                }
+            }, 200);
+        }
+    });
+
     // Initialize map
     initializeGISMap();
 
     // Initialize charts when tab is shown
     $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
         if ($(e.target).attr('data-bs-target') === '#tab-reports') {
-            initializeCharts();
+            initializeAllCharts();
         }
     });
 });
 
-function initializeCharts() {
+function initOrResizeChart(elementId, options) {
+    const chartDom = document.getElementById(elementId);
+    if (chartDom) {
+        let myChart = echarts.getInstanceByDom(chartDom);
+        if (!myChart) {
+            myChart = echarts.init(chartDom);
+        }
+        myChart.setOption(options);
+        myChart.resize();
+    }
+}
+
+function initializeAllCharts() {
+    const option1 = {
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: { type: 'shadow' }
+        },
+        grid: {
+            left: '3%',
+            right: '4%',
+            bottom: '3%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12']
+        },
+        yAxis: { type: 'value' },
+        series: [{
+            name: 'Căn hộ còn trống',
+            type: 'bar',
+            data: [280, 270, 260, 240, 220, 200, 180, 160, 140, 120, 100, 80],
+            itemStyle: { color: '#4CAF50' }
+        }]
+    };
+
+    const option2 = {
+        tooltip: { trigger: 'axis' },
+        legend: { bottom: 0, data: ['Đã cấp', 'Còn trống'] },
+        grid: {
+            left: '3%',
+            right: '4%',
+            bottom: '10%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            boundaryGap: false,
+            data: ['2020', '2021', '2022', '2023', '2024', '2025']
+        },
+        yAxis: { type: 'value' },
+        series: [
+            {
+                name: 'Đã cấp',
+                type: 'line',
+                symbol: 'circle',
+                data: [400, 500, 600, 700, 800, 900],
+                itemStyle: { color: '#2a5298' },
+                lineStyle: { color: '#2a5298' }
+            },
+            {
+                name: 'Còn trống',
+                type: 'line',
+                symbol: 'circle',
+                data: [3200, 2800, 2400, 2000, 1600, 1276],
+                itemStyle: { color: '#4CAF50' },
+                lineStyle: { color: '#4CAF50' }
+            }
+        ]
+    };
+
+    const option3 = {
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+        grid: {
+            left: '3%',
+            right: '4%',
+            bottom: '3%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: ['P. Gò Vấp', 'P. Tam Thắng', 'P. Tân Khánh', 'X. Dầu Tiếng', 'X. Long Hải', 'P. Phú An', 'X. Long Hòa', 'X. Vĩnh Lộc']
+        },
+        yAxis: { type: 'value' },
+        series: [{
+            name: 'Số căn hộ',
+            type: 'bar',
+            data: [1500, 1200, 950, 800, 700, 1100, 1050, 900],
+            itemStyle: { color: '#2a5298' }
+        }]
+    };
+
+    const option4 = {
+        tooltip: { trigger: 'item' },
+        legend: { bottom: 0 },
+        series: [{
+            name: 'Hồ sơ',
+            type: 'pie',
+            radius: '50%',
+            data: [
+                { value: 1200, name: 'Đã phê duyệt', itemStyle: { color: '#4CAF50' } },
+                { value: 182, name: 'Đang xử lý', itemStyle: { color: '#FFC107' } },
+                { value: 85, name: 'Thiếu giấy tờ', itemStyle: { color: '#f44336' } },
+                { value: 45, name: 'Từ chối', itemStyle: { color: '#9c27b0' } }
+            ],
+            emphasis: {
+                itemStyle: {
+                    shadowBlur: 10,
+                    shadowOffsetX: 0,
+                    shadowColor: 'rgba(0, 0, 0, 0.5)'
+                }
+            }
+        }]
+    };
+
+    // Initialize/resize charts in the dashboard tab
+    initOrResizeChart('chart-container-1', option1);
+    initOrResizeChart('chart-container-2', option2);
+    initOrResizeChart('chart-container-3', option3);
+    initOrResizeChart('chart-container-4', option4);
+
+    // Initialize/resize charts in the statistics tab
+    initOrResizeChart('thongke-chart-1', option1);
+    initOrResizeChart('thongke-chart-2', option2);
+    initOrResizeChart('thongke-chart-3', option3);
+    initOrResizeChart('thongke-chart-4', option4);
+}
+
+function initializeCharts_legacy() {
     // Chart 1: Căn hộ còn trống theo tháng
     const chartDom1 = document.getElementById('chart-container-1');
     if (chartDom1) {
@@ -509,6 +710,7 @@ function initializeCharts() {
     }
 }
 
+
 function initializeGISMap() {
     // Placeholder for GIS map initialization
     // In production, integrate with Leaflet or similar library
@@ -544,59 +746,109 @@ JS
 <!--    </div>-->
 <!--</div>-->
 
-<!-- Top Metrics -->
-<div class="metrics-grid mt-3">
-    <div class="metric-card">
-        <div class="metric-icon">
-            <i class="fa fa-city"></i>
-        </div>
-        <div class="metric-label">🏙️ Tổng số chung cư TĐC</div>
-        <div class="metric-value">215</div>
-    </div>
 
-    <div class="metric-card green">
-        <div class="metric-icon">
-            <i class="fa fa-home"></i>
-        </div>
-        <div class="metric-label">🏘️ Tổng số căn hộ TĐC</div>
-        <div class="metric-value">10,571</div>
+<div class="row mb-3 item-push mt-3">
+    <div class="col-4">
+        <button type="button" class="btn w-100 h-100 tab-toggle btn-primary" data-target="dashboard-data">
+            DASHBOARD
+        </button>
     </div>
-
-    <div class="metric-card orange">
-        <div class="metric-icon">
-            <i class="fa fa-key"></i>
-        </div>
-        <div class="metric-label">🧩 Căn hộ còn trống</div>
-        <div class="metric-value">1,276</div>
+    <div class="col-4">
+        <button type="button" class="btn w-100 h-100 tab-toggle btn-alt-secondary" data-target="thongke-data">
+            THỐNG KÊ
+        </button>
     </div>
-
-    <div class="metric-card red">
-        <div class="metric-icon">
-            <i class="fa fa-square"></i>
-        </div>
-        <div class="metric-label">🏗️ Nền đất TĐC</div>
-        <div class="metric-value">2,928</div>
-    </div>
-
-    <div class="metric-card">
-        <div class="metric-icon">
-            <i class="fa fa-chart-line"></i>
-        </div>
-        <div class="metric-label">📈 Tiến độ giải ngân năm 2025</div>
-        <div class="metric-value">87%</div>
-    </div>
-
-    <div class="metric-card green">
-        <div class="metric-icon">
-            <i class="fa fa-file"></i>
-        </div>
-        <div class="metric-label">🧾 Hồ sơ đăng ký mới</div>
-        <div class="metric-value">182</div>
+    <div class="col-4">
+        <button type="button" class="btn w-100 h-100 tab-toggle btn-alt-secondary" data-target="bando-data">
+            BẢN ĐỒ
+        </button>
     </div>
 </div>
 
+
+<!-- Top Metrics -->
+<!--<div class="metrics-grid mt-3">-->
+<!--    <div class="metric-card">-->
+<!--        <div class="metric-icon">-->
+<!--            <i class="fa fa-city"></i>-->
+<!--        </div>-->
+<!--        <div class="metric-label">🏙️ Tổng số chung cư TĐC</div>-->
+<!--        <div class="metric-value">215</div>-->
+<!--    </div>-->
+<!---->
+<!--    <div class="metric-card orange">-->
+<!--        <div class="h-100 mb-0">-->
+<!--            <div class="block-header p-2 d-flex flex-column justify-content-center align-items-center">-->
+<!--                <div class="fw-semibold text-hcmc">🏘️ Tổng số căn hộ TĐC</div>-->
+<!--                <div class="metric-value">10,571</div>-->
+<!--            </div>-->
+<!--            <div class="block-content p-2">-->
+<!---->
+<!--                <div class="row mt-2">-->
+<!--                    <div class="col-6 col-right-bordered">-->
+<!--                        <a class=" text-center m-0" href="#?">-->
+<!--                            <div class="block-content p-2 d-flex flex-column justify-content-center align-items-center">-->
+<!--                                <div class="fw-semibold fs-sm"> căn hộ đã ban hành QĐ bố trí TĐC</div>-->
+<!--                                <div class="display-6 fw-bold mb-2" style="color: #4CAF50;">109</div>-->
+<!--                            </div>-->
+<!--                        </a>-->
+<!--                    </div>-->
+<!--                    <div class="col-6 col-right-bordered">-->
+<!--                        <a class=" text-center m-0" href="#?">-->
+<!--                            <div class="block-content p-2 d-flex flex-column justify-content-center align-items-center">-->
+<!--                                <div class="fw-semibold fs-sm"> Tổng nhu cầu TĐC dự kiến</div>-->
+<!--                                <div class="display-6 fw-bold mb-2" style="color: #FFC107;">26</div>-->
+<!--                            </div>-->
+<!--                        </a>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--    </div>-->
+<!---->
+<!--    <div class="metric-card green">-->
+<!--        <div class="metric-icon">-->
+<!--            <i class="fa fa-home"></i>-->
+<!--        </div>-->
+<!--        <div class="metric-label">🏘️ Tổng số căn hộ TĐC</div>-->
+<!--        <div class="metric-value">10,571</div>-->
+<!--    </div>-->
+<!---->
+<!--    <div class="metric-card orange">-->
+<!--        <div class="metric-icon">-->
+<!--            <i class="fa fa-key"></i>-->
+<!--        </div>-->
+<!--        <div class="metric-label">🧩 Căn hộ còn trống</div>-->
+<!--        <div class="metric-value">1,276</div>-->
+<!--    </div>-->
+<!---->
+<!--    <div class="metric-card red">-->
+<!--        <div class="metric-icon">-->
+<!--            <i class="fa fa-square"></i>-->
+<!--        </div>-->
+<!--        <div class="metric-label">🏗️ Nền đất TĐC</div>-->
+<!--        <div class="metric-value">2,928</div>-->
+<!--    </div>-->
+<!---->
+<!--    <div class="metric-card">-->
+<!--        <div class="metric-icon">-->
+<!--            <i class="fa fa-chart-line"></i>-->
+<!--        </div>-->
+<!--        <div class="metric-label">📈 Tiến độ giải ngân năm 2025</div>-->
+<!--        <div class="metric-value">87%</div>-->
+<!--    </div>-->
+<!---->
+<!--    <div class="metric-card green">-->
+<!--        <div class="metric-icon">-->
+<!--            <i class="fa fa-file"></i>-->
+<!--        </div>-->
+<!--        <div class="metric-label">🧾 Hồ sơ đăng ký mới</div>-->
+<!--        <div class="metric-value">182</div>-->
+<!--    </div>-->
+<!--</div>-->
+
 <!-- Tabs Navigation -->
-<div class="block block-rounded">
+<div  id="dashboard-data" class="sub-tab-content active-tab block block-rounded">
     <ul class="nav nav-tabs nav-tabs-block" role="tablist">
         <li class="nav-item">
             <button class="nav-link active" id="tab-apartments-tab" data-bs-toggle="tab" data-bs-target="#tab-apartments" type="button" role="tab" aria-controls="tab-apartments" aria-selected="true">
@@ -641,7 +893,39 @@ JS
         <!-- Tab 1: Quản lý Chung cư / Căn hộ -->
         <div class="tab-pane fade show active" id="tab-apartments" role="tabpanel" aria-labelledby="tab-apartments-tab" tabindex="0">
             <h4>🏢 Quản lý Chung cư / Căn hộ</h4>
-            
+            <div class="metrics-grid mt-3">
+                <div class="metric-card">
+                    <div class="metric-icon">
+                        <i class="fa fa-city"></i>
+                    </div>
+                    <div class="metric-label">🏙️ Tổng số chung cư TĐC</div>
+                    <div class="metric-value">215</div>
+                </div>
+
+                <div class="metric-card green">
+                    <div class="metric-icon">
+                        <i class="fa fa-home"></i>
+                    </div>
+                    <div class="metric-label">🏘️ Tổng số căn hộ TĐC còn trống</div>
+                    <div class="metric-value">10,571</div>
+                </div>
+
+                <div class="metric-card orange">
+                    <div class="metric-icon">
+                        <i class="fa fa-key"></i>
+                    </div>
+                    <div class="metric-label">🧩 Số căn hộ đã ban hành QĐ bố trí TĐC</div>
+                    <div class="metric-value">1,276</div>
+                </div>
+
+                <div class="metric-card red">
+                    <div class="metric-icon">
+                        <i class="fa fa-key"></i>
+                    </div>
+                    <div class="metric-label">🧩 Tổng nhu cầu TĐC dự kiến</div>
+                    <div class="metric-value">4,678</div>
+                </div>
+            </div>
             <div class="search-filters">
                 <input type="text" placeholder="Tìm kiếm chung cư...">
                 <select>
@@ -678,7 +962,7 @@ JS
                     <tbody>
                         <tr>
                             <td><strong>Chung cư A</strong></td>
-                            <td>Phường Thới Hòa, TP.HCM</td>
+                            <td>Phường Thới Hòa, Quận Tân Phú</td>
                             <td>120</td>
                             <td>8</td>
                             <td><span class="status-badge occupied">Đã bố trí</span></td>
@@ -686,7 +970,7 @@ JS
                         </tr>
                         <tr>
                             <td><strong>Chung cư B</strong></td>
-                            <td>Phường An Phú, TP.HCM</td>
+                            <td>Phường An Phú, TP. Thủ Đức</td>
                             <td>150</td>
                             <td>42</td>
                             <td><span class="status-badge empty">Còn trống</span></td>
@@ -694,7 +978,7 @@ JS
                         </tr>
                         <tr>
                             <td><strong>Chung cư C</strong></td>
-                            <td>Phường Vĩnh Tân, TP.HCM</td>
+                            <td>Phường Vĩnh Tân, Quận Tân Bình</td>
                             <td>200</td>
                             <td>15</td>
                             <td><span class="status-badge occupied">Đã bố trí</span></td>
@@ -702,21 +986,115 @@ JS
                         </tr>
                         <tr>
                             <td><strong>Chung cư D</strong></td>
-                            <td>Xã Phước Hòa, TP.HCM</td>
+                            <td>Xã Phước Hòa, Huyện Củ Chi</td>
                             <td>180</td>
                             <td>35</td>
                             <td><span class="status-badge pending">Đang chờ xác nhận</span></td>
                             <td>2024</td>
                         </tr>
+                        <tr>
+                            <td><strong>Chung cư E</strong></td>
+                            <td>Phường 12, Quận Gò Vấp</td>
+                            <td>90</td>
+                            <td>0</td>
+                            <td><span class="status-badge occupied">Đã bố trí</span></td>
+                            <td>2021</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Chung cư F</strong></td>
+                            <td>Phường Tân Tạo, Quận Bình Tân</td>
+                            <td>300</td>
+                            <td>120</td>
+                            <td><span class="status-badge empty">Còn trống</span></td>
+                            <td>2025</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Chung cư G</strong></td>
+                            <td>Xã Bình Hưng, Huyện Bình Chánh</td>
+                            <td>160</td>
+                            <td>10</td>
+                            <td><span class="status-badge pending">Đang chờ xác nhận</span></td>
+                            <td>2024</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Chung cư H</strong></td>
+                            <td>Phường Linh Trung, TP. Thủ Đức</td>
+                            <td>220</td>
+                            <td>55</td>
+                            <td><span class="status-badge empty">Còn trống</span></td>
+                            <td>2023</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Chung cư I</strong></td>
+                            <td>Phường 5, Quận 8</td>
+                            <td>110</td>
+                            <td>2</td>
+                            <td><span class="status-badge occupied">Đã bố trí</span></td>
+                            <td>2020</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Chung cư J</strong></td>
+                            <td>Phường Tân Phong, Quận 7</td>
+                            <td>250</td>
+                            <td>80</td>
+                            <td><span class="status-badge empty">Còn trống</span></td>
+                            <td>2024</td>
+                        </tr>
                     </tbody>
                 </table>
+            </div>
+            <div class="d-flex justify-content-center mt-3">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination">
+                        <li class="page-item disabled"><a class="page-link" href="#"><i class="fa fa-angle-left"></i></a></li>
+                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                        <li class="page-item"><a class="page-link" href="#"><i class="fa fa-angle-right"></i></a></li>
+                    </ul>
+                </nav>
             </div>
         </div>
 
     <!-- Tab 2: Quản lý Nền đất -->
         <div class="tab-pane fade" id="tab-land" role="tabpanel" aria-labelledby="tab-land-tab" tabindex="0">
             <h4>🧱 Quản lý Nền đất</h4>
-            
+
+            <div class="metrics-grid mt-3">
+
+                <div class="metric-card">
+                    <div class="metric-icon">
+                        <i class="fa fa-square"></i>
+                    </div>
+                    <div class="metric-label">🏗️ Nền đất TĐC</div>
+                    <div class="metric-value">2,928</div>
+                </div>
+
+                <div class="metric-card green">
+                    <div class="metric-icon">
+                        <i class="fa fa-square"></i>
+                    </div>
+                    <div class="metric-label">🧾 Tổng số nền đất TĐC còn trống</div>
+                    <div class="metric-value">1,120</div>
+                </div>
+
+                <div class="metric-card orange">
+                    <div class="metric-icon">
+                        <i class="fa fa-square"></i>
+                    </div>
+                    <div class="metric-label">🧾 Số nền đất đã ban hành QĐ bố trí TĐC</div>
+                    <div class="metric-value">598</div>
+                </div>
+
+                <div class="metric-card red">
+                    <div class="metric-icon">
+                        <i class="fa fa-square"></i>
+                    </div>
+                    <div class="metric-label">🧩 Tổng nhu cầu TĐC dự kiến</div>
+                    <div class="metric-value">1,652</div>
+                </div>
+            </div>
+
             <div class="search-filters">
                 <input type="text" placeholder="Tìm kiếm nền đất...">
                 <select>
@@ -753,7 +1131,7 @@ JS
                     <tbody>
                         <tr>
                             <td><strong>NĐ-001</strong></td>
-                            <td>Dự án A</td>
+                            <td>Khu TĐC Vĩnh Lộc B</td>
                             <td>Phường Sài Gòn</td>
                             <td>54.5</td>
                             <td>10.7769, 106.7009</td>
@@ -764,7 +1142,7 @@ JS
                         </tr>
                         <tr>
                             <td><strong>NĐ-002</strong></td>
-                            <td>Dự án B</td>
+                            <td>Khu TĐC Nam Rạch Chiếc</td>
                             <td>Phường Bình Thới</td>
                             <td>60.0</td>
                             <td>10.8035, 106.7789</td>
@@ -775,7 +1153,7 @@ JS
                         </tr>
                         <tr>
                             <td><strong>NĐ-003</strong></td>
-                            <td>Dự án A</td>
+                            <td>Khu TĐC Vĩnh Lộc B</td>
                             <td>Phường Tân Phú</td>
                             <td>48.0</td>
                             <td>10.7834, 106.6544</td>
@@ -784,8 +1162,82 @@ JS
                                 <button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Xem</button>
                             </td>
                         </tr>
+                        <tr>
+                            <td><strong>NĐ-004</strong></td>
+                            <td>Khu TĐC Long Bửu</td>
+                            <td>Phường Long Bình</td>
+                            <td>80.0</td>
+                            <td>10.8534, 106.8144</td>
+                            <td><span class="status-badge approved">Hợp lệ</span></td>
+                            <td><button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Xem</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>NĐ-005</strong></td>
+                            <td>Khu TĐC Tân Tạo</td>
+                            <td>Phường Tân Tạo</td>
+                            <td>55.0</td>
+                            <td>10.7634, 106.5844</td>
+                            <td><span class="status-badge pending">Đang xử lý</span></td>
+                            <td><button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Xem</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>NĐ-006</strong></td>
+                            <td>Khu TĐC Hiệp Phước</td>
+                            <td>Xã Hiệp Phước</td>
+                            <td>100.0</td>
+                            <td>10.6534, 106.7244</td>
+                            <td><span class="status-badge approved">Hợp lệ</span></td>
+                            <td><button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Xem</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>NĐ-007</strong></td>
+                            <td>Khu TĐC Vĩnh Lộc B</td>
+                            <td>Xã Vĩnh Lộc B</td>
+                            <td>62.5</td>
+                            <td>10.7934, 106.5944</td>
+                            <td><span class="status-badge empty">Chờ thẩm định</span></td>
+                            <td><button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Xem</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>NĐ-008</strong></td>
+                            <td>Khu TĐC An Phú</td>
+                            <td>Phường An Phú</td>
+                            <td>75.0</td>
+                            <td>10.8034, 106.7444</td>
+                            <td><span class="status-badge approved">Hợp lệ</span></td>
+                            <td><button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Xem</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>NĐ-009</strong></td>
+                            <td>Khu TĐC Bình Khánh</td>
+                            <td>Phường Bình Khánh</td>
+                            <td>90.0</td>
+                            <td>10.7834, 106.7144</td>
+                            <td><span class="status-badge approved">Hợp lệ</span></td>
+                            <td><button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Xem</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>NĐ-010</strong></td>
+                            <td>Khu TĐC Cát Lái</td>
+                            <td>Phường Cát Lái</td>
+                            <td>120.0</td>
+                            <td>10.7734, 106.7844</td>
+                            <td><span class="status-badge pending">Đang xử lý</span></td>
+                            <td><button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Xem</button></td>
+                        </tr>
                     </tbody>
                 </table>
+            </div>
+            <div class="d-flex justify-content-center mt-3">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination">
+                        <li class="page-item disabled"><a class="page-link" href="#"><i class="fa fa-angle-left"></i></a></li>
+                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                        <li class="page-item"><a class="page-link" href="#"><i class="fa fa-angle-right"></i></a></li>
+                    </ul>
+                </nav>
             </div>
 
             <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
@@ -801,7 +1253,43 @@ JS
     <!-- Tab 3: Quản lý Dự án Đầu tư công -->
         <div class="tab-pane fade" id="tab-projects" role="tabpanel" aria-labelledby="tab-projects-tab" tabindex="0">
             <h4>🏗️ Quản lý Dự án Đầu tư công</h4>
-            <div style="margin-bottom: 20px;">
+
+            <div class="metrics-grid mt-3">
+                <div class="metric-card ">
+                    <div class="metric-icon">
+                        <i class="fa fa-square"></i>
+                    </div>
+                    <div class="metric-label">🧩 Tổng số các dự án</div>
+                    <div class="metric-value">1,652</div>
+                </div>
+
+                <div class="metric-card green">
+                    <div class="metric-icon">
+                        <i class="fa fa-chart-line"></i>
+                    </div>
+                    <div class="metric-label">📈 Tiến độ giải ngân năm 2025</div>
+                    <div class="metric-value">1,245 (87%)</div>
+                </div>
+
+                <div class="metric-card orange">
+                    <div class="metric-icon">
+                        <i class="fa fa-star"></i>
+                    </div>
+                    <div class="metric-label">🧾 Số dự án Trọng điểm</div>
+                    <div class="metric-value">182 (9%)</div>
+                </div>
+
+                <div class="metric-card red">
+                    <div class="metric-icon">
+                        <i class="fa fa-exclamation"></i>
+                    </div>
+                    <div class="metric-label">🧾 Số dự án Cấp bách</div>
+                    <div class="metric-value">48 (4%)</div>
+                </div>
+            </div>
+
+            <div class="search-filters">
+                <input type="text" placeholder="Tìm kiếm dự án..." style="min-width: 250px;">
                 <button class="btn-action">
                     <i class="fa fa-star"></i> Dự án Trọng điểm
                 </button>
@@ -875,14 +1363,159 @@ JS
                                 <button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Chi tiết</button>
                             </td>
                         </tr>
+                        <tr>
+                            <td><strong>Mở rộng Quốc lộ 50</strong></td>
+                            <td>Ban QLDA ĐTXD CTGT</td>
+                            <td>H. Bình Chánh</td>
+                            <td>750</td>
+                            <td>
+                                <div style="width: 100px; background: #eee; border-radius: 4px; overflow: hidden; height: 6px;">
+                                    <div style="width: 60%; background: #FFC107; height: 100%;"></div>
+                                </div>
+                                <small>60%</small>
+                            </td>
+                            <td><span class="status-badge pending">Đang thi công</span></td>
+                            <td><button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Chi tiết</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Nút giao An Phú</strong></td>
+                            <td>Sở Giao thông - Vận tải</td>
+                            <td>TP. Thủ Đức</td>
+                            <td>1,200</td>
+                            <td>
+                                <div style="width: 100px; background: #eee; border-radius: 4px; overflow: hidden; height: 6px;">
+                                    <div style="width: 30%; background: #f44336; height: 100%;"></div>
+                                </div>
+                                <small>30%</small>
+                            </td>
+                            <td><span class="status-badge occupied">GPMB</span></td>
+                            <td><button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Chi tiết</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Vành đai 3 TP.HCM</strong></td>
+                            <td>UBND TP.HCM</td>
+                            <td>TP. Thủ Đức, Củ Chi, Hóc Môn, Bình Chánh</td>
+                            <td>3,500</td>
+                            <td>
+                                <div style="width: 100px; background: #eee; border-radius: 4px; overflow: hidden; height: 6px;">
+                                    <div style="width: 25%; background: #f44336; height: 100%;"></div>
+                                </div>
+                                <small>25%</small>
+                            </td>
+                            <td><span class="status-badge occupied">Khởi công</span></td>
+                            <td><button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Chi tiết</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cải tạo rạch Xuyên Tâm</strong></td>
+                            <td>Ban QLDA ĐTXD Hạ tầng đô thị</td>
+                            <td>Q. Bình Thạnh, Q. Gò Vấp</td>
+                            <td>2,100</td>
+                            <td>
+                                <div style="width: 100px; background: #eee; border-radius: 4px; overflow: hidden; height: 6px;">
+                                    <div style="width: 15%; background: #f44336; height: 100%;"></div>
+                                </div>
+                                <small>15%</small>
+                            </td>
+                            <td><span class="status-badge pending">Chuẩn bị đầu tư</span></td>
+                            <td><button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Chi tiết</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cầu Thủ Thiêm 4</strong></td>
+                            <td>Sở Giao thông - Vận tải</td>
+                            <td>Q.7, TP. Thủ Đức</td>
+                            <td>300</td>
+                            <td>
+                                <div style="width: 100px; background: #eee; border-radius: 4px; overflow: hidden; height: 6px;">
+                                    <div style="width: 10%; background: #f44336; height: 100%;"></div>
+                                </div>
+                                <small>10%</small>
+                            </td>
+                            <td><span class="status-badge pending">Lập dự án</span></td>
+                            <td><button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Chi tiết</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Mở rộng đường Tân Kỳ Tân Quý</strong></td>
+                            <td>Ban QLDA ĐTXD CTGT</td>
+                            <td>Q. Bình Tân</td>
+                            <td>450</td>
+                            <td>
+                                <div style="width: 100px; background: #eee; border-radius: 4px; overflow: hidden; height: 6px;">
+                                    <div style="width: 85%; background: #4CAF50; height: 100%;"></div>
+                                </div>
+                                <small>85%</small>
+                            </td>
+                            <td><span class="status-badge occupied">Sắp hoàn thành</span></td>
+                            <td><button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Chi tiết</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Khu công nghệ cao giai đoạn 2</strong></td>
+                            <td>Ban Quản lý KCNC</td>
+                            <td>TP. Thủ Đức</td>
+                            <td>600</td>
+                            <td>
+                                <div style="width: 100px; background: #eee; border-radius: 4px; overflow: hidden; height: 6px;">
+                                    <div style="width: 50%; background: #FFC107; height: 100%;"></div>
+                                </div>
+                                <small>50%</small>
+                            </td>
+                            <td><span class="status-badge pending">GPMB</span></td>
+                            <td><button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Chi tiết</button></td>
+                        </tr>
                     </tbody>
                 </table>
+            </div>
+            <div class="d-flex justify-content-center mt-3">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination">
+                        <li class="page-item disabled"><a class="page-link" href="#"><i class="fa fa-angle-left"></i></a></li>
+                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                        <li class="page-item"><a class="page-link" href="#"><i class="fa fa-angle-right"></i></a></li>
+                    </ul>
+                </nav>
             </div>
         </div>
 
     <!-- Tab 4: Quản lý Đăng ký & Xử lý -->
         <div class="tab-pane fade" id="tab-registration" role="tabpanel" aria-labelledby="tab-registration-tab" tabindex="0">
             <h4>🧾 Quản lý Đăng ký & Quy trình xử lý</h4>
+
+            <div class="metrics-grid mt-3">
+
+                <div class="metric-card">
+                    <div class="metric-icon">
+                        <i class="fa fa-square"></i>
+                    </div>
+                    <div class="metric-label">🧩 Tổng số Hồ sơ đăng ký</div>
+                    <div class="metric-value">1,652</div>
+                </div>
+
+                <div class="metric-card green">
+                    <div class="metric-icon">
+                        <i class="fa fa-chart-line"></i>
+                    </div>
+                    <div class="metric-label">🧾 Số Hồ sơ Đã phê duyệt</div>
+                    <div class="metric-value">1,234 (77%)</div>
+                </div>
+
+                <div class="metric-card orange">
+                    <div class="metric-icon">
+                        <i class="fa fa-exclamation"></i>
+                    </div>
+                    <div class="metric-label">🧾 Số Hồ sơ đang xử lý</div>
+                    <div class="metric-value">248 (18%)</div>
+                </div>
+
+                <div class="metric-card red">
+                    <div class="metric-icon">
+                        <i class="fa fa-file"></i>
+                    </div>
+                    <div class="metric-label">🧾 Số Hồ sơ từ chối/ thiếu giấy tờ</div>
+                    <div class="metric-value">34 (5%)</div>
+                </div>
+            </div>
+
             <div class="search-filters">
                 <input type="text" placeholder="Tìm kiếm hồ sơ (Tên, CCCD)...">
                 <select>
@@ -941,8 +1574,82 @@ JS
                                 <button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Xem</button>
                             </td>
                         </tr>
+                        <tr>
+                            <td><strong>Phạm Thị D</strong></td>
+                            <td>079123456789</td>
+                            <td>Q.4, TP.HCM</td>
+                            <td>60</td>
+                            <td>Cầu Thủ Thiêm 4</td>
+                            <td><span class="status-badge approved">Đã phê duyệt</span></td>
+                            <td><button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Xem</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Hoàng Văn E</strong></td>
+                            <td>079987654321</td>
+                            <td>Q. Bình Thạnh</td>
+                            <td>42</td>
+                            <td>Rạch Xuyên Tâm</td>
+                            <td><span class="status-badge pending">Đang xử lý</span></td>
+                            <td><button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Xem</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Vũ Thị F</strong></td>
+                            <td>079456123789</td>
+                            <td>TP. Thủ Đức</td>
+                            <td>100</td>
+                            <td>Vành đai 3</td>
+                            <td><span class="status-badge approved">Đã phê duyệt</span></td>
+                            <td><button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Xem</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Đặng Văn G</strong></td>
+                            <td>079321654987</td>
+                            <td>H. Bình Chánh</td>
+                            <td>85</td>
+                            <td>QL 50</td>
+                            <td><span class="status-badge empty">Từ chối</span></td>
+                            <td><button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Xem</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Bùi Thị H</strong></td>
+                            <td>079159753456</td>
+                            <td>Q. Gò Vấp</td>
+                            <td>55</td>
+                            <td>Rạch Xuyên Tâm</td>
+                            <td><span class="status-badge pending">Đang xử lý</span></td>
+                            <td><button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Xem</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Ngô Văn I</strong></td>
+                            <td>079357159258</td>
+                            <td>Q.12</td>
+                            <td>70</td>
+                            <td>Metro Tuyến 2</td>
+                            <td><span class="status-badge approved">Đã phê duyệt</span></td>
+                            <td><button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Xem</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Lý Thị K</strong></td>
+                            <td>079258369147</td>
+                            <td>Q. Tân Bình</td>
+                            <td>48</td>
+                            <td>Mở rộng sân bay</td>
+                            <td><span class="status-badge empty">Thiếu giấy tờ</span></td>
+                            <td><button class="btn-action" style="padding: 4px 8px; font-size: 12px;">Xem</button></td>
+                        </tr>
                     </tbody>
                 </table>
+            </div>
+            <div class="d-flex justify-content-center mt-3">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination">
+                        <li class="page-item disabled"><a class="page-link" href="#"><i class="fa fa-angle-left"></i></a></li>
+                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                        <li class="page-item"><a class="page-link" href="#"><i class="fa fa-angle-right"></i></a></li>
+                    </ul>
+                </nav>
             </div>
 
             <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
@@ -968,43 +1675,7 @@ JS
             </div>
         </div>
 
-    <!-- Tab 5: Báo cáo & Thống kê -->
-        <div class="tab-pane fade" id="tab-reports" role="tabpanel" aria-labelledby="tab-reports-tab" tabindex="0">
-            <h4>📊 Báo cáo & Thống kê</h4>
-            
-            <div style="margin-bottom: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
-                <button class="btn-action"><i class="fa fa-download"></i> Export Excel</button>
-                <button class="btn-action"><i class="fa fa-envelope"></i> Gửi Email</button>
-                <button class="btn-action secondary"><i class="fa fa-calendar"></i> Chọn kỳ báo cáo</button>
-            </div>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px;">
-                <!-- Chart 1 -->
-                <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
-                    <h5 style="margin: 0 0 15px 0;">Căn hộ còn trống theo tháng (2025)</h5>
-                    <div id="chart-container-1" class="chart-container"></div>
-                </div>
-
-                <!-- Chart 2 -->
-                <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
-                    <h5 style="margin: 0 0 15px 0;">Tỷ lệ bố trí qua các năm</h5>
-                    <div id="chart-container-2" class="chart-container"></div>
-                </div>
-
-                <!-- Chart 3 -->
-                <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
-                    <h5 style="margin: 0 0 15px 0;">Căn hộ TĐC theo địa bàn</h5>
-                    <div id="chart-container-3" class="chart-container"></div>
-                </div>
-
-                <!-- Chart 4 -->
-                <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
-                    <h5 style="margin: 0 0 15px 0;">Tiến độ xử lý hồ sơ</h5>
-                    <div id="chart-container-4" class="chart-container"></div>
-                </div>
-            </div>
-        </div>
-
-    <!-- Tab 6: Quy trình đăng ký cho công dân -->
+    <!-- Tab 5: Quy trình đăng ký cho công dân -->
         <div class="tab-pane fade" id="tab-process" role="tabpanel" aria-labelledby="tab-process-tab" tabindex="0">
             <h4>🧭 Quy trình Đăng ký Nhà Tái Định Cư (Cho Công dân)</h4>
             
@@ -1092,8 +1763,89 @@ JS
     </div>
 </div>
 
+<div  id="thongke-data" class="sub-tab-content block block-rounded">
+    <div class="block-content tab-content pb-3">
+        <h4>📊 Báo cáo & Thống kê</h4>
+
+        <div class="row py-3">
+            <div class="col-xl-9 col-md-9 col-sm-12 d-flex align-items-center">
+                <select class="form-select me-2" style="width: auto;">
+                    <option value="2025">Năm 2025</option>
+                    <option value="2024">Năm 2024</option>
+                    <option value="2023">Năm 2023</option>
+                </select>
+                <button class="btn-action m-0"><i class="fa fa-search"></i> Tìm</button>
+            </div>
+
+            <div class="col-xl-3 col-md-3 col-sm-12 text-right">
+                <button class="btn-action"><i class="fa fa-download"></i> Export Excel</button>
+                <button class="btn-action"><i class="fa fa-envelope"></i> Gửi Email</button>
+            </div>
+        </div>
+        <div class="mb-4">
+            <h5 class="mb-3">📑 Các báo cáo bắt buộc</h5>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
+                <!-- Report 1 -->
+                <a href="#" class="report-card text-decoration-none">
+                    <div class="report-icon"><i class="fa fa-tasks"></i></div>
+                    <div class="report-title">Báo cáo tiến độ TĐC theo dự án / phường</div>
+                </a>
+                <!-- Report 2 -->
+                <a href="#" class="report-card text-decoration-none">
+                    <div class="report-icon"><i class="fa fa-home"></i></div>
+                    <div class="report-title">Báo cáo tình hình sử dụng quỹ nhà đất công</div>
+                </a>
+                <!-- Report 3 -->
+                <a href="#" class="report-card text-decoration-none">
+                    <div class="report-icon"><i class="fa fa-comments"></i></div>
+                    <div class="report-title">Báo cáo tình hình khiếu nại, kiến nghị của dân</div>
+                </a>
+                <!-- Report 4 -->
+                <a href="#" class="report-card text-decoration-none">
+                    <div class="report-icon"><i class="fa fa-check-circle"></i></div>
+                    <div class="report-title">Báo cáo tỷ lệ hoàn thành bồi thường – TĐC – bàn giao đất</div>
+                </a>
+                <!-- Report 5 -->
+                <a href="#" class="report-card text-decoration-none">
+                    <div class="report-icon"><i class="fa fa-dollar-sign"></i></div>
+                    <div class="report-title">Báo cáo thống kê tài chính (bồi thường – thu chi – giá trị tài sản)</div>
+                </a>
+            </div>
+        </div>
+
+        <hr>
+
+        <h5 class="mb-3 mt-4">Biểu đồ trực quan</h5>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px;">
+            <!-- Chart 1 -->
+            <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                <h5 style="margin: 0 0 15px 0;">Căn hộ còn trống theo tháng (2025)</h5>
+                <div id="thongke-chart-1" class="chart-container"></div>
+            </div>
+
+            <!-- Chart 2 -->
+            <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                <h5 style="margin: 0 0 15px 0;">Tỷ lệ bố trí qua các năm</h5>
+                <div id="thongke-chart-2" class="chart-container"></div>
+            </div>
+
+            <!-- Chart 3 -->
+            <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                <h5 style="margin: 0 0 15px 0;">Căn hộ TĐC theo địa bàn</h5>
+                <div id="thongke-chart-3" class="chart-container"></div>
+            </div>
+
+            <!-- Chart 4 -->
+            <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                <h5 style="margin: 0 0 15px 0;">Tiến độ xử lý hồ sơ</h5>
+                <div id="thongke-chart-4" class="chart-container"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- GIS Map Section -->
-<div class="gis-section">
+ <div  id="bando-data" class="gis-section sub-tab-content block block-rounded">
     <h3><i class="fa fa-map"></i> Bản đồ GIS Tương Tác</h3>
     <p style="margin: 0 0 15px 0; color: #666; font-size: 13px;">
         Hiển thị vị trí các chung cư (🟢), nền đất (🟡), và dự án đầu tư công (🔴) trên toàn TP.HCM. Click vào từng điểm để xem chi tiết.

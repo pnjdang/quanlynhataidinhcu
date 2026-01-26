@@ -5,7 +5,7 @@ use app\assets\LeafletAsset;
 LeafletAsset::register($this);
 ?>
 
-<div id="mapContainer" v-scope="DashboardMap()" @vue:mounted="mounted" class="bg-light d-flex justify-content-center align-items-center rounded" style="height:410px;">
+<div id="mapContainer" v-scope="DashboardMap()" @vue:mounted="mounted" class="bg-light d-flex justify-content-center align-items-center rounded" style="height:500px;">
     <div id="map" style="height: 100%; width:100%"></div>
 </div>
 
@@ -14,6 +14,7 @@ LeafletAsset::register($this);
         return {
             async mounted() {
                 const map = L.map('map').setView([10.789773010041397, 106.69825428278688], 11);
+                window.dashboardMapInstance = map;
 
                 L.tileLayer('https://bando.tphcm.gov.vn/service/gisp/tile/HCMGIS/{z}/{x}/{y}', {
                     attribution: 'Bản đồ TP.HCM',

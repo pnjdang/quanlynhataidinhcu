@@ -1,18 +1,18 @@
 <header id="page-header" class="bg-primary-darker">
-    <div class="content-header">
-        <div class="d-flex align-items-center h-100 pb-2">
-            <a class="text-center h-100" href="<?= Yii::$app->homeUrl ?>">
-                <img src="<?= Yii::$app->params['logoUrl'] ?>" width="100%" alt="logo" class="h-100" id="logo-header">
+    <div class="content-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <a class="flex-shrink-0" href="<?= Yii::$app->homeUrl ?>">
+                <img src="<?= Yii::$app->params['logoUrl'] ?>" alt="logo" style="height: 40px; width: auto;" id="logo-header">
             </a>
-            <div class="pt-4 ps-4 text-white">
-                <h3><?= Yii::$app->params['siteName'] ?></h3>
+            <div class="ms-3 text-white d-none d-lg-block">
+                <h3 class="mb-0 fs-5"><?= Yii::$app->params['siteName'] ?></h3>
             </div>
         </div>
-        <div class="">
+        <div class="d-flex align-items-center">
             <div class="dropdown d-inline-block">
                 <button type="button" class="btn btn-light" id="page-header-user-dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                     <i class="fa fa-fw fa-user"></i>
-                    <span class="" id="header-btn_title"><?= (!Yii::$app->user->isGuest) ? Yii::$app->user->identity->username : 'Admin' ?></span>
+                    <span class="d-none d-sm-inline-block ms-1" id="header-btn_title"><?= (!Yii::$app->user->isGuest) ? Yii::$app->user->identity->username : 'Admin' ?></span>
                     <i class="fa fa-fw fa-angle-down ml-1 d-none d-sm-inline-block"></i>
                 </button>
                 <div class="dropdown-menu dropdown-menu-right p-0" aria-labelledby="page-header-user-dropdown">
@@ -27,7 +27,7 @@
                 </div>
             </div>
 
-            <div class="dropdown d-inline-block">
+            <div class="dropdown d-inline-block ms-2">
                 <button type="button" class="btn btn-alt-secondary" id="page-header-notifications-dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                     <i class="fa fa-fw fa-bell"></i>
                 </button>
