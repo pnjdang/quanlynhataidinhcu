@@ -1,6 +1,7 @@
 <?php
 
 use app\assets\LeafletAsset;
+use yii\helpers\Url;
 
 LeafletAsset::register($this);
 ?>
@@ -38,7 +39,7 @@ LeafletAsset::register($this);
                     popupAnchor: [0, -28]
                 });
 
-                const data = await get('/data/demo-duan-tdc.geojson');
+                const data = await get('<?= Url::to('@web/data/demo-duan-tdc.geojson') ?>');
                 L.geoJSON(data, {
                     pointToLayer: function(feature, latlng) {
                         return L.marker(latlng, { icon: customIcon });

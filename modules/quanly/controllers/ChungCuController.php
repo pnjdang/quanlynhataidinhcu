@@ -102,7 +102,7 @@ class ChungCuController extends BaseController
         } else {
             return $this->render('update', [
                 'model' => $model,
-                'danhmuc' => DanhmucServices::getCategories(),
+                'danhmuc' => DanhmucServices::getDanhmuc(),
             ]);
         }
     }

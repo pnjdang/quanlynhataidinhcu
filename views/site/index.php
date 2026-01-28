@@ -381,6 +381,21 @@ $this->registerCss(<<<CSS
     color: #333;
     line-height: 1.4;
 }
+.block-mode-fullscreen {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    z-index: 9999 !important;
+    width: 100% !important;
+    height: 100% !important;
+    overflow-y: auto;
+}
+.block-mode-fullscreen #map-container,
+.block-mode-fullscreen #mapContainer {
+    height: calc(100vh - 100px) !important;
+}
 CSS
 );
 
@@ -429,6 +444,26 @@ $(document).ready(function () {
         if ($(e.target).attr('data-bs-target') === '#tab-reports') {
             initializeAllCharts();
         }
+    });
+
+    // Resize map when fullscreen is toggled
+    $(document).on('click', '[data-action="fullscreen_toggle"]', function() {
+        var block = $(this).closest('.block');
+        block.toggleClass('block-mode-fullscreen');
+
+        // Toggle icon
+        var icon = $(this).find('i');
+        if (block.hasClass('block-mode-fullscreen')) {
+            icon.removeClass('fa-expand').addClass('fa-compress');
+        } else {
+            icon.removeClass('fa-compress').addClass('fa-expand');
+        }
+
+        setTimeout(function() {
+            if (window.dashboardMapInstance) {
+                window.dashboardMapInstance.invalidateSize();
+            }
+        }, 300);
     });
 });
 
@@ -765,88 +800,6 @@ JS
     </div>
 </div>
 
-
-<!-- Top Metrics -->
-<!--<div class="metrics-grid mt-3">-->
-<!--    <div class="metric-card">-->
-<!--        <div class="metric-icon">-->
-<!--            <i class="fa fa-city"></i>-->
-<!--        </div>-->
-<!--        <div class="metric-label">🏙️ Tổng số chung cư TĐC</div>-->
-<!--        <div class="metric-value">215</div>-->
-<!--    </div>-->
-<!---->
-<!--    <div class="metric-card orange">-->
-<!--        <div class="h-100 mb-0">-->
-<!--            <div class="block-header p-2 d-flex flex-column justify-content-center align-items-center">-->
-<!--                <div class="fw-semibold text-hcmc">🏘️ Tổng số căn hộ TĐC</div>-->
-<!--                <div class="metric-value">10,571</div>-->
-<!--            </div>-->
-<!--            <div class="block-content p-2">-->
-<!---->
-<!--                <div class="row mt-2">-->
-<!--                    <div class="col-6 col-right-bordered">-->
-<!--                        <a class=" text-center m-0" href="#?">-->
-<!--                            <div class="block-content p-2 d-flex flex-column justify-content-center align-items-center">-->
-<!--                                <div class="fw-semibold fs-sm"> căn hộ đã ban hành QĐ bố trí TĐC</div>-->
-<!--                                <div class="display-6 fw-bold mb-2" style="color: #4CAF50;">109</div>-->
-<!--                            </div>-->
-<!--                        </a>-->
-<!--                    </div>-->
-<!--                    <div class="col-6 col-right-bordered">-->
-<!--                        <a class=" text-center m-0" href="#?">-->
-<!--                            <div class="block-content p-2 d-flex flex-column justify-content-center align-items-center">-->
-<!--                                <div class="fw-semibold fs-sm"> Tổng nhu cầu TĐC dự kiến</div>-->
-<!--                                <div class="display-6 fw-bold mb-2" style="color: #FFC107;">26</div>-->
-<!--                            </div>-->
-<!--                        </a>-->
-<!--                    </div>-->
-<!--                </div>-->
-<!--            </div>-->
-<!--        </div>-->
-<!--    </div>-->
-<!---->
-<!--    <div class="metric-card green">-->
-<!--        <div class="metric-icon">-->
-<!--            <i class="fa fa-home"></i>-->
-<!--        </div>-->
-<!--        <div class="metric-label">🏘️ Tổng số căn hộ TĐC</div>-->
-<!--        <div class="metric-value">10,571</div>-->
-<!--    </div>-->
-<!---->
-<!--    <div class="metric-card orange">-->
-<!--        <div class="metric-icon">-->
-<!--            <i class="fa fa-key"></i>-->
-<!--        </div>-->
-<!--        <div class="metric-label">🧩 Căn hộ còn trống</div>-->
-<!--        <div class="metric-value">1,276</div>-->
-<!--    </div>-->
-<!---->
-<!--    <div class="metric-card red">-->
-<!--        <div class="metric-icon">-->
-<!--            <i class="fa fa-square"></i>-->
-<!--        </div>-->
-<!--        <div class="metric-label">🏗️ Nền đất TĐC</div>-->
-<!--        <div class="metric-value">2,928</div>-->
-<!--    </div>-->
-<!---->
-<!--    <div class="metric-card">-->
-<!--        <div class="metric-icon">-->
-<!--            <i class="fa fa-chart-line"></i>-->
-<!--        </div>-->
-<!--        <div class="metric-label">📈 Tiến độ giải ngân năm 2025</div>-->
-<!--        <div class="metric-value">87%</div>-->
-<!--    </div>-->
-<!---->
-<!--    <div class="metric-card green">-->
-<!--        <div class="metric-icon">-->
-<!--            <i class="fa fa-file"></i>-->
-<!--        </div>-->
-<!--        <div class="metric-label">🧾 Hồ sơ đăng ký mới</div>-->
-<!--        <div class="metric-value">182</div>-->
-<!--    </div>-->
-<!--</div>-->
-
 <!-- Tabs Navigation -->
 <div  id="dashboard-data" class="sub-tab-content active-tab block block-rounded">
     <ul class="nav nav-tabs nav-tabs-block" role="tablist">
@@ -870,11 +823,6 @@ JS
                 <i class="fa fa-edit me-1"></i> Quản lý Đăng ký & Xử lý
             </button>
         </li>
-<!--        <li class="nav-item">-->
-<!--            <button class="nav-link" id="tab-reports-tab" data-bs-toggle="tab" data-bs-target="#tab-reports" type="button" role="tab" aria-controls="tab-reports" aria-selected="false">-->
-<!--                <i class="fa fa-chart-bar me-1"></i> Báo cáo & Thống kê-->
-<!--            </button>-->
-<!--        </li>-->
         <li class="nav-item">
             <button class="nav-link" id="tab-process-tab" data-bs-toggle="tab" data-bs-target="#tab-process" type="button" role="tab" aria-controls="tab-process" aria-selected="false">
                 <i class="fa fa-tasks me-1"></i> Quy trình Đăng ký (Công dân)
@@ -1845,12 +1793,19 @@ JS
 </div>
 
 <!-- GIS Map Section -->
- <div  id="bando-data" class="gis-section sub-tab-content block block-rounded">
-    <h3><i class="fa fa-map"></i> Bản đồ GIS Tương Tác</h3>
+ <div id="bando-data" class="gis-section sub-tab-content block block-rounded">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="m-0"><i class="fa fa-map"></i> Bản đồ GIS Tương Tác</h3>
+        <div class="block-options">
+            <button type="button" class="btn-block-option" data-toggle="block-option" data-action="fullscreen_toggle">
+                <i class="fa fa-expand"></i>
+            </button>
+        </div>
+    </div>
     <p style="margin: 0 0 15px 0; color: #666; font-size: 13px;">
         Hiển thị vị trí các chung cư (🟢), nền đất (🟡), và dự án đầu tư công (🔴) trên toàn TP.HCM. Click vào từng điểm để xem chi tiết.
     </p>
-    <div id="map-container">
-        <?= $this->render('map'); ?>
+    <div id="map-container" style="height: 600px; overflow: hidden;">
+        <iframe src="https://tdc.hmcic.io.vn/" style="width: 100%; height: calc(100% + 52px); border: none; margin-top: -52px;" allowfullscreen></iframe>
     </div>
 </div>

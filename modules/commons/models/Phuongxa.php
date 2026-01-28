@@ -60,14 +60,14 @@ class Phuongxa extends \app\modules\base\BaseModel
         return [
             'id' => 'ID',
             'geom' => 'Geom',
-            'tinh' => 'Tinh',
-            'ten' => 'Ten',
-            'ma' => 'Ma',
-            'dan_so' => 'Dan So',
-            'dien_tich' => 'Dien Tich',
+            'tinh' => 'Tỉnh',
+            'ten' => 'Tên Phường/Xã',
+            'ma' => 'Mã',
+            'dan_so' => 'Dân Số',
+            'dien_tich' => 'Diện tích',
             'alias' => 'Alias',
             'geojson' => 'Geojson',
-            'loai' => 'Loai',
+            'loai' => 'Loại',
         ];
     }
 

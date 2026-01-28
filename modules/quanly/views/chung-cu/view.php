@@ -10,11 +10,10 @@ use yii\widgets\DetailView;
     <?= DetailView::widget([
         'model' => $model,
         'attributes' => [
-            'id',
             'ten_chungcu',
-            'diachi',
-            'phuongxa_id',
-            'duan_id',
+            'diachi_full',
+            'phuongxa.ten',
+            'duan.ten',
             'donvi_quanly',
             'tongso_can',
             'sotang',
@@ -22,15 +21,6 @@ use yii\widgets\DetailView;
             'tienich:ntext',
             'hinhanh:ntext',
             'ghichu:ntext',
-            'status',
-            'created_by',
-            'created_at',
-            'updated_at',
-            'updated_by',
-            'geom',
-            'lat',
-            'long',
-            'geom_geojson:ntext',
         ],
     ]) ?>
 
