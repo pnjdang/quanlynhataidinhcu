@@ -588,7 +588,8 @@ body {
 .btn-block-option,
 .btn-block-option:active,
 .btn-block-option:hover {
-    color: #ffffff;
+    /* color: #ffffff; */
+    line-height: 2;
 }
 
 .text-justify {
