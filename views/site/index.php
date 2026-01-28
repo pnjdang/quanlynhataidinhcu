@@ -1802,9 +1802,9 @@ JS
             </button>
         </div>
     </div>
-    <p style="margin: 0 0 15px 0; color: #666; font-size: 13px;">
+    <!-- <p style="margin: 0 0 15px 0; color: #666; font-size: 13px;">
         Hiển thị vị trí các chung cư (🟢), nền đất (🟡), và dự án đầu tư công (🔴) trên toàn TP.HCM. Click vào từng điểm để xem chi tiết.
-    </p>
+    </p> -->
     <div id="map-container" style="height: 600px; overflow: hidden;">
         <iframe src="https://tdc.hmcic.io.vn/" style="width: 100%; height: calc(100% + 52px); border: none; margin-top: -52px;" allowfullscreen></iframe>
     </div>
