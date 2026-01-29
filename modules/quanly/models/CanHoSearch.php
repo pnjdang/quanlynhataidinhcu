@@ -19,7 +19,7 @@ class CanHoSearch extends CanHo
     {
         return [
             [['id', 'chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id'], 'integer'],
-            [['sohieu_can', 'tang', 'bienban_bangiao', 'hinhanh', 'ghichu', 'created_at', 'updated_at'], 'safe'],
+            [['sohieu_can', 'tang', 'bienban_bangiao', 'hinhanh', 'ghichu', 'created_at', 'updated_at','khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dvci', 'quyetdinh'], 'safe'],
             [['dientich', 'giatri'], 'number'],
         ];
     }
@@ -65,7 +65,6 @@ class CanHoSearch extends CanHo
             'trangthaiphaply_id' => $this->trangthaiphaply_id,
             'giatri' => $this->giatri,
             'nguoidan_id' => $this->nguoidan_id,
-            'status' => $this->status,
             'created_by' => $this->created_by,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
@@ -77,6 +76,11 @@ class CanHoSearch extends CanHo
             ->andFilterWhere(['ilike', 'tang', mb_strtoupper($this->tang)])
             ->andFilterWhere(['ilike', 'bienban_bangiao', mb_strtoupper($this->bienban_bangiao)])
             ->andFilterWhere(['ilike', 'hinhanh', mb_strtoupper($this->hinhanh)])
+            ->andFilterWhere(['ilike', 'khoi', mb_strtoupper($this->khoi)])
+            ->andFilterWhere(['ilike', 'ngay_tiepnhan', mb_strtoupper($this->ngay_tiepnhan)])
+            ->andFilterWhere(['ilike', 'ngay_bangiao', mb_strtoupper($this->ngay_bangiao)])
+            ->andFilterWhere(['ilike', 'dvci', mb_strtoupper($this->dvci)])
+            ->andFilterWhere(['ilike', 'quyetdinh', mb_strtoupper($this->quyetdinh)])
             ->andFilterWhere(['ilike', 'ghichu', mb_strtoupper($this->ghichu)]);
 
         return $dataProvider;
@@ -99,6 +103,11 @@ class CanHoSearch extends CanHo
             'bienban_bangiao',
             'giatri',
             'nguoidan_id',
+            'khoi', 
+            'ngay_tiepnhan', 
+            'ngay_bangiao', 
+            'dvci', 
+            'quyetdinh',
             'hinhanh',
             'ghichu',
             'status',

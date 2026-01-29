@@ -15,7 +15,13 @@ return [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'chungcu_id',
+        'value'=>'chungcu.ten_chungcu',
     ],
+    //  [
+    //     'class'=>'\kartik\grid\DataColumn',
+    //     'headerOptions'=>['class' => 'text-center'],
+    //     'attribute'=>'khoi',
+    // ],
     [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
@@ -31,15 +37,16 @@ return [
         'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'dientich',
     ],
+    // [
+    //     'class'=>'\kartik\grid\DataColumn',
+    //     'headerOptions'=>['class' => 'text-center'],
+    //     'attribute'=>'sophong_ngu',
+    // ],
     [
         'class'=>'\kartik\grid\DataColumn',
-        'headerOptions'=>['class' => 'text-center'],
-        'attribute'=>'sophong_ngu',
+        'attribute'=>'trangthaisudung_id',
+        'value'=>'trangthaisudung.ten',
     ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'trangthaisudung_id',
-    // ],
     // [
         // 'class'=>'\kartik\grid\DataColumn',
         // 'attribute'=>'trangthaiphaply_id',

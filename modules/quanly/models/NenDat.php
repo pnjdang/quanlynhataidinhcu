@@ -11,7 +11,7 @@ use Yii;
  * This is the model class for table "nen_dat".
  *
  * @property int $id
- * @property int|null $duan_id Dự án TĐC
+ * @property int|null $khu_tdc_id Khu TĐC
  * @property string|null $diachi Địa chỉ
  * @property int|null $phuongxa_id Phường/Xã
  * @property string|null $soto_bando Số tờ bản đồ
@@ -56,9 +56,9 @@ class NenDat extends \app\modules\base\BaseModel
     public function rules()
     {
         return [
-            [['duan_id', 'diachi', 'phuongxa_id', 'soto_bando', 'sothua', 'dientich', 'hientrang', 'trangthaisudung_id', 'trangthaiphaply_id', 'giatri', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'geom', 'lat', 'long', 'geom_geojson', 'diachi_full'], 'default', 'value' => null],
-            [['duan_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
-            [['duan_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by'], 'integer'],
+            [['khu_tdc_id', 'diachi', 'phuongxa_id', 'soto_bando', 'sothua', 'dientich', 'hientrang', 'trangthaisudung_id', 'trangthaiphaply_id', 'giatri', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'geom', 'lat', 'long', 'geom_geojson', 'diachi_full'], 'default', 'value' => null],
+            [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
+            [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by'], 'integer'],
             [['dientich', 'giatri', 'lat', 'long'], 'number'],
             [['hientrang', 'hinhanh', 'ghichu', 'geom', 'geom_geojson', 'diachi_full'], 'string'],
             [['created_at', 'updated_at'], 'safe'],
@@ -76,7 +76,7 @@ class NenDat extends \app\modules\base\BaseModel
     {
         return [
             'id' => 'ID',
-            'duan_id' => 'Dự án TĐC',
+            'khu_tdc_id' => 'Khu TĐC',
             'diachi' => 'Địa chỉ',
             'phuongxa_id' => 'Phường/Xã',
             'soto_bando' => 'Số tờ bản đồ',

@@ -25,6 +25,7 @@ return [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'phuongxa_id',
+        'value'=>'phuongxa.ten',
     ],
     [
         'class'=>'\kartik\grid\DataColumn',

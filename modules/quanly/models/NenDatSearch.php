@@ -18,7 +18,7 @@ class NenDatSearch extends NenDat
     public function rules()
     {
         return [
-            [['id', 'duan_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by'], 'integer'],
+            [['id', 'khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by'], 'integer'],
             [['diachi', 'soto_bando', 'sothua', 'hientrang', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'geom', 'geom_geojson','diachi_full'], 'safe'],
             [['dientich', 'giatri', 'lat', 'long'], 'number'],
         ];
@@ -58,7 +58,7 @@ class NenDatSearch extends NenDat
 
         $query->andFilterWhere([
             'id' => $this->id,
-            'duan_id' => $this->duan_id,
+            'khu_tdc_id' => $this->khu_tdc_id,
             'phuongxa_id' => $this->phuongxa_id,
             'dientich' => $this->dientich,
             'trangthaisudung_id' => $this->trangthaisudung_id,
@@ -93,7 +93,7 @@ class NenDatSearch extends NenDat
                 'class' => 'kartik\grid\SerialColumn',
             ],
             'id',
-            'duan_id',
+            'khu_tdc_id',
             'diachi',
             'diachi_full',
             'phuongxa.ten',
