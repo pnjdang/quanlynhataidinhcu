@@ -518,7 +518,7 @@ JS
                             <td>Phường Thới Hòa, Quận Tân Phú</td>
                             <td>120</td>
                             <td>8</td>
-                            <td><span class="status-badge occupied">Đã bố trí</span></td>
+                            <td><span class="status-badge pending">Chưa sửa chữa</span></td>
                             <td>2022</td>
                         </tr>
                         <tr>
@@ -526,7 +526,7 @@ JS
                             <td>Phường An Phú, TP. Thủ Đức</td>
                             <td>150</td>
                             <td>42</td>
-                            <td><span class="status-badge empty">Còn trống</span></td>
+                            <td><span class="status-badge empty">Đã sửa chữa</span></td>
                             <td>2023</td>
                         </tr>
                         <tr>
@@ -534,7 +534,7 @@ JS
                             <td>Phường Vĩnh Tân, Quận Tân Bình</td>
                             <td>200</td>
                             <td>15</td>
-                            <td><span class="status-badge occupied">Đã bố trí</span></td>
+                            <td><span class="status-badge pending">Chưa sửa chữa</span></td>
                             <td>2023</td>
                         </tr>
                         <tr>
@@ -542,7 +542,7 @@ JS
                             <td>Xã Phước Hòa, Huyện Củ Chi</td>
                             <td>180</td>
                             <td>35</td>
-                            <td><span class="status-badge pending">Đang chờ xác nhận</span></td>
+                            <td><span class="status-badge pending">Chưa sửa chữa</span></td>
                             <td>2024</td>
                         </tr>
                         <tr>
@@ -550,7 +550,7 @@ JS
                             <td>Phường 12, Quận Gò Vấp</td>
                             <td>90</td>
                             <td>0</td>
-                            <td><span class="status-badge occupied">Đã bố trí</span></td>
+                            <td><span class="status-badge pending">Chưa sửa chữa</span></td>
                             <td>2021</td>
                         </tr>
                         <tr>
@@ -558,7 +558,7 @@ JS
                             <td>Phường Tân Tạo, Quận Bình Tân</td>
                             <td>300</td>
                             <td>120</td>
-                            <td><span class="status-badge empty">Còn trống</span></td>
+                            <td><span class="status-badge empty">Đã sửa chữa</span></td>
                             <td>2025</td>
                         </tr>
                         <tr>
@@ -566,7 +566,7 @@ JS
                             <td>Xã Bình Hưng, Huyện Bình Chánh</td>
                             <td>160</td>
                             <td>10</td>
-                            <td><span class="status-badge pending">Đang chờ xác nhận</span></td>
+                            <td><span class="status-badge pending">Chưa sửa chữa</span></td>
                             <td>2024</td>
                         </tr>
                         <tr>
@@ -574,7 +574,7 @@ JS
                             <td>Phường Linh Trung, TP. Thủ Đức</td>
                             <td>220</td>
                             <td>55</td>
-                            <td><span class="status-badge empty">Còn trống</span></td>
+                            <td><span class="status-badge empty">Đã sửa chữa</span></td>
                             <td>2023</td>
                         </tr>
                         <tr>
@@ -582,7 +582,7 @@ JS
                             <td>Phường 5, Quận 8</td>
                             <td>110</td>
                             <td>2</td>
-                            <td><span class="status-badge occupied">Đã bố trí</span></td>
+                            <td><span class="status-badge pending">Chưa sửa chữa</span></td>
                             <td>2020</td>
                         </tr>
                         <tr>
@@ -590,7 +590,7 @@ JS
                             <td>Phường Tân Phong, Quận 7</td>
                             <td>250</td>
                             <td>80</td>
-                            <td><span class="status-badge empty">Còn trống</span></td>
+                            <td><span class="status-badge empty">Đã sửa chữa</span></td>
                             <td>2024</td>
                         </tr>
                     </tbody>
@@ -619,7 +619,7 @@ JS
                     <div class="metric-icon">
                         <i class="fa fa-square"></i>
                     </div>
-                    <div class="metric-label">🏗️ Nền đất TĐC</div>
+                    <div class="metric-label">🏗️ Khu TĐC có nền đất</div>
                     <div class="metric-value">2,928</div>
                 </div>
 
