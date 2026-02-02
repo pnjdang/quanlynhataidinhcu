@@ -5,6 +5,9 @@ use yii\widgets\ActiveForm;
 use kartik\select2\Select2;
 use yii\base\DynamicModel;
 use yii\helpers\Html;
+use app\assets\LeafletAsset;
+
+LeafletAsset::register($this);
 
 $this->title = 'Thêm mới Dự án đầu tư công';
 $this->params['breadcrumbs'][] = ['label' => 'Danh sách dự án đầu tư công', 'url' => ['index']];
@@ -255,42 +258,38 @@ $this->params['breadcrumbs'][] = $this->title;
 </div>
 
 <script>
-    function initMap() {
+    document.addEventListener("DOMContentLoaded", function() {
         // Tọa độ mặc định (TP.HCM)
-        var defaultPos = {lat: 10.7769, lng: 106.7009};
+        var defaultPos = [10.7769, 106.7009];
         
-        var map = new google.maps.Map(document.getElementById('map'), {
-            zoom: 13,
-            center: defaultPos
+        var map = L.map('map').setView(defaultPos, 13);
+
+        L.tileLayer('https://bando.tphcm.gov.vn/service/gisp/tile/HCMGIS/{z}/{x}/{y}', {
+            attribution: 'Bản đồ TP.HCM',
+            maxZoom: 20
+        }).addTo(map);
+
+        var marker = L.marker(defaultPos, {draggable: true}).addTo(map);
+        marker.bindPopup("Kéo thả để chọn vị trí").openPopup();
+
+        marker.on('dragend', function(e) {
+            var latlng = marker.getLatLng();
+            document.getElementById('input-lat').value = latlng.lat.toFixed(6);
+            document.getElementById('input-long').value = latlng.lng.toFixed(6);
         });
 
-        var marker = new google.maps.Marker({
-            position: defaultPos,
-            map: map,
-            draggable: true,
-            title: "Kéo thả để chọn vị trí"
-        });
-
-        // Cập nhật input khi kéo marker
-        marker.addListener('dragend', function(event) {
-            document.getElementById('input-lat').value = event.latLng.lat().toFixed(6);
-            document.getElementById('input-long').value = event.latLng.lng().toFixed(6);
-        });
-
-        // Cập nhật marker khi thay đổi input
         function updateMarker() {
             var lat = parseFloat(document.getElementById('input-lat').value);
             var lng = parseFloat(document.getElementById('input-long').value);
             
             if (!isNaN(lat) && !isNaN(lng)) {
-                var newLatLng = {lat: lat, lng: lng};
-                marker.setPosition(newLatLng);
+                var newLatLng = [lat, lng];
+                marker.setLatLng(newLatLng);
                 map.panTo(newLatLng);
             }
         }
 
         document.getElementById('input-lat').addEventListener('change', updateMarker);
         document.getElementById('input-long').addEventListener('change', updateMarker);
-    }
+    });
 </script>
-<script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAcmr6E_uGWWhZ08tIasaVZYZkAYCHMGP0&callback=initMap"></script>
