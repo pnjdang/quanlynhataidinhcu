@@ -44,7 +44,7 @@ return [
             'tao-dot-dang-ky' => function ($url, $model, $key) {
                 return Html::a(
                     'Tạo đợt đăng ký TĐC',
-                    '#',
+                    ['create'],
                     [
                         'class' => 'btn btn-warning btn-sm action-button',
                         'data-pjax' => 0,

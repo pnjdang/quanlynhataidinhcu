@@ -3,6 +3,7 @@
 namespace app\modules\phuongxa\controllers;
 
 use app\modules\base\BaseController;
+use app\modules\quanly\models\DuAn;
 use yii\data\ArrayDataProvider;
 
 /**
@@ -210,5 +211,17 @@ class DuanController extends BaseController
             'detail' => $detail,
             'dataProvider' => $dataProvider,
         ]);
+    }
+
+    public function actionCreate()
+    {
+        // $request = Yii::$app->request;
+        // $model = new DuAn();
+
+        // if ($model->load($request->post()) && $model->save()) {
+        //     return $this->redirect(['view', 'id' => $model->id]);
+        // } else {
+            return $this->render('create');
+        // }
     }
 }

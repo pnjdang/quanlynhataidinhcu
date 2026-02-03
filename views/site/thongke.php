@@ -1,58 +1,6 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Demo Quy Trình Tái Định Cư</title>
+
     <style>
-        :root {
-            --primary-color: #0056b3;
-            --secondary-color: #f0f2f5;
-            --text-color: #333;
-            --border-color: #ddd;
-            --success-color: #28a745;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--secondary-color);
-            margin: 0;
-            color: var(--text-color);
-        }
-
-        /* Header & Navigation */
-        header {
-            background-color: #fff;
-            padding: 15px 30px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        h1 { margin: 0; font-size: 1.2rem; color: var(--primary-color); }
-
-        .role-switcher {
-            display: flex;
-            gap: 10px;
-        }
-
-        .role-btn {
-            padding: 8px 16px;
-            border: 1px solid var(--primary-color);
-            background: #fff;
-            color: var(--primary-color);
-            cursor: pointer;
-            border-radius: 4px;
-            font-weight: bold;
-            transition: all 0.3s;
-        }
-
-        .role-btn.active {
-            background: var(--primary-color);
-            color: #fff;
-        }
-
+       
         /* Main Container */
         .container {
             max-width: 1000px;
@@ -177,69 +125,15 @@
             z-index: 1000;
         }
     </style>
-</head>
-<body>
-
-    <header>
-        <h1>Hệ Thống Quản Lý Tái Định Cư (Demo)</h1>
-        <div class="role-switcher">
-            <button class="role-btn active" onclick="switchRole('step1', this)">Bước 1: Chủ đầu tư</button>
-            <button class="role-btn" onclick="switchRole('step2', this)">Bước 2: UBND Phường/Xã</button>
-        </div>
-    </header>
 
     <div class="container">
 
-        <div id="step1" class="step-section active">
-            <h2>Bước 1: Nhập thông tin Dự án Tái định cư</h2>
-            <p style="color: #666; font-style: italic;">Hành động: Gửi thông tin dự án và quỹ nhà/đất xuống cho Phường/Xã.</p>
-            
-            <form id="investorForm" onsubmit="event.preventDefault(); submitInvestorData();">
-                <div class="form-group">
-                    <label>Tên Dự án Tái định cư:</label>
-                    <input type="text" placeholder="Ví dụ: Khu Tái định cư Bình Khánh - Giai đoạn 2" required>
-                </div>
 
-                <div class="form-group">
-                    <label>Địa điểm xây dựng:</label>
-                    <input type="text" placeholder="Nhập địa chỉ hoặc tọa độ vị trí dự án" required>
-                </div>
-
-                <div class="form-group">
-                    <label>Chủ trương đầu tư / Pháp lý:</label>
-                    <textarea rows="3" placeholder="Mô tả tóm tắt quyết định chủ trương đầu tư..."></textarea>
-                </div>
-
-                <h3>Hồ sơ & Bản vẽ đính kèm</h3>
-                <div class="file-upload-group">
-                    <div class="form-group">
-                        <label>1. Bản đồ quy hoạch / Bản vẽ ranh dự án (.pdf, .dwg)</label>
-                        <input type="file">
-                    </div>
-                    <div class="form-group">
-                        <label>2. Quyết định thu hồi/giao đất</label>
-                        <input type="file">
-                    </div>
-                    <div class="form-group">
-                        <label>3. Quyết định phê duyệt dự án</label>
-                        <input type="file">
-                    </div>
-                    <div class="form-group">
-                        <label>4. Danh sách Quỹ nhà/đất bàn giao (File Excel)</label>
-                        <input type="file" accept=".xlsx, .xls">
-                    </div>
-                </div>
-                <br>
-                <button type="submit" class="btn btn-primary">Lưu và Chuyển xuống Phường/Xã</button>
-            </form>
-        </div>
-
-        <div id="step2" class="step-section">
-            <h2>Bước 2: Xử lý tại UBND Phường/Xã</h2>
-            <p style="color: #666; font-style: italic;">Hành động: Tạo đợt, chốt danh sách hộ dân & Gửi mã định danh.</p>
+        <div>
+            <h2>UBND Phường/Xã</h2>
 
             <div class="panel">
-                <div class="panel-header">A. Cấu hình Đợt Tái định cư</div>
+                <div class="panel-header">Đăng ký đợt tái định cư</div>
                 <div class="form-group" style="display: flex; gap: 15px;">
                     <div style="flex: 1;">
                         <label>Tên đợt:</label>
@@ -256,7 +150,7 @@
                 
                 <div class="panel" style="flex: 1; min-width: 300px;">
                     <div class="panel-header">
-                        <span>B. Danh sách Hộ dân (Phương án BT, HT, TĐC)</span>
+                        <span>Danh sách Hộ dân</span>
                         <button class="btn btn-primary" style="font-size: 0.8rem; padding: 2px 8px;">+ Nhập Excel</button>
                     </div>
                     <table>
@@ -289,32 +183,13 @@
                             </tr>
                         </tbody>
                     </table>
-                </div>
 
-                <div class="panel" style="flex: 1; min-width: 300px;">
-                    <div class="panel-header">C. Phân bổ Quỹ nhà/đất cho đợt này</div>
-                    <div class="form-group">
-                        <label>Chọn từ dự án:</label>
-                        <select>
-                            <option>Khu Tái định cư Bình Khánh - GĐ 2</option>
-                        </select>
-                    </div>
-                    <div style="max-height: 150px; overflow-y: auto; border: 1px solid #eee; padding: 5px;">
-                        <div><input type="checkbox" checked> Lô A - Tầng 2 - Căn 201 (60m2)</div>
-                        <div><input type="checkbox" checked> Lô A - Tầng 2 - Căn 202 (60m2)</div>
-                        <div><input type="checkbox" checked> Lô A - Tầng 2 - Căn 203 (70m2)</div>
-                        <div><input type="checkbox"> Lô A - Tầng 3 - Căn 301 (60m2)</div>
-                        <div><input type="checkbox"> Lô B - Nền đất B12 (80m2)</div>
+                    <div class="panel" style="background-color: #e8f5e9; border-color: #c3e6cb; text-align: center; margin-top: 15px;">
+                        <button class="btn btn-success" onclick="sendNotifications()">
+                        Nhập danh sách người dân vào hệ thống
+                    </button>
                     </div>
                 </div>
-            </div>
-
-            <div class="panel" style="background-color: #e8f5e9; border-color: #c3e6cb;">
-                <div class="panel-header" style="background-color: transparent;">D. Kích hoạt & Gửi thông báo</div>
-                <p>Hệ thống đã tự động sinh mã định danh cho <strong>3</strong> hộ dân được chọn.</p>
-                <button class="btn btn-success" onclick="sendNotifications()">
-                    🚀 Phát hành Đợt & Gửi Mã định danh cho người dân
-                </button>
             </div>
         </div>
 
@@ -353,7 +228,7 @@
             btn.disabled = true;
 
             setTimeout(() => {
-                showToast("Dữ liệu dự án đã được chuyển xuống UBND Phường/Xã thành công!");
+                showToast("Dữ liệu người dân đã được lưu thành công!");
                 btn.innerText = originalText;
                 btn.disabled = false;
                 
@@ -363,14 +238,12 @@
         }
 
         function sendNotifications() {
-            if(!confirm("Xác nhận phát hành đợt tái định cư và gửi SMS/Email mã định danh cho người dân?")) return;
+            if(!confirm("Xác nhận danh sách người dân đã được nhập vào hệ thống?")) return;
 
-            showToast("Đang xử lý gửi tin nhắn...");
+            showToast("Đang xử lý...");
             
             setTimeout(() => {
-                showToast("Thành công! Đã gửi mã định danh cho 3 hộ dân.");
+                showToast("Thành công!");
             }, 2000);
         }
     </script>
-</body>
-</html>

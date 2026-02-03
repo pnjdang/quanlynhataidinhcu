@@ -51,7 +51,7 @@ CrudAsset::register($this);
 </div>
 <?php Modal::begin([
     "id" => "ajaxCrudModal",
-    "size" => Modal::SIZE_LARGE,
+    "size" => Modal::SIZE_EXTRA_LARGE,
     "footer" => "", // always need it for jquery plugin
 ]) ?>
 <?php Modal::end(); ?>
