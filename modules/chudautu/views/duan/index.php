@@ -10,7 +10,7 @@ use kartik\grid\GridView;
 /* @var $this yii\web\View */
 /* @var $dataProvider yii\data\ActiveDataProvider */
 
-$this->title = (isset($const['title'])) ? $const['title'] : 'Danh sách dự án đầu tư công';
+$this->title = (isset($const['title'])) ? $const['title'] : 'Danh sách dự án tái định cư';
 $this->params['breadcrumbs'][] = $this->title;
 
 CrudAsset::register($this);

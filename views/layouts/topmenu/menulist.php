@@ -41,7 +41,7 @@ class menulist
         [
             'name' => 'Chủ đầu tư',
             'icon' => 'fa fa-list',
-            'url' => '/chudautu/duan',
+            'url' => '/quanly/du-an/index',
         ],
         [
             'name' => 'Phường xã',

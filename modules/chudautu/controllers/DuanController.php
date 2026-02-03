@@ -18,7 +18,7 @@ class DuanController extends BaseController
     {
         parent::init();
         $this->const = [
-            'title' => 'Dự án đầu tư công',
+            'title' => 'Dự án tái định cư',
             'label' => [
                 'index' => 'Tìm kiếm',
                 'create' => 'Thêm mới',

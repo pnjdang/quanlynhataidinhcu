@@ -9,8 +9,8 @@ use app\assets\LeafletAsset;
 
 LeafletAsset::register($this);
 
-$this->title = 'Thêm mới Dự án đầu tư công';
-$this->params['breadcrumbs'][] = ['label' => 'Danh sách dự án đầu tư công', 'url' => ['index']];
+$this->title = 'Thêm mới Dự án tái định cư';
+$this->params['breadcrumbs'][] = ['label' => 'Danh sách dự án tái định cư', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
@@ -248,7 +248,8 @@ $this->params['breadcrumbs'][] = $this->title;
                 <a class="btn btn-outline-secondary float-right" href="javascript:window.history.back()">
                     Quay lại
                 </a>
-                <button type="submit" class="btn btn-primary float-right">Lưu</button>
+                <button type="button" class="btn btn-primary float-right">Lưu</button>
+                <!-- <button type="submit" class="btn btn-primary float-right">Lưu</button> -->
             </div>
         </div>
         <?php ActiveForm::end(); ?>
