@@ -23,6 +23,13 @@ return [
             return Yii::$app->formatter->asDate($model['created_at'], 'php:d/m/Y');
         },
     ],
+    [
+        'attribute' => 'deadline',
+        'label' => 'Thời hạn',
+        'value' => function ($model) {
+            return Yii::$app->formatter->asDate($model['deadline'], 'php:d/m/Y');
+        },
+    ],
      [
         'class' => 'kartik\grid\ActionColumn',
         'dropdown' => false,

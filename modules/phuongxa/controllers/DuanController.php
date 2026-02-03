@@ -56,10 +56,10 @@ class DuanController extends BaseController
         ]);
 
         $data2 = [
-            ['name' => 'ĐĂNG KÝ NGUYỆN VỌNG TÁI ĐỊNH CƯ PHỤC VỤ DỰ ÁN RẠCH XUYÊN TÂM', 'so_cd' => '23,329', 'created_at' => '2025-01-15'],
-            ['name' => 'Đăng ký tái định cư phục vụ dự án cao tốc TPHCM - Mộc Bài', 'so_cd' => '146,329', 'created_at' => '2025-03-22'],
-            ['name' => 'Đăng ký tái định cư khu vực bờ Nam kênh Đôi', 'so_cd' => '6,236', 'created_at' => '2025-05-10'],
-            ['name' => 'Đăng ký bố trí tái định cư tại chỗ cho toàn bộ dân cư Bình Quới - Thanh Đa', 'so_cd' => '73,329', 'created_at' => '2025-07-01'],
+            ['name' => 'ĐĂNG KÝ NGUYỆN VỌNG TÁI ĐỊNH CƯ PHỤC VỤ DỰ ÁN RẠCH XUYÊN TÂM', 'so_cd' => '23,329', 'created_at' => '2025-01-15', 'deadline' => '2025-05-15'],
+            ['name' => 'Đăng ký tái định cư phục vụ dự án cao tốc TPHCM - Mộc Bài', 'so_cd' => '146,329', 'created_at' => '2025-03-22', 'deadline' => '2025-05-15'],
+            ['name' => 'Đăng ký tái định cư khu vực bờ Nam kênh Đôi', 'so_cd' => '6,236', 'created_at' => '2025-05-10', 'deadline' => '2025-07-15'],
+            ['name' => 'Đăng ký bố trí tái định cư tại chỗ cho toàn bộ dân cư Bình Quới - Thanh Đa', 'so_cd' => '73,329', 'created_at' => '2025-07-01', 'deadline' => '2025-09-15'],
         ];
         $dataProvider2 = new ArrayDataProvider([
             'allModels' => $data2,
