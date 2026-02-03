@@ -62,13 +62,13 @@ LeafletAsset::register($this);
                 <hr>
 
                 <div class="row">
-                    <div class="col-md-3">
-                        <div class="view-label">Mã dự án</div>
-                        <div class="view-value"><?= Html::encode($model->ma) ?></div>
-                    </div>
                     <div class="col-md-9">
                         <div class="view-label">Tên dự án</div>
                         <div class="view-value"><?= Html::encode($model->ten) ?></div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="view-label">Mã dự án</div>
+                        <div class="view-value"><?= Html::encode($model->ma) ?></div>
                     </div>
                 </div>
 
@@ -84,7 +84,7 @@ LeafletAsset::register($this);
                 </div>
 
                 <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-3">
                         <div class="view-label">Chủ đầu tư</div>
                         <div class="view-value"><?= Html::encode($model->chudautu) ?></div>
                     </div>
@@ -143,14 +143,14 @@ LeafletAsset::register($this);
                 </div>
 
                 <div class="row">
-                    <div class="col-md-8">
+                    <div class="col-md-12">
                         <div class="view-label">Tiến độ</div>
                         <div class="view-value" style="min-height: 100px;"><?= nl2br(Html::encode($model->tien_do)) ?></div>
                         
                         <div class="view-label">Ghi chú</div>
                         <div class="view-value" style="min-height: 100px;"><?= nl2br(Html::encode($model->ghichu)) ?></div>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-12">
                         <h3>Hồ sơ & Bản vẽ đính kèm</h3>
                         <div class="file-upload-group">
                             <div class="file-item">

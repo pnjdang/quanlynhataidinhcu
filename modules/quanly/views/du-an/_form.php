@@ -63,16 +63,19 @@ $this->params['breadcrumbs'][] = $this->title;
                 <hr>
 
                 <div class="row">
-                    <div class="col-md-3">
+                    <div class="col-md-6">
+                        <?= $form->field($model, 'ten')->textInput(['maxlength' => true]) ?>
+                    </div>
+                     <div class="col-md-3">
                         <?= $form->field($model, 'ma')->textInput(['maxlength' => true]) ?>
                     </div>
-                    <div class="col-md-9">
-                        <?= $form->field($model, 'ten')->textInput(['maxlength' => true]) ?>
+                    <div class="col-md-3">
+                        <?= $form->field($model, 'chudautu')->textInput(['maxlength' => true]) ?>
                     </div>
                 </div>
 
                 <div class="row">
-                    <div class="col-md-9">
+                    <div class="col-md-6">
                         <?= $form->field($model, 'diachi')->textInput(['maxlength' => true]) ?>
                     </div>
                     <div class="col-lg-3">
@@ -85,13 +88,6 @@ $this->params['breadcrumbs'][] = $this->title;
                                 'allowClear' => true,
                             ]
                         ]) ?>
-                    </div>
-                </div>
-
-                <div class="row">
-                    
-                    <div class="col-md-6">
-                        <?= $form->field($model, 'chudautu')->textInput(['maxlength' => true]) ?>
                     </div>
                     <div class="col-md-3">
                         <?= $form->field($model, 'trong_diem')->widget(SwitchInput::class, [
@@ -143,28 +139,28 @@ $this->params['breadcrumbs'][] = $this->title;
 
 
                 <div class="row">
-                    <div class="col-md-8">
+                    <div class="col-md-12">
                         <?= $form->field($model, 'tien_do')->textarea(['rows' => 4]) ?>
                         <?= $form->field($model, 'ghichu')->textarea(['rows' => 4]) ?>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-12">
                         <h3>Hồ sơ & Bản vẽ đính kèm</h3>
                         <div class="file-upload-group">
                             <div class="form-group">
                                 <label>1. Bản đồ quy hoạch / Bản vẽ ranh dự án (.pdf, .dwg)</label>
-                                <input type="file">
+                                <input type="file" multiple>
                             </div>
                             <div class="form-group">
                                 <label>2. Quyết định thu hồi/giao đất</label>
-                                <input type="file">
+                                <input type="file" multiple>
                             </div>
                             <div class="form-group">
                                 <label>3. Quyết định phê duyệt dự án</label>
-                                <input type="file">
+                                <input type="file" multiple>
                             </div>
                             <div class="form-group">
                                 <label>4. Danh sách Quỹ nhà/đất bàn giao (File Excel)</label>
-                                <input type="file" accept=".xlsx, .xls">
+                                <input type="file" accept=".xlsx, .xls" multiple>
                             </div>
                         </div>
                     </div>
