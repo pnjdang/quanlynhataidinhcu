@@ -81,7 +81,8 @@ $this->params['breadcrumbs'][] = $this->title;
                         <h6 class="mb-0">Danh sách Hộ dân</h6>
                         <div class="block-options">
                             <input type="file" id="file-excel" class="form-control form-control-sm d-inline-block" style="width: 250px;" accept=".xlsx, .xls">
-                            <button type="button" id="btn-upload" class="btn btn-sm btn-primary"><i class="fa fa-upload"></i> Tải lên</button>
+                            <button type="button" id="btn-upload" class="btn btn-sm btn-success"><i class="fa fa-upload"></i> Tải lên</button>
+                            <button type="button" class="btn btn-sm btn-warning"><i class="fa fa-file-excel"></i> File mẫu</button>
                         </div>
                     </div>
                     <div class="block-content p-0">
