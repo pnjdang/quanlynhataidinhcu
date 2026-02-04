@@ -68,6 +68,10 @@ $this->params['breadcrumbs'][] = $this->title;
                         <label class="form-label">Thời hạn người dân đăng ký</label>
                         <?= Html::input('date', 'han_dang_ky', '', ['class' => 'form-control']) ?>
                     </div>
+                    <div class="col-md-12 mt-3">
+                        <label class="form-label">Tài liệu đính kèm</label>
+                        <?= Html::fileInput('tai_lieu[]', null, ['class' => 'form-control', 'multiple' => true]) ?>
+                    </div>
                 </div>
 
                 <hr>
