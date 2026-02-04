@@ -51,7 +51,7 @@ class menulist
         [
             'name' => 'Người dân',
             'icon' => 'fa fa-list',
-            'url' => '/nguoidan/map',
+            'url' => '/bando',
         ],
         // [
         //     'name' => 'Chung cư / Căn hộ',
