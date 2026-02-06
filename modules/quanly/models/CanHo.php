@@ -103,7 +103,7 @@ class CanHo extends \app\modules\base\BaseModel
             'ngay_tiepnhan' => 'Ngày tiếp nhận',
             'ngay_bangiao' => 'Ngày bàn giao',
             'dvci' => 'DVCI bàn giao',
-            'quyetdinh' => 'Quyệt định',
+            'quyetdinh' => 'Quyết định',
             'dai' => 'Dài',
             'rong' => 'Rộng',
         ];

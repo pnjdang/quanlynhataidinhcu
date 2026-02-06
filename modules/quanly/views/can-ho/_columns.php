@@ -42,15 +42,16 @@ return [
     //     'headerOptions'=>['class' => 'text-center'],
     //     'attribute'=>'sophong_ngu',
     // ],
+    // [
+    //     'class'=>'\kartik\grid\DataColumn',
+    //     'attribute'=>'trangthaisudung_id',
+    //     'value'=>'trangthaisudung.ten',
+    // ],
     [
         'class'=>'\kartik\grid\DataColumn',
-        'attribute'=>'trangthaisudung_id',
-        'value'=>'trangthaisudung.ten',
+        'attribute'=>'tinhtrangvatly_id',
+        'value'=>'tinhtrangvatly.ten',
     ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'trangthaiphaply_id',
-    // ],
     // [
         // 'class'=>'\kartik\grid\DataColumn',
         // 'attribute'=>'bienban_bangiao',

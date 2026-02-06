@@ -5,6 +5,8 @@ namespace app\modules\quanly\controllers;
 use Yii;
 use app\modules\quanly\models\DotDangky;
 use app\modules\quanly\models\DotDangkySearch;
+use app\modules\quanly\models\CanHoSearch;
+use app\modules\quanly\models\NenDatSearch;
 use app\modules\quanly\models\DuanDtc;
 use app\modules\quanly\models\HoDan;
 use app\modules\base\ExcelTemp;
@@ -272,7 +274,104 @@ class DotDangkyController extends BaseController
     public function actionStep3($id)
     {
         $model = $this->findModel($id);
-        return $this->render('step3', ['model' => $model]);
+
+        // Lấy danh sách ID đã chọn trước đó để hiển thị và lọc
+        $selectedCanHo = (new \yii\db\Query())
+            ->select('canho_id')
+            ->from('dot_canho')
+            ->where(['dot_dangky_id' => $id])
+            ->column();
+
+        $selectedNenDat = (new \yii\db\Query())
+            ->select('nendat_id')
+            ->from('dot_nendat')
+            ->where(['dot_dangky_id' => $id])
+            ->column();
+        
+        // Search Model cho Căn hộ
+        $searchModelCanHo = new CanHoSearch();
+        $dataProviderCanHo = $searchModelCanHo->search(Yii::$app->request->queryParams);
+        $dataProviderCanHo->pagination = false;
+        $dataProviderCanHo->sort->sortParam = 'sort-canho';
+
+        // Filter theo trạng thái đã chọn/chưa chọn
+        if ($searchModelCanHo->is_selected !== null && $searchModelCanHo->is_selected !== '') {
+            if ($searchModelCanHo->is_selected == 1) {
+                // Lọc các căn hộ ĐÃ chọn
+                $dataProviderCanHo->query->andWhere(['can_ho.id' => $selectedCanHo]);
+            } else {
+                // Lọc các căn hộ CHƯA chọn
+                $dataProviderCanHo->query->andWhere(['NOT IN', 'can_ho.id', $selectedCanHo]);
+            }
+        }
+        
+        // Fix ambiguous column "status"
+        $query = $dataProviderCanHo->query;
+        $where = $query->where;
+        if (is_array($where)) {
+            if (isset($where['status'])) {
+                $where['can_ho.status'] = $where['status'];
+                unset($where['status']);
+            } elseif (isset($where[0]) && strtoupper($where[0]) === 'AND') {
+                foreach ($where as $i => $condition) {
+                    if (is_array($condition) && isset($condition['status'])) {
+                        $where[$i]['can_ho.status'] = $condition['status'];
+                        unset($where[$i]['status']);
+                    }
+                }
+            }
+            $query->where = $where;
+        }
+
+        // Search Model cho Nền đất
+        $searchModelNenDat = new NenDatSearch(); // Đảm bảo class này tồn tại và namespace đúng
+        $dataProviderNenDat = $searchModelNenDat->search(Yii::$app->request->queryParams);
+        $dataProviderNenDat->pagination = false;
+        $dataProviderNenDat->sort->sortParam = 'sort-nendat';
+        
+        // Filter theo trạng thái đã chọn/chưa chọn cho Nền đất
+        if ($searchModelNenDat->is_selected !== null && $searchModelNenDat->is_selected !== '') {
+            if ($searchModelNenDat->is_selected == 1) {
+                $dataProviderNenDat->query->andWhere(['nen_dat.id' => $selectedNenDat]);
+            } else {
+                $dataProviderNenDat->query->andWhere(['NOT IN', 'nen_dat.id', $selectedNenDat]);
+            }
+        }
+
+        return $this->render('step3', [
+            'model' => $model,
+            'searchModelCanHo' => $searchModelCanHo,
+            'dataProviderCanHo' => $dataProviderCanHo,
+            'searchModelNenDat' => $searchModelNenDat,
+            'dataProviderNenDat' => $dataProviderNenDat,
+            'selectedCanHo' => $selectedCanHo,
+            'selectedNenDat' => $selectedNenDat,
+        ]);
+    }
+
+    public function actionSaveStep3($id)
+    {
+        $request = Yii::$app->request;
+        if ($request->isPost) {
+            $canhoIds = explode(',', $request->post('selected_canho_ids', ''));
+            $nendatIds = explode(',', $request->post('selected_nendat_ids', ''));
+
+            // Xóa dữ liệu cũ
+            Yii::$app->db->createCommand()->delete('dot_canho', ['dot_dangky_id' => $id])->execute();
+            Yii::$app->db->createCommand()->delete('dot_nendat', ['dot_dangky_id' => $id])->execute();
+
+            // Thêm dữ liệu mới
+            foreach ($canhoIds as $canhoId) {
+                if(!empty($canhoId)) Yii::$app->db->createCommand()->insert('dot_canho', ['dot_dangky_id' => $id, 'canho_id' => $canhoId])->execute();
+            }
+            foreach ($nendatIds as $nendatId) {
+                if(!empty($nendatId)) Yii::$app->db->createCommand()->insert('dot_nendat', ['dot_dangky_id' => $id, 'nendat_id' => $nendatId])->execute();
+            }
+
+            Yii::$app->session->setFlash('success', 'Đã lưu danh sách Căn hộ/Nền đất thành công.');
+            return $this->redirect(['step4', 'id' => $id]);
+        }
+        return $this->redirect(['step3', 'id' => $id]);
     }
 
     public function actionStep4($id)

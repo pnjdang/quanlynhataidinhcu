@@ -12,13 +12,15 @@ use app\modules\quanly\models\CanHo;
  */
 class CanHoSearch extends CanHo
 {
+    public $is_selected;
+
     /**
      * @inheritdoc
      */
     public function rules()
     {
         return [
-            [['id', 'chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id'], 'integer'],
+            [['id', 'chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'is_selected'], 'integer'],
             [['sohieu_can', 'tang', 'bienban_bangiao', 'hinhanh', 'ghichu', 'created_at', 'updated_at','khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dvci', 'quyetdinh'], 'safe'],
             [['dientich', 'giatri', 'dai', 'rong'], 'number'],
         ];
@@ -43,6 +45,9 @@ class CanHoSearch extends CanHo
     public function search($params)
     {
         $query = CanHo::find()->where(['status' => 1]);
+        
+        // // Join với bảng danh mục tình trạng vật lý (giả sử tên bảng là dm_tinhtrang_vatly)
+        // $query->joinWith(['tinhtrangvatly']); 
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
@@ -84,6 +89,8 @@ class CanHoSearch extends CanHo
             ->andFilterWhere(['ilike', 'dvci', mb_strtoupper($this->dvci)])
             ->andFilterWhere(['ilike', 'quyetdinh', mb_strtoupper($this->quyetdinh)])
             ->andFilterWhere(['ilike', 'ghichu', mb_strtoupper($this->ghichu)]);
+            // Giả sử quan hệ trong model CanHo là getTinhtrangvatly() và bảng danh mục có cột 'ten'
+            // ->andFilterWhere(['ilike', 'dm_tinhtrang_vatly.ten', mb_strtoupper($this->tinhtrangvatly_ten)]);
 
         return $dataProvider;
     }

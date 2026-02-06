@@ -2,7 +2,6 @@
 
 namespace app\modules\quanly\models;
 
-use app\modules\commons\models\Phuongxa;
 use app\modules\danhmuc\models\DmPhaply;
 use app\modules\danhmuc\models\DmTrangthaisudung;
 use Yii;
@@ -28,13 +27,13 @@ use Yii;
  * @property string|null $created_at
  * @property string|null $updated_at
  * @property int|null $updated_by
- * @property string|null $geom
  * @property float|null $lat
  * @property float|null $long
  * @property string|null $geom_geojson
  * @property string|null $diachi_full Địa chỉ
+ * @property string|null $geom
  *
- * @property Phuongxa $phuongxa
+ * @property KhuTdc $khuTdc
  * @property DmPhaply $trangthaiphaply
  * @property DmTrangthaisudung $trangthaisudung
  */
@@ -56,16 +55,16 @@ class NenDat extends \app\modules\base\BaseModel
     public function rules()
     {
         return [
-            [['khu_tdc_id', 'diachi', 'phuongxa_id', 'soto_bando', 'sothua', 'dientich', 'hientrang', 'trangthaisudung_id', 'trangthaiphaply_id', 'giatri', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'geom', 'lat', 'long', 'geom_geojson', 'diachi_full'], 'default', 'value' => null],
+            [['khu_tdc_id', 'diachi', 'phuongxa_id', 'soto_bando', 'sothua', 'dientich', 'hientrang', 'trangthaisudung_id', 'trangthaiphaply_id', 'giatri', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom'], 'default', 'value' => null],
             [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
             [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by'], 'integer'],
             [['dientich', 'giatri', 'lat', 'long'], 'number'],
-            [['hientrang', 'hinhanh', 'ghichu', 'geom', 'geom_geojson', 'diachi_full'], 'string'],
+            [['hientrang', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full', 'geom'], 'string'],
             [['created_at', 'updated_at'], 'safe'],
             [['diachi', 'soto_bando', 'sothua'], 'string', 'max' => 255],
             [['trangthaiphaply_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmPhaply::class, 'targetAttribute' => ['trangthaiphaply_id' => 'id']],
             [['trangthaisudung_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmTrangthaisudung::class, 'targetAttribute' => ['trangthaisudung_id' => 'id']],
-            [['phuongxa_id'], 'exist', 'skipOnError' => true, 'targetClass' => Phuongxa::class, 'targetAttribute' => ['phuongxa_id' => 'id']],
+            [['khu_tdc_id'], 'exist', 'skipOnError' => true, 'targetClass' => KhuTdc::class, 'targetAttribute' => ['khu_tdc_id' => 'id']],
         ];
     }
 
@@ -93,22 +92,22 @@ class NenDat extends \app\modules\base\BaseModel
             'created_at' => 'Created At',
             'updated_at' => 'Updated At',
             'updated_by' => 'Updated By',
-            'geom' => 'Geom',
             'lat' => 'Lat',
             'long' => 'Long',
             'geom_geojson' => 'Geom Geojson',
             'diachi_full' => 'Địa chỉ',
+            'geom' => 'Geom',
         ];
     }
 
     /**
-     * Gets query for [[Phuongxa]].
+     * Gets query for [[KhuTdc]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getPhuongxa()
+    public function getKhuTdc()
     {
-        return $this->hasOne(Phuongxa::class, ['id' => 'phuongxa_id']);
+        return $this->hasOne(KhuTdc::class, ['id' => 'khu_tdc_id']);
     }
 
     /**

@@ -12,13 +12,15 @@ use app\modules\quanly\models\NenDat;
  */
 class NenDatSearch extends NenDat
 {
+    public $is_selected;
+
     /**
      * @inheritdoc
      */
     public function rules()
     {
         return [
-            [['id', 'khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by'], 'integer'],
+            [['id', 'khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'is_selected'], 'integer'],
             [['diachi', 'soto_bando', 'sothua', 'hientrang', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'geom', 'geom_geojson','diachi_full'], 'safe'],
             [['dientich', 'giatri', 'lat', 'long'], 'number'],
         ];

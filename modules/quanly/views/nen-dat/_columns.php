@@ -7,14 +7,15 @@ return [
         'class' => 'kartik\grid\SerialColumn',
         'width' => '30px',
     ],
-        // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'id',
+    //     [
+    //     'class'=>'\kartik\grid\DataColumn',
+    //     'attribute'=>'id',
     // ],
     [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
-        'attribute'=>'duan_id',
+        'attribute'=>'khu_tdc_id',
+        'value'=>'khuTdc.ten_khu',
     ],
     [
         'class'=>'\kartik\grid\DataColumn',
