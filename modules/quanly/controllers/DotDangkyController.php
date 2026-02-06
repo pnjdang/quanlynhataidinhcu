@@ -240,6 +240,20 @@ class DotDangkyController extends BaseController
 
                     if ($model->save()) {
                         $count++;
+                        // Lưu vào bảng trung gian dot_hodan
+                        $exists = (new \yii\db\Query())
+                            ->from('dot_hodan')
+                            ->where([
+                                'dot_id' => $dotDangky->id,
+                                'hodan_id' => $model->id
+                            ])
+                            ->exists();
+                        if (!$exists) {
+                            Yii::$app->db->createCommand()->insert('dot_hodan', [
+                                'dot_id' => $dotDangky->id,
+                                'hodan_id' => $model->id,
+                            ])->execute();
+                        }
                     } else {
                         $errors[] = "MHS $ma_hs: " . implode(', ', $model->getFirstErrors());
                     }
