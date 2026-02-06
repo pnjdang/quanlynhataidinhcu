@@ -20,7 +20,7 @@ class CanHoSearch extends CanHo
         return [
             [['id', 'chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id'], 'integer'],
             [['sohieu_can', 'tang', 'bienban_bangiao', 'hinhanh', 'ghichu', 'created_at', 'updated_at','khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dvci', 'quyetdinh'], 'safe'],
-            [['dientich', 'giatri'], 'number'],
+            [['dientich', 'giatri', 'dai', 'rong'], 'number'],
         ];
     }
 
@@ -60,6 +60,8 @@ class CanHoSearch extends CanHo
             'id' => $this->id,
             'chungcu_id' => $this->chungcu_id,
             'dientich' => $this->dientich,
+            'dai' => $this->dai,
+            'rong' => $this->rong,
             'sophong_ngu' => $this->sophong_ngu,
             'trangthaisudung_id' => $this->trangthaisudung_id,
             'trangthaiphaply_id' => $this->trangthaiphaply_id,
@@ -97,6 +99,8 @@ class CanHoSearch extends CanHo
             'sohieu_can',
             'tang',
             'dientich',
+            'dai',
+            'rong',
             'sophong_ngu',
             'trangthaisudung_id',
             'trangthaiphaply_id',

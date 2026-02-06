@@ -2,14 +2,16 @@
 
 namespace app\modules\phuongxa\controllers;
 
+use Yii;
 use app\modules\base\BaseController;
-use app\modules\quanly\models\DuAn;
+use app\modules\quanly\models\DuanDtc;
+use app\modules\quanly\models\DuanDtcSearch;
 use yii\data\ArrayDataProvider;
 
 /**
- * DuanController implements the CRUD actions for Duan model.
+ * DuanDtcController implements the CRUD actions for DuanDtc model.
  */
-class DuanController extends BaseController
+class DuanDtcController extends BaseController
 {
 
     public $const;
@@ -37,23 +39,13 @@ class DuanController extends BaseController
     }
 
     /**
-     * Lists all Duan models.
+     * Lists all DuanDtc models.
      * @return mixed
      */
     public function actionIndex()
     {
-        $data = [
-            ['project_name' => 'Sửa chữa nâng cấp đường Trịnh Thị Miếng (Tỉnh lộ 15 mới)', 'created_at' => '2025-01-15'],
-            ['project_name' => 'Xây dựng cầu đường Bình Tiên (đoạn từ đường Phạm Văn Chí đến đường Nguyễn Văn Linh), quận 6, quận 8, huyện Bình Chánh', 'created_at' => '2025-03-22'],
-            ['project_name' => 'NXây dựng đường trên cao Bắc – Nam từ đường Cộng Hòa đến đường Nguyễn Văn Linh', 'created_at' => '2025-05-10'],
-            ['project_name' => 'Xây dựng đường trên cao tuyến số 5 (đi trùng với đường vành đai 2 (quốc lộ 1) từ nút giao trạm 2 đến nút giao An Sương)', 'created_at' => '2025-07-01'],
-        ];
-        $dataProvider = new ArrayDataProvider([
-            'allModels' => $data,
-            'pagination' => [
-                'pageSize' => 10,
-            ],
-        ]);
+        $searchModel = new DuanDtcSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
         $data2 = [
             ['name' => 'ĐĂNG KÝ NGUYỆN VỌNG TÁI ĐỊNH CƯ PHỤC VỤ DỰ ÁN RẠCH XUYÊN TÂM', 'so_cd' => '23,329', 'created_at' => '2025-01-15', 'deadline' => '2025-05-15'],
@@ -68,6 +60,7 @@ class DuanController extends BaseController
             ],
         ]);
         return $this->render('index', [
+            'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
             'dataProvider2' => $dataProvider2,
             'const' => $this->const,
@@ -223,5 +216,21 @@ class DuanController extends BaseController
         // } else {
             return $this->render('create');
         // }
+    }
+
+    /**
+     * Finds the DuanDtc model based on its primary key value.
+     * If the model is not found, a 404 HTTP exception will be thrown.
+     * @param integer $id
+     * @return DuanDtc the loaded model
+     * @throws NotFoundHttpException if the model cannot be found
+     */
+    protected function findModel($id)
+    {
+        if (($model = DuanDtc::findOne($id)) !== null) {
+            return $model;
+        } else {
+            throw new NotFoundHttpException('The requested page does not exist.');
+        }
     }
 }

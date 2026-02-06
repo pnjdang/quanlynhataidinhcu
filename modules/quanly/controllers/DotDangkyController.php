@@ -1,0 +1,464 @@
+<?php
+
+namespace app\modules\quanly\controllers;
+
+use Yii;
+use app\modules\quanly\models\DotDangky;
+use app\modules\quanly\models\DotDangkySearch;
+use app\modules\quanly\models\DuanDtc;
+use app\modules\quanly\models\HoDan;
+use app\modules\base\ExcelTemp;
+use app\modules\base\BaseController;
+use yii\web\NotFoundHttpException;
+use yii\filters\VerbFilter;
+use \yii\web\Response;
+use yii\helpers\Html;
+use yii\helpers\Url;
+use yii\web\UploadedFile;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+
+/**
+ * DotDangkyController implements the CRUD actions for DotDangky model.
+ */
+class DotDangkyController extends BaseController
+{
+
+    public $title = "Đợt đăng ký";
+
+    /**
+     * Lists all DotDangky models.
+     * @return mixed
+     */
+    public function actionIndex()
+    {
+        $searchModel = new DotDangkySearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+
+        return $this->render('index', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+        ]);
+    }
+
+
+    /**
+     * Displays a single DotDangky model.
+     * @param integer $id
+     * @return mixed
+     */
+    public function actionView($id)
+    {
+        $request = Yii::$app->request;
+        if($request->isAjax){
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            return [
+                    'title'=> "Đợt đăng ký #".$id,
+                    'content'=>$this->renderAjax('view', [
+                        'model' => $this->findModel($id),
+                    ]),
+                    'footer'=> Html::a('Cập nhật',['update','id'=>$id],['class'=>'btn btn-primary float-start','role'=>'modal-remote']).
+                            Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
+                ];
+        }else{
+            return $this->render('view', [
+                'model' => $this->findModel($id),
+            ]);
+        }
+    }
+
+    /**
+     * Creates a new DotDangky model.
+     * For ajax request will return json object
+     * and for non-ajax request if creation is successful, the browser will be redirected to the 'view' page.
+     * @return mixed
+     */
+    public function actionCreate()
+    {
+        $request = Yii::$app->request;
+        $model = new DotDangky();
+        $excelTemp = new ExcelTemp();
+        
+        $duan_id = $request->get('duan_id');
+        if (!$duan_id && $request->isPost) {
+            $post = $request->post($model->formName());
+            $duan_id = $post['duan_id'] ?? null;
+        }
+        $duan = $duan_id ? DuanDtc::findOne($duan_id) : null;
+
+        if ($model->load($request->post())) {
+            if ($duan) {
+                $model->duan_id = $duan->id;
+            } elseif ($duan_id) {
+                $model->addError('duan_id', 'Dự án không tồn tại hoặc đã bị xóa (ID: ' . $duan_id . ')');
+            }
+            
+            if (!$model->hasErrors() && $model->save()) {
+                return $this->redirect(['step2', 'id' => $model->id]);
+            } else {
+                Yii::$app->session->setFlash('error', 'Lưu thất bại: ' . Html::errorSummary($model));
+            }
+        }
+
+        $duan_id = $request->get('duan_id') ?? $model->duan_id;
+        if ($duan_id) {
+            $model->duan_id = $duan_id;
+            $duan = DuanDtc::findOne($duan_id);
+        }
+
+        // if ($model->hasErrors()) {
+        //     Yii::$app->session->setFlash('error', Html::errorSummary($model));
+        // }
+        return $this->render('create', [
+            'model' => $model,
+            'excelTemp' => $excelTemp,
+            'duan' => $duan,
+        ]);
+    }
+
+    public function actionStep2($id)
+    {
+        $model = $this->findModel($id);
+        $excelTemp = new ExcelTemp();
+        return $this->render('step2', [
+            'model' => $model,
+            'excelTemp' => $excelTemp,
+        ]);
+    }
+
+    public function actionPreviewImport()
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $excelTemp = new ExcelTemp();
+        $excelTemp->fileupload = UploadedFile::getInstance($excelTemp, 'fileupload');
+        
+        if ($excelTemp->validate()) {
+            $path = 'uploads/temp/';
+            if (!is_dir($path)) mkdir($path, 0777, true);
+            $fileName = time() . '.' . $excelTemp->fileupload->extension;
+            $filePath = $path . $fileName;
+
+            if ($excelTemp->fileupload->saveAs($filePath)) {
+                try {
+                    $spreadsheet = IOFactory::load($filePath);
+                    $sheet = $spreadsheet->getActiveSheet();
+                    $rows = $sheet->toArray();
+                    // Remove headers (2 rows)
+                    array_shift($rows); 
+                    array_shift($rows);
+
+                    $data = [];
+                    foreach ($rows as $index => $row) {
+                        if (empty($row[0])) continue;
+                        $data[] = [
+                            'index' => $index,
+                            'ma_hs' => (string)$row[0],
+                            'ten' => $row[1] ?? null,
+                            'cccd' => $row[2] ?? null,
+                            'diachi_thuongtru' => $row[3] ?? null,
+                            'diachi_giaitoa' => $row[4] ?? null,
+                            'giaitoa_id' => $row[5] ?? null,
+                            'vitridat_id' => $row[6] ?? null,
+                            'mota_vitri' => $row[7] ?? null,
+                            'tong_dt_thuhoi' => $row[8] ?? null,
+                            'dt_dat_o' => $row[9] ?? null,
+                            'dt_dat_nn' => $row[10] ?? null,
+                            'dt_dat_khac' => $row[11] ?? null,
+                            'giatri_bt_dat_o' => $row[12] ?? null,
+                            'tong_giatri_bt_dat' => $row[13] ?? null,
+                            'tong_dt_xaydung' => $row[14] ?? null,
+                            'dt_nha' => $row[15] ?? null,
+                            'dt_congtrinh_khac' => $row[16] ?? null,
+                            'dt_san' => $row[17] ?? null,
+                            'tong_giatri_bt_ht' => $row[18] ?? null,
+                            'hoso_id' => $row[19] ?? null,
+                            'tieuchuan_tdc' => $row[20] ?? null,
+                            
+                            'raw_data' => json_encode($row) // Lưu dữ liệu gốc để xử lý sau
+                        ];
+                    }
+                    if (file_exists($filePath)) unlink($filePath);
+                    
+                    return ['success' => true, 'data' => $data];
+
+                } catch (\Exception $e) {
+                    return ['success' => false, 'error' => $e->getMessage()];
+                }
+            }
+        }
+        return ['success' => false, 'error' => implode(', ', $excelTemp->getFirstErrors())];
+    }
+
+    public function actionSaveStep2($id)
+    {
+        $dotDangky = $this->findModel($id);
+        $request = Yii::$app->request;
+        if ($request->isPost) {
+            $selection = $request->post('selection', []);
+            $hoDans = $request->post('HoDan', []);
+            $count = 0;
+            $errors = [];
+
+            foreach ($selection as $index) {
+                if (isset($hoDans[$index])) {
+                    $data = $hoDans[$index];
+                    $row = json_decode($data['raw_data'], true);
+                    
+                    if (!$row) continue;
+                    
+                    $ma_hs = (string)$row[0];
+                    $model = HoDan::findOne(['ma_hs' => $ma_hs]);
+                    if (!$model) {
+                        $model = new HoDan();
+                        $model->ma_hs = $ma_hs;
+                    }
+                    
+                    // if ($dotDangky->duan_id) {
+                    //     $model->duan_id = $dotDangky->duan_id;
+                    // }
+                    
+                    // Map dữ liệu từ row excel vào model
+                    $model->ten = $row[1] ?? null;
+                    $model->cccd = $row[2] ?? null;
+                    $model->diachi_thuongtru = $row[3] ?? null;
+                    $model->diachi_giaitoa = $row[4] ?? null;
+                    $model->giaitoa_id = $row[5] ?? null;
+                    $model->vitridat_id = $row[6] ?? null;
+                    $model->mota_vitri = $row[7] ?? null;
+                    $model->tong_dt_thuhoi = $this->parseNumber($row[8] ?? null);
+                    $model->dt_dat_o = $this->parseNumber($row[9] ?? null);
+                    $model->dt_dat_nn = $this->parseNumber($row[10] ?? null);
+                    $model->dt_dat_khac = $this->parseNumber($row[11] ?? null);
+                    $model->giatri_bt_dat_o = $this->parseNumber($row[12] ?? null);
+                    $model->tong_giatri_bt_dat = $this->parseNumber($row[13] ?? null);
+                    $model->tong_dt_xaydung = $this->parseNumber($row[14] ?? null);
+                    $model->dt_nha = $this->parseNumber($row[15] ?? null);
+                    $model->dt_congtrinh_khac = $this->parseNumber($row[16] ?? null);
+                    $model->dt_san = $this->parseNumber($row[17] ?? null);
+                    $model->tong_giatri_bt_ht = $this->parseNumber($row[18] ?? null);
+                    $model->hoso_id = $row[19] ?? null;
+                    $model->tieuchuan_tdc = $row[20] ?? null;
+
+                    if ($model->save()) {
+                        $count++;
+                    } else {
+                        $errors[] = "MHS $ma_hs: " . implode(', ', $model->getFirstErrors());
+                    }
+                }
+            }
+            
+            if (!empty($errors)) {
+                Yii::$app->session->setFlash('error', "Có lỗi xảy ra với " . count($errors) . " dòng:<br>" . implode('<br>', array_slice($errors, 0, 5)));
+            }
+            Yii::$app->session->setFlash('success', "Đã lưu thành công $count hộ dân.");
+            return $this->redirect(['step3', 'id' => $id]);
+        }
+        return $this->redirect(['step2', 'id' => $id]);
+    }
+
+    public function actionStep3($id)
+    {
+        $model = $this->findModel($id);
+        return $this->render('step3', ['model' => $model]);
+    }
+
+    public function actionStep4($id)
+    {
+        $model = $this->findModel($id);
+        return $this->render('step4', ['model' => $model]);
+    }
+
+    /**
+     * Updates an existing DotDangky model.
+     * For ajax request will return json object
+     * and for non-ajax request if update is successful, the browser will be redirected to the 'view' page.
+     * @param integer $id
+     * @return mixed
+     */
+    public function actionUpdate($id)
+    {
+        $request = Yii::$app->request;
+        $model = $this->findModel($id);
+
+        if ($model->load($request->post()) && $model->save()) {
+            return $this->redirect(['view', 'id' => $model->id]);
+        } else {
+            return $this->render('update', [
+                'model' => $model,
+            ]);
+        }
+    }
+
+    /**
+     * Delete an existing DotDangky model.
+     * For ajax request will return json object
+     * and for non-ajax request if deletion is successful, the browser will be redirected to the 'index' page.
+     * @param integer $id
+     * @return mixed
+     */
+    public function actionDelete($id)
+    {
+        $request = Yii::$app->request;
+        $model = $this->findModel($id);
+
+        if ($request->isAjax) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            if ($request->isPost) {
+                $model->status = 0;
+                $model->save();
+                return [
+                    'forcedClose' => true,
+                    'redirect' => Url::to(['index'])
+                ];
+            } else {
+                return [
+                    'title' => "Xoá Đợt đăng ký #" . $id,
+                    'content' => $this->renderAjax('delete', [
+                        'model' => $model,
+                    ]),
+                    'footer'=> Html::button('Xóa',['class'=>'btn btn-danger float-start','type'=>"submit"]).
+                        Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
+                ];
+            }
+        } else {
+            return $this->redirect(['index']);
+        }
+    }
+
+    
+    /**
+     * Finds the DotDangky model based on its primary key value.
+     * If the model is not found, a 404 HTTP exception will be thrown.
+     * @param integer $id
+     * @return DotDangky the loaded model
+     * @throws NotFoundHttpException if the model cannot be found
+     */
+    protected function findModel($id)
+    {
+        if (($model = DotDangky::findOne($id)) !== null) {
+            return $model;
+        } else {
+            throw new NotFoundHttpException('The requested page does not exist.');
+        }
+    }
+
+    public function actionImportHoDan()
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $excelTemp = new ExcelTemp();
+        $excelTemp->fileupload = UploadedFile::getInstance($excelTemp, 'fileupload');
+        
+        $summary = ['new' => 0, 'updated' => 0, 'error' => 0];
+        $html = '';
+
+        if ($excelTemp->validate()) {
+            $path = 'uploads/temp/';
+            if (!is_dir($path)) mkdir($path, 0777, true);
+            $fileName = time() . '.' . $excelTemp->fileupload->extension;
+            $filePath = $path . $fileName;
+
+            if ($excelTemp->fileupload->saveAs($filePath)) {
+                try {
+                    $spreadsheet = IOFactory::load($filePath);
+                    $sheet = $spreadsheet->getActiveSheet();
+                    $rows = $sheet->toArray();
+                    // Remove headers (2 rows based on view)
+                    array_shift($rows); 
+                    array_shift($rows);
+
+                    foreach ($rows as $row) {
+                        if (empty($row[0])) continue;
+
+                        $ma_hs = (string)$row[0];
+                        $model = HoDan::findOne(['ma_hs' => $ma_hs]);
+                        $isNew = false;
+
+                        if (!$model) {
+                            $model = new HoDan();
+                            $model->ma_hs = $ma_hs;
+                            $isNew = true;
+                        }
+
+                        $model->ten = $row[1] ?? null;
+                        $model->cccd = $row[2] ?? null;
+                        $model->diachi_thuongtru = $row[3] ?? null;
+                        $model->diachi_giaitoa = $row[4] ?? null;
+                        $model->giaitoa_id = $row[5] ?? null;
+                        $model->vitridat_id = $row[6] ?? null;
+                        $model->mota_vitri = $row[7] ?? null;
+                        $model->tong_dt_thuhoi = $this->parseNumber($row[8] ?? null);
+                        $model->dt_dat_o = $this->parseNumber($row[9] ?? null);
+                        $model->dt_dat_nn = $this->parseNumber($row[10] ?? null);
+                        $model->dt_dat_khac = $this->parseNumber($row[11] ?? null);
+                        $model->giatri_bt_dat_o = $this->parseNumber($row[12] ?? null);
+                        $model->tong_giatri_bt_dat = $this->parseNumber($row[13] ?? null);
+                        $model->tong_dt_xaydung = $this->parseNumber($row[14] ?? null);
+                        $model->dt_nha = $this->parseNumber($row[15] ?? null);
+                        $model->dt_congtrinh_khac = $this->parseNumber($row[16] ?? null);
+                        $model->dt_san = $this->parseNumber($row[17] ?? null);
+                        $model->tong_giatri_bt_ht = $this->parseNumber($row[18] ?? null);
+                        $model->hoso_id = $row[19] ?? null;
+                        $model->tieuchuan_tdc = $row[20] ?? null;
+
+                        // Map other columns as needed based on HoDan model
+                        
+                        // if ($duan_id = Yii::$app->request->post('duan_id')) {
+                        //     $model->duan_id = $duan_id;
+                        // }
+
+                        if ($model->save()) {
+                            if ($isNew) $summary['new']++; else $summary['updated']++;
+                        } else {
+                            $summary['error']++;
+                        }
+                        
+                        $html .= '<tr>';
+                        foreach($row as $cell) {
+                            $html .= '<td>' . Html::encode($cell) . '</td>';
+                        }
+                        $html .= '</tr>';
+                    }
+                    if (file_exists($filePath)) unlink($filePath);
+                    
+                    return ['success' => true, 'summary' => $summary, 'html' => $html];
+
+                } catch (\Exception $e) {
+                    return ['success' => false, 'error' => $e->getMessage()];
+                }
+            }
+        }
+        return ['success' => false, 'error' => implode(', ', $excelTemp->getFirstErrors())];
+    }
+
+    private function parseNumber($value)
+    {
+        if (is_null($value) || trim($value) === '') {
+            return null;
+        }
+        $value = trim($value);
+        if (is_numeric($value)) {
+            return $value;
+        }
+        $value = str_replace(' ', '', $value);
+        
+        // Try removing commas
+        $noComma = str_replace(',', '', $value);
+        if (is_numeric($noComma)) {
+            return $noComma;
+        }
+
+        // Try removing dots
+        $noDot = str_replace('.', '', $value);
+        if (is_numeric($noDot)) {
+            return $noDot;
+        }
+        
+        // Try VN format
+        $vnFormat = str_replace('.', '', $value);
+        $vnFormat = str_replace(',', '.', $vnFormat);
+        if (is_numeric($vnFormat)) {
+            return $vnFormat;
+        }
+
+        return 0;
+    }
+}

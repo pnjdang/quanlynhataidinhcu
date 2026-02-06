@@ -34,6 +34,8 @@ use Yii;
  * @property string|null $ngay_bangiao Ngày bàn giao
  * @property string|null $dvci DVCI bàn giao
  * @property string|null $quyetdinh Quyệt định
+ * @property float|null $dai Dài
+ * @property float|null $rong Rộng
  *
  * @property ChungCu $chungcu
  * @property DmTinhtrangVatly $tinhtrangvatly
@@ -58,10 +60,10 @@ class CanHo extends \app\modules\base\BaseModel
     public function rules()
     {
         return [
-            [['chungcu_id', 'sohieu_can', 'tang', 'dientich', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'bienban_bangiao', 'giatri', 'nguoidan_id', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'tinhtrangvatly_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dvci', 'quyetdinh'], 'default', 'value' => null],
+            [['chungcu_id', 'sohieu_can', 'tang', 'dientich', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'bienban_bangiao', 'giatri', 'nguoidan_id', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'tinhtrangvatly_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dvci', 'quyetdinh', 'dai', 'rong'], 'default', 'value' => null],
             [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id'], 'default', 'value' => null],
             [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id'], 'integer'],
-            [['dientich', 'giatri'], 'number'],
+            [['dientich', 'giatri', 'dai', 'rong'], 'number'],
             [['hinhanh', 'ghichu'], 'string'],
             [['created_at', 'updated_at', 'ngay_tiepnhan', 'ngay_bangiao'], 'safe'],
             [['sohieu_can', 'tang', 'bienban_bangiao', 'khoi', 'dvci', 'quyetdinh'], 'string', 'max' => 255],
@@ -102,6 +104,8 @@ class CanHo extends \app\modules\base\BaseModel
             'ngay_bangiao' => 'Ngày bàn giao',
             'dvci' => 'DVCI bàn giao',
             'quyetdinh' => 'Quyệt định',
+            'dai' => 'Dài',
+            'rong' => 'Rộng',
         ];
     }
 

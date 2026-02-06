@@ -11,6 +11,9 @@ use yii\filters\VerbFilter;
 use \yii\web\Response;
 use yii\helpers\Html;
 use yii\helpers\Url;
+use app\modules\base\ExcelTemp;
+use yii\web\UploadedFile;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
  * CanHoController implements the CRUD actions for CanHo model.
@@ -215,6 +218,146 @@ class CanHoController extends BaseController
         } else {
             return $this->redirect(['index']);
         }
+    }
+
+    public function actionImport()
+    {
+        $excelTemp = new ExcelTemp();
+        $request = Yii::$app->request;
+        $results = [];
+        $summary = [
+            'new' => 0,
+            'updated' => 0,
+            'error' => 0,
+        ];
+
+        if ($request->isPost) {
+            $excelTemp->fileupload = UploadedFile::getInstance($excelTemp, 'fileupload');
+            if ($excelTemp->validate()) {
+                $path = 'uploads/temp/';
+                if (!is_dir($path)) {
+                    mkdir($path, 0777, true);
+                }
+                $fileName = time() . '.' . $excelTemp->fileupload->extension;
+                $filePath = $path . $fileName;
+
+                if ($excelTemp->fileupload->saveAs($filePath)) {
+                    $rows = [];
+                    try {
+                        $spreadsheet = IOFactory::load($filePath);
+                        $sheet = $spreadsheet->getActiveSheet();
+                        $rows = $sheet->toArray();
+                        // Remove header
+                        array_shift($rows);
+                    } catch (\Exception $e) {
+                        Yii::$app->session->setFlash('uploadError', 'Lỗi đọc file: ' . $e->getMessage());
+                    }
+
+                    if (!empty($rows)) {
+                        foreach ($rows as $index => $row) {
+                            if (empty($row[0])) continue;
+
+                            $sohieu_can = (string)$row[0];
+                            $model = CanHo::findOne(['sohieu_can' => $sohieu_can]);
+                            $isNew = false;
+
+                            if (!$model) {
+                                $model = new CanHo();
+                                $model->sohieu_can = $sohieu_can;
+                                $isNew = true;
+                            }
+
+                            try {
+                                $model->tang = (string)$row[1];
+                                $model->khoi = (string)$row[2];
+                                $model->dientich = (float)$row[3];
+                                $model->dai = (float)$row[4];
+                                $model->rong = (float)$row[5];
+                                
+                                if (!empty($row[6])) {
+                                    $dateStr = (string)$row[6];
+                                    $timestamp = strtotime(str_replace('/', '-', $dateStr));
+                                    if ($timestamp) {
+                                        $model->ngay_tiepnhan = date('Y-m-d', $timestamp);
+                                    } else {
+                                        $model->ngay_tiepnhan = $dateStr;
+                                    }
+                                } else {
+                                    $model->ngay_tiepnhan = null;
+                                }
+                                
+                                if (!empty($row[7])) {
+                                    $model->bienban_bangiao = (string)$row[7];
+                                }
+
+                                $model->dvci = (string)$row[8];//Đơn vị bàn giao
+                                $model->quyetdinh = (string)$row[9];
+
+                                if (isset($row[10])) {
+                                    $status = mb_strtolower(trim($row[10]), 'UTF-8');
+                                    if (strpos($status, 'Đã phân bổ') !== false) {
+                                        $model->trangthaisudung_id = 2; 
+                                    } elseif (strpos($status, 'Còn trống') !== false) {
+                                        $model->trangthaisudung_id = 1; 
+                                    }
+                                }
+
+                                $ghichu = [];
+                                if (!empty($row[2])) $ghichu[] = "Block: " . $row[2];
+                                if (!empty($row[6])) $ghichu[] = "Ngày tiếp nhận: " . $row[6];
+                                if (!empty($row[8])) $ghichu[] = "Đơn vị BG: " . $row[8];
+                                if (!empty($row[9])) $ghichu[] = "Pháp lý: " . $row[9];
+
+                                if (!empty($ghichu)) {
+                                    $model->ghichu = implode(', ', $ghichu);
+                                }
+
+                                if ($model->save()) {
+                                    if ($isNew) {
+                                        $summary['new']++;
+                                        $actionStatus = 'Thêm mới';
+                                    } else {
+                                        $summary['updated']++;
+                                        $actionStatus = 'Cập nhật';
+                                    }
+                                    $results[] = [
+                                        'data' => $model,
+                                        'action' => $actionStatus,
+                                        'status' => true,
+                                        'message' => ''
+                                    ];
+                                } else {
+                                    $summary['error']++;
+                                    $results[] = [
+                                        'data' => $model,
+                                        'action' => $isNew ? 'Thêm mới' : 'Cập nhật',
+                                        'status' => false,
+                                        'message' => implode(', ', $model->getFirstErrors())
+                                    ];
+                                }
+                            } catch (\Exception $e) {
+                                $summary['error']++;
+                                $results[] = [
+                                    'data' => $model,
+                                    'action' => $isNew ? 'Thêm mới' : 'Cập nhật',
+                                    'status' => false,
+                                    'message' => 'Lỗi dữ liệu: ' . $e->getMessage()
+                                ];
+                            }
+                        }
+                    }
+                    if (file_exists($filePath)) unlink($filePath);
+                }
+            } else {
+                Yii::$app->session->setFlash('uploadError', 'Lỗi tải file: ' . implode(', ', $excelTemp->getFirstErrors()));
+            }
+        }
+
+        return $this->render('import', [
+            'excelTemp' => $excelTemp,
+            'results' => $results,
+            'summary' => $summary,
+        ]);
     }
 
     

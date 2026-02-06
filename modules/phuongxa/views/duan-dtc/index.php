@@ -18,6 +18,7 @@ CrudAsset::register($this);
         <div class="duan-list-index">
             <?= GridView::widget([
                 'dataProvider' => $dataProvider,
+                'filterModel' => $searchModel,
                 'columns' => require(__DIR__ . '/_columns.php'),
                 'striped' => true,
                 'condensed' => true,

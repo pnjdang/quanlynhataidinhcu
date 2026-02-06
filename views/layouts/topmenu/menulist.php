@@ -41,59 +41,80 @@ class menulist
         [
             'name' => 'Chủ đầu tư',
             'icon' => 'fa fa-list',
-            'url' => '/quanly/du-an/index',
+            'url' => '/quanly/duan-dtc/index',
         ],
         [
             'name' => 'Phường xã',
             'icon' => 'fa fa-list',
-            'url' => '/phuongxa/duan',
+            'url' => '/phuongxa/duan-dtc/index',
         ],
         [
             'name' => 'Người dân',
             'icon' => 'fa fa-list',
             'url' => '/bando',
         ],
-        // [
-        //     'name' => 'Chung cư / Căn hộ',
-        //     'icon' => 'fa fa-list',
-        //     'items' => [
-        //         [
-        //             'name' => 'Chung cư',
-        //             'icon' => 'fa fa-building',
-        //             'url' => '/quanly/chung-cu',
-        //         ],
-        //         [
-        //             'name' => 'Căn hộ',
-        //             'icon' => 'fa fa-home',
-        //             'url' => '/quanly/can-ho',
-        //         ],
-        //     ],
-        // ],
-        // [
-        //     'name' => 'Nền đất',
-        //     'icon' => 'fa fa-square',
-        //     'url' => '/quanly/nen-dat/index',
-        // ],
-        // [
-        //     'name' => 'Danh mục',
-        //     'icon' => 'fa fa-folder',
-        //     'items' => [
-        //         [
-        //             'name' => 'Trạng thái sử dụng',
-        //             'icon' => 'fa fa-caret-right',
-        //             'url' => '/danhmuc/dm-trangthaisudung',
-        //         ],
-        //         [
-        //             'name' => 'Pháp lý',
-        //             'icon' => 'fa fa-caret-right',
-        //             'url' => '/danhmuc/dm-phaply',
-        //         ],
-        //         [
-        //             'name' => 'Tình trạng vật lý',
-        //             'icon' => 'fa fa-caret-right',
-        //             'url' => '/danhmuc/dm-tinhtrang-vatly',
-        //         ],
-        //     ],
-        // ],
+        [
+            'name' => 'Quản lý dự án',
+            'icon' => 'fa fa-list',
+            'items' => 
+            [
+                [
+                    'name' => 'Dự án',
+                    'icon' => 'fa fa-book',
+                    'url' => '/quanly/du-an',
+                ],
+                [
+                    'name' => 'Chung cư',
+                    'icon' => 'fa fa-building',
+                    'url' => '/quanly/chung-cu',
+                ],
+                [
+                    'name' => 'Căn hộ',
+                    'icon' => 'fa fa-home',
+                    'url' => '/quanly/can-ho',
+                ],
+                [
+                    'name' => 'Khu TĐC',
+                    'icon' => 'fa fa-square',
+                    'url' => '/quanly/khu-tdc/index',
+                ],
+                [
+                    'name' => 'Nền đất',
+                    'icon' => 'fa fa-square',
+                    'url' => '/quanly/nen-dat/index',
+                ],
+                [
+                    'name' => 'Hộ dân',
+                    'icon' => 'fa fa-user',
+                    'url' => '/quanly/ho-dan/index',
+                ],
+            ],
+        ],
+        [
+            'name' => 'Danh mục',
+            'icon' => 'fa fa-folder',
+            'items' => [
+                [
+                    'name' => 'Trạng thái dự án',
+                    'icon' => 'fa fa-caret-right',
+                    'url' => '/danhmuc/dm-trangthai-da',
+                ],
+                [
+                    'name' => 'Trạng thái sử dụng',
+                    'icon' => 'fa fa-caret-right',
+                    'url' => '/danhmuc/dm-trangthaisudung',
+                ],
+                [
+                    'name' => 'Pháp lý',
+                    'icon' => 'fa fa-caret-right',
+                    'url' => '/danhmuc/dm-phaply',
+                ],
+                [
+                    'name' => 'Tình trạng vật lý',
+                    'icon' => 'fa fa-caret-right',
+                    'url' => '/danhmuc/dm-tinhtrang-vatly',
+                ],
+            ],
+        ],
     ];
 }

@@ -85,8 +85,6 @@ class DuAnSearch extends DuAn
             ->andFilterWhere(['ilike', 'so_qd_phaply', mb_strtoupper($this->so_qd_phaply)])
             ->andFilterWhere(['ilike', 'hinhanh', mb_strtoupper($this->hinhanh)])
             ->andFilterWhere(['ilike', 'ghichu', mb_strtoupper($this->ghichu)])
-            ->andFilterWhere(['ilike', 'geom', mb_strtoupper($this->geom)])
-            ->andFilterWhere(['ilike', 'geom_geojson', mb_strtoupper($this->geom_geojson)])
             ->andFilterWhere(['ilike', 'diachi_full', mb_strtoupper($this->diachi_full)]);
 
         return $dataProvider;
@@ -121,10 +119,8 @@ class DuAnSearch extends DuAn
             'created_at',
             'updated_at',
             'updated_by',
-            'geom',
             'lat',
             'long',
-            'geom_geojson',
             'diachi_full',        
         ];
     }

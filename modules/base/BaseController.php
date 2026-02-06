@@ -33,6 +33,7 @@ class BaseController extends \hcmgis\user\controllers\BaseController
         'update' => 'Cập nhật',
         'view' => 'Thông tin chi tiết',
         'delete' => 'Xóa',
+        'import' => 'Nhập liệu',
     ];
 
     public function beforeAction($action)
