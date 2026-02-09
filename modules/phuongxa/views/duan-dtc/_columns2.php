@@ -6,29 +6,41 @@ use yii\helpers\Url;
 return [
     [
         'class' => 'kartik\grid\SerialColumn',
-        'width' => '10%',
+        'width' => '30px',
     ],
     [
-        'attribute' => 'name',
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'ten',
         'label' => 'Tên đợt',
     ],
     [
-        'attribute' => 'so_cd',
-        'label' => 'Số công dân',
+        'class'=>'\kartik\grid\DataColumn',
+        'attribute'=>'created_at',
+        'label'=>'Ngày tạo dự án',
+        'format' => ['date', 'php:d/m/Y' ],
+        'headerOptions'=>['class' => 'text-center'],
     ],
     [
-        'attribute' => 'created_at',
-        'label' => 'Ngày tạo',
-        'value' => function ($model) {
-            return Yii::$app->formatter->asDate($model['created_at'], 'php:d/m/Y');
-        },
-    ],
-    [
-        'attribute' => 'deadline',
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'thoihan',
         'label' => 'Thời hạn',
-        'value' => function ($model) {
-            return Yii::$app->formatter->asDate($model['deadline'], 'php:d/m/Y');
-        },
+        'format' => ['date', 'php:d/m/Y' ],
+    ],
+    [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'duan_id',
+        'label' => 'Tên dự án',
+        'value' => function($model) {
+            if (is_array($model)) {
+                if (isset($model['ten_du_an'])) return $model['ten_du_an'];
+                $duan = isset($model['duan_id']) ? \app\modules\quanly\models\DuanDtc::findOne($model['duan_id']) : null;
+                return $duan ? $duan->ten : null;
+            }
+            return $model->duanDtc ? $model->duanDtc->ten : null;
+        }        
     ],
      [
         'class' => 'kartik\grid\ActionColumn',
@@ -36,7 +48,8 @@ return [
         'vAlign' => 'middle',
         'width' => '180px',
         'urlCreator' => function ($action, $model, $key, $index) {
-            return Url::to([$action, 'id' => $key]);
+            $id = is_array($model) ? $model['id'] : $model->id;
+            return Url::to(['/phuongxa/duan-dtc/' . $action, 'id' => $id]);
         },
         'template' => '<div class="btn-group btn-group-sm" role="group">{view}</div>',
         'buttons' => [

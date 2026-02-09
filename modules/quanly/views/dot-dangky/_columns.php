@@ -18,19 +18,31 @@ return [
     ],
     [
         'class'=>'\kartik\grid\DataColumn',
+        'attribute'=>'created_at',
+        'label'=>'Ngày tạo dự án',
+        'format' => ['date', 'php:d/m/Y' ],
+        'headerOptions'=>['class' => 'text-center'],
+    ],
+    [
+        'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'thoihan',
+        'format' => ['date', 'php:d/m/Y' ],
     ],
     [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'duan_id',
+        'value' => function($model) {
+            return $model->duanDtc ? $model->duanDtc->ten : null;
+        }        
+
     ],
-    [
-        'class'=>'\kartik\grid\DataColumn',
-        'headerOptions'=>['class' => 'text-center'],
-        'attribute'=>'ghichu',
-    ],
+    // [
+    //     'class'=>'\kartik\grid\DataColumn',
+    //     'headerOptions'=>['class' => 'text-center'],
+    //     'attribute'=>'ghichu',
+    // ],
     // [
         // 'class'=>'\kartik\grid\DataColumn',
         // 'attribute'=>'status',

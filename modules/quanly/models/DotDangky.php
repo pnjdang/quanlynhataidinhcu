@@ -27,6 +27,9 @@ class DotDangky extends \app\modules\base\BaseModel
     /**
      * {@inheritdoc}
      */
+
+    public $tai_lieu;
+
     public static function tableName()
     {
         return 'dot_dangky';
@@ -39,7 +42,7 @@ class DotDangky extends \app\modules\base\BaseModel
     {
         return [
             [['ten', 'thoihan', 'duan_id', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by'], 'default', 'value' => null],
-            [['thoihan', 'created_at', 'updated_at'], 'safe'],
+            [['thoihan', 'created_at', 'updated_at', 'tai_lieu'], 'safe'],
             [['duan_id', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
             [['duan_id', 'status', 'created_by', 'updated_by'], 'integer'],
             [['ghichu'], 'string'],
@@ -58,6 +61,7 @@ class DotDangky extends \app\modules\base\BaseModel
             'ten' => 'Tên đợt',
             'thoihan' => 'Thời hạn người dân đăng ký',
             'duan_id' => 'Dự án',
+            'tai_lieu' => 'Tài liệu đính kèm',
             'ghichu' => 'Ghi chú',
             'status' => 'Status',
             'created_by' => 'Created By',

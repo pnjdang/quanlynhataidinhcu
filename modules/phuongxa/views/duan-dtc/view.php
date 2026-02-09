@@ -5,8 +5,8 @@ use yii\data\ArrayDataProvider;
 use yii\helpers\Html;
 use kartik\grid\GridView;
 
-$this->title = 'Chi tiết đợt đăng ký tái định cư';
-$this->params['breadcrumbs'][] = ['label' => 'Danh sách đợt đăng ký tái định cư', 'url' => ['index']];
+$this->title = 'Chi tiết đợt đăng ký đầu tư công';
+$this->params['breadcrumbs'][] = ['label' => 'Danh sách đợt đăng ký đầu tư công', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 
 ?>
@@ -25,27 +25,27 @@ $this->params['breadcrumbs'][] = $this->title;
                     <tbody>
                         <tr>
                             <th>Tên đợt</th>
-                            <td><?= $detail['ten_dot'] ?></td>
+                            <td><?= Html::encode($model->ten) ?></td>
                         </tr>
                         <tr>
                             <th>Tài liệu đính kèm</th>
-                            <td><a href="#"><?= $detail['tai_lieu'] ?></a></td>
+                            <td><a href="#"><?= Html::encode($model->tai_lieu) ?></a></td>
                         </tr>
                         <tr>
                             <th>Ngày tạo</th>
-                            <td><?= Yii::$app->formatter->asDate($detail['ngay_tao'], 'php:d/m/Y') ?></td>
+                            <td><?= Yii::$app->formatter->asDate($model->created_at, 'php:d/m/Y') ?></td>
                         </tr>
                         <tr>
                             <th>Người tạo</th>
-                            <td><?= $detail['nguoi_tao'] ?></td>
+                            <td><?= Html::encode($model->created_by) ?></td>
                         </tr>
                         <tr>
                             <th>Ngày cập nhật</th>
-                            <td><?= Yii::$app->formatter->asDate($detail['ngay_cap_nhat'], 'php:d/m/Y') ?></td>
+                            <td><?= Yii::$app->formatter->asDate($model->updated_at, 'php:d/m/Y') ?></td>
                         </tr>
                         <tr>
                             <th>Người cập nhật</th>
-                            <td><?= $detail['nguoi_cap_nhat'] ?></td>
+                            <td><?= Html::encode($model->updated_by) ?></td>
                         </tr>
                     </tbody>
                 </table>
@@ -60,27 +60,31 @@ $this->params['breadcrumbs'][] = $this->title;
                     <tbody>
                         <tr>
                             <th>Tên dự án</th>
-                            <td><?= $detail['ten_du_an'] ?></td>
+                            <td><?= $model->duanDtc ? Html::encode($model->duanDtc->ten) : '' ?></td>
                         </tr>
                         <tr>
-                            <th>Chủ trương đầu tư</th>
-                            <td><?= $detail['chu_truong'] ?></td>
+                            <th>Mã dự án</th>
+                            <td><?= $model->duanDtc ? Html::encode($model->duanDtc->ma) : '' ?></td>
                         </tr>
                         <tr>
-                            <th>Quyết định phê duyệt</th>
-                            <td><?= $detail['qd_phe_duyet'] ?></td>
+                            <th>Chủ đầu tư</th>
+                            <td><?= $model->duanDtc ? Html::encode($model->duanDtc->chudautu) : '' ?></td>
                         </tr>
                         <tr>
-                            <th>Đi qua địa bàn phường/xã</th>
-                            <td><?= $detail['dia_ban'] ?></td>
+                            <th>Quyết định pháp lý</th>
+                            <td><?= $model->duanDtc ? Html::encode($model->duanDtc->so_qd_phaply) : '' ?></td>
                         </tr>
                         <tr>
-                            <th>Tổng nhu cầu tái định cư</th>
-                            <td><?= $detail['tong_nhu_cau'] ?></td>
+                            <th>Số hộ ảnh hưởng</th>
+                            <td><?= $model->duanDtc ? Html::encode($model->duanDtc->soho_anhhuong) : '' ?></td>
                         </tr>
                         <tr>
-                            <th>Nhu cầu tái định cư trên địa bàn</th>
-                            <td><?= $detail['nhu_cau_tren_dia_ban'] ?></td>
+                            <th>Nhu cầu căn hộ tái định cư</th>
+                            <td><?= $model->duanDtc ? Html::encode($model->duanDtc->nhucau_canho) : '' ?></td>
+                        </tr>
+                        <tr>
+                            <th>Nhu cầu  nền đất tái định cư</th>
+                            <td><?= $model->duanDtc ? Html::encode($model->duanDtc->nhucau_nendat) : '' ?></td>
                         </tr>
                     </tbody>
                 </table>
@@ -95,44 +99,31 @@ $this->params['breadcrumbs'][] = $this->title;
                     'columns' => [
                         ['class' => 'kartik\grid\SerialColumn'],
                         [
-                            'attribute' => 'ho_ten',
-                            'label' => 'Họ tên',
+                            'attribute' => 'ma_hs',
                         ],
                         [
-                            'attribute' => 'sdt',
-                            'label' => 'SĐT',
+                            'attribute' => 'ten',
                         ],
                         [
-                            'attribute' => 'email',
-                            'label' => 'Email',
+                            'attribute' => 'cccd',
                         ],
                         [
-                            'attribute' => 'dia_chi',
-                            'label' => 'Địa chỉ nhà/đất bị thu hồi',
+                            'attribute' => 'diachi_giaitoa',
                         ],
                         [
-                            'attribute' => 'dien_tich',
-                            'label' => 'Diện tích nhà/đất bị thu hồi',
+                            'attribute' => 'tong_dt_thuhoi',
                         ],
                         [
-                            'attribute' => 'nhan_khau',
-                            'label' => 'Số lượng nhân khẩu theo hộ',
-                        ],
-                        [
-                            'attribute' => 'gioi_han',
-                            'label' => 'Giới hạn diện tích có quyền chọn',
+                            'attribute' => 'tieuchuan_tdc',
                         ],
                         [
                             'class' => 'kartik\grid\ActionColumn',
                             'header' => 'Hành động',
-                            'template' => '{update} {delete}',
-                            'width' => '120px',
+                            'template' => '{view}',
+                            'width' => '100px',
                             'buttons' => [
-                                'update' => function ($url, $model, $key) {
-                                    return Html::a('<span class="fa fa-pen"></span>', '#', ['class' => 'btn btn-warning btn-sm action-button', 'data-pjax' => 0, 'title' => 'Cập nhật']);
-                                },
-                                'delete' => function ($url, $model, $key) {
-                                    return Html::a('<span class="fa fa-trash"></span>', '#', ['class' => 'btn btn-danger btn-sm action-button', 'role' => 'modal-remote', 'title' => 'Xóa']);
+                                'view' => function ($url, $model, $key) {
+                                    return Html::a('<span class="fa fa-eye"></span>', ['hodan', 'id' => $model->id], ['class' => 'btn btn-info btn-sm action-button', 'title' => 'Xem chi tiết', 'data-pjax' => 0]);
                                 },
                             ],
                         ],
@@ -158,7 +149,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     'panel' => [
                         'type' => ' block-themed',
                         'headingOptions' => ['class' => 'block-header d-block'],
-                        'heading' => '<i class="fa fa-list"></i> ' .  'Danh sách công dân đủ điều kiện tái định cư',
+                        'heading' => '<i class="fa fa-list"></i> ' .  'Danh sách hộ dân đủ điều kiện tái định cư',
                         'footerOptions' => ['class' => 'ps-4 pb-3']
                     ]
                 ]) ?>

@@ -8,14 +8,19 @@ $this->title = 'Tạo đợt đăng ký - Bước 2: Cập nhật danh sách h�
 ?>
 
 <div class="dot-dangky-step2">
+    <?php
+    $checkStep2 = \app\modules\quanly\models\DotHodan::find()->where(['dot_id' => $model->id])->exists();
+    $checkStep3 = \app\modules\quanly\models\DotNendat::find()->where(['dot_dangky_id' => $model->id])->exists() 
+            || \app\modules\quanly\models\DotCanho::find()->where(['dot_dangky_id' => $model->id])->exists();
+    ?>
     <!-- Stepper -->
     <div class="row mb-4">
         <div class="col-12">
             <ul class="nav nav-pills nav-fill bg-white p-2 rounded shadow-sm">
-                <li class="nav-item"><a class="nav-link disabled" href="javascript:void(0)">1. Tạo đợt đăng ký</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?= Url::to(['update', 'id' => $model->id]) ?>">1. Thông tin chung</a></li>
                 <li class="nav-item"><a class="nav-link active fw-bold" href="javascript:void(0)">2. Cập nhật danh sách</a></li>
-                <li class="nav-item"><a class="nav-link disabled" href="javascript:void(0)">3. Chọn căn hộ/nền đất</a></li>
-                <li class="nav-item"><a class="nav-link disabled" href="javascript:void(0)">4. Gửi thông báo</a></li>
+                <li class="nav-item"><a class="nav-link <?= ($checkStep2) ? '' : 'disabled' ?>" href="<?= ($checkStep2) ? Url::to(['step3', 'id' => $model->id]) : 'javascript:void(0)' ?>">3. Chọn căn hộ/nền đất</a></li>
+                <li class="nav-item"><a class="nav-link <?= ($checkStep3) ? '' : 'disabled' ?>" href="<?= ($checkStep3) ? Url::to(['step4', 'id' => $model->id]) : 'javascript:void(0)' ?>">4. Gửi thông báo</a></li>
             </ul>
         </div>
     </div>
@@ -43,7 +48,24 @@ $this->title = 'Tạo đợt đăng ký - Bước 2: Cập nhật danh sách h�
                             'fileuploaded' => "function(event, data, previewId, index) {
                                 var res = data.response;
                                 if (res.success) {
-                                    renderTable(res.data);
+                                    var newData = res.data;
+                                    var map = {};
+                                    // Tạo map dữ liệu hiện tại theo ma_hs
+                                    currentData.forEach(function(item, idx) {
+                                        if(item.ma_hs) map[item.ma_hs] = idx;
+                                    });
+                                    
+                                    newData.forEach(function(item) {
+                                        if (map.hasOwnProperty(item.ma_hs)) {
+                                            // Cập nhật nếu đã tồn tại
+                                            var idx = map[item.ma_hs];
+                                            currentData[idx] = item;
+                                        } else {
+                                            // Thêm mới
+                                            currentData.push(item);
+                                        }
+                                    });
+                                    renderTable(currentData);
                                     $('#table-container').show();
                                 } else {
                                     alert(res.error);
@@ -100,7 +122,8 @@ $this->title = 'Tạo đợt đăng ký - Bước 2: Cập nhật danh sách h�
                 </table>
             </div>
         </div>
-        <div class="block-content block-content-full bg-body-light text-end">
+        <div class="block-content block-content-full bg-body-light d-flex justify-content-between">
+            <a href="<?= Url::to(['update', 'id' => $model->id]) ?>" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> Quay lại Bước 1</a>
             <?= Html::submitButton("Lưu và Tiếp tục <i class='fa fa-arrow-right'></i>", ['class' => 'btn btn-primary']) ?>
         </div>
     </div>
@@ -108,6 +131,8 @@ $this->title = 'Tạo đợt đăng ký - Bước 2: Cập nhật danh sách h�
 </div>
 
 <script>
+var currentData = [];
+
 function renderTable(data) {
     var html = '';
     data.forEach(function(row, index) {
@@ -140,6 +165,13 @@ function renderTable(data) {
         html += '</tr>';
     });
     document.getElementById('table-body').innerHTML = html;
+}
+
+var existingData = <?= json_encode($existingData ?? []) ?>;
+if (existingData && existingData.length > 0) {
+    currentData = existingData;
+    renderTable(currentData);
+    document.getElementById('table-container').style.display = 'block';
 }
 
 document.getElementById('check-all').addEventListener('change', function() {

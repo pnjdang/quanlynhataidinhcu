@@ -121,9 +121,49 @@ class DotDangkyController extends BaseController
     {
         $model = $this->findModel($id);
         $excelTemp = new ExcelTemp();
+
+        // Lấy danh sách hộ dân đã có trong đợt này
+        $existingData = [];
+        $hoDans = HoDan::find()
+            ->innerJoin('dot_hodan', 'dot_hodan.hodan_id = ho_dan.id')
+            ->where(['dot_hodan.dot_id' => $id])
+            ->all();
+            
+        foreach ($hoDans as $hd) {
+            // Tái tạo mảng raw_data để tương thích với logic lưu (nếu người dùng nhấn Lưu lại)
+            $row = [
+                0 => $hd->ma_hs,
+                1 => $hd->ten,
+                2 => $hd->cccd,
+                3 => $hd->diachi_thuongtru,
+                4 => $hd->diachi_giaitoa,
+                5 => $hd->giaitoa_id,
+                6 => $hd->vitridat_id,
+                7 => $hd->mota_vitri,
+                8 => $hd->tong_dt_thuhoi,
+                9 => $hd->dt_dat_o,
+                10 => $hd->dt_dat_nn,
+                11 => $hd->dt_dat_khac,
+                12 => $hd->giatri_bt_dat_o,
+                13 => $hd->tong_giatri_bt_dat,
+                14 => $hd->tong_dt_xaydung,
+                15 => $hd->dt_nha,
+                16 => $hd->dt_congtrinh_khac,
+                17 => $hd->dt_san,
+                18 => $hd->tong_giatri_bt_ht,
+                19 => $hd->hoso_id,
+                20 => $hd->tieuchuan_tdc,
+            ];
+            
+            $dataItem = $hd->attributes;
+            $dataItem['raw_data'] = json_encode($row);
+            $existingData[] = $dataItem;
+        }
+
         return $this->render('step2', [
             'model' => $model,
             'excelTemp' => $excelTemp,
+            'existingData' => $existingData,
         ]);
     }
 
@@ -199,6 +239,7 @@ class DotDangkyController extends BaseController
             $hoDans = $request->post('HoDan', []);
             $count = 0;
             $errors = [];
+            $processedIds = [];
 
             foreach ($selection as $index) {
                 if (isset($hoDans[$index])) {
@@ -242,6 +283,7 @@ class DotDangkyController extends BaseController
 
                     if ($model->save()) {
                         $count++;
+                        $processedIds[] = $model->id;
                         // Lưu vào bảng trung gian dot_hodan
                         $exists = (new \yii\db\Query())
                             ->from('dot_hodan')
@@ -262,6 +304,19 @@ class DotDangkyController extends BaseController
                 }
             }
             
+            // Xóa các hộ dân không được chọn (hoặc đã bỏ chọn) khỏi đợt này
+            if (!empty($processedIds)) {
+                Yii::$app->db->createCommand()
+                    ->delete('dot_hodan', [
+                        'AND', 
+                        ['dot_id' => $id], 
+                        ['NOT IN', 'hodan_id', $processedIds]
+                    ])
+                    ->execute();
+            } else {
+                Yii::$app->db->createCommand()->delete('dot_hodan', ['dot_id' => $id])->execute();
+            }
+
             if (!empty($errors)) {
                 Yii::$app->session->setFlash('error', "Có lỗi xảy ra với " . count($errors) . " dòng:<br>" . implode('<br>', array_slice($errors, 0, 5)));
             }
