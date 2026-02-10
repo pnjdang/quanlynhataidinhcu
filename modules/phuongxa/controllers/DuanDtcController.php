@@ -11,7 +11,9 @@ use app\modules\quanly\models\DuanDtcSearch;
 use yii\data\ArrayDataProvider;
 use yii\data\ActiveDataProvider;
 use yii\web\NotFoundHttpException;
-
+use app\modules\services\QuytrinhService;
+use app\modules\quanly\models\DotHodan;
+use app\modules\quanly\models\DotCanho;
 /**
  * DuanDtcController implements the CRUD actions for DuanDtc model.
  */
@@ -120,6 +122,19 @@ class DuanDtcController extends BaseController
         // } else {
             return $this->render('create');
         // }
+    }
+
+    public function actionTest(){
+        try {
+            $dotdangkyId = 9;
+             $result = QuytrinhService::capMadinhdanh($dotdangkyId);
+             echo $result;
+        } catch (\Throwable $th) {
+            // Hiển thị lỗi
+            \Yii::$app->session->setFlash('error', $th->getMessage());
+            dd($th->getMessage());
+        }
+       
     }
 
     /**
