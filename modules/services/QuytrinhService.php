@@ -10,6 +10,30 @@ use app\modules\Constant;
 
 class QuytrinhService 
 {
+    private static $apiKey = 'hcm-resettlement-secret-key-2026';
+    private static $baseUrl = 'https://taidinhcu.hcmgis.vn/bando/api/resettlement';
+
+        /**
+     * Helper gửi request POST chung
+     */
+    private static function sendPost($endpoint, $data)
+    {
+        $client = new Client(['requestConfig' => ['format' => Client::FORMAT_JSON]]);
+        
+        $response = $client->createRequest()
+            ->setMethod('POST')
+            ->setUrl(self::$baseUrl . '/' . $endpoint)
+            ->setHeaders(['X-API-KEY' => self::$apiKey])
+            ->setData($data)
+            ->send();
+        if ($response->isOk) {
+            return $response->data;
+        }
+        $error = $response->data['error'] ?? 'Lỗi không xác định';
+        throw new Exception("Lỗi API [$endpoint]: " . $error);
+    }
+
+
       /**
      * Gọi API cấp mã định danh và khởi tạo hồ sơ
      * 
@@ -33,31 +57,40 @@ class QuytrinhService
             ->select('canho_id')
             ->column();
 
-        $client = new Client([
-            'baseUrl' => 'https://taidinhcu.hcmgis.vn/bando/api', // Thay đổi domain của bạn
-            'requestConfig' => [
-                'format' => Client::FORMAT_JSON
-            ],
+        return self::sendPost('issue-identifiers', [
+            'dotDangKyId' => (int) $dotDangKyId,
+            'hoDanIds' => array_map('intval', $hoDanIds),
+            'apartmentIds' => array_map('intval', $apartmentIds)
         ]);
-        $response = $client->createRequest()
-            ->setMethod('POST')
-            ->setUrl('resettlement/issue-identifiers')
-            ->setHeaders([
-                'X-API-KEY' => 'hcm-resettlement-secret-key-2026', // API KEY cấu hình trong .env
-                'Content-Type' => 'application/json',
-            ])
-            ->setData([
-                'dotDangKyId' => (int) $dotDangKyId,
-                'hoDanIds' => array_map('intval', $hoDanIds),
-                'apartmentIds' => array_map('intval', $apartmentIds)
-            ])
-            ->send();
-        if ($response->isOk) {
-            return true;
-        } else {
-            // Xử lý lỗi từ API
-            $error = $response->data['error'] ?? 'Unknown Error';
-            throw new Exception("Lỗi: " . $error);
-        }
+        
+    }
+
+     /**
+     * 2. Phê duyệt hồ sơ
+     */
+    public static function approve($processId)
+    {
+        return self::sendPost('approve', ['processId' => $processId]);
+    }
+    /**
+     * 3. Từ chối hồ sơ
+     */
+    public static function reject($processId)
+    {
+        return self::sendPost('reject', ['processId' => $processId]);
+    }
+    /**
+     * 4. Ký hợp đồng
+     */
+    public static function signContract($processId)
+    {
+        return self::sendPost('sign-contract', ['processId' => $processId]);
+    }
+    /**
+     * 5. Hủy hồ sơ
+     */
+    public static function cancel($processId)
+    {
+        return self::sendPost('cancel', ['processId' => $processId]);
     }
 }

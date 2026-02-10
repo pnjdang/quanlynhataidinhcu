@@ -128,7 +128,7 @@ class DuanDtcController extends BaseController
         try {
             $dotdangkyId = 9;
              $result = QuytrinhService::capMadinhdanh($dotdangkyId);
-             echo $result;
+             dd($result);
         } catch (\Throwable $th) {
             // Hiển thị lỗi
             \Yii::$app->session->setFlash('error', $th->getMessage());
