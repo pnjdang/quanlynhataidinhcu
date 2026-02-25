@@ -124,7 +124,6 @@ class DuanDtcController extends BaseController
         // }
     }
 
-
     public function actionTest()
     {
         Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
