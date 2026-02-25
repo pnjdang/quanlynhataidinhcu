@@ -44,7 +44,7 @@ class GeminiController extends Controller
         $apiKey = 'AIzaSyD2nLhN0IlrAWsDd-kN_GK7A51uzGyg97A'; 
 
         // Cấu hình URL của Google API
-        $url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" . $apiKey;
+        $url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" . $apiKey;
 
         // Chuẩn bị Payload
         $payload = [
