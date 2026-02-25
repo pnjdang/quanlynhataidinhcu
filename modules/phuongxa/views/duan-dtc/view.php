@@ -107,9 +107,9 @@ $this->params['breadcrumbs'][] = $this->title;
                             'contentOptions' => ['class' => 'fw-bold text-primary text-center'],
                             'headerOptions' => ['class' => 'text-center'],
                         ],
-                        [
-                            'attribute' => 'ma_hs',
-                        ],
+                        // [
+                        //     'attribute' => 'ma_hs',
+                        // ],
                         [
                             'attribute' => 'ten',
                         ],

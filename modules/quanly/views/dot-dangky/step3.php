@@ -4,7 +4,10 @@ use yii\helpers\Url;
 use kartik\grid\GridView;
 use yii\widgets\Pjax;
 
-$this->title = 'Tạo đợt đăng ký - Bước 3: Chọn căn hộ/nền đất';
+$this->title = 'Bước 3: Chọn căn hộ/nền đất';
+$this->params['breadcrumbs'][] = ['label' => 'Danh sách đợt đăng ký', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => $model->ten, 'url' => ['view', 'id' => $model->id]];
+$this->params['breadcrumbs'][] = $this->title;   
 ?>
 
 <div class="dot-dangky-step3">
@@ -16,16 +19,16 @@ $this->title = 'Tạo đợt đăng ký - Bước 3: Chọn căn hộ/nền đ�
     <div class="row mb-4">
         <div class="col-12">
             <ul class="nav nav-pills nav-fill bg-white p-2 rounded shadow-sm">
-                <li class="nav-item"><a class="nav-link" href="<?= Url::to(['update', 'id' => $model->id]) ?>">1. Thông tin chung</a></li>
-                <li class="nav-item"><a class="nav-link" href="<?= Url::to(['step2', 'id' => $model->id]) ?>">2. Cập nhật danh sách</a></li>
-                <li class="nav-item"><a class="nav-link active fw-bold" href="javascript:void(0)">3. Chọn căn hộ/nền đất</a></li>
-                <li class="nav-item"><a class="nav-link <?= ($checkStep3) ? '' : 'disabled' ?>" href="<?= ($checkStep3) ? Url::to(['step4', 'id' => $model->id]) : 'javascript:void(0)' ?>">4. Gửi thông báo</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?= Url::to(['update', 'id' => $model->id]) ?>">1. Nhập thông tin đợt</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?= Url::to(['step2', 'id' => $model->id]) ?>">2. Nhập danh sách hộ dân</a></li>
+                <li class="nav-item"><a class="nav-link active fw-bold <?= ($checkStep2) ? '' : 'disabled' ?>" href="<?= ($checkStep2) ? Url::to(['step3', 'id' => $model->id]) : 'javascript:void(0)' ?>">3. Chọn căn hộ/nền đất</a></li>
+                <li class="nav-item"><a class="nav-link <?= ($checkStep3) ? '' : 'disabled' ?>" href="<?= ($checkStep3) ? Url::to(['step4', 'id' => $model->id]) : 'javascript:void(0)' ?>">4. Tạo Mã định danh</a></li>
             </ul>
         </div>
     </div>
 
     <div class="block block-themed">
-        <div class="block-header bg-primary-dark">
+        <div class="block-header">
             <h3 class="block-title">Chọn danh sách Căn hộ / Nền đất</h3>
             <div class="block-options">
                 <span class="badge bg-warning text-dark me-2">Đã chọn Căn hộ: <span id="count-canho">0</span></span>
