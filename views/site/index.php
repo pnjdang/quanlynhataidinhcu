@@ -443,6 +443,28 @@ JS
     </ul>
 
     <div class="block-content tab-content pb-3">
+
+<!-- AI Summary Section -->
+                    <!-- <div class="bg-purple-50 rounded-lg shadow-sm border border-purple-200 mb-6 overflow-hidden">
+                        <div class="p-4 flex justify-between items-center bg-purple-100/50 border-b border-purple-100">
+                            <div class="flex items-center text-purple-800 font-bold">
+                                <i class="fas fa-magic mr-2"></i> Báo Cáo Thông Minh Bằng AI
+                            </div>
+                            <button onclick="generateAISummary()" id="btn-generate-ai" class="ai-gradient-bg text-white px-4 py-2 rounded-md text-sm font-semibold hover:shadow-lg transition flex items-center">
+                                ✨ Phân tích số liệu hiện tại
+                            </button>
+                        </div>
+                        <div class="p-5">
+                            <div id="ai-loading" class="hidden flex items-center text-purple-600 text-sm font-medium">
+                                <i class="fas fa-robot animate-bounce mr-3 text-lg"></i> AI đang phân tích toàn bộ dữ liệu dự án...
+                                <div class="typing-indicator ml-2"><span></span><span></span><span></span></div>
+                            </div>
+                            <div id="ai-result" class="text-gray-700 text-sm leading-relaxed hidden">
+                            </div>
+                            <p id="ai-placeholder" class="text-gray-400 text-sm italic text-center py-4">Nhấn nút bên trên để nhận báo cáo phân tích chiến lược tự động từ hệ thống AI.</p>
+                        </div>
+                    </div> -->
+
         <!-- Tab 1: Quản lý Chung cư / Căn hộ -->
         <div class="tab-pane fade show active" id="tab-apartments" role="tabpanel" aria-labelledby="tab-apartments-tab" tabindex="0">
             <h4>🏢 Quản lý Chung cư / Căn hộ</h4>
