@@ -62,8 +62,9 @@ return [
                 $icon = $check ? 'fa-lock' : 'fa-pen';
                 $title = $check ? 'Đã cấp mã' : 'Cập nhật';
                 $class = $check ? 'btn btn-danger btn-sm action-button' : 'btn btn-warning btn-sm action-button';
+                $url = $check ? ['/quanly/dot-dangky/step4', 'id' => $id] : ['/quanly/dot-dangky/update', 'id' => $id];
 
-                return Html::a('<span class="fa ' . $icon . '"></span>', ['/quanly/dot-dangky/update', 'id' => $id], [
+                return Html::a('<span class="fa ' . $icon . '"></span>', $url, [
                     'class' => $class,
                     'data-pjax' => 0,
                     'title' => $title

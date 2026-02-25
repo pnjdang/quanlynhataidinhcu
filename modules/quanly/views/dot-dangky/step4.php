@@ -48,12 +48,20 @@ $this->title = 'Tạo đợt đăng ký - Bước 4: Gửi mã định danh';
         </div>
         <div class="block-content">
             <!-- Danh sách Hộ dân -->
+            <?php
+            $processMap = \yii\helpers\ArrayHelper::map((new \yii\db\Query())
+                ->select(['ho_dan_id', 'process_id'])
+                ->from('resettlement_process')
+                ->where(['dot_dangky_id' => $model->id])
+                ->all(), 'ho_dan_id', 'process_id');
+            ?>
             <h5 class="fw-bold border-bottom pb-2 mb-3"><i class="fa fa-users me-1"></i> Danh sách Hộ dân (<?= count($hoDans) ?>)</h5>
             <div class="table-responsive mb-4" style="max-height: 300px;">
                 <table class="table table-bordered table-striped table-vcenter table-sm">
                     <thead>
                         <tr>
                             <th class="text-center" style="width: 50px;">#</th>
+                            <th>Mã định danh</th>
                             <th>Mã HS</th>
                             <th>Họ và tên</th>
                             <th>CCCD</th>
@@ -63,13 +71,14 @@ $this->title = 'Tạo đợt đăng ký - Bước 4: Gửi mã định danh';
                         <?php foreach ($hoDans as $index => $hd): ?>
                         <tr>
                             <td class="text-center"><?= $index + 1 ?></td>
+                            <td class="text-center fw-bold text-primary"><?= isset($processMap[$hd->id]) ? Html::encode($processMap[$hd->id]) : '' ?></td>
                             <td><?= Html::encode($hd->ma_hs) ?></td>
                             <td><?= Html::encode($hd->ten) ?></td>
                             <td><?= Html::encode($hd->cccd) ?></td>
                         </tr>
                         <?php endforeach; ?>
                         <?php if(empty($hoDans)): ?>
-                            <tr><td colspan="4" class="text-center text-muted">Chưa có hộ dân nào được chọn</td></tr>
+                            <tr><td colspan="5" class="text-center text-muted">Chưa có hộ dân nào được chọn</td></tr>
                         <?php endif; ?>
                     </tbody>
                 </table>
