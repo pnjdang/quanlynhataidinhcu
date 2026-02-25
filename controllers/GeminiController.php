@@ -73,18 +73,33 @@ class GeminiController extends Controller
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'Content-Type: application/json'
         ]);
+        
+        // FIX: Tắt kiểm tra SSL cho môi trường Localhost (Laragon) để tránh lỗi kết nối
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
 
         // Thực thi và lấy kết quả
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlError = curl_error($ch);
         curl_close($ch);
 
-        // Nếu lỗi từ Google
+        // Kiểm tra lỗi kết nối cURL (VD: Mạng, DNS)
+        if ($response === false) {
+            return [
+                'error' => true,
+                'message' => 'Lỗi cURL: ' . $curlError,
+            ];
+        }
+
+        // Nếu lỗi từ Google (VD: Sai Key, Hết quota, 400, 403, 500)
         if ($httpCode !== 200) {
+             $errorDetails = json_decode($response, true);
+             $errorMessage = $errorDetails['error']['message'] ?? 'Lỗi không xác định từ Google';
              return [
                  'error' => true,
-                 'message' => 'Lỗi kết nối đến Google API',
-                 'details' => json_decode($response, true)
+                 'message' => "Lỗi API ($httpCode): $errorMessage",
+                 'details' => $errorDetails
              ];
         }
 

@@ -89,7 +89,7 @@
 
     <script>
         // --- CẤU HÌNH GEMINI API ---
-        const apiKey = "AIzaSyD2nLhN0IlrAWsDd-kN_GK7A51uzGyg97A"; // API Key được cung cấp bởi môi trường runtime
+        const apiKey = ""; // API Key được cung cấp bởi môi trường runtime
 
         // Hàm gọi API có Exponential Backoff
         async function fetchWithRetry(url, options, retries = 5) {
