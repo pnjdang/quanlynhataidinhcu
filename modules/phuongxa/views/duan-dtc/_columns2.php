@@ -58,10 +58,15 @@ return [
             },
             'update' => function ($url, $model, $key) {
                 $id = is_array($model) ? $model['id'] : $model->id;
-                return Html::a('<span class="fa fa-pen"></span>', ['/quanly/dot-dangky/update', 'id' => $id], [
-                    'class' => 'btn btn-warning btn-sm action-button',
+                $check = (new \yii\db\Query())->from('resettlement_process')->where(['dot_dangky_id' => $id])->exists();
+                $icon = $check ? 'fa-lock' : 'fa-pen';
+                $title = $check ? 'Đã cấp mã' : 'Cập nhật';
+                $class = $check ? 'btn btn-danger btn-sm action-button' : 'btn btn-warning btn-sm action-button';
+
+                return Html::a('<span class="fa ' . $icon . '"></span>', ['/quanly/dot-dangky/update', 'id' => $id], [
+                    'class' => $class,
                     'data-pjax' => 0,
-                    'title' => 'Cập nhật'
+                    'title' => $title
                 ]);
             },
         ],
