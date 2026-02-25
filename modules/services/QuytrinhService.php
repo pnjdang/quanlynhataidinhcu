@@ -47,13 +47,13 @@ class QuytrinhService
     {
         // Get hodanIds from dot_hodan
         $hoDanIds = DotHodan::find()
-            ->where(['dot_id' => $dotDangKyId, 'status' => Constant::STATUS_ACTIVE])
+            ->where(['dot_id' => $dotDangKyId])
             ->select('hodan_id')
             ->column();
 
         // Get apartmentIds from dot_canho
         $apartmentIds = DotCanho::find()
-            ->where(['dot_id' => $dotDangKyId, 'status' => Constant::STATUS_ACTIVE])
+            ->where(['dot_id' => $dotDangKyId])
             ->select('canho_id')
             ->column();
 

@@ -124,17 +124,23 @@ class DuanDtcController extends BaseController
         // }
     }
 
-    public function actionTest(){
-        try {
-            $dotdangkyId = 9;
-             $result = QuytrinhService::capMadinhdanh($dotdangkyId);
-             dd($result);
-        } catch (\Throwable $th) {
-            // Hiển thị lỗi
-            \Yii::$app->session->setFlash('error', $th->getMessage());
-            dd($th->getMessage());
+
+    public function actionTest()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+        $request = Yii::$app->request;
+        $dotdangkyId = $request->post('id');
+
+        if (!$dotdangkyId) {
+            return ['success' => false, 'message' => 'Không tìm thấy ID đợt đăng ký.'];
         }
-       
+        try {
+            $result = QuytrinhService::capMadinhdanh($dotdangkyId);
+            //dd($result);
+            return ['success' => true];
+        } catch (\Throwable $th) {
+            return ['success' => false, 'message' => $th->getMessage()];
+        }
     }
 
     /**

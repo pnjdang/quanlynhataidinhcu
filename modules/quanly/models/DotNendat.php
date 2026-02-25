@@ -8,7 +8,7 @@ use Yii;
  * This is the model class for table "dot_nendat".
  *
  * @property int $id
- * @property int|null $dot_dangky_id Đợt đăng ký
+ * @property int|null $dot_id Đợt đăng ký
  * @property int|null $nendat_id Nền đất
  * @property int|null $status
  * @property int|null $created_by
@@ -34,9 +34,9 @@ class DotNendat extends \app\modules\base\BaseModel
     public function rules()
     {
         return [
-            [['dot_dangky_id', 'nendat_id', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by'], 'default', 'value' => null],
-            [['dot_dangky_id', 'nendat_id', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
-            [['dot_dangky_id', 'nendat_id', 'status', 'created_by', 'updated_by'], 'integer'],
+            [['dot_id', 'nendat_id', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by'], 'default', 'value' => null],
+            [['dot_id', 'nendat_id', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
+            [['dot_id', 'nendat_id', 'status', 'created_by', 'updated_by'], 'integer'],
             [['created_at', 'updated_at'], 'safe'],
         ];
     }
@@ -48,7 +48,7 @@ class DotNendat extends \app\modules\base\BaseModel
     {
         return [
             'id' => 'ID',
-            'dot_dangky_id' => 'Đợt đăng ký',
+            'dot_id' => 'Đợt đăng ký',
             'nendat_id' => 'Nền đất',
             'status' => 'Status',
             'created_by' => 'Created By',

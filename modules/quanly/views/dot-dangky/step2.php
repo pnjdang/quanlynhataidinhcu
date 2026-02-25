@@ -10,8 +10,8 @@ $this->title = 'Tạo đợt đăng ký - Bước 2: Cập nhật danh sách h�
 <div class="dot-dangky-step2">
     <?php
     $checkStep2 = \app\modules\quanly\models\DotHodan::find()->where(['dot_id' => $model->id])->exists();
-    $checkStep3 = \app\modules\quanly\models\DotNendat::find()->where(['dot_dangky_id' => $model->id])->exists() 
-            || \app\modules\quanly\models\DotCanho::find()->where(['dot_dangky_id' => $model->id])->exists();
+    $checkStep3 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $model->id])->exists() 
+            || \app\modules\quanly\models\DotCanho::find()->where(['dot_id' => $model->id])->exists();
     ?>
     <!-- Stepper -->
     <div class="row mb-4">

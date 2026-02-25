@@ -7,6 +7,8 @@ use app\modules\quanly\models\DotDangky;
 use app\modules\quanly\models\DotDangkySearch;
 use app\modules\quanly\models\CanHoSearch;
 use app\modules\quanly\models\NenDatSearch;
+use app\modules\quanly\models\CanHo;
+use app\modules\quanly\models\NenDat;
 use app\modules\quanly\models\DuanDtc;
 use app\modules\quanly\models\HoDan;
 use app\modules\base\ExcelTemp;
@@ -334,13 +336,13 @@ class DotDangkyController extends BaseController
         $selectedCanHo = (new \yii\db\Query())
             ->select('canho_id')
             ->from('dot_canho')
-            ->where(['dot_dangky_id' => $id])
+            ->where(['dot_id' => $id])
             ->column();
 
         $selectedNenDat = (new \yii\db\Query())
             ->select('nendat_id')
             ->from('dot_nendat')
-            ->where(['dot_dangky_id' => $id])
+            ->where(['dot_id' => $id])
             ->column();
         
         // Search Model cho Căn hộ
@@ -412,15 +414,15 @@ class DotDangkyController extends BaseController
             $nendatIds = explode(',', $request->post('selected_nendat_ids', ''));
 
             // Xóa dữ liệu cũ
-            Yii::$app->db->createCommand()->delete('dot_canho', ['dot_dangky_id' => $id])->execute();
-            Yii::$app->db->createCommand()->delete('dot_nendat', ['dot_dangky_id' => $id])->execute();
+            Yii::$app->db->createCommand()->delete('dot_canho', ['dot_id' => $id])->execute();
+            Yii::$app->db->createCommand()->delete('dot_nendat', ['dot_id' => $id])->execute();
 
             // Thêm dữ liệu mới
             foreach ($canhoIds as $canhoId) {
-                if(!empty($canhoId)) Yii::$app->db->createCommand()->insert('dot_canho', ['dot_dangky_id' => $id, 'canho_id' => $canhoId])->execute();
+                if(!empty($canhoId)) Yii::$app->db->createCommand()->insert('dot_canho', ['dot_id' => $id, 'canho_id' => $canhoId])->execute();
             }
             foreach ($nendatIds as $nendatId) {
-                if(!empty($nendatId)) Yii::$app->db->createCommand()->insert('dot_nendat', ['dot_dangky_id' => $id, 'nendat_id' => $nendatId])->execute();
+                if(!empty($nendatId)) Yii::$app->db->createCommand()->insert('dot_nendat', ['dot_id' => $id, 'nendat_id' => $nendatId])->execute();
             }
 
             Yii::$app->session->setFlash('success', 'Đã lưu danh sách Căn hộ/Nền đất thành công.');
@@ -432,7 +434,31 @@ class DotDangkyController extends BaseController
     public function actionStep4($id)
     {
         $model = $this->findModel($id);
-        return $this->render('step4', ['model' => $model]);
+
+        // Lấy danh sách hộ dân
+        $hoDans = HoDan::find()
+            ->innerJoin('dot_hodan', 'dot_hodan.hodan_id = ho_dan.id')
+            ->where(['dot_hodan.dot_id' => $id])
+            ->all();
+
+        // Lấy danh sách căn hộ
+        $canHos = CanHo::find()
+            ->innerJoin('dot_canho', 'dot_canho.canho_id = can_ho.id')
+            ->where(['dot_canho.dot_id' => $id])
+            ->all();
+
+        // Lấy danh sách nền đất
+        $nenDats = NenDat::find()
+            ->innerJoin('dot_nendat', 'dot_nendat.nendat_id = nen_dat.id')
+            ->where(['dot_nendat.dot_id' => $id])
+            ->all();
+
+        return $this->render('step4', [
+            'model' => $model,
+            'hoDans' => $hoDans,
+            'canHos' => $canHos,
+            'nenDats' => $nenDats,
+        ]);
     }
 
     /**

@@ -51,11 +51,19 @@ return [
             $id = is_array($model) ? $model['id'] : $model->id;
             return Url::to(['/phuongxa/duan-dtc/' . $action, 'id' => $id]);
         },
-        'template' => '<div class="btn-group btn-group-sm" role="group">{view}</div>',
+        'template' => '<div class="btn-group btn-group-sm" role="group">{view} {update}</div>',
         'buttons' => [
             'view' => function ($url, $model, $key) {
                 return Html::a('<span class="fa fa-info"></span>', $url, ['class' => 'btn btn-info btn-sm action-button', 'data-pjax' => 0, 'title' => 'Xem chi tiết']);
-            }
+            },
+            'update' => function ($url, $model, $key) {
+                $id = is_array($model) ? $model['id'] : $model->id;
+                return Html::a('<span class="fa fa-pen"></span>', ['/quanly/dot-dangky/update', 'id' => $id], [
+                    'class' => 'btn btn-warning btn-sm action-button',
+                    'data-pjax' => 0,
+                    'title' => 'Cập nhật'
+                ]);
+            },
         ],
     ],
 ];

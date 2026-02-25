@@ -134,14 +134,14 @@ $this->params['breadcrumbs'][] = $this->title;
                     'toolbar' => [
                         [
                             'content' =>
-                            Html::a(
-                                '<i class="fa fa-plus"></i> Thêm mới',
-                                ['create'],
-                                [
-                                    'data-pjax' => 0,
-                                    'title' => 'Thêm mới',
-                                    'class' => 'btn btn-success' . (UtilityService::checkMobileAccess() ? ' mt-2' : '')
-                                ]
+                            Html::a(''
+                                // <i class="fa fa-plus"></i> Thêm mới',
+                                // ['create'],
+                                // [
+                                //     'data-pjax' => 0,
+                                //     'title' => 'Thêm mới',
+                                //     'class' => 'btn btn-success' . (UtilityService::checkMobileAccess() ? ' mt-2' : '')
+                                // ]
                             )
                         ],
                     ],
@@ -149,7 +149,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     'panel' => [
                         'type' => ' block-themed',
                         'headingOptions' => ['class' => 'block-header d-block'],
-                        'heading' => '<i class="fa fa-list"></i> ' .  'Danh sách hộ dân đủ điều kiện tái định cư',
+                        'heading' => '<i class="fa fa-list"></i> ' . 'Danh sách hộ dân đủ điều kiện tái định cư',
                         'footerOptions' => ['class' => 'ps-4 pb-3']
                     ]
                 ]) ?>
@@ -161,9 +161,7 @@ $this->params['breadcrumbs'][] = $this->title;
     <div class="block-content">
         <div class="row pb-3">
             <div class="col-lg-12">
-                <?= Html::a("<i class='fa fa-pencil'></i> Cập nhật", "#", [
-                    'class' => 'btn btn-warning float-left'
-                ]) ?>
+                
                 <?= Html::a("<i class='fa fa-angle-left'></i> Quay lại", "javascript:window.history.back()", [
                     'class' => 'btn btn-outline-secondary float-right'
                 ]) ?>
