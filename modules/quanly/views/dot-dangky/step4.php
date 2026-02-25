@@ -48,6 +48,13 @@ $this->title = 'Tạo đợt đăng ký - Bước 4: Gửi mã định danh';
         </div>
         <div class="block-content">
             <!-- Danh sách Hộ dân -->
+            <?php
+            $processMap = \yii\helpers\ArrayHelper::map((new \yii\db\Query())
+                ->select(['ho_dan_id', 'process_id'])
+                ->from('resettlement_process')
+                ->where(['dot_dangky_id' => $model->id])
+                ->all(), 'ho_dan_id', 'process_id');
+            ?>
             <h5 class="fw-bold border-bottom pb-2 mb-3"><i class="fa fa-users me-1"></i> Danh sách Hộ dân (<?= count($hoDans) ?>)</h5>
             <div class="table-responsive mb-4" style="max-height: 300px;">
                 <table class="table table-bordered table-striped table-vcenter table-sm">
