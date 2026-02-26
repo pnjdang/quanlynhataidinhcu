@@ -129,8 +129,8 @@
                     return "⚠️ Lỗi hệ thống: " + (result.message || "Không xác định");
                 }
 
-                // Trích xuất văn bản từ kết quả trả về của Google (đã qua PHP)
-                let text = result.candidates?.[0]?.content?.parts?.[0]?.text || "Không thể lấy dữ liệu từ AI lúc này (Phản hồi trống).";
+                 // Trích xuất văn bản từ kết quả trả về của Google (đã qua PHP)
+                let text = result.candidates?.[0]?.content?.parts?.[0]?.text || "Không thể lấy dữ liệu từ AI lúc này.";
                 // Format markdown cơ bản
                 text = text.replace(/\*\*(.*?)\*\*/g, '<strong class="text-ai">$1</strong>');
                 text = text.replace(/\n/g, '<br>');
@@ -249,13 +249,18 @@
             chatMessages.appendChild(loadingDiv);
             chatMessages.scrollTop = chatMessages.scrollHeight;
 
-            // 3. Gọi Gemini API
-            const systemInstruction = `Bạn là Trợ lý AI chuyên nghiệp của Sở Xây dựng và hệ thống Quản lý Tái định cư.
+            // 3. Gọi Gemini API (ĐÃ SỬA CÁCH TRUYỀN PROMPT ĐỂ TRÁNH LỖI API NHẠI LẠI TEXT)
+            const personaText = `Bạn là Trợ lý AI chuyên nghiệp của Sở Xây dựng và hệ thống Quản lý Tái định cư.
             - Nhiệm vụ: Trả lời câu hỏi của người dân về thủ tục pháp lý, cách tra cứu hồ sơ giải tỏa, quy trình phân bổ căn hộ tái định cư.
-            - Hướng dẫn cơ bản: Người dân tra cứu bằng cách nhập "Mã Định Danh" (Ví dụ: 3/CL) trên website. Nếu hồ sơ hợp lệ, hệ thống sẽ hiển thị vị trí căn hộ hoặc nền đất được cấp phát.
+            - Hướng dẫn cơ bản: Người dân tra cứu bằng cách nhập "Mã Định Danh" (Ví dụ: ABCDXYZ) trên website. Nếu hồ sơ hợp lệ, hệ thống sẽ hiển thị vị trí căn hộ hoặc nền đất được cấp phát.
             - Thái độ: Lịch sự, ân cần, rõ ràng, hành chính nhà nước nhưng dễ hiểu. Không được bịa đặt dữ liệu cá nhân. Trả lời ngắn gọn dưới 100 chữ.`;
 
-            const aiResponse = await callGemini(userText, systemInstruction);
+            // Gộp hướng dẫn (Persona) và Câu hỏi (User Text) thành 1 đoạn văn bản duy nhất
+            // Điều này giúp máy chủ AI ở proxy chắc chắn hiểu đây là một đoạn hội thoại cần xử lý, không phải là đoạn text cần viết tiếp.
+            const finalPrompt = `*** HƯỚNG DẪN DÀNH CHO BẠN ***\n${personaText}\n\n*** KẾT THÚC HƯỚNG DẪN ***\n\nCâu hỏi của người dân: "${userText}"\n\nHãy trả lời câu hỏi trên dựa theo hướng dẫn.`;
+
+            // Bây giờ ta chỉ cần truyền finalPrompt, bỏ qua tham số systemInstruction thứ 2
+            const aiResponse = await callGemini(finalPrompt);
 
             // 4. Xóa loading và hiện kết quả
             document.getElementById('temp-typing').remove();

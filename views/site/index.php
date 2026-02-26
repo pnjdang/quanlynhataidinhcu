@@ -1330,9 +1330,9 @@ JS
             </div>
 
             <div style="margin-top: 20px; text-align: center;">
-                <button class="btn-action" style="padding: 12px 30px; font-size: 14px;">
+                <a href="<?= Yii::$app->urlManager->createUrl(['bando']) ?>" class="btn-action" style="padding: 12px 30px; font-size: 14px;">
                     <i class="fa fa-plus"></i> Bắt đầu Đăng ký
-                </button>
+</a>
             </div>
         </div>
     </div>

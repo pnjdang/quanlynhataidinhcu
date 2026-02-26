@@ -419,10 +419,10 @@ class DotDangkyController extends BaseController
 
             // Thêm dữ liệu mới
             foreach ($canhoIds as $canhoId) {
-                if(!empty($canhoId)) Yii::$app->db->createCommand()->insert('dot_canho', ['dot_id' => $id, 'canho_id' => $canhoId])->execute();
+                if(!empty($canhoId)) Yii::$app->db->createCommand()->insert('dot_canho', ['dot_id' => $id, 'canho_id' => $canhoId, 'status' => 1])->execute();
             }
             foreach ($nendatIds as $nendatId) {
-                if(!empty($nendatId)) Yii::$app->db->createCommand()->insert('dot_nendat', ['dot_id' => $id, 'nendat_id' => $nendatId])->execute();
+                if(!empty($nendatId)) Yii::$app->db->createCommand()->insert('dot_nendat', ['dot_id' => $id, 'nendat_id' => $nendatId, 'status' => 1])->execute();
             }
 
             Yii::$app->session->setFlash('success', 'Đã lưu danh sách Căn hộ/Nền đất thành công.');
