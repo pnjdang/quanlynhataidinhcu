@@ -43,6 +43,8 @@ use Yii;
 class DuanDtc extends \app\modules\base\BaseModel
 {
 
+    public $phuongxa_ids;
+
 
     /**
      * {@inheritdoc}
@@ -58,14 +60,14 @@ class DuanDtc extends \app\modules\base\BaseModel
     public function rules()
     {
         return [
-            [['ten', 'ma', 'chudautu', 'phuongxa_id', 'diachi', 'soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'trong_diem', 'trangthai_id', 'tien_do', 'so_qd_phaply', 'ngay_khoicong', 'ngay_hoanthanh', 'tyle_hoanthanh', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom'], 'default', 'value' => null],
+            [['ten', 'ma', 'chudautu', 'diachi', 'soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'trong_diem', 'trangthai_id', 'tien_do', 'so_qd_phaply', 'ngay_khoicong', 'ngay_hoanthanh', 'tyle_hoanthanh', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom'], 'default', 'value' => null],
             [['ten', 'ma', 'chudautu', 'diachi', 'tien_do', 'so_qd_phaply', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full', 'geom'], 'string'],
-            [['phuongxa_id', 'soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'trangthai_id', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
-            [['phuongxa_id', 'soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'trangthai_id', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by'], 'integer'],
+            [['soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'trangthai_id', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
+            [['soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'trangthai_id', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by'], 'integer'],
             [['trong_diem'], 'boolean'],
-            [['ngay_khoicong', 'ngay_hoanthanh', 'created_at', 'updated_at'], 'safe'],
+            [['ngay_khoicong', 'ngay_hoanthanh', 'created_at', 'updated_at', 'phuongxa_ids'], 'safe'],
             [['lat', 'long'], 'number'],
-            [['phuongxa_id'], 'exist', 'skipOnError' => true, 'targetClass' => Phuongxa::class, 'targetAttribute' => ['phuongxa_id' => 'id']],
+            // [['phuongxa_id'], 'exist', 'skipOnError' => true, 'targetClass' => Phuongxa::class, 'targetAttribute' => ['phuongxa_id' => 'id']],
         ];
     }
 
@@ -79,7 +81,7 @@ class DuanDtc extends \app\modules\base\BaseModel
             'ten' => 'Tên dự án đầu tư công',
             'ma' => 'Mã dự án',
             'chudautu' => 'Chủ đầu tư',
-            'phuongxa_id' => 'Phường/Xã',
+            'phuongxa_ids' => 'Phường/Xã',
             'diachi' => 'Địa chỉ dự án',
             'soho_anhhuong' => 'Tổng số hộ dân bị giải toả',
             'nhucau_canho' => 'Số căn hộ TĐC dự kiến cần',
@@ -124,6 +126,50 @@ class DuanDtc extends \app\modules\base\BaseModel
     public function getPhuongxa()
     {
         return $this->hasOne(Phuongxa::class, ['id' => 'phuongxa_id']);
+    }
+
+    /**
+     * Gets query for [[DuantdcPxs]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDuantdcPxs()
+    {
+        return $this->hasMany(DuantdcPx::class, ['duan_id' => 'id']);
+    }
+
+    /**
+     * Gets query for [[Phuongxas]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getPhuongxas()
+    {
+        return $this->hasMany(Phuongxa::class, ['id' => 'phuongxa_id'])->viaTable('duantdc_px', ['duan_id' => 'id']);
+    }
+
+    public function afterFind()
+    {
+        parent::afterFind();
+        if (!$this->isNewRecord) {
+            $this->phuongxa_ids = $this->getPhuongxas()->select('id')->column();
+        }
+    }
+
+    public function afterSave($insert, $changedAttributes)
+    {
+        parent::afterSave($insert, $changedAttributes);
+
+        DuantdcPx::deleteAll(['duan_id' => $this->id]);
+
+        if (!empty($this->phuongxa_ids)) {
+            foreach ($this->phuongxa_ids as $phuongxa_id) {
+                $duanPx = new DuantdcPx();
+                $duanPx->duan_id = $this->id;
+                $duanPx->phuongxa_id = $phuongxa_id;
+                $duanPx->save();
+            }
+        }
     }
 
 }

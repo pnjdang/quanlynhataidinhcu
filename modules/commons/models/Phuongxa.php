@@ -4,6 +4,8 @@ namespace app\modules\commons\models;
 
 use app\modules\quanly\models\ChungCu;
 use app\modules\quanly\models\NenDat;
+use app\modules\quanly\models\DuanDtc;
+use app\modules\quanly\models\DuantdcPx;
 use Yii;
 
 /**
@@ -22,6 +24,8 @@ use Yii;
  *
  * @property ChungCu[] $chungCus
  * @property NenDat[] $nenDats
+ * @property DuantdcPx[] $duantdcPxs
+ * @property DuanDtc[] $duans
  */
 class Phuongxa extends \app\modules\base\BaseModel
 {
@@ -89,6 +93,26 @@ class Phuongxa extends \app\modules\base\BaseModel
     public function getNenDats()
     {
         return $this->hasMany(NenDat::class, ['phuongxa_id' => 'id']);
+    }
+
+    /**
+     * Gets query for [[DuantdcPxs]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDuantdcPxs()
+    {
+        return $this->hasMany(DuantdcPx::class, ['phuongxa_id' => 'id']);
+    }
+
+    /**
+     * Gets query for [[Duans]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDuans()
+    {
+        return $this->hasMany(DuanDtc::class, ['id' => 'duan_id'])->viaTable('duantdc_px', ['phuongxa_id' => 'id']);
     }
 
 }

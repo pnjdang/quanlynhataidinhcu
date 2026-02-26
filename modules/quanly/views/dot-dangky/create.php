@@ -35,7 +35,8 @@ $this->title = 'Tạo đợt đăng ký - Bước 1: Thông tin chung';
                     <p class="mb-0">
                         <strong>Tên dự án:</strong> <?= Html::encode($duan->ten) ?><br>
                         <strong>Mã dự án:</strong> <?= Html::encode($duan->ma) ?><br>
-                        <strong>Chủ đầu tư:</strong> <?= Html::encode($duan->chudautu) ?>
+                        <strong>Chủ đầu tư:</strong> <?= Html::encode($duan->chudautu) ?><br>
+                        <strong>Các phường/xã bị ảnh hưởng:</strong> <?= Html::encode(implode(', ', \yii\helpers\ArrayHelper::getColumn($duan->phuongxas, 'ten'))) ?>
                     </p>
                 </div>
             <?php endif; ?>

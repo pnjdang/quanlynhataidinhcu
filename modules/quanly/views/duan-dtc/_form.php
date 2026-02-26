@@ -78,15 +78,16 @@ $this->params['breadcrumbs'][] = $this->title;
                     <div class="col-md-6">
                         <?= $form->field($model, 'diachi')->textInput(['maxlength' => true]) ?>
                     </div>
-                    <div class="col-lg-3">
-                        <?= $form->field($model, 'phuongxa_id')->widget(Select2::class, [
+                    <div class="col-md-6">
+                        <?= $form->field($model, 'phuongxa_ids')->widget(Select2::class, [
                             'data' => ArrayHelper::map($danhmuc['phuongxa'], 'id', 'ten'),
                             'options' => [
-                                'placeholder' => 'Chọn phường',
+                                'placeholder' => 'Chọn phường/xã',
+                                'multiple' => true,
                             ],
                             'pluginOptions' => [
                                 'allowClear' => true,
-                            ]
+                            ],
                         ]) ?>
                     </div>
                     <!-- <div class="col-md-3">

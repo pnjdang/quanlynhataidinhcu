@@ -79,7 +79,7 @@ LeafletAsset::register($this);
                     </div>
                     <div class="col-md-3">
                         <div class="view-label">Phường/Xã</div>
-                        <div class="view-value"><?= Html::encode($model->phuongxa ? $model->phuongxa->ten : '') ?></div>
+                        <div class="view-value"><?= Html::encode(implode(', ', \yii\helpers\ArrayHelper::getColumn($model->phuongxas, 'ten'))) ?></div>
                     </div>
                 </div>
 
