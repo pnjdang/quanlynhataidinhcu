@@ -1037,3 +1037,25 @@ body {
 .block-mode-fullscreen #mapContainer {
     height: calc(100vh - 100px) !important;
 }
+
+/* Status Colors for Resettlement Process */
+.bg-awaitingApproval {
+    background-color: #ffc107 !important; /* Warning - Yellow */
+    color: #000 !important;
+}
+.bg-contractSigning {
+    background-color: #0dcaf0 !important; /* Info - Cyan */
+    color: #000 !important;
+}
+.bg-rejected {
+    background-color: #dc3545 !important; /* Danger - Red */
+    color: #fff !important;
+}
+.bg-cancelled {
+    background-color: #6c757d !important; /* Secondary - Gray */
+    color: #fff !important;
+}
+.bg-completed, .bg-approved {
+    background-color: #198754 !important; /* Success - Green */
+    color: #fff !important;
+}

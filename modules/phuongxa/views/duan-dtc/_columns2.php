@@ -51,7 +51,7 @@ return [
             $id = is_array($model) ? $model['id'] : $model->id;
             return Url::to(['/phuongxa/duan-dtc/' . $action, 'id' => $id]);
         },
-        'template' => '<div class="btn-group btn-group-sm" role="group">{view} {update}</div>',
+        'template' => '<div class="btn-group btn-group-sm" role="group">{view} {update} {approve}</div>',
         'buttons' => [
             'view' => function ($url, $model, $key) {
                 return Html::a('<span class="fa fa-info"></span>', $url, ['class' => 'btn btn-info btn-sm action-button', 'data-pjax' => 0, 'title' => 'Xem chi tiết']);
@@ -68,6 +68,22 @@ return [
                     'class' => $class,
                     'data-pjax' => 0,
                     'title' => $title
+                ]);
+            },
+            'approve' => function ($url, $model, $key) {
+                $id = is_array($model) ? $model['id'] : $model->id;
+                $check = (new \yii\db\Query())->from('resettlement_process')->where(['dot_dangky_id' => $id])->exists();
+                if ($check) {
+                    return Html::a('<span class="fa fa-check-square"></span>', ['/phuongxa/duan-dtc/pheduyet', 'id' => $id], [
+                        'class' => 'btn btn-success btn-sm action-button',
+                        'data-pjax' => 0,
+                        'title' => 'Phê duyệt'
+                    ]);
+                }
+                return Html::button('<span class="fa fa-check-square"></span>', [
+                    'class' => 'btn btn-secondary btn-sm action-button',
+                    'disabled' => true,
+                    'title' => 'Chưa cấp mã'
                 ]);
             },
         ],

@@ -2,10 +2,10 @@
 
 namespace app\modules\commons\models;
 
+use app\modules\quanly\models\CanHo;
 use app\modules\quanly\models\DotDangky;
 use app\modules\quanly\models\HoDan;
 use Yii;
-use yii\db\ActiveRecord;
 
 /**
  * This is the model class for table "resettlement_process".
@@ -22,10 +22,11 @@ use yii\db\ActiveRecord;
  * @property string $created_at
  * @property string $updated_at
  *
+ * @property CanHo $apartment
  * @property DotDangky $dotDangky
  * @property HoDan $hoDan
  */
-class ResettlementProcess extends ActiveRecord
+class ResettlementProcess extends \yii\db\ActiveRecord
 {
 
 
@@ -50,6 +51,7 @@ class ResettlementProcess extends ActiveRecord
             [['status', 'updated_at'], 'required'],
             [['user_info', 'created_at', 'updated_at'], 'safe'],
             [['process_id'], 'unique'],
+            [['apartment_id'], 'exist', 'skipOnError' => true, 'targetClass' => CanHo::class, 'targetAttribute' => ['apartment_id' => 'id']],
             [['dot_dangky_id'], 'exist', 'skipOnError' => true, 'targetClass' => DotDangky::class, 'targetAttribute' => ['dot_dangky_id' => 'id']],
             [['ho_dan_id'], 'exist', 'skipOnError' => true, 'targetClass' => HoDan::class, 'targetAttribute' => ['ho_dan_id' => 'id']],
         ];
@@ -73,6 +75,16 @@ class ResettlementProcess extends ActiveRecord
             'created_at' => 'Created At',
             'updated_at' => 'Updated At',
         ];
+    }
+
+    /**
+     * Gets query for [[Apartment]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getApartment()
+    {
+        return $this->hasOne(CanHo::class, ['id' => 'apartment_id']);
     }
 
     /**

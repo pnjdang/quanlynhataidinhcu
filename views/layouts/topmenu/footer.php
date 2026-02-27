@@ -36,10 +36,10 @@
     }
 </script>
 <!-- FLOATING AI CHAT WIDGET FOR CITIZENS -->
-    <div class="position-fixed bottom-0 end-0 p-4" style="z-index: 1050; display: flex; flex-direction: column; align-items: flex-end;">
-        <!-- Chat Box -->
+    <!-- <div class="position-fixed bottom-0 end-0 p-4" style="z-index: 1050; display: flex; flex-direction: column; align-items: flex-end;">
+        
         <div id="ai-chat-box" class="d-none bg-white rounded-4 shadow-lg border mb-3 d-flex flex-column" style="width: 360px; max-width: 90vw; transition: all 0.3s;">
-            <!-- Header -->
+            
             <div class="ai-gradient-bg p-3 text-white d-flex justify-content-between align-items-center" style="border-top-left-radius: 1rem; border-top-right-radius: 1rem;">
                 <div class="d-flex align-items-center">
                     <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; background: rgba(255,255,255,0.2);">
@@ -55,7 +55,6 @@
                 </button>
             </div>
             
-            <!-- Chat Messages -->
             <div id="chat-messages" class="p-3 bg-light overflow-y-auto d-flex flex-column gap-3" style="height: 300px;">
                 <div class="d-flex align-items-start">
                     <div class="rounded-circle bg-ai-light text-ai d-flex align-items-center justify-content-center flex-shrink-0 me-2" style="width: 32px; height: 32px;">
@@ -67,7 +66,6 @@
                 </div>
             </div>
 
-            <!-- Input Area -->
             <div class="p-2 bg-white border-top" style="border-bottom-left-radius: 1rem; border-bottom-right-radius: 1rem;">
                 <form id="chat-form" onsubmit="handleChatSubmit(event)" class="position-relative">
                     <input type="text" id="chat-input" placeholder="Nhập câu hỏi của bạn..." class="form-control rounded-pill bg-light border-0 ps-3 pe-5 py-2 small shadow-none" autocomplete="off" required>
@@ -78,11 +76,10 @@
             </div>
         </div>
 
-        <!-- Floating Button -->
         <button onclick="toggleChat()" class="btn rounded-circle shadow-lg d-flex align-items-center justify-content-center ai-gradient-bg border-0 text-white fs-4" style="width: 60px; height: 60px; transition: transform 0.3s;">
             <i class="fas fa-sparkles"></i>✨
         </button>
-    </div>
+    </div> -->
 
     <!-- Bootstrap JS Bundle (optional if you need dropdowns/modals later) -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

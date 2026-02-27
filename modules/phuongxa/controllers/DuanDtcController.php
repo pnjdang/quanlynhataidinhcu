@@ -12,6 +12,8 @@ use yii\data\ArrayDataProvider;
 use yii\data\ActiveDataProvider;
 use yii\web\NotFoundHttpException;
 use app\modules\services\QuytrinhService;
+use app\modules\commons\models\ResettlementProcess;
+use yii\web\UploadedFile;
 use app\modules\quanly\models\DotHodan;
 use app\modules\quanly\models\DotCanho;
 /**
@@ -140,6 +142,58 @@ class DuanDtcController extends BaseController
         } catch (\Throwable $th) {
             return ['success' => false, 'message' => $th->getMessage()];
         }
+    }
+
+    public function actionPheduyet($id)
+    {
+        $model = DotDangky::findOne($id);
+        if (!$model) {
+            throw new NotFoundHttpException('Không tìm thấy đợt đăng ký.');
+        }
+
+        $query = ResettlementProcess::find()->where(['dot_dangky_id' => $id]);
+
+        $dataProvider = new ActiveDataProvider([
+            'query' => $query,
+            'pagination' => [
+                'pageSize' => 20,
+            ],
+            'sort' => ['defaultOrder' => ['id' => SORT_DESC]],
+        ]);
+
+        $request = Yii::$app->request;
+        if ($request->isPost) {
+            $btnAction = $request->post('btn_action');
+            if ($btnAction) {
+                list($action, $processId) = explode('_', $btnAction);
+                if ($processId) {
+                    $process = ResettlementProcess::findOne($processId);
+                    if ($process) {
+                        // Xử lý file đính kèm riêng cho từng dòng
+                        $file = UploadedFile::getInstanceByName('file_' . $processId);
+                        if ($file) {
+                            $path = 'uploads/approval/';
+                            if (!is_dir($path)) mkdir($path, 0777, true);
+                            $fileName = time() . '_' . $processId . '_' . $file->baseName . '.' . $file->extension;
+                            $file->saveAs($path . $fileName);
+                            // Có thể lưu đường dẫn file vào DB nếu cần
+                        }
+
+                        $status = ($action === 'approve') ? 'approved' : 'rejected';
+                        $process->status = $status;
+                        if ($process->save()) {
+                            Yii::$app->session->setFlash('success', "Đã " . ($action == 'approve' ? 'phê duyệt' : 'từ chối') . " hồ sơ thành công.");
+                        }
+                    }
+                }
+                return $this->refresh();
+            }
+        }
+
+        return $this->render('pheduyet', [
+            'model' => $model,
+            'dataProvider' => $dataProvider,
+        ]);
     }
 
     /**
