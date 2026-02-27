@@ -1,4 +1,5 @@
 <?php
+
 namespace app\modules\services;
 
 use yii\base\BaseObject;
@@ -8,18 +9,18 @@ use app\modules\quanly\models\DotCanho;
 use Exception;
 use app\modules\Constant;
 
-class QuytrinhService 
+class QuytrinhService
 {
     private static $apiKey = 'hcm-resettlement-secret-key-2026';
     private static $baseUrl = 'https://taidinhcu.hcmgis.vn/bando/api/resettlement';
 
-        /**
+    /**
      * Helper gửi request POST chung
      */
     private static function sendPost($endpoint, $data)
     {
         $client = new Client(['requestConfig' => ['format' => Client::FORMAT_JSON]]);
-        
+
         $response = $client->createRequest()
             ->setMethod('POST')
             ->setUrl(self::$baseUrl . '/' . $endpoint)
@@ -34,7 +35,7 @@ class QuytrinhService
     }
 
 
-      /**
+    /**
      * Gọi API cấp mã định danh và khởi tạo hồ sơ
      * 
      * @param int $dotDangKyId ID của đợt đăng ký (tương ứng với bảng dot_dangky)
@@ -62,10 +63,9 @@ class QuytrinhService
             'hoDanIds' => array_map('intval', $hoDanIds),
             'apartmentIds' => array_map('intval', $apartmentIds)
         ]);
-        
     }
 
-     /**
+    /**
      * 2. Phê duyệt hồ sơ
      */
     public static function approve($processId)
@@ -92,5 +92,21 @@ class QuytrinhService
     public static function cancel($processId)
     {
         return self::sendPost('cancel', ['processId' => $processId]);
+    }
+
+    /**
+     * Lấy trạng thái hồ sơ bước 4
+     */
+    public static function getStatusStep4()
+    {
+        return ['awaitingApproval', 'contractSigning', 'rejected', 'cancelled', 'completed'];
+    }
+
+    /**
+     * Lấy trạng thái hồ sơ bước 5
+     */
+    public static function getStatusStep5()
+    {
+        return ['contractSigning', 'rejected', 'cancelled', 'completed'];
     }
 }
