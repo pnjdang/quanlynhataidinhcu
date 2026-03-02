@@ -65,9 +65,7 @@ class HopDongController extends BaseController
             throw new NotFoundHttpException('Không tìm thấy hồ sơ.');
         }
 
-        if ($request->isPost) {
-            $model->status = $request->post('status');
-            
+        if ($model->load($request->post())) {
             if ($model->save()) {
                 if ($request->isAjax) {
                     Yii::$app->response->format = Response::FORMAT_JSON;
@@ -94,6 +92,42 @@ class HopDongController extends BaseController
         return $this->render('_form', [
             'model' => $model,
         ]);
+    }
+
+    public function actionAllocate($id)
+    {
+        $request = Yii::$app->request;
+        $model = ResettlementProcess::findOne($id);
+        
+        if (!$model) {
+            throw new NotFoundHttpException('Không tìm thấy hồ sơ.');
+        }
+
+        if ($request->isPost) {
+            $model->status = 'allocated';
+            if ($model->save()) {
+                if ($request->isAjax) {
+                    Yii::$app->response->format = Response::FORMAT_JSON;
+                    return [
+                        'forceClose' => true,
+                        'forceReload' => '#pjax-hopdong'
+                    ];
+                }
+                return $this->redirect(['index']);
+            }
+        }
+
+        if ($request->isAjax) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            return [
+                'title' => "Xác nhận phân bổ",
+                'content' => $this->renderAjax('allocate-confirm', ['model' => $model]),
+                'footer' => Html::button('Đóng', ['class' => 'btn btn-secondary', 'data-bs-dismiss' => 'modal']) .
+                            Html::button('Xác nhận', ['class' => 'btn btn-success', 'type' => 'submit'])
+            ];
+        }
+
+        return $this->render('allocate-confirm', ['model' => $model]);
     }
 
     public function actionUpload($id)

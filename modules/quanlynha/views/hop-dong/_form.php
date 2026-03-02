@@ -7,9 +7,8 @@ use yii\helpers\Url;
 /* @var $model app\modules\commons\models\ResettlementProcess */
 
 $statusLabels = [
-    'contractSigning' => 'Ký hợp đồng',
-    'handover' => 'Bàn giao',
-    'completed' => 'Hoàn thành'
+    'contractSigned' => 'Đã ký hợp đồng',
+    'cancelled' => 'Hủy hồ sơ'
 ];
 ?>
 

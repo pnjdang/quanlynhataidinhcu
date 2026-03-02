@@ -43,9 +43,10 @@ CrudAsset::register($this);
                     <div class="col-md-3 mb-3">
                         <label class="form-label">Trạng thái</label>
                          <?= Html::dropDownList('search_status', Yii::$app->request->get('search_status'), [
-                            'contractSigning' => 'Ký hợp đồng',
-                            'handover' => 'Bàn giao',
-                            'completed' => 'Hoàn thành'
+                            'contractSigning' => 'Chờ ký hợp đồng',
+                            'contractSigned' => 'Đã ký hợp đồng',
+                            'allocated' => 'Đã phân bổ',
+                            'cancelled' => 'Đã hủy'
                          ], ['class' => 'form-select', 'prompt' => '- Tất cả -']) ?>
                     </div>
                     <div class="col-md-12 mb-3">
@@ -125,32 +126,49 @@ CrudAsset::register($this);
                         'format' => 'raw',
                         'value' => function($model) {
                             $labels = [
-                                'contractSigning' => 'Ký hợp đồng',
-                                'handover' => 'Bàn giao',
-                                'completed' => 'Hoàn thành'
+                                'contractSigning' => 'Chờ ký hợp đồng',
+                                'contractSigned' => 'Đã ký hợp đồng',
+                                'allocated' => 'Đã phân bổ',
+                                'cancelled' => 'Đã hủy'
                             ];
                             $text = $labels[$model->status] ?? $model->status;
                             $class = 'badge bg-info';
-                            if($model->status == 'completed') $class = 'badge bg-success';
-                            if($model->status == 'handover') $class = 'badge bg-warning';
+                            if($model->status == 'allocated') $class = 'badge bg-success';
+                            if($model->status == 'contractSigned') $class = 'badge bg-primary';
+                            if($model->status == 'contractSigning') $class = 'badge bg-warning';
+                            if($model->status == 'cancelled') $class = 'badge bg-secondary';
                             
                             return "<span class='{$class}'>{$text}</span>";
                         }
                     ],
                     [
                         'class' => 'kartik\grid\ActionColumn',
-                        'template' => '{update} {upload}',
+                        'template' => '{update} {allocate} {upload}',
                         'buttons' => [
                             'update' => function ($url, $model) {
-                                return Html::a('<i class="fa fa-edit"></i> Cập nhật', ['update', 'id' => $model->id], [
-                                    'class' => 'btn btn-sm btn-primary',
-                                    'role' => 'modal-remote',
-                                    'title' => 'Cập nhật trạng thái',
-                                    'data-toggle' => 'tooltip'
-                                ]);
+                                if ($model->status === 'contractSigning') {
+                                    return Html::a('<i class="fa fa-edit"></i> Cập nhật', ['update', 'id' => $model->id], [
+                                        'class' => 'btn btn-sm btn-primary',
+                                        'role' => 'modal-remote',
+                                        'title' => 'Cập nhật trạng thái',
+                                        'data-toggle' => 'tooltip'
+                                    ]);
+                                }
+                                return '';
+                            },
+                            'allocate' => function ($url, $model) {
+                                if ($model->status === 'contractSigned') {
+                                    return Html::a('<i class="fa fa-share-square"></i> Phân bổ', ['allocate', 'id' => $model->id], [
+                                        'class' => 'btn btn-sm btn-success',
+                                        'role' => 'modal-remote',
+                                        'title' => 'Phân bổ căn hộ',
+                                        'data-toggle' => 'tooltip'
+                                    ]);
+                                }
+                                return '';
                             },
                             'upload' => function ($url, $model) {
-                                return Html::a('<i class="fa fa-upload"></i> Upload', ['upload', 'id' => $model->id], [
+                                return Html::a('<i class="fa fa-upload"></i>', ['upload', 'id' => $model->id], [
                                     'class' => 'btn btn-sm btn-info ms-1',
                                     'role' => 'modal-remote',
                                     'title' => 'Quản lý tài liệu',
