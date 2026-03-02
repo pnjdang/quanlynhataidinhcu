@@ -94,6 +94,11 @@ foreach ($statuses as $status) {
                         'width' => '40px',
                     ],
                     [
+                        'attribute' => 'process_id',
+                        'label' => 'Mã định danh',
+                        'contentOptions' => ['class' => 'fw-bold text-primary'],
+                    ],
+                    [
                         'attribute' => 'ho_dan_id',
                         'label' => 'Hộ dân',
                         'value' => function ($model) {
@@ -108,14 +113,20 @@ foreach ($statuses as $status) {
                     ],
                     [
                         'attribute' => 'apartment_id',
-                        'label' => 'Căn hộ / Nền',
+                        'label' => 'Tên chung cư',
                         'value' => function ($model) {
-                            // Hiển thị số hiệu căn hộ nếu có relation, hoặc ID
-                            return $model->apartment ? $model->apartment->sohieu_can : $model->apartment_id;
+                            // Hiển thị tên chung cư nếu có relation
+                            return ($model->apartment && isset($model->apartment->chungcu)) ? $model->apartment->chungcu->ten_chungcu : '-';
                         }
                     ],
-                    'floor',
-                    'unit',
+                    [
+                        'attribute' => 'floor',
+                        'label' => 'Số tầng',
+                    ],
+                    [
+                        'attribute' => 'unit',
+                        'label' => 'Số phòng/mã căn hộ',
+                    ],
                     [
                         'label' => 'Tài liệu',
                         'format' => 'raw',
@@ -154,10 +165,10 @@ foreach ($statuses as $status) {
                         'width' => '100px',
                         'value' => function ($model) {
                             if ($model->status !== 'awaitingApproval') {
-                                return Html::button('<i class="fa fa-lock"></i>', [
+                                return Html::button('<i class="fa fa-check-square"></i>', [
                                     'class' => 'btn btn-sm btn-secondary',
                                     'disabled' => true,
-                                    'title' => 'Hồ sơ đã khóa',
+                                    'title' => 'Hồ sơ đã duyệt',
                                     'data-toggle' => 'tooltip'
                                 ]);
                             }
