@@ -7,10 +7,6 @@ use yii\helpers\Url;
 /* @var $this yii\web\View */
 /* @var $model app\modules\commons\models\ResettlementProcess */
 
-// Lấy danh sách trạng thái từ Service
-$statuses = QuytrinhService::getStatusStep4();
-
-// Map trạng thái sang tiếng Việt để hiển thị đẹp hơn
 $statusLabels = [
     'awaitingApproval' => 'Chờ phê duyệt',
     'contractSigning' => 'Ký hợp đồng',
@@ -19,10 +15,7 @@ $statusLabels = [
     'completed' => 'Hoàn thành'
 ];
 
-$options = [];
-foreach ($statuses as $status) {
-    $options[$status] = isset($statusLabels[$status]) ? $statusLabels[$status] : $status;
-}
+$isLocked = in_array($model->status, ['contractSigning', 'rejected', 'cancelled', 'completed']);
 ?>
 
 <div class="approval-form">
@@ -31,13 +24,17 @@ foreach ($statuses as $status) {
     ]); ?>
 
     <div class="mb-3">
-        <label class="form-label">Trạng thái xử lý</label>
-        <?= Html::dropDownList('status', $model->status, $options, ['class' => 'form-select']) ?>
+        <label class="form-label">Trạng thái hiện tại:</label>
+        <div class="form-control-plaintext fw-bold text-primary">
+            <?= isset($statusLabels[$model->status]) ? $statusLabels[$model->status] : $model->status ?>
+        </div>
     </div>
 
     <div class="mb-3">
         <label class="form-label">Tài liệu đính kèm (nếu có)</label>
-        <?= Html::fileInput('file_attach[]', null, ['class' => 'form-control', 'multiple' => true]) ?>
+        <?php if (!$isLocked): ?>
+            <?= Html::fileInput('file_attach[]', null, ['class' => 'form-control', 'multiple' => true]) ?>
+        <?php endif; ?>
         
         <?php if (!empty($existingFiles)): ?>
             <div class="mt-2">
@@ -48,9 +45,11 @@ foreach ($statuses as $status) {
                             <a href="<?= Url::to(['download-file', 'id' => $file->id]) ?>" target="_blank" class="text-decoration-none">
                                 <i class="fa fa-paperclip me-1"></i> <?= Html::encode($file->file_name) ?>
                             </a>
-                            <button type="button" class="btn btn-sm btn-outline-danger border-0 btn-delete-file" data-id="<?= $file->id ?>" title="Xóa file">
-                                <i class="fa fa-times"></i>
-                            </button>
+                            <?php if (!$isLocked): ?>
+                                <button type="button" class="btn btn-sm btn-outline-danger border-0 btn-delete-file" data-id="<?= $file->id ?>" title="Xóa file">
+                                    <i class="fa fa-times"></i>
+                                </button>
+                            <?php endif; ?>
                         </li>
                     <?php endforeach; ?>
                 </ul>
@@ -60,7 +59,18 @@ foreach ($statuses as $status) {
 
     <div class="modal-footer" style="padding-right: 0; padding-bottom: 0;">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-        <?= Html::submitButton('Lưu lại', ['class' => 'btn btn-primary']) ?>
+        <?php if (!$isLocked): ?>
+            <button type="submit" name="status" value="rejected" class="btn btn-danger" onclick="return confirm('Bạn có chắc chắn muốn từ chối? Hồ sơ sẽ bị khóa sau khi thực hiện.')">
+                <i class="fa fa-times"></i> Từ chối
+            </button>
+            <button type="submit" name="status" value="contractSigning" class="btn btn-primary" onclick="return confirm('Bạn có chắc chắn muốn phê duyệt? Hồ sơ sẽ chuyển sang bước ký hợp đồng và bị khóa.')">
+                <i class="fa fa-check"></i> Phê duyệt
+            </button>
+        <?php elseif ($model->status == 'contractSigning'): ?>
+            <button type="button" class="btn btn-success" disabled>Đã phê duyệt và không thể cập nhật nữa</button>
+        <?php else: ?>
+            <button type="button" class="btn btn-secondary" disabled>Đã khóa (<?= isset($statusLabels[$model->status]) ? $statusLabels[$model->status] : $model->status ?>)</button>
+        <?php endif; ?>
     </div>
 
     <?php ActiveForm::end(); ?>

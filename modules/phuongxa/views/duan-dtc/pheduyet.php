@@ -27,8 +27,7 @@ $statusLabels = [
     'contractSigning' => 'Ký hợp đồng',
     'rejected' => 'Từ chối',
     'cancelled' => 'Đã hủy',
-    'completed' => 'Hoàn thành',
-    'approved' => 'Đã phê duyệt'
+    'completed' => 'Hoàn thành'
 ];
 $statusOptions = [];
 foreach ($statuses as $status) {
@@ -143,8 +142,7 @@ foreach ($statuses as $status) {
                                 'contractSigning' => 'Ký hợp đồng',
                                 'rejected' => 'Từ chối',
                                 'cancelled' => 'Đã hủy',
-                                'completed' => 'Hoàn thành',
-                                'approved' => 'Đã phê duyệt'
+                                'completed' => 'Hoàn thành'
                             ];
                             $labelText = isset($labels[$model->status]) ? $labels[$model->status] : $model->status;
                             return '<span class="badge bg-' . $model->status . '">' . $labelText . '</span>';
@@ -155,7 +153,15 @@ foreach ($statuses as $status) {
                         'format' => 'raw',
                         'width' => '100px',
                         'value' => function ($model) {
-                            return Html::a('<i class="fa fa-edit"></i> Phê duyệt', ['approve-process', 'id' => $model->id], [
+                            if ($model->status !== 'awaitingApproval') {
+                                return Html::button('<i class="fa fa-lock"></i>', [
+                                    'class' => 'btn btn-sm btn-secondary',
+                                    'disabled' => true,
+                                    'title' => 'Hồ sơ đã khóa',
+                                    'data-toggle' => 'tooltip'
+                                ]);
+                            }
+                            return Html::a('<i class="fa fa-edit"></i> ', ['approve-process', 'id' => $model->id], [
                                 'class' => 'btn btn-sm btn-primary',
                                 'role' => 'modal-remote',
                                 'title' => 'Cập nhật trạng thái',
