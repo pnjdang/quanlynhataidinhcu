@@ -95,6 +95,14 @@ class QuytrinhService
     }
 
     /**
+     * 6. Phân bổ căn hộ
+     */
+    public static function allocate($processId)
+    {
+        return self::sendPost('allocate', ['processId' => $processId]);
+    }
+
+    /**
      * Lấy trạng thái hồ sơ bước 4
      */
     public static function getStatusStep4()
