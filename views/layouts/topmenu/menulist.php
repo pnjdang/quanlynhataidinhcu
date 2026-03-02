@@ -48,6 +48,11 @@ class menulist
             'icon' => 'fa fa-list',
             'url' => '/phuongxa/duan-dtc/index',
         ],
+         [
+            'name' => 'Phê duyệt',
+            'icon' => 'fa fa-list',
+            'url' => '/quanlynha/hop-dong/index',
+        ],
         [
             'name' => 'Người dân',
             'icon' => 'fa fa-list',

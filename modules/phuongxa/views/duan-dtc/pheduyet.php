@@ -40,7 +40,7 @@ foreach ($statuses as $status) {
 <div class="block block-themed">
         <div class="block-header bg-primary-dark">
             <h3 class="block-title">
-                <i class="fa fa-check-circle me-2"></i> Tìm kiếm
+                <i class="fa fa-search me-2"></i> Tìm kiếm
             </h3>
         </div>
         
@@ -76,7 +76,7 @@ foreach ($statuses as $status) {
     <div class="block block-themed">
         <div class="block-header bg-primary-dark">
             <h3 class="block-title">
-                <i class="fa fa-check-circle me-2"></i> Phê duyệt danh sách bố trí tái định cư
+                <i class="fa fa-list me-2"></i> Phê duyệt danh sách bố trí tái định cư
             </h3>
             <div class="block-options">
                 <?= Html::a('<i class="fa fa-arrow-left"></i> Quay lại', ['index'], ['class' => 'btn btn-sm btn-secondary']) ?>
@@ -121,11 +121,11 @@ foreach ($statuses as $status) {
                     ],
                     [
                         'attribute' => 'floor',
-                        'label' => 'Số tầng',
+                        'label' => 'Tầng',
                     ],
                     [
                         'attribute' => 'unit',
-                        'label' => 'Số phòng/mã căn hộ',
+                        'label' => 'Mã căn hộ',
                     ],
                     [
                         'label' => 'Tài liệu',
@@ -160,24 +160,33 @@ foreach ($statuses as $status) {
                         }
                     ],
                     [
-                        'label' => 'Thao tác',
+                        'label' => 'Hành động',
                         'format' => 'raw',
-                        'width' => '100px',
+                        'width' => '180px',
                         'value' => function ($model) {
+                            $btnUpload = Html::a('<i class="fa fa-upload"></i>', ['upload-process', 'id' => $model->id], [
+                                'class' => 'btn btn-sm btn-info ms-1',
+                                'role' => 'modal-remote',
+                                'title' => 'Quản lý tài liệu',
+                                'data-toggle' => 'tooltip'
+                            ]);
+
                             if ($model->status !== 'awaitingApproval') {
-                                return Html::button('<i class="fa fa-check-square"></i>', [
+                                $btnApprove = Html::button('<i class="fa fa-check-square"></i>', [
                                     'class' => 'btn btn-sm btn-secondary',
                                     'disabled' => true,
                                     'title' => 'Hồ sơ đã duyệt',
                                     'data-toggle' => 'tooltip'
                                 ]);
+                            } else {
+                                $btnApprove = Html::a('<i class="fa fa-edit"></i>', ['approve-process', 'id' => $model->id], [
+                                    'class' => 'btn btn-sm btn-primary',
+                                    'role' => 'modal-remote',
+                                    'title' => 'Cập nhật trạng thái',
+                                    'data-toggle' => 'tooltip'
+                                ]);
                             }
-                            return Html::a('<i class="fa fa-edit"></i> ', ['approve-process', 'id' => $model->id], [
-                                'class' => 'btn btn-sm btn-primary',
-                                'role' => 'modal-remote',
-                                'title' => 'Cập nhật trạng thái',
-                                'data-toggle' => 'tooltip'
-                            ]);
+                            return $btnApprove . $btnUpload;
                         }
                     ]
                 ],

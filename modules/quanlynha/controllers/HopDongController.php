@@ -1,0 +1,189 @@
+<?php
+
+namespace app\modules\quanlynha\controllers;
+
+use Yii;
+use app\modules\base\BaseController;
+use app\modules\commons\models\ResettlementProcess;
+use app\modules\commons\models\SysFiles;
+use app\modules\services\QuytrinhService;
+use yii\data\ActiveDataProvider;
+use yii\web\NotFoundHttpException;
+use yii\web\Response;
+use yii\web\UploadedFile;
+use yii\helpers\Html;
+
+class HopDongController extends BaseController
+{
+    public function actionIndex()
+    {
+        $this->view->title = 'Quản lý Hợp đồng & Bàn giao';
+
+        // Lấy danh sách trạng thái bước 5
+        $step5Statuses = QuytrinhService::getStatusStep5();
+
+        // Query lấy tất cả hồ sơ thuộc bước 5 (không giới hạn dot_dangky_id)
+        $query = ResettlementProcess::find()
+            ->where(['in', 'resettlement_process.status', $step5Statuses]);
+        
+        $query->joinWith(['hoDan', 'apartment.chungcu']);
+
+        // Bộ lọc tìm kiếm
+        $request = Yii::$app->request;
+        if ($name = $request->get('search_name')) {
+            $query->andFilterWhere(['like', 'ho_dan.ten', $name]);
+        }
+        if ($cccd = $request->get('search_cccd')) {
+            $query->andFilterWhere(['like', 'ho_dan.cccd', $cccd]);
+        }
+        if ($apt = $request->get('search_apartment')) {
+            $query->andFilterWhere(['like', 'can_ho.sohieu_can', $apt]);
+        }
+        if ($status = $request->get('search_status')) {
+            $query->andFilterWhere(['resettlement_process.status' => $status]);
+        }
+
+        $dataProvider = new ActiveDataProvider([
+            'query' => $query,
+            'pagination' => [
+                'pageSize' => 20,
+            ],
+            'sort' => ['defaultOrder' => ['updated_at' => SORT_DESC]],
+        ]);
+
+        return $this->render('index', [
+            'dataProvider' => $dataProvider,
+        ]);
+    }
+
+    public function actionUpdate($id)
+    {
+        $request = Yii::$app->request;
+        $model = ResettlementProcess::findOne($id);
+
+        if (!$model) {
+            throw new NotFoundHttpException('Không tìm thấy hồ sơ.');
+        }
+
+        if ($request->isPost) {
+            $model->status = $request->post('status');
+            
+            if ($model->save()) {
+                if ($request->isAjax) {
+                    Yii::$app->response->format = Response::FORMAT_JSON;
+                    return [
+                        'forceClose' => true,
+                        'forceReload' => '#pjax-hopdong'
+                    ];
+                }
+                return $this->redirect(['index']);
+            }
+        }
+
+        if ($request->isAjax) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            return [
+                'title' => "Cập nhật trạng thái hợp đồng",
+                'content' => $this->renderAjax('_form', [
+                    'model' => $model,
+                ]),
+                'footer' => '' // Footer xử lý trong view _form
+            ];
+        }
+
+        return $this->render('_form', [
+            'model' => $model,
+        ]);
+    }
+
+    public function actionUpload($id)
+    {
+        $request = Yii::$app->request;
+        $model = ResettlementProcess::findOne($id);
+        
+        if (!$model) {
+            throw new NotFoundHttpException('Không tìm thấy hồ sơ.');
+        }
+
+        $existingFiles = SysFiles::find()->where([
+            'object_id' => $id,
+            'object_type' => ResettlementProcess::class,
+            'group_code' => 'KY_HOP_DONG'
+        ])->all();
+
+        if ($request->isPost) {
+            $files = UploadedFile::getInstancesByName('file_attach');
+            if (!empty($files)) {
+                $path = 'uploads/contracts/' . $model->id . '/';
+                if (!is_dir($path)) mkdir($path, 0777, true);
+                
+                foreach ($files as $file) {
+                    $fileName = time() . '_' . $file->baseName . '.' . $file->extension;
+                    if ($file->saveAs($path . $fileName)) {
+                        $sysFile = new SysFiles();
+                        $sysFile->object_id = $model->id;
+                        $sysFile->object_type = ResettlementProcess::class;
+                        $sysFile->group_code = 'KY_HOP_DONG';
+                        $sysFile->file_name = $file->name;
+                        $sysFile->file_path = $path . $fileName;
+                        $sysFile->file_ext = $file->extension;
+                        $sysFile->file_mime = $file->type;
+                        $sysFile->file_size = $file->size;
+                        $sysFile->created_at = date('Y-m-d H:i:s');
+                        $sysFile->created_by = Yii::$app->user->id ?? null;
+                        $sysFile->save();
+                    }
+                }
+            }
+            
+            if ($request->isAjax) {
+                Yii::$app->response->format = Response::FORMAT_JSON;
+                return [
+                    'forceClose' => true,
+                    'forceReload' => '#pjax-hopdong'
+                ];
+            }
+            return $this->redirect(['index']);
+        }
+
+        if ($request->isAjax) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            return [
+                'title' => "Quản lý tài liệu",
+                'content' => $this->renderAjax('upload-form', [
+                    'model' => $model,
+            'existingFiles' => $existingFiles,
+                ]),
+                'footer' => ''
+            ];
+        }
+
+        return $this->render('upload-form', [
+            'model' => $model,
+            'existingFiles' => $existingFiles,
+        ]);
+    }
+
+    public function actionDownloadFile($id)
+    {
+        $file = SysFiles::findOne($id);
+        if ($file && file_exists($file->file_path)) {
+            return Yii::$app->response->sendFile($file->file_path, $file->file_name);
+        }
+        throw new NotFoundHttpException('File không tồn tại hoặc đã bị xóa.');
+    }
+
+    public function actionDeleteFile($id)
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $file = SysFiles::findOne($id);
+        if ($file) {
+            if (file_exists($file->file_path)) {
+                unlink($file->file_path);
+            }
+            $file->delete();
+            return ['success' => true];
+        }
+        return ['success' => false, 'message' => 'File không tồn tại.'];
+    }
+}

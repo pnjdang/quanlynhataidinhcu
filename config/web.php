@@ -174,7 +174,9 @@ $config = [
         'phuongxa' => [
             'class' => 'app\modules\phuongxa\Module'
         ],
-
+        'quanlynha' => [
+            'class' => 'app\modules\quanlynha\Module'
+        ],
         'nguoidan' => [
             'class' => 'app\modules\nguoidan\Module'
         ],

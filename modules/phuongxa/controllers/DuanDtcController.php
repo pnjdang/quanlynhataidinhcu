@@ -259,6 +259,77 @@ class DuanDtcController extends BaseController
         ]);
     }
 
+    public function actionUploadProcess($id)
+    {
+        $request = Yii::$app->request;
+        $process = ResettlementProcess::findOne($id);
+        
+        if (!$process) {
+            throw new NotFoundHttpException('Không tìm thấy hồ sơ.');
+        }
+
+        // Lấy danh sách file đã tải lên
+        $existingFiles = SysFiles::find()->where([
+            'object_id' => $id,
+            'object_type' => ResettlementProcess::class,
+            'group_code' => 'PHE_DUYET'
+        ])->all();
+
+        if ($request->isPost) {
+            // Xử lý file đính kèm
+            $files = UploadedFile::getInstancesByName('file_attach');
+            if (!empty($files)) {
+                $path = 'uploads/approval/' . $process->id . '/';
+                if (!is_dir($path)) mkdir($path, 0777, true);
+                
+                foreach ($files as $file) {
+                    $fileName = time() . '_' . $file->baseName . '.' . $file->extension;
+                    if ($file->saveAs($path . $fileName)) {
+                        // Lưu thông tin file vào bảng sys_files
+                        $sysFile = new SysFiles();
+                        $sysFile->object_id = $process->id;
+                        $sysFile->object_type = ResettlementProcess::class;
+                        $sysFile->group_code = 'PHE_DUYET';
+                        $sysFile->file_name = $file->name;
+                        $sysFile->file_path = $path . $fileName;
+                        $sysFile->file_ext = $file->extension;
+                        $sysFile->file_mime = $file->type;
+                        $sysFile->file_size = $file->size;
+                        $sysFile->created_at = date('Y-m-d H:i:s');
+                        $sysFile->created_by = Yii::$app->user->id ?? null;
+                        $sysFile->save();
+                    }
+                }
+            }
+
+            if ($request->isAjax) {
+                Yii::$app->response->format = Response::FORMAT_JSON;
+                return [
+                    'forceClose' => true,
+                    'forceReload' => '#pjax-pheduyet'
+                ];
+            }
+            return $this->redirect(['pheduyet', 'id' => $process->dot_dangky_id]);
+        }
+
+        if ($request->isAjax) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            return [
+                'title' => "Quản lý tài liệu",
+                'content' => $this->renderAjax('upload-form', [
+                    'model' => $process,
+                    'existingFiles' => $existingFiles,
+                ]),
+                'footer' => ''
+            ];
+        }
+
+        return $this->render('upload-form', [
+            'model' => $process,
+            'existingFiles' => $existingFiles,
+        ]);
+    }
+
     public function actionDownloadFile($id)
     {
         $file = SysFiles::findOne($id);
