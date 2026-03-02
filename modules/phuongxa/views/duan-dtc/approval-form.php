@@ -16,8 +16,7 @@ $statusLabels = [
     'contractSigning' => 'Ký hợp đồng',
     'rejected' => 'Từ chối',
     'cancelled' => 'Đã hủy',
-    'completed' => 'Hoàn thành',
-    'approved' => 'Đã phê duyệt'
+    'completed' => 'Hoàn thành'
 ];
 
 $options = [];
