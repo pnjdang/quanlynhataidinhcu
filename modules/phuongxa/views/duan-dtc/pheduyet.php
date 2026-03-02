@@ -27,7 +27,9 @@ $statusLabels = [
     'contractSigning' => 'Ký hợp đồng',
     'rejected' => 'Từ chối',
     'cancelled' => 'Đã hủy',
-    'completed' => 'Hoàn thành'
+    'completed' => 'Hoàn thành',
+    'awaitingRegistration' => 'Chờ đăng ký',
+    'allocated' => 'Đã phân bổ'
 ];
 $statusOptions = [];
 foreach ($statuses as $status) {
@@ -153,7 +155,9 @@ foreach ($statuses as $status) {
                                 'contractSigning' => 'Ký hợp đồng',
                                 'rejected' => 'Từ chối',
                                 'cancelled' => 'Đã hủy',
-                                'completed' => 'Hoàn thành'
+                                'completed' => 'Hoàn thành',
+                                'awaitingRegistration' => 'Chờ đăng ký',
+                                'allocated' => 'Đã phân bổ'
                             ];
                             $labelText = isset($labels[$model->status]) ? $labels[$model->status] : $model->status;
                             return '<span class="badge bg-' . $model->status . '">' . $labelText . '</span>';

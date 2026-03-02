@@ -1059,3 +1059,11 @@ body {
     background-color: #198754 !important; /* Success - Green */
     color: #fff !important;
 }
+.bg-awaitingRegistration {
+    background-color: #6f42c1 !important; /* Purple */
+    color: #fff !important;
+}
+.bg-allocated {
+    background-color: #20c997 !important; /* Teal */
+    color: #fff !important;
+}

@@ -147,7 +147,7 @@ CrudAsset::register($this);
                         'buttons' => [
                             'update' => function ($url, $model) {
                                 if ($model->status === 'contractSigning') {
-                                    return Html::a('<i class="fa fa-edit"></i> Cập nhật', ['update', 'id' => $model->id], [
+                                    return Html::a('<i class="fa fa-edit"></i>', ['update', 'id' => $model->id], [
                                         'class' => 'btn btn-sm btn-primary',
                                         'role' => 'modal-remote',
                                         'title' => 'Cập nhật trạng thái',
