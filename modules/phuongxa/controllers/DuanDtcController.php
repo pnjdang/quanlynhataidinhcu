@@ -16,6 +16,8 @@ use app\modules\commons\models\ResettlementProcess;
 use yii\web\UploadedFile;
 use app\modules\quanly\models\DotHodan;
 use app\modules\quanly\models\DotCanho;
+use yii\web\Response;
+use app\modules\commons\models\SysFiles;
 /**
  * DuanDtcController implements the CRUD actions for DuanDtc model.
  */
@@ -152,6 +154,21 @@ class DuanDtcController extends BaseController
         }
 
         $query = ResettlementProcess::find()->where(['dot_dangky_id' => $id]);
+        $query->joinWith(['hoDan', 'apartment']);
+
+        $request = Yii::$app->request;
+        if ($name = $request->get('search_name')) {
+            $query->andFilterWhere(['like', 'ho_dan.ten', $name]);
+        }
+        if ($cccd = $request->get('search_cccd')) {
+            $query->andFilterWhere(['like', 'ho_dan.cccd', $cccd]);
+        }
+        if ($apt = $request->get('search_apartment')) {
+            $query->andFilterWhere(['like', 'can_ho.sohieu_can', $apt]);
+        }
+        if ($status = $request->get('search_status')) {
+            $query->andFilterWhere(['resettlement_process.status' => $status]);
+        }
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
@@ -161,39 +178,108 @@ class DuanDtcController extends BaseController
             'sort' => ['defaultOrder' => ['id' => SORT_DESC]],
         ]);
 
-        $request = Yii::$app->request;
-        if ($request->isPost) {
-            $btnAction = $request->post('btn_action');
-            if ($btnAction) {
-                list($action, $processId) = explode('_', $btnAction);
-                if ($processId) {
-                    $process = ResettlementProcess::findOne($processId);
-                    if ($process) {
-                        // Xử lý file đính kèm riêng cho từng dòng
-                        $file = UploadedFile::getInstanceByName('file_' . $processId);
-                        if ($file) {
-                            $path = 'uploads/approval/';
-                            if (!is_dir($path)) mkdir($path, 0777, true);
-                            $fileName = time() . '_' . $processId . '_' . $file->baseName . '.' . $file->extension;
-                            $file->saveAs($path . $fileName);
-                            // Có thể lưu đường dẫn file vào DB nếu cần
-                        }
-
-                        $status = ($action === 'approve') ? 'approved' : 'rejected';
-                        $process->status = $status;
-                        if ($process->save()) {
-                            Yii::$app->session->setFlash('success', "Đã " . ($action == 'approve' ? 'phê duyệt' : 'từ chối') . " hồ sơ thành công.");
-                        }
-                    }
-                }
-                return $this->refresh();
-            }
-        }
-
         return $this->render('pheduyet', [
             'model' => $model,
             'dataProvider' => $dataProvider,
         ]);
+    }
+
+    public function actionApproveProcess($id)
+    {
+        $request = Yii::$app->request;
+        $process = ResettlementProcess::findOne($id);
+        
+        if (!$process) {
+            throw new NotFoundHttpException('Không tìm thấy hồ sơ.');
+        }
+
+        // Lấy danh sách file đã tải lên
+        $existingFiles = SysFiles::find()->where([
+            'object_id' => $id,
+            'object_type' => ResettlementProcess::class,
+            'group_code' => 'PHE_DUYET'
+        ])->all();
+
+        if ($request->isPost) {
+            $process->status = $request->post('status');
+            
+            // Xử lý file đính kèm
+            $files = UploadedFile::getInstancesByName('file_attach');
+            if (!empty($files)) {
+                $path = 'uploads/approval/' . $process->id . '/';
+                if (!is_dir($path)) mkdir($path, 0777, true);
+                
+                foreach ($files as $file) {
+                    $fileName = time() . '_' . $file->baseName . '.' . $file->extension;
+                    if ($file->saveAs($path . $fileName)) {
+                        // Lưu thông tin file vào bảng sys_files
+                        $sysFile = new SysFiles();
+                        $sysFile->object_id = $process->id;
+                        $sysFile->object_type = ResettlementProcess::class; // Hoặc 'ResettlementProcess'
+                        $sysFile->group_code = 'PHE_DUYET'; // Mã nhóm để phân loại file
+                        $sysFile->file_name = $file->name; // Tên gốc của file
+                        $sysFile->file_path = $path . $fileName; // Đường dẫn lưu trữ
+                        $sysFile->file_ext = $file->extension;
+                        $sysFile->file_mime = $file->type;
+                        $sysFile->file_size = $file->size;
+                        $sysFile->created_at = date('Y-m-d H:i:s');
+                        $sysFile->created_by = Yii::$app->user->id ?? null;
+                        $sysFile->save();
+                    }
+                }
+            }
+
+            if ($process->save()) {
+                if ($request->isAjax) {
+                    Yii::$app->response->format = Response::FORMAT_JSON;
+                    return [
+                        'forceClose' => true,
+                        'forceReload' => '#pjax-pheduyet'
+                    ];
+                }
+                return $this->redirect(['pheduyet', 'id' => $process->dot_dangky_id]);
+            }
+        }
+
+        if ($request->isAjax) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            return [
+                'title' => "Phê duyệt hồ sơ",
+                'content' => $this->renderAjax('approval-form', [
+                    'model' => $process,
+                    'existingFiles' => $existingFiles,
+                ]),
+                'footer' => ''
+            ];
+        }
+
+        return $this->render('approval-form', [
+            'model' => $process,
+            'existingFiles' => $existingFiles,
+        ]);
+    }
+
+    public function actionDownloadFile($id)
+    {
+        $file = SysFiles::findOne($id);
+        if ($file && file_exists($file->file_path)) {
+            return Yii::$app->response->sendFile($file->file_path, $file->file_name);
+        }
+        throw new NotFoundHttpException('File không tồn tại hoặc đã bị xóa.');
+    }
+
+    public function actionDeleteFile($id)
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $file = SysFiles::findOne($id);
+        if ($file) {
+            if (file_exists($file->file_path)) {
+                unlink($file->file_path);
+            }
+            $file->delete();
+            return ['success' => true];
+        }
+        return ['success' => false, 'message' => 'File không tồn tại.'];
     }
 
     /**
