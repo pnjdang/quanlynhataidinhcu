@@ -2,6 +2,7 @@
 
 namespace app\modules\quanly\models;
 
+use app\modules\commons\models\ResettlementProcess;
 use app\modules\danhmuc\models\DmPhaply;
 use app\modules\danhmuc\models\DmTinhtrangVatly;
 use app\modules\danhmuc\models\DmTrangthaisudung;
@@ -33,11 +34,15 @@ use Yii;
  * @property string|null $ngay_tiepnhan Ngày tiếp nhận
  * @property string|null $ngay_bangiao Ngày bàn giao
  * @property string|null $dvci DVCI bàn giao
- * @property string|null $quyetdinh Quyệt định
+ * @property string|null $quyetdinh Quyết định
+ * @property string|null $geom
  * @property float|null $dai Dài
  * @property float|null $rong Rộng
+ * @property string|null $dv_bangiao Đơn vị bàn giao
+ * @property string|null $ma_dinhdanh Mã định danh
  *
  * @property ChungCu $chungcu
+ * @property ResettlementProcess[] $resettlementProcesses
  * @property DmTinhtrangVatly $tinhtrangvatly
  * @property DmPhaply $trangthaiphaply
  * @property DmTrangthaisudung $trangthaisudung
@@ -60,13 +65,13 @@ class CanHo extends \app\modules\base\BaseModel
     public function rules()
     {
         return [
-            [['chungcu_id', 'sohieu_can', 'tang', 'dientich', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'bienban_bangiao', 'giatri', 'nguoidan_id', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'tinhtrangvatly_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dvci', 'quyetdinh', 'dai', 'rong'], 'default', 'value' => null],
+            [['chungcu_id', 'sohieu_can', 'tang', 'dientich', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'bienban_bangiao', 'giatri', 'nguoidan_id', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'tinhtrangvatly_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dvci', 'quyetdinh', 'geom', 'dai', 'rong', 'dv_bangiao', 'ma_dinhdanh'], 'default', 'value' => null],
             [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id'], 'default', 'value' => null],
             [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id'], 'integer'],
             [['dientich', 'giatri', 'dai', 'rong'], 'number'],
-            [['hinhanh', 'ghichu'], 'string'],
+            [['hinhanh', 'ghichu', 'geom', 'dv_bangiao'], 'string'],
             [['created_at', 'updated_at', 'ngay_tiepnhan', 'ngay_bangiao'], 'safe'],
-            [['sohieu_can', 'tang', 'bienban_bangiao', 'khoi', 'dvci', 'quyetdinh'], 'string', 'max' => 255],
+            [['sohieu_can', 'tang', 'bienban_bangiao', 'khoi', 'dvci', 'quyetdinh', 'ma_dinhdanh'], 'string', 'max' => 255],
             [['chungcu_id'], 'exist', 'skipOnError' => true, 'targetClass' => ChungCu::class, 'targetAttribute' => ['chungcu_id' => 'id']],
             [['trangthaiphaply_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmPhaply::class, 'targetAttribute' => ['trangthaiphaply_id' => 'id']],
             [['tinhtrangvatly_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmTinhtrangVatly::class, 'targetAttribute' => ['tinhtrangvatly_id' => 'id']],
@@ -104,8 +109,11 @@ class CanHo extends \app\modules\base\BaseModel
             'ngay_bangiao' => 'Ngày bàn giao',
             'dvci' => 'DVCI bàn giao',
             'quyetdinh' => 'Quyết định',
+            'geom' => 'Geom',
             'dai' => 'Dài',
             'rong' => 'Rộng',
+            'dv_bangiao' => 'Đơn vị bàn giao',
+            'ma_dinhdanh' => 'Mã định danh',
         ];
     }
 
@@ -117,6 +125,16 @@ class CanHo extends \app\modules\base\BaseModel
     public function getChungcu()
     {
         return $this->hasOne(ChungCu::class, ['id' => 'chungcu_id']);
+    }
+
+    /**
+     * Gets query for [[ResettlementProcesses]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getResettlementProcesses()
+    {
+        return $this->hasMany(ResettlementProcess::class, ['apartment_id' => 'id']);
     }
 
     /**

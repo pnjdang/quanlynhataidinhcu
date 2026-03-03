@@ -2,6 +2,8 @@
 
 namespace app\modules\quanly\models;
 
+use app\modules\commons\models\Phuongxa;
+use app\modules\commons\models\ResettlementProcess;
 use app\modules\danhmuc\models\DmPhaply;
 use app\modules\danhmuc\models\DmTrangthaisudung;
 use Yii;
@@ -32,8 +34,17 @@ use Yii;
  * @property string|null $geom_geojson
  * @property string|null $diachi_full Địa chỉ
  * @property string|null $geom
+ * @property string|null $ma_dinhdanh Mã định danh
+ * @property string|null $sohieu_can Số hiệu căn
+ * @property string|null $tang Tầng
+ * @property string|null $khoi Khối
+ * @property string|null $ngay_tiepnhan Ngày tiếp nhận
+ * @property string|null $ngay_bangiao Ngày bàn giao
+ * @property string|null $dv_bangiao Đơn vị bàn giao
  *
  * @property KhuTdc $khuTdc
+ * @property Phuongxa $phuongxa
+ * @property ResettlementProcess[] $resettlementProcesses
  * @property DmPhaply $trangthaiphaply
  * @property DmTrangthaisudung $trangthaisudung
  */
@@ -55,16 +66,17 @@ class NenDat extends \app\modules\base\BaseModel
     public function rules()
     {
         return [
-            [['khu_tdc_id', 'diachi', 'phuongxa_id', 'soto_bando', 'sothua', 'dientich', 'hientrang', 'trangthaisudung_id', 'trangthaiphaply_id', 'giatri', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom'], 'default', 'value' => null],
+            [['khu_tdc_id', 'diachi', 'phuongxa_id', 'soto_bando', 'sothua', 'dientich', 'hientrang', 'trangthaisudung_id', 'trangthaiphaply_id', 'giatri', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'sohieu_can', 'tang', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_bangiao'], 'default', 'value' => null],
             [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
             [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by'], 'integer'],
             [['dientich', 'giatri', 'lat', 'long'], 'number'],
-            [['hientrang', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full', 'geom'], 'string'],
-            [['created_at', 'updated_at'], 'safe'],
-            [['diachi', 'soto_bando', 'sothua'], 'string', 'max' => 255],
+            [['hientrang', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'dv_bangiao'], 'string'],
+            [['created_at', 'updated_at', 'ngay_tiepnhan', 'ngay_bangiao'], 'safe'],
+            [['diachi', 'soto_bando', 'sothua', 'sohieu_can', 'tang', 'khoi'], 'string', 'max' => 255],
             [['trangthaiphaply_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmPhaply::class, 'targetAttribute' => ['trangthaiphaply_id' => 'id']],
             [['trangthaisudung_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmTrangthaisudung::class, 'targetAttribute' => ['trangthaisudung_id' => 'id']],
             [['khu_tdc_id'], 'exist', 'skipOnError' => true, 'targetClass' => KhuTdc::class, 'targetAttribute' => ['khu_tdc_id' => 'id']],
+            [['phuongxa_id'], 'exist', 'skipOnError' => true, 'targetClass' => Phuongxa::class, 'targetAttribute' => ['phuongxa_id' => 'id']],
         ];
     }
 
@@ -97,6 +109,13 @@ class NenDat extends \app\modules\base\BaseModel
             'geom_geojson' => 'Geom Geojson',
             'diachi_full' => 'Địa chỉ',
             'geom' => 'Geom',
+            'ma_dinhdanh' => 'Mã định danh',
+            'sohieu_can' => 'Số hiệu',
+            'tang' => 'Tầng',
+            'khoi' => 'Khối',
+            'ngay_tiepnhan' => 'Ngày tiếp nhận',
+            'ngay_bangiao' => 'Ngày bàn giao',
+            'dv_bangiao' => 'Đơn vị bàn giao',
         ];
     }
 
@@ -108,6 +127,26 @@ class NenDat extends \app\modules\base\BaseModel
     public function getKhuTdc()
     {
         return $this->hasOne(KhuTdc::class, ['id' => 'khu_tdc_id']);
+    }
+
+    /**
+     * Gets query for [[Phuongxa]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getPhuongxa()
+    {
+        return $this->hasOne(Phuongxa::class, ['id' => 'phuongxa_id']);
+    }
+
+    /**
+     * Gets query for [[ResettlementProcesses]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getResettlementProcesses()
+    {
+        return $this->hasMany(ResettlementProcess::class, ['nen_dat_id' => 'id']);
     }
 
     /**

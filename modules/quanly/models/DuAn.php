@@ -43,6 +43,9 @@ use Yii;
  */
 class DuAn extends \app\modules\base\BaseModel
 {
+    public $count_canho;
+    public $count_nendat;
+
 
 
     /**

@@ -14,6 +14,11 @@ return [
     [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'ma_dinhdanh',
+    ],
+    [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'chungcu_id',
         'value'=>'chungcu.ten_chungcu',
     ],

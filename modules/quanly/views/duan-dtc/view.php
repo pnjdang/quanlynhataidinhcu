@@ -115,7 +115,7 @@ LeafletAsset::register($this);
                     </div>
                     <div class="col-md-3">
                         <div class="view-label">Trạng thái</div>
-                        <div class="view-value"><?= Html::encode($model->trangthai_id ? $model->dmTrangthaiDa->ten : '') ?></div>
+                        <div class="view-value"><?= Html::encode($model->trangthai_id != null ? $model->dmTrangthaiDa->ten : '') ?></div>
                     </div>
                 </div>
 

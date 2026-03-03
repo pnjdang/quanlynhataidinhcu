@@ -2,32 +2,32 @@
 
 namespace app\modules\quanly\models;
 
-use Yii;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
-use app\modules\quanly\models\CanHo;
 
 /**
- * CanHoSearch represents the model behind the search form about `app\modules\quanly\models\CanHo`.
+ * CanHoSearch represents the model behind the search form of `app\modules\quanly\models\CanHo`.
  */
 class CanHoSearch extends CanHo
 {
+    public $dientich_from;
+    public $dientich_to;
     public $is_selected;
 
     /**
-     * @inheritdoc
+     * {@inheritdoc}
      */
     public function rules()
     {
         return [
-            [['id', 'chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'is_selected'], 'integer'],
-            [['sohieu_can', 'tang', 'bienban_bangiao', 'hinhanh', 'ghichu', 'created_at', 'updated_at','khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dvci', 'quyetdinh'], 'safe'],
-            [['dientich', 'giatri', 'dai', 'rong'], 'number'],
+            [['id', 'tang', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'is_selected'], 'integer'],
+            [['sohieu_can', 'bienban_bangiao', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'chungcu_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dvci', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh'], 'safe'],
+            [['dientich', 'giatri', 'dientich_from', 'dientich_to', 'dai', 'rong'], 'number'],
         ];
     }
 
     /**
-     * @inheritdoc
+     * {@inheritdoc}
      */
     public function scenarios()
     {
@@ -44,13 +44,14 @@ class CanHoSearch extends CanHo
      */
     public function search($params)
     {
-        $query = CanHo::find()->where(['status' => 1]);
-        
-        // // Join với bảng danh mục tình trạng vật lý (giả sử tên bảng là dm_tinhtrang_vatly)
-        // $query->joinWith(['tinhtrangvatly']); 
+        $query = CanHo::find()->where(['can_ho.status' => 1]);
+        $query->joinWith(['chungcu']);
+
+        // add conditions that should always apply here
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
+            'sort' => ['defaultOrder' => ['id' => SORT_DESC]],
         ]);
 
         $this->load($params);
@@ -61,36 +62,40 @@ class CanHoSearch extends CanHo
             return $dataProvider;
         }
 
+        // grid filtering conditions
         $query->andFilterWhere([
-            'id' => $this->id,
-            'chungcu_id' => $this->chungcu_id,
-            'dientich' => $this->dientich,
-            'dai' => $this->dai,
-            'rong' => $this->rong,
-            'sophong_ngu' => $this->sophong_ngu,
-            'trangthaisudung_id' => $this->trangthaisudung_id,
-            'trangthaiphaply_id' => $this->trangthaiphaply_id,
-            'giatri' => $this->giatri,
-            'nguoidan_id' => $this->nguoidan_id,
-            'created_by' => $this->created_by,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
-            'updated_by' => $this->updated_by,
-            'tinhtrangvatly_id' => $this->tinhtrangvatly_id,
+            'can_ho.id' => $this->id,
+            'can_ho.tang' => $this->tang,
+            'can_ho.dientich' => $this->dientich,
+            'can_ho.sophong_ngu' => $this->sophong_ngu,
+            'can_ho.trangthaisudung_id' => $this->trangthaisudung_id,
+            'can_ho.trangthaiphaply_id' => $this->trangthaiphaply_id,
+            'can_ho.giatri' => $this->giatri,
+            'can_ho.nguoidan_id' => $this->nguoidan_id,
+            'can_ho.created_by' => $this->created_by,
+            'can_ho.created_at' => $this->created_at,
+            'can_ho.updated_at' => $this->updated_at,
+            'can_ho.updated_by' => $this->updated_by,
+            'can_ho.tinhtrangvatly_id' => $this->tinhtrangvatly_id,
+            'can_ho.dai' => $this->dai,
+            'can_ho.rong' => $this->rong,
+            'can_ho.ngay_tiepnhan' => $this->ngay_tiepnhan,
+            'can_ho.ngay_bangiao' => $this->ngay_bangiao,
         ]);
 
-        $query->andFilterWhere(['ilike', 'sohieu_can', mb_strtoupper($this->sohieu_can)])
-            ->andFilterWhere(['ilike', 'tang', mb_strtoupper($this->tang)])
-            ->andFilterWhere(['ilike', 'bienban_bangiao', mb_strtoupper($this->bienban_bangiao)])
-            ->andFilterWhere(['ilike', 'hinhanh', mb_strtoupper($this->hinhanh)])
-            ->andFilterWhere(['ilike', 'khoi', mb_strtoupper($this->khoi)])
-            ->andFilterWhere(['ilike', 'ngay_tiepnhan', mb_strtoupper($this->ngay_tiepnhan)])
-            ->andFilterWhere(['ilike', 'ngay_bangiao', mb_strtoupper($this->ngay_bangiao)])
-            ->andFilterWhere(['ilike', 'dvci', mb_strtoupper($this->dvci)])
-            ->andFilterWhere(['ilike', 'quyetdinh', mb_strtoupper($this->quyetdinh)])
-            ->andFilterWhere(['ilike', 'ghichu', mb_strtoupper($this->ghichu)]);
-            // Giả sử quan hệ trong model CanHo là getTinhtrangvatly() và bảng danh mục có cột 'ten'
-            // ->andFilterWhere(['ilike', 'dm_tinhtrang_vatly.ten', mb_strtoupper($this->tinhtrangvatly_ten)]);
+        $query->andFilterWhere(['like', 'can_ho.sohieu_can', $this->sohieu_can])
+            ->andFilterWhere(['like', 'can_ho.bienban_bangiao', $this->bienban_bangiao])
+            ->andFilterWhere(['like', 'can_ho.hinhanh', $this->hinhanh])
+            ->andFilterWhere(['like', 'can_ho.ghichu', $this->ghichu])
+            ->andFilterWhere(['like', 'chung_cu.ten_chungcu', $this->chungcu_id])
+            ->andFilterWhere(['>=', 'can_ho.dientich', $this->dientich_from])
+            ->andFilterWhere(['<=', 'can_ho.dientich', $this->dientich_to])
+            ->andFilterWhere(['like', 'can_ho.khoi', $this->khoi])
+            ->andFilterWhere(['like', 'can_ho.dvci', $this->dvci])
+            ->andFilterWhere(['like', 'can_ho.quyetdinh', $this->quyetdinh])
+            ->andFilterWhere(['like', 'can_ho.geom', $this->geom])
+            ->andFilterWhere(['like', 'can_ho.dv_bangiao', $this->dv_bangiao])
+            ->andFilterWhere(['like', 'can_ho.ma_dinhdanh', $this->ma_dinhdanh]);
 
         return $dataProvider;
     }
@@ -102,23 +107,16 @@ class CanHoSearch extends CanHo
                 'class' => 'kartik\grid\SerialColumn',
             ],
             'id',
-            'chungcu_id',
+            'chungcu.ten_chungcu',
             'sohieu_can',
             'tang',
             'dientich',
-            'dai',
-            'rong',
             'sophong_ngu',
-            'trangthaisudung_id',
-            'trangthaiphaply_id',
+            'trangthaisudung.ten',
+            'trangthaiphaply.ten',
             'bienban_bangiao',
             'giatri',
             'nguoidan_id',
-            'khoi', 
-            'ngay_tiepnhan', 
-            'ngay_bangiao', 
-            'dvci', 
-            'quyetdinh',
             'hinhanh',
             'ghichu',
             'status',
@@ -126,7 +124,14 @@ class CanHoSearch extends CanHo
             'created_at',
             'updated_at',
             'updated_by',
-            'tinhtrangvatly_id',        
+            'tinhtrangvatly.ten',
+            'khoi',
+            'ngay_tiepnhan',
+            'ngay_bangiao',
+            'dvci',
+            'quyetdinh',
+            'dai',
+            'rong',
         ];
     }
 }

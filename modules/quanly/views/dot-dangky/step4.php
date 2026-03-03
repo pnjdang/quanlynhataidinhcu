@@ -85,64 +85,70 @@ $this->params['breadcrumbs'][] = $this->title;
                 </table>
             </div>
 
-            <div class="row">
-                <!-- Danh sách Căn hộ -->
-                <div class="col-md-6">
-                    <h5 class="fw-bold border-bottom pb-2 mb-3"><i class="fa fa-building me-1"></i> Danh sách Căn hộ (<?= count($canHos) ?>)</h5>
-                    <div class="table-responsive mb-4" style="max-height: 300px;">
-                        <table class="table table-bordered table-striped table-vcenter table-sm">
-                            <thead>
-                                <tr>
-                                    <th class="text-center" style="width: 50px;">#</th>
-                                    <th>Số hiệu</th>
-                                    <th>Tầng</th>
-                                    <th>Diện tích</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($canHos as $index => $ch): ?>
-                                <tr>
-                                    <td class="text-center"><?= $index + 1 ?></td>
-                                    <td><?= Html::encode($ch->sohieu_can) ?></td>
-                                    <td><?= Html::encode($ch->tang) ?></td>
-                                    <td><?= Html::encode($ch->dientich) ?> m²</td>
-                                </tr>
-                                <?php endforeach; ?>
-                                <?php if(empty($canHos)): ?>
-                                    <tr><td colspan="4" class="text-center text-muted">Không có căn hộ</td></tr>
-                                <?php endif; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- Danh sách Nền đất -->
-                <div class="col-md-6">
-                    <h5 class="fw-bold border-bottom pb-2 mb-3"><i class="fa fa-map me-1"></i> Danh sách Nền đất (<?= count($nenDats) ?>)</h5>
-                    <div class="table-responsive mb-4" style="max-height: 300px;">
-                        <table class="table table-bordered table-striped table-vcenter table-sm">
-                            <thead>
-                                <tr>
-                                    <th class="text-center" style="width: 50px;">#</th>
-                                    <th>Số thửa</th>
-                                    <th>Diện tích</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($nenDats as $index => $nd): ?>
-                                <tr>
-                                    <td class="text-center"><?= $index + 1 ?></td>
-                                    <td><?= Html::encode($nd->sothua ?? 'N/A') ?></td>
-                                    <td><?= Html::encode($nd->dientich) ?> m²</td>
-                                </tr>
-                                <?php endforeach; ?>
-                                <?php if(empty($nenDats)): ?>
-                                    <tr><td colspan="3" class="text-center text-muted">Không có nền đất</td></tr>
-                                <?php endif; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+            <!-- Danh sách Dự án đã chọn -->
+            <?php
+            $selectedProjects = [];
+            // Gom nhóm dự án từ danh sách căn hộ
+            foreach ($canHos as $ch) {
+                if (isset($ch->chungcu->duan)) {
+                    $pId = $ch->chungcu->duan->id;
+                    if (!isset($selectedProjects[$pId])) {
+                        $selectedProjects[$pId] = [
+                            'object' => $ch->chungcu->duan,
+                            'canho' => 0,
+                            'nendat' => 0
+                        ];
+                    }
+                    $selectedProjects[$pId]['canho']++;
+                }
+            }
+            // Gom nhóm dự án từ danh sách nền đất
+            foreach ($nenDats as $nd) {
+                if (isset($nd->khuTdc->duan)) {
+                    $pId = $nd->khuTdc->duan->id;
+                    if (!isset($selectedProjects[$pId])) {
+                        $selectedProjects[$pId] = [
+                            'object' => $nd->khuTdc->duan,
+                            'canho' => 0,
+                            'nendat' => 0
+                        ];
+                    }
+                    $selectedProjects[$pId]['nendat']++;
+                }
+            }
+            ?>
+            
+            <h5 class="fw-bold border-bottom pb-2 mb-3"><i class="fa fa-building me-1"></i> Danh sách Dự án TĐC đã chọn (<?= count($selectedProjects) ?>)</h5>
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered table-striped table-vcenter">
+                    <thead>
+                        <tr>
+                            <th class="text-center" style="width: 50px;">#</th>
+                            <th>Tên Dự án</th>
+                            <th class="text-center">Số lượng Căn hộ</th>
+                            <th class="text-center">Số lượng Nền đất</th>
+                            <th class="text-center">Tổng cộng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php $i = 0; foreach ($selectedProjects as $item): $i++; ?>
+                        <tr>
+                            <td class="text-center"><?= $i ?></td>
+                            <td>
+                                <?= Html::a(Html::encode($item['object']->ten), ['/quanly/du-an/view', 'id' => $item['object']->id], ['target' => '_blank']) ?>
+                                <br>
+                                <small class="text-muted"><?= Html::encode($item['object']->diachi) ?></small>
+                            </td>
+                            <td class="text-center fw-bold text-info"><?= $item['canho'] ?></td>
+                            <td class="text-center fw-bold text-warning"><?= $item['nendat'] ?></td>
+                            <td class="text-center fw-bold"><?= $item['canho'] + $item['nendat'] ?></td>
+                        </tr>
+                        <?php endforeach; ?>
+                        <?php if(empty($selectedProjects)): ?>
+                            <tr><td colspan="5" class="text-center text-muted">Chưa có dự án nào được chọn</td></tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
             </div>
 
         </div>

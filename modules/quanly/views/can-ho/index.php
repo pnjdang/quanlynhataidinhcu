@@ -6,6 +6,7 @@ use app\widgets\crud\CrudAsset;
 use app\widgets\export\ExportMenu;
 use app\widgets\gridview\GridView;
 use yii\web\View;
+use yii\widgets\ActiveForm;
 
 /* @var $this yii\web\View */
 /* @var $searchModel app\modules\quanly\models\CanHoSearch */
@@ -17,7 +18,44 @@ $this->params['breadcrumbs'][] = $this->title;
 CrudAsset::register($this);
 
 ?>
-<div class="can-ho-index block">
+<div class="can-ho-index">
+    <div class="block block-themed">
+        <div class="block-header bg-primary-dark">
+            <h3 class="block-title">
+                <i class="fa fa-search me-2"></i> Tìm kiếm
+            </h3>
+        </div>
+        <div class="block-content">
+            <?php $form = ActiveForm::begin([
+                'action' => ['index'],
+                'method' => 'get',
+                'options' => [
+                    'data-pjax' => 1
+                ],
+            ]); ?>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <?= $form->field($searchModel, 'chungcu_id')->textInput(['placeholder' => 'Tên chung cư...'])->label('Tên chung cư') ?>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <?= $form->field($searchModel, 'ma_dinhdanh')->textInput(['placeholder' => 'Mã định danh/Số hiệu...'])->label('Mã định danh') ?>
+                </div>
+                <div class="col-md-4 mb-3">
+                     <label class="form-label">Diện tích (m²)</label>
+                    <div class="input-group">
+                        <?= Html::activeTextInput($searchModel, 'dientich_from', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Từ']) ?>
+                        <span class="input-group-text">-</span>
+                        <?= Html::activeTextInput($searchModel, 'dientich_to', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Đến']) ?>
+                    </div>
+                </div>
+                <div class="col-md-12 pb-3">
+                    <?= Html::submitButton('<i class="fa fa-search"></i> Tìm kiếm', ['class' => 'btn btn-primary btn-sm']) ?>
+                    <?= Html::a('<i class="fa fa-sync"></i> Làm mới', ['index'], ['class' => 'btn btn-secondary btn-sm']) ?>
+                </div>
+            </div>
+            <?php ActiveForm::end(); ?>
+        </div>
+    </div>
     <div id="ajaxCrudDatatable">
         <?php $fullExportMenu = ExportMenu::widget([
             'dataProvider' => $dataProvider,
@@ -50,7 +88,7 @@ CrudAsset::register($this);
         <?=GridView::widget([
             'id'=>'crud-datatable',
             'dataProvider' => $dataProvider,
-            'filterModel' => $searchModel,
+            //'filterModel' => $searchModel,
             'pjax'=>true,
             'columns' => require(__DIR__.'/_columns.php'),
             'export' => false,
@@ -68,7 +106,7 @@ CrudAsset::register($this);
             'panelPrefix' => ' ',
             'panel' => [
                 'type' => 'block block-themed',
-                'headingOptions' => ['class' => 'block-header d-block'],
+                'headingOptions' => ['class' => 'block-header bg-primary-dark d-block'],
                 'heading' => '<i class="fa fa-list"></i> ' .  $this->title,
                 'titleOptions' => ['class' => 'text-white m-0'],
                 'footerOptions' => ['class' => 'ps-4 pb-3'],

@@ -26,7 +26,7 @@ $statusLabels = [
     'awaitingApproval' => 'Chờ phê duyệt',
     'contractSigning' => 'Ký hợp đồng',
     'rejected' => 'Từ chối',
-    'cancelled' => 'Đã hủy',
+    'cancelled' => 'Không ký hợp đồng',
     'completed' => 'Hoàn thành',
     'awaitingRegistration' => 'Chờ đăng ký',
     'allocated' => 'Đã phân bổ'
@@ -98,13 +98,13 @@ foreach ($statuses as $status) {
                     [
                         'attribute' => 'process_id',
                         'label' => 'Mã định danh',
-                        'contentOptions' => ['class' => 'fw-bold text-primary'],
                     ],
                     [
                         'attribute' => 'ho_dan_id',
                         'label' => 'Hộ dân',
+                        'format' => 'raw',
                         'value' => function ($model) {
-                            return $model->hoDan ? $model->hoDan->ten : '-';
+                            return $model->hoDan ? Html::a($model->hoDan->ten, ['/quanly/ho-dan/view', 'id' => $model->ho_dan_id], ['target' => '_blank', 'data-pjax' => 0]) : '-';
                         }
                     ],
                     [
@@ -154,7 +154,7 @@ foreach ($statuses as $status) {
                                 'awaitingApproval' => 'Chờ phê duyệt',
                                 'contractSigning' => 'Ký hợp đồng',
                                 'rejected' => 'Từ chối',
-                                'cancelled' => 'Đã hủy',
+                                'cancelled' => 'Không ký hợp đồng',
                                 'completed' => 'Hoàn thành',
                                 'awaitingRegistration' => 'Chờ đăng ký',
                                 'allocated' => 'Đã phân bổ'

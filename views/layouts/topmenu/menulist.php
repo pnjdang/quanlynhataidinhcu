@@ -49,7 +49,7 @@ class menulist
             'url' => '/phuongxa/duan-dtc/index',
         ],
          [
-            'name' => 'Phê duyệt',
+            'name' => 'Ban quản lý nhà',
             'icon' => 'fa fa-list',
             'url' => '/quanlynha/hop-dong/index',
         ],
@@ -63,11 +63,11 @@ class menulist
             'icon' => 'fa fa-list',
             'items' => 
             [
-                // [
-                //     'name' => 'Dự án',
-                //     'icon' => 'fa fa-book',
-                //     'url' => '/quanly/du-an',
-                // ],
+                [
+                    'name' => 'Dự án',
+                    'icon' => 'fa fa-book',
+                    'url' => '/quanly/du-an',
+                ],
                 [
                     'name' => 'Chung cư',
                     'icon' => 'fa fa-building',

@@ -20,27 +20,28 @@ return [
     [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
-        'attribute'=>'diachi',
+        'attribute'=>'sohieu_can',
     ],
     [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'phuongxa_id',
-    ],
-    [
-        'class'=>'\kartik\grid\DataColumn',
-        'headerOptions'=>['class' => 'text-center'],
-        'attribute'=>'soto_bando',
-    ],
-    [
-        'class'=>'\kartik\grid\DataColumn',
-        'headerOptions'=>['class' => 'text-center'],
-        'attribute'=>'sothua',
+        'value'=>'phuongxa.ten',
     ],
     // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'dientich',
+    //     'class'=>'\kartik\grid\DataColumn',
+    //     'headerOptions'=>['class' => 'text-center'],
+    //     'attribute'=>'soto_bando',
     // ],
+    // [
+    //     'class'=>'\kartik\grid\DataColumn',
+    //     'headerOptions'=>['class' => 'text-center'],
+    //     'attribute'=>'sothua',
+    // ],
+    [
+        'class'=>'\kartik\grid\DataColumn',
+        'attribute'=>'dientich',
+    ],
     // [
         // 'class'=>'\kartik\grid\DataColumn',
         // 'attribute'=>'hientrang',

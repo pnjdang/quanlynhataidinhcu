@@ -167,6 +167,9 @@ function renderTable(data) {
         html += '<td>' + (row.tieuchuan_tdc || '') + '</td>';
         html += '</tr>';
     });
+    if (data.length > 0) {
+        html += '<tr class="table-info fw-bold"><td colspan="22" class="text-left pl-3">Tổng số: ' + data.length + ' hộ dân</td></tr>';
+    }
     document.getElementById('table-body').innerHTML = html;
 }
 

@@ -21,7 +21,7 @@ class NenDatSearch extends NenDat
     {
         return [
             [['id', 'khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'is_selected'], 'integer'],
-            [['diachi', 'soto_bando', 'sothua', 'hientrang', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'geom', 'geom_geojson','diachi_full'], 'safe'],
+            [['diachi', 'soto_bando', 'sothua', 'hientrang', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'geom', 'geom_geojson', 'diachi_full', 'sohieu_can', 'tang', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_bangiao'], 'safe'],
             [['dientich', 'giatri', 'lat', 'long'], 'number'],
         ];
     }
@@ -79,6 +79,9 @@ class NenDatSearch extends NenDat
             ->andFilterWhere(['ilike', 'diachi_full', mb_strtoupper($this->diachi_full)])
             ->andFilterWhere(['ilike', 'soto_bando', mb_strtoupper($this->soto_bando)])
             ->andFilterWhere(['ilike', 'sothua', mb_strtoupper($this->sothua)])
+            ->andFilterWhere(['ilike', 'sohieu_can', mb_strtoupper($this->sohieu_can)])
+            ->andFilterWhere(['ilike', 'tang', mb_strtoupper($this->tang)])
+            ->andFilterWhere(['ilike', 'khoi', mb_strtoupper($this->khoi)])
             ->andFilterWhere(['ilike', 'hientrang', mb_strtoupper($this->hientrang)])
             ->andFilterWhere(['ilike', 'hinhanh', mb_strtoupper($this->hinhanh)])
             ->andFilterWhere(['ilike', 'ghichu', mb_strtoupper($this->ghichu)])
@@ -101,6 +104,12 @@ class NenDatSearch extends NenDat
             'phuongxa.ten',
             'soto_bando',
             'sothua',
+            'sohieu_can',
+            'tang',
+            'khoi',
+            'ngay_tiepnhan',
+            'ngay_bangiao',
+            'dv_bangiao',
             'dientich',
             'hientrang',
             'trangthaisudung.ten',

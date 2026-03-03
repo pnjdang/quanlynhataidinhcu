@@ -25,13 +25,23 @@ use Yii;
  * @property string|null $created_at
  * @property string|null $updated_at
  * @property int|null $updated_by
- * @property string|null $geom
  * @property float|null $lat
  * @property float|null $long
  * @property string|null $geom_geojson
  * @property string|null $diachi_full Địa chỉ
+ * @property string|null $geom
+ * @property string|null $block Block/Lô/Khối
+ * @property string|null $so_nha Số nhà
+ * @property string|null $ten_duong Tên đường
+ * @property string|null $ten_px_cu Tên phường/xã cũ
+ * @property string|null $ten_qh_cu Tên quận/huyện cũ
+ * @property string|null $ten_tp_cu Tên thành phố cũ
+ * @property float|null $botri Số đã bố trí
+ * @property float|null $sl_trong Số lượng còn trống
+ * @property string|null $ma_dinhdanh Mã định danh
  *
  * @property CanHo[] $canHos
+ * @property DuAn $duan
  * @property Phuongxa $phuongxa
  */
 class ChungCu extends \app\modules\base\BaseModel
@@ -52,13 +62,14 @@ class ChungCu extends \app\modules\base\BaseModel
     public function rules()
     {
         return [
-            [['ten_chungcu', 'diachi', 'phuongxa_id', 'duan_id', 'donvi_quanly', 'tongso_can', 'sotang', 'nam_bangiao', 'tienich', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'geom', 'lat', 'long', 'geom_geojson', 'diachi_full'], 'default', 'value' => null],
+            [['ten_chungcu', 'diachi', 'phuongxa_id', 'duan_id', 'donvi_quanly', 'tongso_can', 'sotang', 'nam_bangiao', 'tienich', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom', 'block', 'so_nha', 'ten_duong', 'ten_px_cu', 'ten_qh_cu', 'ten_tp_cu', 'botri', 'sl_trong', 'ma_dinhdanh'], 'default', 'value' => null],
             [['phuongxa_id', 'duan_id', 'tongso_can', 'sotang', 'nam_bangiao', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
             [['phuongxa_id', 'duan_id', 'tongso_can', 'sotang', 'nam_bangiao', 'status', 'created_by', 'updated_by'], 'integer'],
-            [['tienich', 'hinhanh', 'ghichu', 'geom', 'geom_geojson', 'diachi_full'], 'string'],
+            [['tienich', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full', 'geom', 'block', 'so_nha', 'ten_duong', 'ten_px_cu', 'ten_qh_cu', 'ten_tp_cu', 'ma_dinhdanh'], 'string'],
             [['created_at', 'updated_at'], 'safe'],
-            [['lat', 'long'], 'number'],
+            [['lat', 'long', 'botri', 'sl_trong'], 'number'],
             [['ten_chungcu', 'diachi', 'donvi_quanly'], 'string', 'max' => 255],
+            [['duan_id'], 'exist', 'skipOnError' => true, 'targetClass' => DuAn::class, 'targetAttribute' => ['duan_id' => 'id']],
             [['phuongxa_id'], 'exist', 'skipOnError' => true, 'targetClass' => Phuongxa::class, 'targetAttribute' => ['phuongxa_id' => 'id']],
         ];
     }
@@ -86,11 +97,20 @@ class ChungCu extends \app\modules\base\BaseModel
             'created_at' => 'Created At',
             'updated_at' => 'Updated At',
             'updated_by' => 'Updated By',
-            'geom' => 'Geom',
             'lat' => 'Lat',
             'long' => 'Long',
             'geom_geojson' => 'Geom Geojson',
             'diachi_full' => 'Địa chỉ',
+            'geom' => 'Geom',
+            'block' => 'Block/Lô/Khối',
+            'so_nha' => 'Số nhà',
+            'ten_duong' => 'Tên đường',
+            'ten_px_cu' => 'Tên phường/xã cũ',
+            'ten_qh_cu' => 'Tên quận/huyện cũ',
+            'ten_tp_cu' => 'Tên thành phố cũ',
+            'botri' => 'Số đã bố trí',
+            'sl_trong' => 'Số lượng còn trống',
+            'ma_dinhdanh' => 'Mã định danh',
         ];
     }
 
@@ -102,6 +122,16 @@ class ChungCu extends \app\modules\base\BaseModel
     public function getCanHos()
     {
         return $this->hasMany(CanHo::class, ['chungcu_id' => 'id']);
+    }
+
+    /**
+     * Gets query for [[Duan]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDuan()
+    {
+        return $this->hasOne(DuAn::class, ['id' => 'duan_id']);
     }
 
     /**

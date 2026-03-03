@@ -2,9 +2,8 @@
 use yii\helpers\Html;
 use yii\helpers\Url;
 use kartik\grid\GridView;
-use yii\widgets\Pjax;
 
-$this->title = 'Bước 3: Chọn căn hộ/nền đất';
+$this->title = 'Bước 3: Chọn Dự án TĐC';
 $this->params['breadcrumbs'][] = ['label' => 'Danh sách đợt đăng ký', 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $model->ten, 'url' => ['view', 'id' => $model->id]];
 $this->params['breadcrumbs'][] = $this->title;   
@@ -29,176 +28,103 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <div class="block block-themed">
         <div class="block-header">
-            <h3 class="block-title">Chọn danh sách Căn hộ / Nền đất</h3>
+            <h3 class="block-title">Chọn Dự án có quỹ nhà/đất trống</h3>
             <div class="block-options">
-                <span class="badge bg-warning text-dark me-2">Đã chọn Căn hộ: <span id="count-canho">0</span></span>
-                <span class="badge bg-warning text-dark">Đã chọn Nền đất: <span id="count-nendat">0</span></span>
+                <span class="badge bg-primary me-2">Tổng cộng: <span id="count-sum">0</span></span>
+                <span class="badge bg-info text-dark me-2">Căn hộ: <span id="count-canho">0</span></span>
+                <span class="badge bg-warning text-dark">Nền đất: <span id="count-nendat">0</span></span>
             </div>
         </div>
-        <div class="block-content block-content-full">
-            <!-- Tabs -->
-            <ul class="nav nav-tabs nav-tabs-block" role="tablist">
-                <li class="nav-item">
-                    <button class="nav-link active" id="tab-canho" data-bs-toggle="tab" data-bs-target="#content-canho" type="button" role="tab">
-                        <i class="fa fa-building me-1"></i> Căn hộ
-                    </button>
-                </li>
-                <li class="nav-item">
-                    <button class="nav-link" id="tab-nendat" data-bs-toggle="tab" data-bs-target="#content-nendat" type="button" role="tab">
-                        <i class="fa fa-map me-1"></i> Nền đất
-                    </button>
-                </li>
-            </ul>
-
-            <div class="tab-content p-3 border border-top-0" style="max-height: 600px; overflow-y: auto;">
-                <!-- Tab Căn hộ -->
-                <div class="tab-pane fade show active" id="content-canho" role="tabpanel">
-                    <?php Pjax::begin(['id' => 'pjax-canho', 'timeout' => false, 'enablePushState' => false]); ?>
-                    <?= GridView::widget([
-                        'dataProvider' => $dataProviderCanHo,
-                        'filterModel' => $searchModelCanHo,
-                        'id' => 'grid-canho',
-                        'pjax' => false, // Tắt pjax nội bộ của gridview để dùng pjax bao ngoài
-                        'columns' => [
-                            ['class' => 'yii\grid\SerialColumn'],
-                            'sohieu_can',
-                            'tang',
-                            'dientich',
-                            [
-                                'attribute' => 'tinhtrangvatly_id',
-                                'value' => 'tinhtrangvatly.ten',
-                                'label' => 'Tình trạng vật lý'
-                            ],
-                            [
-                                'attribute' => 'is_selected',
-                                'label' => 'Hành động',
-                                'format' => 'raw',
-                                'filter' => [1 => 'Đã chọn', 0 => 'Chưa chọn'],
-                                'value' => function ($model) {
-                                    return Html::button('Chọn', [
-                                        'class' => 'btn btn-sm btn-outline-primary btn-select-canho',
-                                        'data-id' => $model->id,
-                                        'onclick' => "toggleSelection(this, 'canho', $model->id)"
-                                    ]);
-                                },
-                            ],
-                        ],
-                    ]); ?>
-                    <?php Pjax::end(); ?>
-                </div>
-
-                <!-- Tab Nền đất -->
-                <div class="tab-pane fade" id="content-nendat" role="tabpanel">
-                    <?php Pjax::begin(['id' => 'pjax-nendat', 'timeout' => false, 'enablePushState' => false]); ?>
-                    <?= GridView::widget([
-                        'dataProvider' => $dataProviderNenDat,
-                        'filterModel' => $searchModelNenDat,
-                        'id' => 'grid-nendat',
-                        'pjax' => false,
-                        'columns' => [
-                            ['class' => 'yii\grid\SerialColumn'],
-                            'sothua', // Giả sử tên cột là sothua
-                            'dientich',
-                            [
-                                'attribute' => 'trangthaisudung_ten', // Cần thêm vào NenDatSearch tương tự CanHoSearch
-                                'value' => 'trangthaisudung.ten', // Giả sử relation
-                                'label' => 'Tình trạng sử dụng'
-                            ],
-                            [
-                                'attribute' => 'is_selected',
-                                'label' => 'Hành động',
-                                'format' => 'raw',
-                                'filter' => [1 => 'Đã chọn', 0 => 'Chưa chọn'],
-                                'value' => function ($model) {
-                                    return Html::button('Chọn', [
-                                        'class' => 'btn btn-sm btn-outline-primary btn-select-nendat',
-                                        'data-id' => $model->id,
-                                        'onclick' => "toggleSelection(this, 'nendat', $model->id)"
-                                    ]);
-                                },
-                            ],
-                        ],
-                    ]); ?>
-                    <?php Pjax::end(); ?>
-                </div>
-            </div>
-        </div>
-
+        
         <?= Html::beginForm(['save-step3', 'id' => $model->id], 'post', ['id' => 'form-step3']) ?>
-            <?= Html::hiddenInput('selected_canho_ids', '', ['id' => 'input-selected-canho']) ?>
-            <?= Html::hiddenInput('selected_nendat_ids', '', ['id' => 'input-selected-nendat']) ?>
-            
+        <div class="block-content p-0">
+            <?= GridView::widget([
+                'dataProvider' => $dataProvider,
+                'id' => 'grid-projects',
+                'pjax' => false,
+                'summary' => false,
+                'columns' => [
+                    [
+                        'class' => 'kartik\grid\CheckboxColumn',
+                        'headerOptions' => ['class' => 'kartik-sheet-style'],
+                    ],
+                    [
+                        'class' => 'kartik\grid\SerialColumn',
+                        'width' => '50px',
+                    ],
+                    [
+                        'attribute' => 'ten',
+                        'label' => 'Tên Dự án',
+                        'format' => 'raw',
+                        'value' => function ($model) {
+                            return Html::a($model->ten, ['/quanly/du-an/view', 'id' => $model->id], ['target' => '_blank', 'data-pjax' => 0]);
+                        }
+                    ],
+                    [
+                        'attribute' => 'count_canho',
+                        'label' => 'Số căn hộ trống',
+                        'hAlign' => 'center',
+                        'format' => ['decimal', 0],
+                        'contentOptions' => function ($model) {
+                            return ['class' => 'fw-bold text-info', 'data-canho' => $model->count_canho];
+                        }
+                    ],
+                    [
+                        'attribute' => 'count_nendat',
+                        'label' => 'Số nền đất trống',
+                        'hAlign' => 'center',
+                        'format' => ['decimal', 0],
+                        'contentOptions' => function ($model) {
+                            return ['class' => 'fw-bold text-warning', 'data-nendat' => $model->count_nendat];
+                        }
+                    ],
+                ],
+                'rowOptions' => function($model) {
+                    // Thêm data attribute vào dòng để JS dễ đọc
+                    return [
+                        'data-canho' => $model->count_canho,
+                        'data-nendat' => $model->count_nendat
+                    ];
+                }
+            ]); ?>
+        </div>
+
         <div class="block-content block-content-full bg-body-light d-flex justify-content-between">
             <a href="<?= Url::to(['step2', 'id' => $model->id]) ?>" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> Quay lại Bước 2</a>
-            <?= Html::submitButton("Lưu và Tiếp tục <i class='fa fa-arrow-right'></i>", ['class' => 'btn btn-primary', 'onclick' => 'prepareSubmit()']) ?>
+            <?= Html::submitButton("Lưu và Tiếp tục <i class='fa fa-arrow-right'></i>", ['class' => 'btn btn-primary']) ?>
         </div>
         <?= Html::endForm() ?>
     </div>
 </div>
 
 <?php
-$selectedCanHoJson = json_encode($selectedCanHo ?? []);
-$selectedNenDatJson = json_encode($selectedNenDat ?? []);
-
 $js = <<<JS
-    // Khởi tạo mảng chứa ID đã chọn từ PHP
-    var selectedCanHo = {$selectedCanHoJson}.map(String);
-    var selectedNenDat = {$selectedNenDatJson}.map(String);
-
-    var updateUI = function() {
-        // Cập nhật giao diện cho Căn hộ
-        $('.btn-select-canho').each(function() {
-            var id = $(this).data('id').toString();
+    function calculateTotals() {
+        var totalCanHo = 0;
+        var totalNenDat = 0;
+        
+        // Duyệt qua các checkbox được chọn
+        $('#grid-projects .kv-row-checkbox:checked').each(function() {
             var row = $(this).closest('tr');
-            if (selectedCanHo.includes(id)) {
-                $(this).removeClass('btn-outline-primary').addClass('btn-danger').text('Xóa');
-                row.addClass('table-success');
-            } else {
-                $(this).removeClass('btn-danger').addClass('btn-outline-primary').text('Chọn');
-                row.removeClass('table-success');
-            }
+            var c = parseInt(row.attr('data-canho')) || 0;
+            var n = parseInt(row.attr('data-nendat')) || 0;
+            
+            totalCanHo += c;
+            totalNenDat += n;
         });
-        $('#count-canho').text(selectedCanHo.length);
 
-        // Cập nhật giao diện cho Nền đất
-        $('.btn-select-nendat').each(function() {
-            var id = $(this).data('id').toString();
-            var row = $(this).closest('tr');
-            if (selectedNenDat.includes(id)) {
-                $(this).removeClass('btn-outline-primary').addClass('btn-danger').text('Xóa');
-                row.addClass('table-success');
-            } else {
-                $(this).removeClass('btn-danger').addClass('btn-outline-primary').text('Chọn');
-                row.removeClass('table-success');
-            }
-        });
-        $('#count-nendat').text(selectedNenDat.length);
+        $('#count-canho').text(new Intl.NumberFormat().format(totalCanHo));
+        $('#count-nendat').text(new Intl.NumberFormat().format(totalNenDat));
+        $('#count-sum').text(new Intl.NumberFormat().format(totalCanHo + totalNenDat));
     }
 
-    window.toggleSelection = function(btn, type, id) {
-        id = id.toString();
-        var list = (type === 'canho') ? selectedCanHo : selectedNenDat;
-        var index = list.indexOf(id);
-
-        if (index > -1) {
-            list.splice(index, 1); // Xóa nếu đã tồn tại
-        } else {
-            list.push(id); // Thêm nếu chưa có
-        }
-        updateUI();
-    }
-
-    window.prepareSubmit = function() {
-        $('#input-selected-canho').val(selectedCanHo.join(','));
-        $('#input-selected-nendat').val(selectedNenDat.join(','));
-    }
-
-    // Initial call
-    updateUI();
-
-    $(document).on('pjax:success', function() {
-        updateUI();
+    // Lắng nghe sự kiện change trên checkbox (bao gồm cả check all)
+    $(document).on('change', '#grid-projects .kv-row-checkbox, #grid-projects .select-on-check-all', function() {
+        calculateTotals();
     });
+
+    // Tính toán ban đầu (nếu có dữ liệu cũ được check sẵn - logic này cần xử lý thêm ở controller nếu muốn giữ state)
+    calculateTotals();
 JS;
 $this->registerJs($js, \yii\web\View::POS_READY);
 ?>

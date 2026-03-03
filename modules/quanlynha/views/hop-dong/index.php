@@ -46,7 +46,7 @@ CrudAsset::register($this);
                             'contractSigning' => 'Chờ ký hợp đồng',
                             'contractSigned' => 'Đã ký hợp đồng',
                             'allocated' => 'Đã phân bổ',
-                            'cancelled' => 'Đã hủy'
+                            'cancelled' => 'Không ký hợp đồng'
                          ], ['class' => 'form-select', 'prompt' => '- Tất cả -']) ?>
                     </div>
                     <div class="col-md-12 mb-3">
@@ -73,13 +73,13 @@ CrudAsset::register($this);
                     [
                         'attribute' => 'process_id',
                         'label' => 'Mã định danh',
-                        'contentOptions' => ['class' => 'fw-bold text-primary'],
                     ],
                     [
                         'attribute' => 'ho_dan_id',
                         'label' => 'Hộ dân',
+                        'format' => 'raw',
                         'value' => function ($model) {
-                            return $model->hoDan ? $model->hoDan->ten : '-';
+                            return $model->hoDan ? Html::a($model->hoDan->ten, ['/quanly/ho-dan/view', 'id' => $model->ho_dan_id], ['target' => '_blank', 'data-pjax' => 0]) : '-';
                         }
                     ],
                     [
@@ -129,7 +129,7 @@ CrudAsset::register($this);
                                 'contractSigning' => 'Chờ ký hợp đồng',
                                 'contractSigned' => 'Đã ký hợp đồng',
                                 'allocated' => 'Đã phân bổ',
-                                'cancelled' => 'Đã hủy'
+                                'cancelled' => 'Không ký hợp đồng'
                             ];
                             $text = $labels[$model->status] ?? $model->status;
                             $class = 'badge bg-info';

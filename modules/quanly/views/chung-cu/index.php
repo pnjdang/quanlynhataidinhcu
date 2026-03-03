@@ -69,7 +69,7 @@ CrudAsset::register($this);
             'panelPrefix' => ' ',
             'panel' => [
                 'type' => 'block block-themed',
-                'headingOptions' => ['class' => 'block-header d-block'],
+                'headingOptions' => ['class' => 'block-header bg-primary-dark d-block'],
                 'heading' => '<i class="fa fa-list"></i> ' .  $this->title,
                 'titleOptions' => ['class' => 'text-white m-0'],
                 'footerOptions' => ['class' => 'ps-4 pb-3'],

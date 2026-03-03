@@ -90,6 +90,8 @@ $this->params['breadcrumbs'][] = $this->title;
                             ],
                         ]) ?>
                     </div>
+
+                    <hr>
                     <!-- <div class="col-md-3">
                         <?php $form->field($model, 'trong_diem')->widget(SwitchInput::class, [
                             'pluginOptions' => [

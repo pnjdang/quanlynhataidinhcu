@@ -3,6 +3,7 @@
 namespace app\modules\quanly\models;
 
 use app\modules\commons\models\Phuongxa;
+use app\modules\danhmuc\models\DmTrangthaiDa;
 use Yii;
 
 /**
@@ -38,6 +39,7 @@ use Yii;
  * @property string|null $geom
  *
  * @property DotDangky[] $dotDangkies
+ * @property DmTrangthaiDa $dmTrangthaiDa
  * @property Phuongxa $phuongxa
  */
 class DuanDtc extends \app\modules\base\BaseModel
@@ -66,6 +68,7 @@ class DuanDtc extends \app\modules\base\BaseModel
             [['soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'trangthai_id', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by'], 'integer'],
             [['trong_diem'], 'boolean'],
             [['ngay_khoicong', 'ngay_hoanthanh', 'created_at', 'updated_at', 'phuongxa_ids'], 'safe'],
+            [['ten', 'ma', 'phuongxa_ids'], 'required'],
             [['lat', 'long'], 'number'],
             // [['phuongxa_id'], 'exist', 'skipOnError' => true, 'targetClass' => Phuongxa::class, 'targetAttribute' => ['phuongxa_id' => 'id']],
         ];
@@ -116,6 +119,16 @@ class DuanDtc extends \app\modules\base\BaseModel
     public function getDotDangkies()
     {
         return $this->hasMany(DotDangky::class, ['duan_id' => 'id']);
+    }
+
+    /**
+     * Gets query for [[DmTrangthaiDa]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDmTrangthaiDa()
+    {
+        return $this->hasOne(DmTrangthaiDa::class, ['id' => 'trangthai_id']);
     }
 
     /**

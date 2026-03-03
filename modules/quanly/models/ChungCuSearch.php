@@ -19,8 +19,8 @@ class ChungCuSearch extends ChungCu
     {
         return [
             [['id', 'phuongxa_id', 'duan_id', 'tongso_can', 'sotang', 'nam_bangiao', 'status', 'created_by', 'updated_by'], 'integer'],
-            [['ten_chungcu', 'diachi', 'donvi_quanly', 'tienich', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'geom', 'geom_geojson', 'diachi_full'], 'safe'],
-            [['lat', 'long'], 'number'],
+            [['ten_chungcu', 'diachi', 'donvi_quanly', 'tienich', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'geom', 'geom_geojson', 'diachi_full', 'block', 'so_nha', 'ten_duong', 'ten_px_cu', 'ten_qh_cu', 'ten_tp_cu', 'ma_dinhdanh'], 'safe'],
+            [['lat', 'long', 'botri', 'sl_trong'], 'number'],
         ];
     }
 
@@ -70,6 +70,8 @@ class ChungCuSearch extends ChungCu
             'updated_by' => $this->updated_by,
             'lat' => $this->lat,
             'long' => $this->long,
+            'botri' => $this->botri,
+            'sl_trong' => $this->sl_trong,
         ]);
 
         $query->andFilterWhere(['ilike', 'ten_chungcu', mb_strtoupper($this->ten_chungcu)])
@@ -80,7 +82,14 @@ class ChungCuSearch extends ChungCu
             ->andFilterWhere(['ilike', 'hinhanh', mb_strtoupper($this->hinhanh)])
             ->andFilterWhere(['ilike', 'ghichu', mb_strtoupper($this->ghichu)])
             ->andFilterWhere(['ilike', 'geom', mb_strtoupper($this->geom)])
-            ->andFilterWhere(['ilike', 'geom_geojson', mb_strtoupper($this->geom_geojson)]);
+            ->andFilterWhere(['ilike', 'geom_geojson', mb_strtoupper($this->geom_geojson)])
+            ->andFilterWhere(['ilike', 'block', mb_strtoupper($this->block)])
+            ->andFilterWhere(['ilike', 'so_nha', mb_strtoupper($this->so_nha)])
+            ->andFilterWhere(['ilike', 'ten_duong', mb_strtoupper($this->ten_duong)])
+            ->andFilterWhere(['ilike', 'ten_px_cu', mb_strtoupper($this->ten_px_cu)])
+            ->andFilterWhere(['ilike', 'ten_qh_cu', mb_strtoupper($this->ten_qh_cu)])
+            ->andFilterWhere(['ilike', 'ten_tp_cu', mb_strtoupper($this->ten_tp_cu)])
+            ->andFilterWhere(['ilike', 'ma_dinhdanh', mb_strtoupper($this->ma_dinhdanh)]);
 
         return $dataProvider;
     }
@@ -92,6 +101,7 @@ class ChungCuSearch extends ChungCu
                 'class' => 'kartik\grid\SerialColumn',
             ],
             'id',
+            'ma_dinhdanh',
             'ten_chungcu',
             'diachi',
             'diachi_full',
@@ -112,7 +122,15 @@ class ChungCuSearch extends ChungCu
             'geom',
             'lat',
             'long',
-            'geom_geojson',        
+            'geom_geojson',
+            'block',
+            'so_nha',
+            'ten_duong',
+            'ten_px_cu',
+            'ten_qh_cu',
+            'ten_tp_cu',
+            'botri',
+            'sl_trong',
         ];
     }
 }
