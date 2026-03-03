@@ -86,38 +86,6 @@ $this->params['breadcrumbs'][] = $this->title;
             </div>
 
             <!-- Danh sách Dự án đã chọn -->
-            <?php
-            $selectedProjects = [];
-            // Gom nhóm dự án từ danh sách căn hộ
-            foreach ($canHos as $ch) {
-                if (isset($ch->chungcu->duan)) {
-                    $pId = $ch->chungcu->duan->id;
-                    if (!isset($selectedProjects[$pId])) {
-                        $selectedProjects[$pId] = [
-                            'object' => $ch->chungcu->duan,
-                            'canho' => 0,
-                            'nendat' => 0
-                        ];
-                    }
-                    $selectedProjects[$pId]['canho']++;
-                }
-            }
-            // Gom nhóm dự án từ danh sách nền đất
-            foreach ($nenDats as $nd) {
-                if (isset($nd->khuTdc->duan)) {
-                    $pId = $nd->khuTdc->duan->id;
-                    if (!isset($selectedProjects[$pId])) {
-                        $selectedProjects[$pId] = [
-                            'object' => $nd->khuTdc->duan,
-                            'canho' => 0,
-                            'nendat' => 0
-                        ];
-                    }
-                    $selectedProjects[$pId]['nendat']++;
-                }
-            }
-            ?>
-            
             <h5 class="fw-bold border-bottom pb-2 mb-3"><i class="fa fa-building me-1"></i> Danh sách Dự án TĐC đã chọn (<?= count($selectedProjects) ?>)</h5>
             <div class="table-responsive mb-4">
                 <table class="table table-bordered table-striped table-vcenter">
@@ -135,13 +103,13 @@ $this->params['breadcrumbs'][] = $this->title;
                         <tr>
                             <td class="text-center"><?= $i ?></td>
                             <td>
-                                <?= Html::a(Html::encode($item['object']->ten), ['/quanly/du-an/view', 'id' => $item['object']->id], ['target' => '_blank']) ?>
+                                <?= Html::a(Html::encode($item['ten']), ['/quanly/du-an/view', 'id' => $item['id']], ['target' => '_blank']) ?>
                                 <br>
-                                <small class="text-muted"><?= Html::encode($item['object']->diachi) ?></small>
+                                <small class="text-muted"><?= Html::encode($item['diachi']) ?></small>
                             </td>
-                            <td class="text-center fw-bold text-info"><?= $item['canho'] ?></td>
-                            <td class="text-center fw-bold text-warning"><?= $item['nendat'] ?></td>
-                            <td class="text-center fw-bold"><?= $item['canho'] + $item['nendat'] ?></td>
+                            <td class="text-center fw-bold text-info"><?= $item['canho_count'] ?></td>
+                            <td class="text-center fw-bold text-warning"><?= $item['nendat_count'] ?></td>
+                            <td class="text-center fw-bold"><?= $item['canho_count'] + $item['nendat_count'] ?></td>
                         </tr>
                         <?php endforeach; ?>
                         <?php if(empty($selectedProjects)): ?>

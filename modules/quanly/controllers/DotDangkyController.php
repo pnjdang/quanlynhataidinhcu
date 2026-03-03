@@ -332,6 +332,13 @@ class DotDangkyController extends BaseController
     public function actionStep3($id)
     {
         $model = $this->findModel($id);
+
+        // Lấy danh sách dự án đã chọn trước đó
+        $selectedProjectIds = (new \yii\db\Query())
+            ->select('duan_id')
+            ->from('dot_duan')
+            ->where(['dot_id' => $id])
+            ->column();
         
         $subQueryCanHo = CanHo::find()
             ->alias('ch')
@@ -375,6 +382,7 @@ class DotDangkyController extends BaseController
         return $this->render('step3', [
             'model' => $model,
             'dataProvider' => $dataProvider,
+            'selectedProjectIds' => $selectedProjectIds,
         ]);
     }
 
@@ -389,33 +397,48 @@ class DotDangkyController extends BaseController
                 return $this->redirect(['step3', 'id' => $id]);
             }
 
-            // Xóa dữ liệu cũ
-            Yii::$app->db->createCommand()->delete('dot_canho', ['dot_id' => $id])->execute();
-            Yii::$app->db->createCommand()->delete('dot_nendat', ['dot_id' => $id])->execute();
+            $transaction = Yii::$app->db->beginTransaction();
+            try {
+                // Lưu các dự án đã chọn vào bảng dot_duan
+                Yii::$app->db->createCommand()->delete('dot_duan', ['dot_id' => $id])->execute();
+                $rows = [];
+                foreach ($selectedProjectIds as $projectId) {
+                    $rows[] = [$id, $projectId];
+                }
+                if (!empty($rows)) {
+                    Yii::$app->db->createCommand()->batchInsert('dot_duan', ['dot_id', 'duan_id'], $rows)->execute();
+                }
 
-            // 1. Insert Căn hộ từ các dự án đã chọn
-            // Query lấy ID căn hộ trống thuộc các dự án đã chọn
-            $sqlCanHo = "INSERT INTO dot_canho (dot_id, canho_id, status, created_at) 
-                         SELECT :dot_id, ch.id, 1, NOW()
-                         FROM can_ho ch
-                         JOIN chung_cu cc ON ch.chungcu_id = cc.id
-                         WHERE cc.duan_id IN (" . implode(',', array_map('intval', $selectedProjectIds)) . ")
-                         AND ch.trangthaisudung_id = 1 AND ch.status = 1";
-            
-            Yii::$app->db->createCommand($sqlCanHo, [':dot_id' => $id])->execute();
+                // Xóa dữ liệu cũ
+                Yii::$app->db->createCommand()->delete('dot_canho', ['dot_id' => $id])->execute();
+                Yii::$app->db->createCommand()->delete('dot_nendat', ['dot_id' => $id])->execute();
 
-            // 2. Insert Nền đất từ các dự án đã chọn
-            $sqlNenDat = "INSERT INTO dot_nendat (dot_id, nendat_id, status, created_at) 
-                          SELECT :dot_id, nd.id, 1, NOW()
-                          FROM nen_dat nd
-                          JOIN khu_tdc k ON nd.khu_tdc_id = k.id
-                          WHERE k.duan_id IN (" . implode(',', array_map('intval', $selectedProjectIds)) . ")
-                          AND nd.trangthaisudung_id = 1 AND nd.status = 1";
+                // 1. Insert Căn hộ từ các dự án đã chọn
+                $sqlCanHo = "INSERT INTO dot_canho (dot_id, canho_id, status, created_at) 
+                             SELECT :dot_id, ch.id, 1, NOW()
+                             FROM can_ho ch
+                             JOIN chung_cu cc ON ch.chungcu_id = cc.id
+                             WHERE cc.duan_id IN (" . implode(',', array_map('intval', $selectedProjectIds)) . ")
+                             AND ch.trangthaisudung_id = 1 AND ch.status = 1";
+                Yii::$app->db->createCommand($sqlCanHo, [':dot_id' => $id])->execute();
 
-            Yii::$app->db->createCommand($sqlNenDat, [':dot_id' => $id])->execute();
+                // 2. Insert Nền đất từ các dự án đã chọn
+                $sqlNenDat = "INSERT INTO dot_nendat (dot_id, nendat_id, status, created_at) 
+                              SELECT :dot_id, nd.id, 1, NOW()
+                              FROM nen_dat nd
+                              JOIN khu_tdc k ON nd.khu_tdc_id = k.id
+                              WHERE k.duan_id IN (" . implode(',', array_map('intval', $selectedProjectIds)) . ")
+                              AND nd.trangthaisudung_id = 1 AND nd.status = 1";
+                Yii::$app->db->createCommand($sqlNenDat, [':dot_id' => $id])->execute();
 
-            Yii::$app->session->setFlash('success', 'Đã lưu danh sách Căn hộ/Nền đất thành công.');
-            return $this->redirect(['step4', 'id' => $id]);
+                $transaction->commit();
+                Yii::$app->session->setFlash('success', 'Đã lưu danh sách Căn hộ/Nền đất thành công.');
+                return $this->redirect(['step4', 'id' => $id]);
+            } catch (\Exception $e) {
+                $transaction->rollBack();
+                Yii::$app->session->setFlash('error', 'Lỗi khi lưu dữ liệu: ' . $e->getMessage());
+                return $this->redirect(['step3', 'id' => $id]);
+            }
         }
         return $this->redirect(['step3', 'id' => $id]);
     }
@@ -430,23 +453,25 @@ class DotDangkyController extends BaseController
             ->where(['dot_hodan.dot_id' => $id])
             ->all();
 
-        // Lấy danh sách căn hộ
-        $canHos = CanHo::find()
-            ->innerJoin('dot_canho', 'dot_canho.canho_id = can_ho.id')
-            ->where(['dot_canho.dot_id' => $id])
-            ->all();
-
-        // Lấy danh sách nền đất
-        $nenDats = NenDat::find()
-            ->innerJoin('dot_nendat', 'dot_nendat.nendat_id = nen_dat.id')
-            ->where(['dot_nendat.dot_id' => $id])
+        // Lấy danh sách dự án đã chọn và đếm số lượng tài sản tương ứng
+        $selectedProjects = (new \yii\db\Query())
+            ->select([
+                'da.id',
+                'da.ten',
+                'da.diachi',
+                'canho_count' => '(SELECT COUNT(*) FROM dot_canho dc JOIN can_ho ch ON dc.canho_id = ch.id JOIN chung_cu cc ON ch.chungcu_id = cc.id WHERE dc.dot_id = :dot_id AND cc.duan_id = da.id)',
+                'nendat_count' => '(SELECT COUNT(*) FROM dot_nendat dn JOIN nen_dat nd ON dn.nendat_id = nd.id JOIN khu_tdc kt ON nd.khu_tdc_id = kt.id WHERE dn.dot_id = :dot_id AND kt.duan_id = da.id)'
+            ])
+            ->from(['da' => 'du_an'])
+            ->innerJoin('dot_duan', 'dot_duan.duan_id = da.id')
+            ->where(['dot_duan.dot_id' => $id])
+            ->params([':dot_id' => $id])
             ->all();
 
         return $this->render('step4', [
             'model' => $model,
             'hoDans' => $hoDans,
-            'canHos' => $canHos,
-            'nenDats' => $nenDats,
+            'selectedProjects' => $selectedProjects,
         ]);
     }
 

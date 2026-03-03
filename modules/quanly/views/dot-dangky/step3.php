@@ -47,6 +47,9 @@ $this->params['breadcrumbs'][] = $this->title;
                     [
                         'class' => 'kartik\grid\CheckboxColumn',
                         'headerOptions' => ['class' => 'kartik-sheet-style'],
+                        'checkboxOptions' => function ($model, $key, $index, $column) use ($selectedProjectIds) {
+                            return ['checked' => in_array($key, $selectedProjectIds)];
+                        }
                     ],
                     [
                         'class' => 'kartik\grid\SerialColumn',
