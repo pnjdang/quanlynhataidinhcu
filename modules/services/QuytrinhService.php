@@ -107,7 +107,7 @@ class QuytrinhService
      */
     public static function getStatusStep4()
     {
-        return ['awaitingApproval', 'contractSigning', 'rejected', 'cancelled', 'contractSigned', 'allocated'];
+        return ['awaitingApproval','awaitingRegistration', 'contractSigning', 'rejected', 'cancelled', 'contractSigned', 'allocated'];
     }
 
     /**
