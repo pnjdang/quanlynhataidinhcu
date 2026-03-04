@@ -155,7 +155,8 @@ class DuanDtcController extends BaseController
 
         // the ResettlementProcess table stores dot_id rather than dot_dangky_id
         $query = ResettlementProcess::find()->where(['dot_id' => $id]);
-        $query->joinWith(['hoDan', 'apartment']);
+        // load related household and apartment via canho
+        $query->joinWith(['hoDan', 'canho.chungcu']);
 
         $request = Yii::$app->request;
         if ($name = $request->get('search_name')) {
@@ -165,6 +166,7 @@ class DuanDtcController extends BaseController
             $query->andFilterWhere(['like', 'ho_dan.cccd', $cccd]);
         }
         if ($apt = $request->get('search_apartment')) {
+            // apartment search uses canho relation
             $query->andFilterWhere(['like', 'can_ho.sohieu_can', $apt]);
         }
         if ($status = $request->get('search_status')) {

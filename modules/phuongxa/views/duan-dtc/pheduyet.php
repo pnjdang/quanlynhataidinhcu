@@ -114,11 +114,11 @@ foreach ($statuses as $status) {
                         }
                     ],
                     [
-                        'attribute' => 'apartment_id',
+                        'attribute' => 'canho_id',
                         'label' => 'Tên chung cư',
                         'value' => function ($model) {
-                            // Hiển thị tên chung cư nếu có relation
-                            return ($model->apartment && isset($model->apartment->chungcu)) ? $model->apartment->chungcu->ten_chungcu : '-';
+                            // show chungcu name via canho relation
+                            return ($model->canho && isset($model->canho->chungcu)) ? $model->canho->chungcu->ten_chungcu : '-';
                         }
                     ],
                     [
