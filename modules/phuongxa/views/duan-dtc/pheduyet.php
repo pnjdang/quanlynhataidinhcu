@@ -29,7 +29,8 @@ $statusLabels = [
     'cancelled' => 'Không ký hợp đồng',
     'completed' => 'Hoàn thành',
     'awaitingRegistration' => 'Chờ đăng ký',
-    'allocated' => 'Đã phân bổ'
+    'allocated' => 'Đã phân bổ',
+    'contractSigned' => 'Đã ký hợp đồng',
 ];
 $statusOptions = [];
 foreach ($statuses as $status) {
