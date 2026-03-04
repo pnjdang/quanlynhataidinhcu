@@ -153,7 +153,8 @@ class DuanDtcController extends BaseController
             throw new NotFoundHttpException('Không tìm thấy đợt đăng ký.');
         }
 
-        $query = ResettlementProcess::find()->where(['dot_dangky_id' => $id]);
+        // the ResettlementProcess table stores dot_id rather than dot_dangky_id
+        $query = ResettlementProcess::find()->where(['dot_id' => $id]);
         $query->joinWith(['hoDan', 'apartment']);
 
         $request = Yii::$app->request;
@@ -237,7 +238,7 @@ class DuanDtcController extends BaseController
                         'forceReload' => '#pjax-pheduyet'
                     ];
                 }
-                return $this->redirect(['pheduyet', 'id' => $process->dot_dangky_id]);
+                return $this->redirect(['pheduyet', 'id' => $process->dot_id]);
             }
         }
 
@@ -309,7 +310,7 @@ class DuanDtcController extends BaseController
                     'forceReload' => '#pjax-pheduyet'
                 ];
             }
-            return $this->redirect(['pheduyet', 'id' => $process->dot_dangky_id]);
+            return $this->redirect(['pheduyet', 'id' => $process->dot_id]);
         }
 
         if ($request->isAjax) {

@@ -270,8 +270,13 @@ body {
     font-size: 1rem !important;
 }
 
+.block.block-themed>.block-header {
+    border: 1px solid #022853 !important;
+    border-bottom: none !important;
+}
+
 .block-themed>.block-header .block-content {
-    border: 1px solid #0665d0 !important;
+    border: 1px solid #022853 !important;
 }
 
 .block-content>p {

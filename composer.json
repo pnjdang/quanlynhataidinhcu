@@ -27,7 +27,8 @@
     "hcmgis/yiicontrib": "^3",
     "yiisoft/yii2-httpclient": "*",
     "sizeg/yii2-jwt": "^2.0",
-    "webonyx/graphql-php": "^15.24"
+    "webonyx/graphql-php": "^15.24",
+    "kartik-v/yii2-number": "@dev"
   },
   "require-dev": {
     "yiisoft/yii2-debug": "~2.1.0",

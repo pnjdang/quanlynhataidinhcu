@@ -55,7 +55,8 @@ $this->params['breadcrumbs'][] = $this->title;
             $processMap = \yii\helpers\ArrayHelper::map((new \yii\db\Query())
                 ->select(['ho_dan_id', 'process_id'])
                 ->from('resettlement_process')
-                ->where(['dot_dangky_id' => $model->id])
+                // use dot_id column in resettlement_process
+                ->where(['dot_id' => $model->id])
                 ->all(), 'ho_dan_id', 'process_id');
             ?>
             <h5 class="fw-bold border-bottom pb-2 mb-3"><i class="fa fa-users me-1"></i> Danh sách Hộ dân (<?= count($hoDans) ?>)</h5>

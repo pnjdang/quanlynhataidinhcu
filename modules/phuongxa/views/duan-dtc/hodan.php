@@ -23,9 +23,9 @@ $this->params['breadcrumbs'][] = $this->title;
                     'label' => 'Mã định danh',
                     'format' => 'raw',
                     'value' => function ($model) {
-                        $processes = (new \yii\db\Query())->select(['process_id', 'dot_dangky_id'])->from('resettlement_process')->where(['ho_dan_id' => $model->id])->all();
+                        $processes = (new \yii\db\Query())->select(['process_id', 'dot_id'])->from('resettlement_process')->where(['ho_dan_id' => $model->id])->all();
                         $links = array_map(function ($item) {
-                            return Html::a($item['process_id'], ['/phuongxa/duan-dtc/view', 'id' => $item['dot_dangky_id']], ['target' => '_blank', 'title' => 'Xem chi tiết đợt đăng ký']);
+                            return Html::a($item['process_id'], ['/phuongxa/duan-dtc/view', 'id' => $item['dot_id']], ['target' => '_blank', 'title' => 'Xem chi tiết đợt đăng ký']);
                         }, $processes);
                         return empty($links) ? '' : implode(' - ', $links);
                     },

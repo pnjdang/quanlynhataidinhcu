@@ -5,26 +5,26 @@ namespace app\modules\commons\models;
 use app\modules\quanly\models\CanHo;
 use app\modules\quanly\models\DotDangky;
 use app\modules\quanly\models\HoDan;
+use app\modules\quanly\models\NenDat;
 use Yii;
 
 /**
  * This is the model class for table "resettlement_process".
  *
  * @property int $id
- * @property string|null $process_id
- * @property int|null $dot_dangky_id
- * @property int|null $ho_dan_id
- * @property int|null $apartment_id
- * @property string|null $floor
- * @property string|null $unit
+ * @property string $process_id
+ * @property int $dot_id
+ * @property int $ho_dan_id
  * @property string $status
- * @property string|null $user_info
  * @property string $created_at
  * @property string $updated_at
+ * @property int|null $canho_id
+ * @property int|null $nendat_id
  *
- * @property CanHo $apartment
- * @property DotDangky $dotDangky
+ * @property CanHo $canho
+ * @property DotDangky $dot
  * @property HoDan $hoDan
+ * @property NenDat $nendat
  */
 class ResettlementProcess extends \yii\db\ActiveRecord
 {
@@ -44,16 +44,18 @@ class ResettlementProcess extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['process_id', 'dot_dangky_id', 'ho_dan_id', 'apartment_id', 'floor', 'unit', 'user_info'], 'default', 'value' => null],
-            [['process_id', 'floor', 'unit', 'status'], 'string'],
-            [['dot_dangky_id', 'ho_dan_id', 'apartment_id'], 'default', 'value' => null],
-            [['dot_dangky_id', 'ho_dan_id', 'apartment_id'], 'integer'],
-            [['status', 'updated_at'], 'required'],
-            [['user_info', 'created_at', 'updated_at'], 'safe'],
+            [['canho_id', 'nendat_id'], 'default', 'value' => null],
+            [['process_id', 'dot_id', 'ho_dan_id', 'status', 'updated_at'], 'required'],
+            [['dot_id', 'ho_dan_id', 'canho_id', 'nendat_id'], 'default', 'value' => null],
+            [['dot_id', 'ho_dan_id', 'canho_id', 'nendat_id'], 'integer'],
+            [['status'], 'string'],
+            [['created_at', 'updated_at'], 'safe'],
+            [['process_id'], 'string', 'max' => 32],
             [['process_id'], 'unique'],
-            [['apartment_id'], 'exist', 'skipOnError' => true, 'targetClass' => CanHo::class, 'targetAttribute' => ['apartment_id' => 'id']],
-            [['dot_dangky_id'], 'exist', 'skipOnError' => true, 'targetClass' => DotDangky::class, 'targetAttribute' => ['dot_dangky_id' => 'id']],
+            [['canho_id'], 'exist', 'skipOnError' => true, 'targetClass' => CanHo::class, 'targetAttribute' => ['canho_id' => 'id']],
+            [['dot_id'], 'exist', 'skipOnError' => true, 'targetClass' => DotDangky::class, 'targetAttribute' => ['dot_id' => 'id']],
             [['ho_dan_id'], 'exist', 'skipOnError' => true, 'targetClass' => HoDan::class, 'targetAttribute' => ['ho_dan_id' => 'id']],
+            [['nendat_id'], 'exist', 'skipOnError' => true, 'targetClass' => NenDat::class, 'targetAttribute' => ['nendat_id' => 'id']],
         ];
     }
 
@@ -65,36 +67,34 @@ class ResettlementProcess extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'process_id' => 'Process ID',
-            'dot_dangky_id' => 'Dot Dangky ID',
+            'dot_id' => 'Dot ID',
             'ho_dan_id' => 'Ho Dan ID',
-            'apartment_id' => 'Apartment ID',
-            'floor' => 'Floor',
-            'unit' => 'Unit',
             'status' => 'Status',
-            'user_info' => 'User Info',
             'created_at' => 'Created At',
             'updated_at' => 'Updated At',
+            'canho_id' => 'Canho ID',
+            'nendat_id' => 'Nendat ID',
         ];
     }
 
     /**
-     * Gets query for [[Apartment]].
+     * Gets query for [[Canho]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getApartment()
+    public function getCanho()
     {
-        return $this->hasOne(CanHo::class, ['id' => 'apartment_id']);
+        return $this->hasOne(CanHo::class, ['id' => 'canho_id']);
     }
 
     /**
-     * Gets query for [[DotDangky]].
+     * Gets query for [[Dot]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getDotDangky()
+    public function getDot()
     {
-        return $this->hasOne(DotDangky::class, ['id' => 'dot_dangky_id']);
+        return $this->hasOne(DotDangky::class, ['id' => 'dot_id']);
     }
 
     /**
@@ -105,6 +105,16 @@ class ResettlementProcess extends \yii\db\ActiveRecord
     public function getHoDan()
     {
         return $this->hasOne(HoDan::class, ['id' => 'ho_dan_id']);
+    }
+
+    /**
+     * Gets query for [[Nendat]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getNendat()
+    {
+        return $this->hasOne(NenDat::class, ['id' => 'nendat_id']);
     }
 
 }

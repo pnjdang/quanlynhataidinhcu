@@ -118,6 +118,30 @@ class CanHo extends \app\modules\base\BaseModel
     }
 
     /**
+     * {@inheritdoc}
+     */
+    public function beforeSave($insert)
+    {
+        if (parent::beforeSave($insert)) {
+            if (!empty($this->ngay_tiepnhan) && strpos($this->ngay_tiepnhan, '/') !== false) {
+                $date = \DateTime::createFromFormat('d/m/Y', $this->ngay_tiepnhan);
+                if ($date) {
+                    $this->ngay_tiepnhan = $date->format('Y-m-d');
+                }
+            }
+
+            if (!empty($this->ngay_bangiao) && strpos($this->ngay_bangiao, '/') !== false) {
+                $date = \DateTime::createFromFormat('d/m/Y', $this->ngay_bangiao);
+                if ($date) {
+                    $this->ngay_bangiao = $date->format('Y-m-d');
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /**
      * Gets query for [[Chungcu]].
      *
      * @return \yii\db\ActiveQuery
@@ -134,7 +158,7 @@ class CanHo extends \app\modules\base\BaseModel
      */
     public function getResettlementProcesses()
     {
-        return $this->hasMany(ResettlementProcess::class, ['apartment_id' => 'id']);
+        return $this->hasMany(ResettlementProcess::class, ['canho_id' => 'id']);
     }
 
     /**
@@ -155,6 +179,16 @@ class CanHo extends \app\modules\base\BaseModel
     public function getTrangthaiphaply()
     {
         return $this->hasOne(DmPhaply::class, ['id' => 'trangthaiphaply_id']);
+    }
+
+     /**
+     * Gets query for [[Trangthaiphaply]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getHodan()
+    {
+        return $this->hasOne(HoDan::class, ['id' => 'nguoidan_id']);
     }
 
     /**

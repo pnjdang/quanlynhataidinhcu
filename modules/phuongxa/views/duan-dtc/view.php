@@ -101,7 +101,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         [
                             'label' => 'Mã định danh',
                             'value' => function ($hoDan) use ($model) {
-                                $process = (new \yii\db\Query())->select('process_id')->from('resettlement_process')->where(['ho_dan_id' => $hoDan->id, 'dot_dangky_id' => $model->id])->scalar();
+                                $process = (new \yii\db\Query())->select('process_id')->from('resettlement_process')->where(['ho_dan_id' => $hoDan->id, 'dot_id' => $model->id])->scalar();
                                 return $process ?: '';
                             },
                             'contentOptions' => ['class' => 'fw-bold text-primary text-center'],

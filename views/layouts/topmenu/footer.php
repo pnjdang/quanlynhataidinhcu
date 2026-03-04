@@ -21,7 +21,7 @@
 <div class="content py-2 px-7 bg-dark">
     <div class="row">
         <div class="col-lg-12 text-white text-center font-size-sm">
-            <span>© <?= date('Y') ?> <a href="http://hcmgis.vn/" target="_blank" class="text-uppercase text-white">HCMGIS</a> <span>
+            <span>© <?= date('Y') ?> <a href="http://gitc.com.vn/" target="_blank" class="text-uppercase text-white">GITC</a> <span>
         </div>
     </div>
 </div>

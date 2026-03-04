@@ -26,7 +26,8 @@ class HopDongController extends BaseController
         $query = ResettlementProcess::find()
             ->where(['in', 'resettlement_process.status', $step5Statuses]);
         
-        $query->joinWith(['hoDan', 'apartment.chungcu']);
+        // relation names are case-sensitive; model defines getCanho()
+        $query->joinWith(['hoDan', 'canho.chungcu']);
 
         // Bộ lọc tìm kiếm
         $request = Yii::$app->request;
@@ -37,7 +38,8 @@ class HopDongController extends BaseController
             $query->andFilterWhere(['like', 'ho_dan.cccd', $cccd]);
         }
         if ($apt = $request->get('search_apartment')) {
-            $query->andFilterWhere(['like', 'can_ho.sohieu_can', $apt]);
+            // use lowercase relation name as defined in ResettlementProcess
+            $query->andFilterWhere(['like', 'canho.sohieu_can', $apt]);
         }
         if ($status = $request->get('search_status')) {
             $query->andFilterWhere(['resettlement_process.status' => $status]);

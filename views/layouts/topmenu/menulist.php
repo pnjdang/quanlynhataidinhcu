@@ -49,7 +49,7 @@ class menulist
             'url' => '/phuongxa/duan-dtc/index',
         ],
          [
-            'name' => 'Ban quản lý nhà',
+            'name' => 'ĐV QL Vận hành',
             'icon' => 'fa fa-list',
             'url' => '/quanlynha/hop-dong/index',
         ],
@@ -59,7 +59,7 @@ class menulist
             'url' => '/bando',
         ],
         [
-            'name' => 'Quản lý dự án',
+            'name' => 'Quỹ',
             'icon' => 'fa fa-list',
             'items' => 
             [
