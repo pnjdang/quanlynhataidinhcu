@@ -13,6 +13,9 @@ use app\modules\quanly\models\NenDat;
 class NenDatSearch extends NenDat
 {
     public $is_selected;
+    public $dientich_from;
+    public $dientich_to;
+    public $khu_tdc_name;
 
     /**
      * @inheritdoc
@@ -21,8 +24,8 @@ class NenDatSearch extends NenDat
     {
         return [
             [['id', 'khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'is_selected'], 'integer'],
-            [['diachi', 'soto_bando', 'sothua', 'hientrang', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'geom', 'geom_geojson', 'diachi_full', 'sohieu_can', 'tang', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_bangiao'], 'safe'],
-            [['dientich', 'giatri', 'lat', 'long'], 'number'],
+            [['diachi', 'soto_bando', 'sothua', 'hientrang', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'geom', 'geom_geojson', 'diachi_full', 'sohieu_can', 'tang', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_bangiao', 'khu_tdc_name'], 'safe'],
+            [['dientich', 'giatri', 'lat', 'long', 'dientich_from', 'dientich_to'], 'number'],
         ];
     }
 
@@ -44,7 +47,8 @@ class NenDatSearch extends NenDat
      */
     public function search($params)
     {
-        $query = NenDat::find()->where(['status' => 1]);
+        $query = NenDat::find()->where(['nen_dat.status' => 1]);
+        $query->joinWith(['khuTdc']);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
@@ -59,21 +63,26 @@ class NenDatSearch extends NenDat
         }
 
         $query->andFilterWhere([
-            'id' => $this->id,
-            'khu_tdc_id' => $this->khu_tdc_id,
-            'phuongxa_id' => $this->phuongxa_id,
-            'dientich' => $this->dientich,
-            'trangthaisudung_id' => $this->trangthaisudung_id,
-            'trangthaiphaply_id' => $this->trangthaiphaply_id,
-            'giatri' => $this->giatri,
-            'status' => $this->status,
-            'created_by' => $this->created_by,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
-            'updated_by' => $this->updated_by,
-            'lat' => $this->lat,
-            'long' => $this->long,
+            'nen_dat.id' => $this->id,
+            'nen_dat.khu_tdc_id' => $this->khu_tdc_id,
+            'nen_dat.phuongxa_id' => $this->phuongxa_id,
+            'nen_dat.dientich' => $this->dientich,
+            'nen_dat.trangthaisudung_id' => $this->trangthaisudung_id,
+            'nen_dat.trangthaiphaply_id' => $this->trangthaiphaply_id,
+            'nen_dat.giatri' => $this->giatri,
+            'nen_dat.status' => $this->status,
+            'nen_dat.created_by' => $this->created_by,
+            'nen_dat.created_at' => $this->created_at,
+            'nen_dat.updated_at' => $this->updated_at,
+            'nen_dat.updated_by' => $this->updated_by,
+            'nen_dat.lat' => $this->lat,
+            'nen_dat.long' => $this->long,
         ]);
+        // range filter for diện tích
+        $query->andFilterWhere(['>=', 'dientich', $this->dientich_from])
+              ->andFilterWhere(['<=', 'dientich', $this->dientich_to]);
+        // text search for khu name
+        $query->andFilterWhere(['ilike', 'khu_tdc.ten_khu', $this->khu_tdc_name]);
 
         $query->andFilterWhere(['ilike', 'diachi', mb_strtoupper($this->diachi)])
             ->andFilterWhere(['ilike', 'diachi_full', mb_strtoupper($this->diachi_full)])

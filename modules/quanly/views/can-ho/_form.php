@@ -35,17 +35,25 @@ $this->params['breadcrumbs'][] = $this->title;
             <div class="block-content">
                 
             <div class="row">
-                <div class="col-md-3">
-                    <?= $form->field($model, 'ma_dinhdanh')->textInput(['maxlength' => true, 'readonly' => true, 'placeholder' => 'Tự động tạo...']) ?>
-                </div>
-
-                <div class="col-md-9">
+                <div class="col-md-12">
                     <?= $form->field($model, 'chungcu_id')->widget(Select2::class, [
-                        'data' => ArrayHelper::map(ChungCu::find()->where(['status' => 1])->all(), 'id', 'ten_chungcu'),
-                        'options' => ['placeholder' => 'Chọn chung cư...', 'disabled' => true],
+                        'options' => array_merge(
+                            ['placeholder' => 'Chọn chung cư...'],
+                            $model->chungcu_id ? ['disabled' => true] : []
+                        ),
                         'pluginOptions' => [
-                            'allowClear' => false
+                            'allowClear' => !$model->chungcu_id,
+                            'minimumInputLength' => 2,
+                            'ajax' => [
+                                'url' => Url::to(['chung-cu/list']),
+                                'dataType' => 'json',
+                                'data' => new \yii\web\JsExpression('function(params){return {q:params.term};}')
+                            ],
+                            'escapeMarkup' => new \yii\web\JsExpression('function(markup){return markup;}'),
+                            'templateResult' => new \yii\web\JsExpression('function(data){return data.text;}'),
+                            'templateSelection' => new \yii\web\JsExpression('function(data){return data.text;}'),
                         ],
+                        'initValueText' => $model->chungcu ? ($model->chungcu->ten_chungcu . ($model->chungcu->phuongxa ? ' (' . $model->chungcu->phuongxa->ten . ')' : '')) : ''
                     ]) ?>
                 </div>
                 

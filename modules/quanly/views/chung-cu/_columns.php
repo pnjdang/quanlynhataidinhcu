@@ -48,11 +48,11 @@ return [
         'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'tongso_can',
     ],
-     [
-        'class'=>'\kartik\grid\DataColumn',
-        'headerOptions'=>['class' => 'text-center'],
-        'attribute'=>'botri',
-    ],
+    //  [
+    //     'class'=>'\kartik\grid\DataColumn',
+    //     'headerOptions'=>['class' => 'text-center'],
+    //     'attribute'=>'botri',
+    // ],
      [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],

@@ -5,6 +5,9 @@ use yii\bootstrap5\Modal;
 use app\widgets\crud\CrudAsset;
 use app\widgets\export\ExportMenu;
 use app\widgets\gridview\GridView;
+use kartik\form\ActiveForm;
+use yii\helpers\ArrayHelper;
+use app\modules\commons\models\Phuongxa;
 use yii\web\View;
 
 /* @var $this yii\web\View */
@@ -18,6 +21,52 @@ CrudAsset::register($this);
 
 ?>
 <div class="chung-cu-index block">
+    <div class="block block-themed">
+        <div class="block-header bg-primary-dark">
+            <h3 class="block-title">
+                <i class="fa fa-search me-2"></i> Tìm kiếm
+            </h3>
+        </div>
+        <div class="block-content">
+            <?php $form = ActiveForm::begin([
+                'action' => ['index'],
+                'method' => 'get',
+                'options' => [
+                    'data-pjax' => 1
+                ],
+            ]); ?>
+            <?php
+                $phuongxaList = ArrayHelper::map(Phuongxa::find()->orderBy('ma')->all(), 'id', 'ten');
+                ?>
+                <div class="row">
+                <div class="col-md-3 mb-3">
+                    <?= $form->field($searchModel, 'ma_dinhdanh')->textInput(['placeholder' => 'Mã định danh/Số hiệu...'])->label('Mã định danh') ?>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <?= $form->field($searchModel, 'ten_chungcu')->textInput(['placeholder' => 'Tên chung cư...'])->label('Tên chung cư') ?>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <?= $form->field($searchModel, 'phuongxa_id')->widget(\kartik\select2\Select2::class, [
+                        'data' => $phuongxaList,
+                        'options' => ['placeholder' => '-- Chọn phường --'],
+                        'pluginOptions' => [
+                            'allowClear' => true,
+                        ],
+                    ])->label('Phường/Xã') ?>
+                </div>
+
+                <div class="col-md-12 pb-3">
+                    <?= Html::submitButton('<i class="fa fa-search"></i> Tìm kiếm', ['class' => 'btn btn-primary btn-sm']) ?>
+                    <?= Html::a('<i class="fa fa-sync"></i> Làm mới', ['index'], ['class' => 'btn btn-secondary btn-sm']) ?>
+                </div>
+            </div>
+            <?php ActiveForm::end(); ?>
+        </div>
+    </div>
+</div>
+
     <div id="ajaxCrudDatatable">
         <?php $fullExportMenu = ExportMenu::widget([
             'dataProvider' => $dataProvider,
@@ -50,14 +99,14 @@ CrudAsset::register($this);
         <?=GridView::widget([
             'id'=>'crud-datatable',
             'dataProvider' => $dataProvider,
-            'filterModel' => $searchModel,
+            //'filterModel' => $searchModel,
             'pjax'=>true,
             'columns' => require(__DIR__.'/_columns.php'),
             'export' => false,
             'toolbar'=> [
                 $fullExportMenu,
                 ['content'=>
-                    Html::a('Thêm mới', ['create'],
+                    Html::a('Thêm mới chung cư', ['create'],
                     ['data-pjax'=>0,'title'=> 'Thêm mới Chung cư','class'=>'btn btn-success'])
                 ],
             ],          

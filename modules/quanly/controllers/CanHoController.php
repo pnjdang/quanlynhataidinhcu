@@ -75,6 +75,10 @@ class CanHoController extends BaseController
     {
         $request = Yii::$app->request;
         $model = new CanHo();
+        // preset chungcu_id if supplied (e.g. from chung-cu view link)
+        if ($request->get('chungcu_id')) {
+            $model->chungcu_id = $request->get('chungcu_id');
+        }
 
         if($request->isAjax){
             /*

@@ -27,10 +27,10 @@ return [
         'attribute'=>'phuongxa_id',
         'value'=>'phuongxa.ten',
     ],
-     [
-        'class'=>'\kartik\grid\DataColumn',
-        'attribute'=>'quan_cu',
-    ],
+    //  [
+    //     'class'=>'\kartik\grid\DataColumn',
+    //     'attribute'=>'quan_cu',
+    // ],
     // [
     //     'class'=>'\kartik\grid\DataColumn',
     //     'headerOptions'=>['class' => 'text-center'],
@@ -117,10 +117,10 @@ return [
         },
         'buttons' => [
         'view' => function ($url, $model, $key) {
-        return Html::a('<span class="fa fa-info"></span>',$url,['class' => 'btn btn-info btn-sm','role' => 'modal-remote','title'=>'Xem']);
+        return Html::a('<span class="fa fa-info"></span>',$url,['class' => 'btn btn-info btn-sm','data-pjax' => 0,'title'=>'Xem']);
         },
         'update' => function ($url, $model, $key) {
-        return Html::a('<span class="fa fa-pen"></span>',$url,['class' => 'btn btn-warning btn-sm','role' => 'modal-remote','title'=>'Cập nhật']);
+        return Html::a('<span class="fa fa-pen"></span>',$url,['class' => 'btn btn-warning btn-sm','data-pjax' => 0,'title'=>'Cập nhật']);
         },
         'delete' => function ($url, $model, $key) {
         return Html::a('<span class="fa fa-trash"></span>',$url,['class' => 'btn btn-danger btn-sm','role' => 'modal-remote','title'=>'Xóa']);

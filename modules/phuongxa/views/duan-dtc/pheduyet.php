@@ -29,7 +29,7 @@ $statusLabels = [
     'cancelled' => 'Không ký hợp đồng',
     'completed' => 'Hoàn thành',
     'awaitingRegistration' => 'Chờ đăng ký',
-    'allocated' => 'Đã phân bổ',
+    'allocated' => 'Đã bố trí',
     'contractSigned' => 'Đã ký hợp đồng',
 ];
 $statusOptions = [];
@@ -158,7 +158,7 @@ foreach ($statuses as $status) {
                                 'cancelled' => 'Không ký hợp đồng',
                                 'completed' => 'Hoàn thành',
                                 'awaitingRegistration' => 'Chờ đăng ký',
-                                'allocated' => 'Đã phân bổ'
+                                'allocated' => 'Đã bố trí'
                             ];
                             $labelText = isset($labels[$model->status]) ? $labels[$model->status] : $model->status;
                             return '<span class="badge bg-' . $model->status . '">' . $labelText . '</span>';
@@ -169,13 +169,6 @@ foreach ($statuses as $status) {
                         'format' => 'raw',
                         'width' => '180px',
                         'value' => function ($model) {
-                            $btnUpload = Html::a('<i class="fa fa-upload"></i>', ['upload-process', 'id' => $model->id], [
-                                'class' => 'btn btn-sm btn-info ms-1',
-                                'role' => 'modal-remote',
-                                'title' => 'Quản lý tài liệu',
-                                'data-toggle' => 'tooltip'
-                            ]);
-
                             if ($model->status !== 'awaitingApproval') {
                                 $btnApprove = Html::button('<i class="fa fa-check-square"></i>', [
                                     'class' => 'btn btn-sm btn-secondary',
@@ -191,7 +184,7 @@ foreach ($statuses as $status) {
                                     'data-toggle' => 'tooltip'
                                 ]);
                             }
-                            return $btnApprove . $btnUpload;
+                            return $btnApprove;
                         }
                     ]
                 ],

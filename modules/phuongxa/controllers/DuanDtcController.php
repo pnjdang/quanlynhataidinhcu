@@ -64,10 +64,23 @@ class DuanDtcController extends BaseController
                 'pageSize' => 10,
             ],
         ]);
+
+        // Lấy danh sách hồ sơ chờ phê duyệt (không lọc theo đợt)
+        $queryApproval = ResettlementProcess::find()
+            ->where(['resettlement_process.status' => 'awaitingApproval'])
+            ->joinWith(['hoDan', 'canho.chungcu']);
+
+        $dataProviderApproval = new ActiveDataProvider([
+            'query' => $queryApproval,
+            'pagination' => ['pageSize' => 10],
+            'sort' => ['defaultOrder' => ['id' => SORT_DESC]],
+        ]);
+
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
             'dataProvider2' => $dataProvider2,
+            'dataProviderApproval' => $dataProviderApproval,
             'const' => $this->const,
         ]);
     }
@@ -204,7 +217,7 @@ class DuanDtcController extends BaseController
         ])->all();
 
         if ($request->isPost) {
-            $process->status = $request->post('status');
+            $status = $request->post('status');
             
             // Xử lý file đính kèm
             $files = UploadedFile::getInstancesByName('file_attach');
@@ -232,6 +245,21 @@ class DuanDtcController extends BaseController
                 }
             }
 
+            // Kiểm tra logic bắt buộc file nếu là Phê duyệt
+            if ($status == 'contractSigning') {
+                $fileCount = SysFiles::find()->where([
+                    'object_id' => $id,
+                    'object_type' => ResettlementProcess::class,
+                    'group_code' => 'PHE_DUYET'
+                ])->count();
+
+                if ($fileCount == 0) {
+                    Yii::$app->session->setFlash('error', 'Vui lòng đính kèm tài liệu trước khi phê duyệt.');
+                    return $this->redirect(['index']);
+                }
+            }
+
+            $process->status = $status;
             if ($process->save()) {
                 if ($request->isAjax) {
                     Yii::$app->response->format = Response::FORMAT_JSON;
@@ -240,7 +268,7 @@ class DuanDtcController extends BaseController
                         'forceReload' => '#pjax-pheduyet'
                     ];
                 }
-                return $this->redirect(['pheduyet', 'id' => $process->dot_id]);
+                return $this->redirect(['index']);
             }
         }
 

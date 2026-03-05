@@ -65,6 +65,7 @@ class CanHo extends \app\modules\base\BaseModel
     public function rules()
     {
         return [
+            [['chungcu_id'], 'required'],
             [['chungcu_id', 'sohieu_can', 'tang', 'dientich', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'bienban_bangiao', 'giatri', 'nguoidan_id', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'tinhtrangvatly_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dvci', 'quyetdinh', 'geom', 'dai', 'rong', 'dv_bangiao', 'ma_dinhdanh'], 'default', 'value' => null],
             [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id'], 'default', 'value' => null],
             [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id'], 'integer'],

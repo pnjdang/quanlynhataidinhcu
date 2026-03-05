@@ -64,8 +64,13 @@ class menulist
             'items' => 
             [
                 [
-                    'name' => 'Dự án',
-                    'icon' => 'fa fa-book',
+                    'name' => 'Dự án Đầu tư công',
+                    'icon' => 'fa fa-list',
+                    'url' => '/quanly/duan-dtc/index',
+                ],
+                [
+                    'name' => 'Dự án tái định cư',
+                    'icon' => 'fa fa-list',
                     'url' => '/quanly/du-an',
                 ],
                 [

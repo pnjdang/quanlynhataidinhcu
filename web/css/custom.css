@@ -273,6 +273,8 @@ body {
 .block.block-themed>.block-header {
     border: 1px solid #022853 !important;
     border-bottom: none !important;
+    background-color: #044792 !important;
+    color: #ffffff;
 }
 
 .block-themed>.block-header .block-content {

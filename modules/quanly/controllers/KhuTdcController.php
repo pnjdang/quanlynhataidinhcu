@@ -35,6 +35,31 @@ class KhuTdcController extends BaseController
         ]);
     }
 
+    /**
+     * Provides JSON list of matching KhuTdc for select2 ajax requests.
+     * @param string|null $q search term
+     * @return array
+     */
+    public function actionList($q = null)
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $out = ['results' => []];
+        if (!is_null($q)) {
+            // include phường/xã name in parentheses for easier identification
+            $data = KhuTdc::find()
+                ->alias('k')
+                ->joinWith('phuongxa px')
+                ->select(["k.id", "concat(k.ten_khu, ' (', px.ten, ')') as text"])
+                ->where(['ilike', 'k.ten_khu', $q])
+                ->andWhere(['k.status' => 1])
+                ->limit(20)
+                ->asArray()
+                ->all();
+            $out['results'] = $data;
+        }
+        return $out;
+    }
+
 
     /**
      * Displays a single KhuTdc model.

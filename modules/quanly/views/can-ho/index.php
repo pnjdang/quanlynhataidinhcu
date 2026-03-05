@@ -95,7 +95,8 @@ CrudAsset::register($this);
             'toolbar'=> [
                 $fullExportMenu,
                 ['content'=>
-                    Html::a('')
+                    Html::a('Thêm mới', ['create'],
+                    ['data-pjax'=> 0,'title'=> 'Thêm mới Căn hộ','class'=>'btn btn-success'])
                 ],
             ],          
             'striped' => true,

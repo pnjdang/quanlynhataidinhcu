@@ -143,6 +143,30 @@ class ChungCuController extends BaseController
         }
     }
 
+    /**
+     * AJAX select2 search for chung cư
+     * @param string|null $q
+     * @return array
+     */
+    public function actionList($q = null)
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $out = ['results' => []];
+        if (!is_null($q)) {
+            $data = ChungCu::find()
+                ->alias('c')
+                ->joinWith('phuongxa px')
+                ->select(["c.id", "concat(c.ten_chungcu, ' (', px.ten, ')') AS text"])
+                ->where(['ilike', 'c.ten_chungcu', $q])
+                ->andWhere(['c.status' => 1])
+                ->limit(20)
+                ->asArray()
+                ->all();
+            $out['results'] = $data;
+        }
+        return $out;
+    }
+
     
     /**
      * Finds the ChungCu model based on its primary key value.

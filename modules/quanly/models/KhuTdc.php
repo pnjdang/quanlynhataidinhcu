@@ -60,6 +60,7 @@ class KhuTdc extends \app\modules\base\BaseModel
             [['lat', 'long'], 'number'],
             [['quan_cu'], 'string', 'max' => 255],
             [['phuongxa_id'], 'exist', 'skipOnError' => true, 'targetClass' => Phuongxa::class, 'targetAttribute' => ['phuongxa_id' => 'id']],
+            [['duan_id'], 'exist', 'skipOnError' => true, 'targetClass' => DuAn::class, 'targetAttribute' => ['duan_id' => 'id']],
         ];
     }
 
@@ -73,7 +74,7 @@ class KhuTdc extends \app\modules\base\BaseModel
             'ten_khu' => 'Tên khu TĐC',
             'diachi' => 'Địa chỉ',
             'phuongxa_id' => 'Phường/Xã',
-            'duan_id' => 'dự án đầu tư công/TĐC',
+            'duan_id' => 'Dự án',
             'donvi_quanly' => 'Cơ quan, đơn vị đang quản lý',
             'tongso_can' => 'Tổng số lượng nền đất',
             'sotang' => 'Số tầng',
@@ -103,6 +104,16 @@ class KhuTdc extends \app\modules\base\BaseModel
     public function getPhuongxa()
     {
         return $this->hasOne(Phuongxa::class, ['id' => 'phuongxa_id']);
+    }
+
+    /**
+     * Gets query for [[Duan]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDuan()
+    {
+        return $this->hasOne(DuAn::class, ['id' => 'duan_id']);
     }
 
 }

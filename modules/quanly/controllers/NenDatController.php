@@ -72,6 +72,10 @@ class NenDatController extends BaseController
     {
         $request = Yii::$app->request;
         $model = new NenDat();
+        // if form launched from a specific KhuTdc, preset the value so ajax field shows text
+        if ($request->get('khu_tdc_id')) {
+            $model->khu_tdc_id = $request->get('khu_tdc_id');
+        }
 
         if($request->isAjax){
             /*
