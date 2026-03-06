@@ -38,6 +38,7 @@ use Yii;
  * @property string|null $thanhvien Thông tin thành viên khác
  * @property string|null $dienthoai Điện thoại
  * @property string|null $email Email
+ * @property float|null $soluong Số lượng bồi thường
  */
 class HoDan extends \app\modules\base\BaseModel
 {
@@ -57,15 +58,18 @@ class HoDan extends \app\modules\base\BaseModel
     public function rules()
     {
         return [
-            [['cccd', 'diachi_thuongtru', 'diachi_giaitoa', 'giaitoa_id', 'vitridat_id', 'mota_vitri', 'tong_dt_thuhoi', 'dt_dat_o', 'dt_dat_nn', 'dt_dat_khac', 'giatri_bt_dat_o', 'tong_giatri_bt_dat', 'tong_dt_xaydung', 'dt_nha', 'dt_congtrinh_khac', 'dt_san', 'tong_giatri_bt_ht', 'hoso_id', 'tieuchuan_tdc', 'ghichu', 'status', 'created_by', 'updated_by', 'thanhvien', 'dienthoai', 'email'], 'default', 'value' => null],
+            [['cccd', 'diachi_thuongtru', 'diachi_giaitoa', 'giaitoa_id', 'vitridat_id', 'mota_vitri', 'tong_dt_thuhoi', 'dt_dat_o', 'dt_dat_nn', 'dt_dat_khac', 'giatri_bt_dat_o', 'tong_giatri_bt_dat', 'tong_dt_xaydung', 'dt_nha', 'dt_congtrinh_khac', 'dt_san', 'tong_giatri_bt_ht', 'hoso_id', 'tieuchuan_tdc', 'ghichu', 'status', 'created_by', 'updated_by', 'thanhvien', 'dienthoai', 'email', 'soluong'], 'default', 'value' => null],
             [['ma_hs', 'ten'], 'required'],
             [['ten', 'cccd', 'diachi_thuongtru', 'diachi_giaitoa', 'mota_vitri', 'tieuchuan_tdc', 'ghichu', 'thanhvien', 'dienthoai', 'email'], 'string'],
+            [['email'], 'email'],
             [['giaitoa_id', 'vitridat_id', 'hoso_id', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
             [['giaitoa_id', 'vitridat_id', 'hoso_id', 'status', 'created_by', 'updated_by'], 'integer'],
-            [['tong_dt_thuhoi', 'dt_dat_o', 'dt_dat_nn', 'dt_dat_khac', 'giatri_bt_dat_o', 'tong_giatri_bt_dat', 'tong_dt_xaydung', 'dt_nha', 'dt_congtrinh_khac', 'dt_san', 'tong_giatri_bt_ht'], 'number'],
+            [['tong_dt_thuhoi', 'dt_dat_o', 'dt_dat_nn', 'dt_dat_khac', 'giatri_bt_dat_o', 'tong_giatri_bt_dat', 'tong_dt_xaydung', 'dt_nha', 'dt_congtrinh_khac', 'dt_san', 'tong_giatri_bt_ht', 'soluong'], 'number'],
             [['created_at', 'updated_at'], 'safe'],
             [['ma_hs'], 'string', 'max' => 50],
             [['ma_hs'], 'unique'],
+            [['cccd'], 'unique', 'message' => 'Số CCCD đã tồn tại trong hệ thống.'],
+            [['dienthoai'], 'unique', 'message' => 'Số điện thoại đã tồn tại trong hệ thống.'],
         ];
     }
 
@@ -77,7 +81,7 @@ class HoDan extends \app\modules\base\BaseModel
         return [
             'id' => 'ID',
             'ma_hs' => 'Mã hồ sơ',
-            'ten' => 'Họ và tên chủ hộ',
+            'ten' => 'Họ và tên người đại diện',
             'cccd' => 'Số CCCD',
             'diachi_thuongtru' => 'Địa chỉ thường trú',
             'diachi_giaitoa' => 'Địa chỉ giải toả',
@@ -106,6 +110,16 @@ class HoDan extends \app\modules\base\BaseModel
             'thanhvien' => 'Thông tin thành viên khác',
             'dienthoai' => 'Điện thoại',
             'email' => 'Email',
+            'soluong' => 'Số lượng bồi thường',
         ];
+    }
+
+    /**
+     * Relation to pivot dot_hodan table records for this hộ dân
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDotHodans()
+    {
+        return $this->hasMany(DotHodan::class, ['hodan_id' => 'id']);
     }
 }

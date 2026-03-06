@@ -3,6 +3,7 @@ use yii\helpers\Html;
 use yii\helpers\Url;
 use kartik\form\ActiveForm;
 use kartik\file\FileInput;
+use yii\widgets\MaskedInput;
 
 $this->title = 'Bước 2: Nhập danh sách hộ dân';
 $this->params['breadcrumbs'][] = ['label' => 'Danh sách đợt đăng ký', 'url' => ['index']];
@@ -38,12 +39,12 @@ $this->params['breadcrumbs'][] = $this->title;
                     <?php $form = ActiveForm::begin(); ?>
                     <?= $form->field($excelTemp, 'fileupload', ['enableClientValidation' => false])->widget(FileInput::class, [
                         'pluginOptions' => [
-                            'uploadUrl' => Url::to(['preview-import']),
+                            'uploadUrl' => Url::to(['save-import-direct', 'id' => $model->id]),
                             'showPreview' => false,
                             'showCaption' => true,
                             'showUpload' => true,
-                            'uploadLabel' => 'Xem trước',
-                            'uploadClass' => 'btn btn-info',
+                            'uploadLabel' => 'Tải lên',
+                            'uploadClass' => 'btn btn-success',
                             'browseLabel' =>  'Chọn file',
                             'removeLabel' => 'Xóa',
                         ],
@@ -51,27 +52,10 @@ $this->params['breadcrumbs'][] = $this->title;
                             'fileuploaded' => "function(event, data, previewId, index) {
                                 var res = data.response;
                                 if (res.success) {
-                                    var newData = res.data;
-                                    var map = {};
-                                    // Tạo map dữ liệu hiện tại theo ma_hs
-                                    currentData.forEach(function(item, idx) {
-                                        if(item.ma_hs) map[item.ma_hs] = idx;
-                                    });
-                                    
-                                    newData.forEach(function(item) {
-                                        if (map.hasOwnProperty(item.ma_hs)) {
-                                            // Cập nhật nếu đã tồn tại
-                                            var idx = map[item.ma_hs];
-                                            currentData[idx] = item;
-                                        } else {
-                                            // Thêm mới
-                                            currentData.push(item);
-                                        }
-                                    });
-                                    renderTable(currentData);
-                                    $('#table-container').show();
+                                    alert('Tải lên thành công!');
+                                    location.reload();
                                 } else {
-                                    alert(res.error);
+                                    alert(res.error || 'Tải lên thất bại');
                                 }
                             }",
                         ],
@@ -79,25 +63,27 @@ $this->params['breadcrumbs'][] = $this->title;
                     <?php ActiveForm::end(); ?>
                 </div>
                 <div class="col-lg-3">
-                    <a class="btn btn-outline-success w-100" href="<?= Yii::$app->homeUrl?>uploads/template/hodan_filemau.xlsx" download><i class="fa fa-download"></i> Tải file mẫu</a>
+                    <a class="btn btn-outline-success w-100 mb-2" href="<?= Yii::$app->homeUrl?>uploads/template/hodan_filemau.xlsx" download><i class="fa fa-download"></i> Tải file mẫu</a>
                 </div>
             </div>
         </div>
     </div>
 
-    <?= Html::beginForm(['save-step2', 'id' => $model->id], 'post', ['id' => 'form-save-step2']) ?>
-    <div class="block block-themed" id="table-container" style="display: none;">
-        <div class="block-header">
-            <h6 class="mb-0">Danh sách Hộ dân (Vui lòng kiểm tra và chọn các hộ dân cần lưu)</h6> 
+    <?= Html::beginForm(['step2', 'id' => $model->id], 'get', ['id' => 'form-save-step2', 'style' => '']) ?>
+    <div class="block block-themed" id="table-container">
+        <div class="block-header d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">Danh sách Hộ dân</h6>
+            <button type="button" class="btn btn-success btn-sm" id="btn-add-hodan"><i class="fa fa-plus"></i> Thêm hộ dân</button>
         </div>
         <div class="block-content p-2">
-            <div class="table-responsive p-1">
+            <div id="no-data-message" class="alert alert-info" style="display: none;">
+                <i class="fa fa-info-circle"></i> Chưa có dữ liệu hộ dân. Vui lòng tải lên file hoặc thêm hộ dân thủ công.
+            </div>
+            <div class="table-responsive p-1" id="table-wrapper" style="display: none;">
                 <table class="table table-bordered table-striped table-vcenter text-nowrap" style="font-size: 13px;">
                     <thead>
                         <tr>
-                            <th class="text-center" style="width: 50px;">
-                                <input type="checkbox" id="check-all" checked>
-                            </th>
+                            <th class="text-center" style="width: 80px;">Hành động</th>
                             <th class="text-center" style="min-width: 100px;">MHS</th>
                             <th class="text-center" style="min-width: 150px;">Họ và tên</th>
                             <th class="text-center" style="min-width: 120px;">CCCD</th>
@@ -125,65 +111,267 @@ $this->params['breadcrumbs'][] = $this->title;
                 </table>
             </div>
         </div>
-        <div class="block-content block-content-full bg-body-light d-flex justify-content-between">
+        <div class="block-content block-content-full bg-body-light d-flex justify-content-between" id="button-wrapper" style="display: none;">
             <a href="<?= Url::to(['update', 'id' => $model->id]) ?>" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> Quay lại Bước 1</a>
-            <?= Html::submitButton("Lưu và Tiếp tục <i class='fa fa-arrow-right'></i>", ['class' => 'btn btn-primary']) ?>
+            <a href="<?= Url::to(['step3', 'id' => $model->id]) ?>" class="btn btn-primary">Tiếp tục <i class='fa fa-arrow-right'></i></a>
         </div>
     </div>
     <?= Html::endForm() ?>
 </div>
 
 <script>
-var currentData = [];
+var dotDangkyId = <?= $model->id ?>;
 
 function renderTable(data) {
     var html = '';
+    if (!Array.isArray(data) || data.length === 0) {
+        console.log('renderTable: data is empty or not an array');
+        return;
+    }
+    
+    console.log('renderTable: processing', data.length, 'rows');
     data.forEach(function(row, index) {
-        html += '<tr>';
-        html += '<td class="text-center">';
-        html += '<input type="checkbox" name="selection[]" value="' + index + '" class="row-checkbox" checked>';
-        html += '<input type="hidden" name="HoDan[' + index + '][raw_data]" value=\'' + row.raw_data.replace(/'/g, "&#39;") + '\'>';
-        html += '</td>';
-        html += '<td>' + (row.ma_hs || '') + '</td>';
-        html += '<td>' + (row.ten || '') + '</td>';
-        html += '<td>' + (row.cccd || '') + '</td>';
-        html += '<td>' + (row.diachi_thuongtru || '') + '</td>';
-        html += '<td>' + (row.diachi_giaitoa || '') + '</td>';
-        html += '<td>' + (row.giaitoa_id || '') + '</td>';
-        html += '<td>' + (row.vitridat_id || '') + '</td>';
-        html += '<td>' + (row.mota_vitri || '') + '</td>';
-        html += '<td>' + (row.tong_dt_thuhoi || '') + '</td>';
-        html += '<td>' + (row.dt_dat_o || '') + '</td>';
-        html += '<td>' + (row.dt_dat_nn || '') + '</td>';
-        html += '<td>' + (row.dt_dat_khac || '') + '</td>';
-        html += '<td>' + (row.giatri_bt_dat_o || '') + '</td>';
-        html += '<td>' + (row.tong_giatri_bt_dat || '') + '</td>';
-        html += '<td>' + (row.tong_dt_xaydung || '') + '</td>';
-        html += '<td>' + (row.dt_nha || '') + '</td>';
-        html += '<td>' + (row.dt_congtrinh_khac || '') + '</td>';
-        html += '<td>' + (row.dt_san || '') + '</td>';
-        html += '<td>' + (row.tong_giatri_bt_ht || '') + '</td>';
-        html += '<td>' + (row.hoso_id || '') + '</td>';
-        html += '<td>' + (row.tieuchuan_tdc || '') + '</td>';
-        html += '</tr>';
+        try {
+            html += '<tr>';
+            html += '<td class="text-center">';
+            html += '<button type="button" class="btn btn-sm btn-danger btn-delete-hodan" data-hodan-id="' + (row.id || '') + '">';
+            html += '<i class="fa fa-trash"></i> Xóa';
+            html += '</button>';
+            html += '</td>';
+            html += '<td>' + htmlEncode(row.ma_hs || '') + '</td>';
+            html += '<td>' + htmlEncode(row.ten || '') + '</td>';
+            html += '<td>' + htmlEncode(row.cccd || '') + '</td>';
+            html += '<td>' + htmlEncode(row.diachi_thuongtru || '') + '</td>';
+            html += '<td>' + htmlEncode(row.diachi_giaitoa || '') + '</td>';
+            html += '<td>' + htmlEncode(row.giaitoa_id || '') + '</td>';
+            html += '<td>' + htmlEncode(row.vitridat_id || '') + '</td>';
+            html += '<td>' + htmlEncode(row.mota_vitri || '') + '</td>';
+            html += '<td>' + htmlEncode(row.tong_dt_thuhoi || '') + '</td>';
+            html += '<td>' + htmlEncode(row.dt_dat_o || '') + '</td>';
+            html += '<td>' + htmlEncode(row.dt_dat_nn || '') + '</td>';
+            html += '<td>' + htmlEncode(row.dt_dat_khac || '') + '</td>';
+            html += '<td>' + htmlEncode(row.giatri_bt_dat_o || '') + '</td>';
+            html += '<td>' + htmlEncode(row.tong_giatri_bt_dat || '') + '</td>';
+            html += '<td>' + htmlEncode(row.tong_dt_xaydung || '') + '</td>';
+            html += '<td>' + htmlEncode(row.dt_nha || '') + '</td>';
+            html += '<td>' + htmlEncode(row.dt_congtrinh_khac || '') + '</td>';
+            html += '<td>' + htmlEncode(row.dt_san || '') + '</td>';
+            html += '<td>' + htmlEncode(row.tong_giatri_bt_ht || '') + '</td>';
+            html += '<td>' + htmlEncode(row.hoso_id || '') + '</td>';
+            html += '<td>' + htmlEncode(row.tieuchuan_tdc || '') + '</td>';
+            html += '</tr>';
+        } catch(e) {
+            console.error('Error rendering row', index, e);
+        }
     });
     if (data.length > 0) {
         html += '<tr class="table-info fw-bold"><td colspan="22" class="text-left pl-3">Tổng số: ' + data.length + ' hộ dân</td></tr>';
     }
     document.getElementById('table-body').innerHTML = html;
+    console.log('renderTable: html rendered');
+    
+    // Attach delete event listeners
+    document.querySelectorAll('.btn-delete-hodan').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            var hodanId = this.getAttribute('data-hodan-id');
+            if (confirm('Bạn có chắc chắn muốn xóa hộ dân này khỏi đợt?')) {
+                deleteHoDan(hodanId);
+            }
+        });
+    });
+    console.log('renderTable: delete buttons attached');
 }
 
-var existingData = <?= json_encode($existingData ?? []) ?>;
-if (existingData && existingData.length > 0) {
-    currentData = existingData;
-    renderTable(currentData);
-    document.getElementById('table-container').style.display = 'block';
+function htmlEncode(str) {
+    var map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    };
+    return String(str).replace(/[&<>"']/g, function(s) { return map[s]; });
 }
 
-document.getElementById('check-all').addEventListener('change', function() {
-    var checkboxes = document.querySelectorAll('.row-checkbox');
-    for (var checkbox of checkboxes) {
-        checkbox.checked = this.checked;
+function deleteHoDan(hodanId) {
+    var csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    
+    fetch('<?= Url::to(['delete-hodan-from-dot']) ?>', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRF-Token': csrfToken
+        },
+        body: new URLSearchParams({
+            'dot_id': dotDangkyId,
+            'hodan_id': hodanId,
+            '_csrf': csrfToken
+        })
+    })
+    .then(response => response.json())
+    .then(res => {
+        console.log('deleteHoDan response:', res);
+        if (res.success) {
+            alert('Xóa thành công!');
+            loadHoDanData();
+        } else {
+            alert('Xóa thất bại: ' + (res.error || 'Lỗi không xác định'));
+        }
+    })
+    .catch(error => {
+        console.error('Delete error:', error);
+        alert('Có lỗi xảy ra!');
+    });
+}
+
+function loadHoDanData() {
+    fetch('<?= Url::to(['get-hodan-list']) ?>?dot_id=' + dotDangkyId)
+    .then(response => response.json())
+    .then(res => {
+        console.log('getHodanList response:', res);
+        console.log('res.success:', res.success);
+        console.log('res.data:', res.data);
+        console.log('res.data length:', res.data ? res.data.length : 'null/undefined');
+        
+        if (res.success) {
+            if (res.data && Array.isArray(res.data) && res.data.length > 0) {
+                console.log('Rendering table with', res.data.length, 'rows');
+                renderTable(res.data);
+                document.getElementById('table-wrapper').style.display = 'block';
+                document.getElementById('button-wrapper').style.display = 'flex';
+                document.getElementById('no-data-message').style.display = 'none';
+                console.log('Table displayed');
+            } else {
+                console.log('No data or empty array');
+                document.getElementById('table-wrapper').style.display = 'none';
+                document.getElementById('button-wrapper').style.display = 'none';
+                document.getElementById('no-data-message').style.display = 'block';
+                document.getElementById('no-data-message').innerHTML = '<i class="fa fa-info-circle"></i> Chưa có dữ liệu hộ dân. Vui lòng tải lên file hoặc thêm hộ dân thủ công.';
+            }
+        } else {
+            console.error('loadHoDanData failed, success=false:', res.error);
+            document.getElementById('table-wrapper').style.display = 'none';
+            document.getElementById('button-wrapper').style.display = 'none';
+            document.getElementById('no-data-message').style.display = 'block';
+            document.getElementById('no-data-message').innerHTML = '<i class="fa fa-exclamation-triangle"></i> Lỗi tải dữ liệu: ' + (res.error || 'Không xác định');
+        }
+    })
+    .catch(error => {
+        console.error('Fetch error:', error);
+        document.getElementById('table-wrapper').style.display = 'none';
+        document.getElementById('button-wrapper').style.display = 'none';
+        document.getElementById('no-data-message').style.display = 'block';
+        document.getElementById('no-data-message').innerHTML = '<i class="fa fa-exclamation-triangle"></i> Lỗi kết nối: ' + error;
+    });
+}
+
+// Load initial data
+document.addEventListener('DOMContentLoaded', function() {
+    loadHoDanData();
+    
+    // Handle add new ho dan button
+    var btnAddHoDan = document.getElementById('btn-add-hodan');
+    if (btnAddHoDan) {
+        btnAddHoDan.addEventListener('click', function() {
+            fetch('<?= Url::to(['/quanly/ho-dan/create-modal']) ?>?dot_id=' + dotDangkyId)
+            .then(response => response.text())
+            .then(html => {
+                // Create modal HTML
+                var modal = document.createElement('div');
+                modal.className = 'modal fade';
+                modal.id = 'modal-add-hodan';
+                modal.setAttribute('tabindex', '-1');
+                modal.innerHTML = '<div class="modal-dialog modal-xl" role="document">' +
+                    '<div class="modal-content">' +
+                    '<div class="modal-header">' +
+                    '<h5 class="modal-title">Thêm hộ dân</h5>' +
+                    '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>' +
+                    '</div>' +
+                    '<form id="form-add-hodan" method="POST">' +
+                    '<div class="modal-body">' + html + '</div>' +
+                    '<div class="modal-footer">' +
+                    '</form>' +
+                    '</div></div>';
+                
+                document.body.appendChild(modal);
+                
+                // Reinitialize Yii and Select2 widgets
+                setTimeout(function() {
+                    // Call Yii JS initialization if available
+                    if (typeof yii !== 'undefined' && yii.initModule) {
+                        yii.initModule(modal);
+                    }
+                    
+                    // Try to initialize Select2
+                    var selects = modal.querySelectorAll('select.form-control');
+                    selects.forEach(function(select) {
+                        try {
+                            if (typeof $ !== 'undefined' && $.fn.select2) {
+                                var $select = $(select);
+                                if (!$select.hasClass('select2-hidden-accessible')) {
+                                    $select.select2({
+                                        allowClear: true,
+                                        width: '100%'
+                                    });
+                                }
+                            }
+                        } catch(e) {
+                            console.warn('Select2 initialization failed:', e);
+                        }
+                    });
+                }, 100);
+                
+                var bsModal = new bootstrap.Modal(modal);
+                bsModal.show();
+                
+                // Handle form submit
+                var form = document.getElementById('form-add-hodan');
+                if (form) {
+                    form.addEventListener('submit', function(e) {
+                        e.preventDefault();
+                        
+                        var formData = new FormData(form);
+                        // Ensure dot_id is in the request
+                        formData.append('dot_id', dotDangkyId);
+                        
+                        var submitUrl = '<?= Url::to(['/quanly/ho-dan/create-modal']) ?>?dot_id=' + dotDangkyId;
+                        console.log('Submitting to:', submitUrl);
+                        
+                        fetch(submitUrl, {
+                            method: 'POST',
+                            body: formData
+                        })
+                        .then(response => response.text())
+                        .then(response => {
+                            console.log('Response:', response);
+                            if (response === 'SUCCESS') {
+                                alert('Thêm hộ dân thành công!');
+                                bsModal.hide();
+                                modal.remove();
+                                loadHoDanData();
+                            } else {
+                                console.error('Error response:', response);
+                                alert('Có lỗi xảy ra!');
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Submit error:', error);
+                            alert('Có lỗi xảy ra: ' + error);
+                        });
+                    });
+                }
+                
+                // Clean up modal on hidden
+                modal.addEventListener('hidden.bs.modal', function() {
+                    modal.remove();
+                });
+            })
+            .catch(error => {
+                console.error('Load form error:', error);
+                alert('Không thể tải form!');
+            });
+        });
     }
 });
 </script>

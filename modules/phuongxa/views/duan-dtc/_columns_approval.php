@@ -20,10 +20,12 @@ return [
     [
         'attribute' => 'process_id',
         'label' => 'Mã định danh',
+        'hAlign' => 'center',  // Thêm để canh giữa tiêu đề cột
     ],
     [
         'attribute' => 'ho_dan_id',
         'label' => 'Hộ dân',
+        'hAlign' => 'center',  // Thêm để canh giữa tiêu đề cột
         'format' => 'raw',
         'value' => function ($model) {
             return $model->hoDan ? Html::a($model->hoDan->ten, ['/quanly/ho-dan/view', 'id' => $model->ho_dan_id], ['target' => '_blank', 'data-pjax' => 0]) : '-';
@@ -38,8 +40,20 @@ return [
     [
         'attribute' => 'canho_id',
         'label' => 'Tên chung cư',
+        'hAlign' => 'center',  // Thêm để canh giữa tiêu đề cột
+        'format' => 'raw',
         'value' => function ($model) {
-            return ($model->canho && isset($model->canho->chungcu)) ? $model->canho->chungcu->ten_chungcu : '-';
+            return ($model->canho && isset($model->canho->chungcu)) ? Html::a($model->canho->chungcu->ten_chungcu.'. Mã căn hộ: '.$model->canho->sohieu_can, ['/quanly/can-ho/view', 'id' => $model->canho_id], ['target' => '_blank', 'data-pjax' => 0]) : '-';
+        }
+    ],
+    [ 
+        'attribute' => 'nendat_id',
+        'label' => 'Tên Khu TĐC',
+        'hAlign' => 'center',  // Thêm để canh giữa tiêu đề cột
+        'contentOptions' => ['class' => 'text-center'],  // Thêm để canh giữa nội dung cột
+        'format' => 'raw',
+        'value' => function ($model) {
+            return $model->nendat ? Html::a($model->nendat->khuTdc->ten_khu.'. Mã nền: '.$model->nendat->sohieu_can, ['/quanly/nen-dat/view', 'id' => $model->nendat_id], ['target' => '_blank', 'data-pjax' => 0]) : '-';
         }
     ],
     [

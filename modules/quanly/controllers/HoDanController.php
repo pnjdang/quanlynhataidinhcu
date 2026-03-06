@@ -216,6 +216,41 @@ class HoDanController extends BaseController
         }
     }
 
+    /**
+     * Create ho dan for dot dangky from modal
+     */
+    public function actionCreateModal()
+    {
+        $request = Yii::$app->request;
+        $dot_id = $request->get('dot_id') ?? $request->post('dot_id');
+        $model = new HoDan();
+
+        if ($request->isPost && $model->load($request->post())) {
+            if ($model->save()) {
+                // Create relationship in dot_hodan
+                try {
+                    Yii::$app->db->createCommand()->insert('dot_hodan', [
+                        'dot_id' => $dot_id,
+                        'hodan_id' => $model->id,
+                    ])->execute();
+                } catch (\Exception $e) {
+                    // Ignore if already exists
+                }
+                
+                return 'SUCCESS';
+            } else {
+                // Return form with errors
+                return $this->renderAjax('/ho-dan/create', [
+                    'model' => $model,
+                ]);
+            }
+        }
+
+        return $this->renderAjax('/ho-dan/create', [
+            'model' => $model,
+        ]);
+    }
+
     
     /**
      * Finds the HoDan model based on its primary key value.

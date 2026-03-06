@@ -58,4 +58,21 @@ class DotHodan extends \app\modules\base\BaseModel
         ];
     }
 
+    /**
+     * Relation to HoDan
+     * @return \yii\db\ActiveQuery
+     */
+    public function getHoDan()
+    {
+        return $this->hasOne(HoDan::class, ['id' => 'hodan_id']);
+    }
+
+    /**
+     * Relation to DotDangky
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDotDangky()
+    {
+        return $this->hasOne(DotDangky::class, ['id' => 'dot_id']);
+    }
 }

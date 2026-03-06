@@ -669,4 +669,149 @@ class DotDangkyController extends BaseController
 
         return 0;
     }
+
+    /**
+     * Action to save imported data directly to database
+     */
+    public function actionSaveImportDirect($id)
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $dotDangky = $this->findModel($id);
+        $excelTemp = new ExcelTemp();
+        $excelTemp->fileupload = UploadedFile::getInstance($excelTemp, 'fileupload');
+        
+        if ($excelTemp->validate()) {
+            $path = 'uploads/temp/';
+            if (!is_dir($path)) mkdir($path, 0777, true);
+            $fileName = time() . '.' . $excelTemp->fileupload->extension;
+            $filePath = $path . $fileName;
+
+            if ($excelTemp->fileupload->saveAs($filePath)) {
+                try {
+                    $spreadsheet = IOFactory::load($filePath);
+                    $sheet = $spreadsheet->getActiveSheet();
+                    $rows = $sheet->toArray();
+                    // Remove headers (2 rows)
+                    array_shift($rows); 
+                    array_shift($rows);
+
+                    $count = 0;
+                    $errors = [];
+                    
+                    foreach ($rows as $index => $row) {
+                        if (empty($row[0])) continue;
+                        
+                        $ma_hs = (string)$row[0];
+                        $model = HoDan::findOne(['ma_hs' => $ma_hs]);
+                        if (!$model) {
+                            $model = new HoDan();
+                            $model->ma_hs = $ma_hs;
+                        }
+                        
+                        // Map dữ liệu từ row excel vào model
+                        $model->ten = $row[1] ?? null;
+                        $model->cccd = $row[2] ?? null;
+                        $model->diachi_thuongtru = $row[3] ?? null;
+                        $model->diachi_giaitoa = $row[4] ?? null;
+                        $model->giaitoa_id = $row[5] ?? null;
+                        $model->vitridat_id = $row[6] ?? null;
+                        $model->mota_vitri = $row[7] ?? null;
+                        $model->tong_dt_thuhoi = $this->parseNumber($row[8] ?? null);
+                        $model->dt_dat_o = $this->parseNumber($row[9] ?? null);
+                        $model->dt_dat_nn = $this->parseNumber($row[10] ?? null);
+                        $model->dt_dat_khac = $this->parseNumber($row[11] ?? null);
+                        $model->giatri_bt_dat_o = $this->parseNumber($row[12] ?? null);
+                        $model->tong_giatri_bt_dat = $this->parseNumber($row[13] ?? null);
+                        $model->tong_dt_xaydung = $this->parseNumber($row[14] ?? null);
+                        $model->dt_nha = $this->parseNumber($row[15] ?? null);
+                        $model->dt_congtrinh_khac = $this->parseNumber($row[16] ?? null);
+                        $model->dt_san = $this->parseNumber($row[17] ?? null);
+                        $model->tong_giatri_bt_ht = $this->parseNumber($row[18] ?? null);
+                        $model->hoso_id = $row[19] ?? null;
+                        $model->soluong = $this->parseNumber($row[20] ?? null);
+                        $model->tieuchuan_tdc = $row[21] ?? null;
+
+                        if ($model->save()) {
+                            $count++;
+                            // Lưu vào bảng trung gian dot_hodan
+                            $exists = (new \yii\db\Query())
+                                ->from('dot_hodan')
+                                ->where([
+                                    'dot_id' => $dotDangky->id,
+                                    'hodan_id' => $model->id
+                                ])
+                                ->exists();
+                            if (!$exists) {
+                                Yii::$app->db->createCommand()->insert('dot_hodan', [
+                                    'dot_id' => $dotDangky->id,
+                                    'hodan_id' => $model->id,
+                                ])->execute();
+                            }
+                        } else {
+                            $errors[] = "MHS $ma_hs: " . implode(', ', $model->getFirstErrors());
+                        }
+                    }
+                    
+                    if (file_exists($filePath)) unlink($filePath);
+                    
+                    if (!empty($errors)) {
+                        return [
+                            'success' => true,
+                            'message' => "Đã lưu $count hộ dân. Có " . count($errors) . " lỗi.",
+                            'count' => $count
+                        ];
+                    }
+                    
+                    return ['success' => true, 'message' => "Đã lưu thành công $count hộ dân.", 'count' => $count];
+
+                } catch (\Exception $e) {
+                    return ['success' => false, 'error' => $e->getMessage()];
+                }
+            }
+        }
+        return ['success' => false, 'error' => implode(', ', $excelTemp->getFirstErrors())];
+    }
+
+    /**
+     * Action to delete ho dan from dot
+     */
+    public function actionDeleteHodanFromDot()
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $request = Yii::$app->request;
+        $dot_id = $request->post('dot_id');
+        $hodan_id = $request->post('hodan_id');
+        
+        if ($dot_id && $hodan_id) {
+            try {
+                Yii::$app->db->createCommand()
+                    ->delete('dot_hodan', ['dot_id' => $dot_id, 'hodan_id' => $hodan_id])
+                    ->execute();
+                return ['success' => true];
+            } catch (\Exception $e) {
+                return ['success' => false, 'error' => $e->getMessage()];
+            }
+        }
+        return ['success' => false, 'error' => 'Thiếu dữ liệu'];
+    }
+
+    /**
+     * Action to get ho dan list for a dot
+     */
+    public function actionGetHodanList()
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $dot_id = Yii::$app->request->get('dot_id');
+       
+        if ($dot_id) {
+            $hoDans = HoDan::find()
+                ->join('INNER JOIN', 'dot_hodan', 'ho_dan.id = dot_hodan.hodan_id')
+                ->where(['dot_hodan.dot_id' => $dot_id])
+                ->select('ho_dan.*')
+                ->asArray()
+                ->all();
+            return ['success' => true, 'data' => $hoDans];
+        }
+        return ['success' => false, 'error' => 'Thiếu dữ liệu'];
+    }
 }

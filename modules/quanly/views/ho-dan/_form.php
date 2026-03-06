@@ -3,7 +3,6 @@ use kartik\form\ActiveForm;
 use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\helpers\ArrayHelper;
-use kartik\select2\Select2;
 use app\assets\LeafletAsset;
 
 LeafletAsset::register($this);
@@ -59,44 +58,66 @@ $this->params['breadcrumbs'][] = $this->title;
                 <hr>
                 <?php endif; ?>
 
-                <div class="row">
-                    <div class="col-md-6">
-                        <?= $form->field($model, 'ten')->textInput(['maxlength' => true]) ?>
+                <fieldset class="border p-3 mb-3">
+                    <legend class="w-auto px-2 h6">Thông tin cá nhân</legend>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <?= $form->field($model, 'ten')->textInput(['maxlength' => true]) ?>
+                        </div>
+                        <div class="col-md-4">
+                            <?= $form->field($model, 'cccd')->widget(\yii\widgets\MaskedInput::class, [
+                                'mask' => '999999999999',
+                            ]) ?>
+                        </div>
+                        <div class="col-md-4">
+                            <?= $form->field($model, 'dienthoai')->widget(\yii\widgets\MaskedInput::class, [
+                                'mask' => ['9999 999 999', '9999 999 999 9'],
+                            ]) ?>
+                        </div>
+                        <div class="col-md-4">
+                            <?= $form->field($model, 'email')->textInput(['maxlength' => true, 'type' => 'email']) ?>
+                        </div>
+                        <div class="col-md-12">
+                            <?= $form->field($model, 'thanhvien')->textarea(['rows' => 3, 'placeholder' => "Họ và tên - số CCCD - quan hệ với người đại diện.\nVí dụ: (Nguyễn Thị A - 049xxxxxxx89 - Vợ)."]) ?>
+                        </div>
+
+                        <div class="col-md-12">
+                        <?= $form->field($model, 'diachi_thuongtru')->textInput(['maxlength' => true]) ?>
+
+                        <div class="col-md-12">
+                        <?= $form->field($model, 'diachi_giaitoa')->textInput(['maxlength' => true]) ?>
                     </div>
+                </fieldset>
+
+                <fieldset class="border p-3 mb-3">
+                    <legend class="w-auto px-2 h6">Thông tin hồ sơ</legend>
+                <div class="row">
+
                     <div class="col-md-3">
                         <?= $form->field($model, 'ma_hs')->textInput(['maxlength' => true]) ?>
                     </div>
-                    <div class="col-md-3">
-                        <?= $form->field($model, 'cccd')->textInput(['maxlength' => true]) ?>
-                    </div>
-                </div>
 
-                <div class="row">
-                    <div class="col-md-6">
-                        <?= $form->field($model, 'diachi_thuongtru')->textInput(['maxlength' => true]) ?>
+                    <div class="col-md-3">
+                        <?= $form->field($model, 'hoso_id')->dropDownList(
+                            isset($danhmuc['loaihoso']) ? ArrayHelper::map($danhmuc['loaihoso'], 'id', 'ten') : [],
+                            ['prompt' => 'Chọn loại hồ sơ', 'class' => 'form-select']
+                        ) ?>
                     </div>
-                    <div class="col-md-6">
-                        <?= $form->field($model, 'diachi_giaitoa')->textInput(['maxlength' => true]) ?>
-                    </div>
-                </div>
 
-                <div class="row">
                     <div class="col-md-3">
-                        <?= $form->field($model, 'giaitoa_id')->widget(Select2::class, [
-                            'data' => isset($danhmuc['loaigiaitoa']) ? ArrayHelper::map($danhmuc['loaigiaitoa'], 'id', 'ten') : [],
-                            'options' => ['placeholder' => 'Chọn loại giải tỏa'],
-                            'pluginOptions' => ['allowClear' => true]
-                        ]) ?>
+                        <?= $form->field($model, 'giaitoa_id')->dropDownList(
+                            isset($danhmuc['loaigiaitoa']) ? ArrayHelper::map($danhmuc['loaigiaitoa'], 'id', 'ten') : [],
+                            ['prompt' => 'Chọn loại giải tỏa', 'class' => 'form-select']
+                        ) ?>
                     </div>
                     <div class="col-md-3">
-                        <?= $form->field($model, 'vitridat_id')->widget(Select2::class, [
-                            'data' => isset($danhmuc['vitridat']) ? ArrayHelper::map($danhmuc['vitridat'], 'id', 'ten') : [],
-                            'options' => ['placeholder' => 'Chọn vị trí đất'],
-                            'pluginOptions' => ['allowClear' => true]
-                        ]) ?>
+                        <?= $form->field($model, 'vitridat_id')->dropDownList(
+                            isset($danhmuc['vitridat']) ? ArrayHelper::map($danhmuc['vitridat'], 'id', 'ten') : [],
+                            ['prompt' => 'Chọn vị trí đất', 'class' => 'form-select']
+                        ) ?>
                     </div>
-                    <div class="col-md-6">
-                        <?= $form->field($model, 'mota_vitri')->textInput(['maxlength' => true]) ?>
+                    <div class="col-md-12">
+                        <?= $form->field($model, 'mota_vitri')->textarea(['rows' => 3, 'placeholder' => "Mô tả chi tiết vị trí đất"]) ?>
                     </div>
                 </div>
 
@@ -140,32 +161,16 @@ $this->params['breadcrumbs'][] = $this->title;
                     <div class="col-md-3">
                         <?= $form->field($model, 'tong_giatri_bt_ht')->textInput(['type' => 'number', 'step' => '1000']) ?>
                     </div>
-                    <div class="col-md-3">
-                        <?= $form->field($model, 'hoso_id')->widget(Select2::class, [
-                            'data' => isset($danhmuc['loaihoso']) ? ArrayHelper::map($danhmuc['loaihoso'], 'id', 'ten') : [],
-                            'options' => ['placeholder' => 'Chọn loại hồ sơ'],
-                            'pluginOptions' => ['allowClear' => true]
-                        ]) ?>
-                    </div>
-                </div>
 
-                <div class="row">
                     <div class="col-md-12">
                         <?= $form->field($model, 'tieuchuan_tdc')->textarea(['rows' => 2]) ?>
                     </div>
+                    
                 </div>
+                </fieldset>
 
-                <div class="row mt-3">
-                    <div class="col-md-12">
-                        <h3>Tài liệu đính kèm</h3>
-                        <div class="file-upload-group">
-                            <div class="form-group">
-                                <?= Html::fileInput('tai_lieu[]', null, ['class' => 'form-control', 'multiple' => true]) ?>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
+                <?= $form->field($model, 'ghichu')->textarea(['rows' => 3]) ?>
+                
                 <div class="row mb-3 mt-3">
                     <div class="col-lg-12">
                         <?php if (!Yii::$app->request->isAjax){ ?>

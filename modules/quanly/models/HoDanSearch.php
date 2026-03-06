@@ -20,7 +20,7 @@ class HoDanSearch extends HoDan
         return [
             [['id', 'giaitoa_id', 'vitridat_id', 'hoso_id', 'status', 'created_by', 'updated_by'], 'integer'],
             [['ma_hs', 'ten', 'cccd', 'diachi_thuongtru', 'diachi_giaitoa', 'mota_vitri', 'tieuchuan_tdc', 'ghichu', 'created_at', 'updated_at', 'thanhvien', 'dienthoai', 'email'], 'safe'],
-            [['tong_dt_thuhoi', 'dt_dat_o', 'dt_dat_nn', 'dt_dat_khac', 'giatri_bt_dat_o', 'tong_giatri_bt_dat', 'tong_dt_xaydung', 'dt_nha', 'dt_congtrinh_khac', 'dt_san', 'tong_giatri_bt_ht'], 'number'],
+            [['tong_dt_thuhoi', 'dt_dat_o', 'dt_dat_nn', 'dt_dat_khac', 'giatri_bt_dat_o', 'tong_giatri_bt_dat', 'tong_dt_xaydung', 'dt_nha', 'dt_congtrinh_khac', 'dt_san', 'tong_giatri_bt_ht', 'soluong'], 'number'],
         ];
     }
 
@@ -71,6 +71,7 @@ class HoDanSearch extends HoDan
             'dt_congtrinh_khac' => $this->dt_congtrinh_khac,
             'dt_san' => $this->dt_san,
             'tong_giatri_bt_ht' => $this->tong_giatri_bt_ht,
+            'soluong' => $this->soluong,
             'hoso_id' => $this->hoso_id,
             'created_at' => $this->created_at,
             'created_by' => $this->created_by,
@@ -122,6 +123,7 @@ class HoDanSearch extends HoDan
             'dt_congtrinh_khac',
             'dt_san',
             'tong_giatri_bt_ht',
+            'soluong',
             'hoso_id',
             'tieuchuan_tdc',
             'ghichu',       

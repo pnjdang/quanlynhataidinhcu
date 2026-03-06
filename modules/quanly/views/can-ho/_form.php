@@ -84,24 +84,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         ],
                     ]) ?>
                 </div>
-                <div class="col-md-3">
-                    <?= $form->field($model, 'dai')->widget(NumberControl::class, [
-                        'maskedInputOptions' => [
-                            'suffix' => ' m',
-                            'allowMinus' => false,
-                            'rightAlign' => false,
-                        ],
-                    ]) ?>
-                </div>
-                <div class="col-md-3">
-                    <?= $form->field($model, 'rong')->widget(NumberControl::class, [
-                        'maskedInputOptions' => [
-                            'suffix' => ' m',
-                            'allowMinus' => false,
-                            'rightAlign' => false,
-                        ],
-                    ]) ?>
-                </div>
+                
                 <div class="col-md-3">
                     <?= $form->field($model, 'giatri')->widget(NumberControl::class, [
                         'maskedInputOptions' => [
