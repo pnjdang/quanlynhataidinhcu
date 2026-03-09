@@ -3,6 +3,7 @@
 use app\widgets\crud\CrudAsset;
 use yii\bootstrap5\Modal;
 use kartik\grid\GridView;
+use yii\helpers\Url;
 
 /* @var $this yii\web\View */
 /* @var $dataProvider yii\data\ActiveDataProvider */
@@ -11,10 +12,17 @@ $this->title = (isset($const['title'])) ? $const['title'] : 'Phường xã';
 $this->params['breadcrumbs'][] = $this->title;
 
 CrudAsset::register($this);
+
+$phuongId = Yii::$app->request->get('phuong_id', 0);
 ?>
 <div class="row">
     <div class="col-lg-12">
-        <h4 class="content-heading">Phường Chánh Hưng</h4>
+        <select id="phuongxa_filter" class="form-select mb-3" style="width: auto; font-weight: bold;" onchange="location.href = '<?= Url::to(['index']) ?>?phuong_id=' + this.value">
+            <option value="0" <?= $phuongId == 0 ? 'selected' : '' ?>>Tất cả phường</option>
+            <option value="37" <?= $phuongId == 37 ? 'selected' : '' ?>>Phường Phú An</option>
+            <option value="36" <?= $phuongId == 36 ? 'selected' : '' ?>>Phường Phú Lợi</option>
+            <option value="35" <?= $phuongId == 35 ? 'selected' : '' ?>>Phường An Nhơn</option>
+        </select>
         
         <div class="approval-list-index mb-4">
             <?= GridView::widget([

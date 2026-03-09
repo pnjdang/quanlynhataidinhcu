@@ -41,6 +41,12 @@ use Yii;
  * @property string|null $ngay_tiepnhan Ngày tiếp nhận
  * @property string|null $ngay_bangiao Ngày bàn giao
  * @property string|null $dv_bangiao Đơn vị bàn giao
+ * @property string|null $d_hinhthuc_hd Hình thức hợp đồng
+ * @property float|null $d_giatri_hd Giá trị hợp đồng
+ * @property float|null $d_sotien_thu Số tiền đã thu
+ * @property float|null $d_sotien_conlai Số tiền còn lại
+ * @property bool|null $d_bangiao Bàn giao nhà
+ * @property bool|null $trangthai_tn Trạng thái (Chưa/ Đã tiếp nhận)
  *
  * @property KhuTdc $khuTdc
  * @property Phuongxa $phuongxa
@@ -71,8 +77,9 @@ class NenDat extends \app\modules\base\BaseModel
             [['khu_tdc_id', 'diachi', 'phuongxa_id', 'soto_bando', 'sothua', 'dientich', 'hientrang', 'trangthaisudung_id', 'trangthaiphaply_id', 'giatri', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'sohieu_can', 'tang', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_bangiao'], 'default', 'value' => null],
             [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
             [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by'], 'integer'],
-            [['dientich', 'giatri', 'lat', 'long'], 'number'],
-            [['hientrang', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'dv_bangiao'], 'string'],
+            [['dientich', 'giatri', 'lat', 'long', 'd_giatri_hd', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
+            [['hientrang', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'dv_bangiao', 'd_hinhthuc_hd'], 'string'],
+            [['d_bangiao', 'trangthai_tn'], 'boolean'],
             [['created_at', 'updated_at', 'ngay_tiepnhan', 'ngay_bangiao'], 'safe'],
             [['diachi', 'soto_bando', 'sothua', 'sohieu_can', 'tang', 'khoi'], 'string', 'max' => 255],
             [['trangthaiphaply_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmPhaply::class, 'targetAttribute' => ['trangthaiphaply_id' => 'id']],
@@ -118,6 +125,12 @@ class NenDat extends \app\modules\base\BaseModel
             'ngay_tiepnhan' => 'Ngày tiếp nhận',
             'ngay_bangiao' => 'Ngày bàn giao',
             'dv_bangiao' => 'Đơn vị bàn giao',
+            'd_hinhthuc_hd' => 'Hình thức hợp đồng',
+            'd_giatri_hd' => 'Giá trị hợp đồng',
+            'd_sotien_thu' => 'Số tiền đã thu',
+            'd_sotien_conlai' => 'Số tiền còn lại',
+            'd_bangiao' => 'Bàn giao nhà',
+            'trangthai_tn' => 'Trạng thái (Chưa/ Đã tiếp nhận)',
         ];
     }
 

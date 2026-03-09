@@ -21,8 +21,9 @@ class CanHoSearch extends CanHo
     {
         return [
             [['id', 'tang', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'is_selected'], 'integer'],
-            [['sohieu_can', 'bienban_bangiao', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'chungcu_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dvci', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh'], 'safe'],
-            [['dientich', 'giatri', 'dientich_from', 'dientich_to', 'dai', 'rong'], 'number'],
+            [['sohieu_can', 'bienban_bangiao', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'chungcu_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dvci', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh', 'd_hinhthuc_hd'], 'safe'],
+            [['dientich', 'giatri', 'dientich_from', 'dientich_to', 'dai', 'rong', 'd_giatri_hd', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
+            [['d_bangiao', 'trangthai_tn'], 'boolean'],
         ];
     }
 
@@ -81,6 +82,11 @@ class CanHoSearch extends CanHo
             'can_ho.rong' => $this->rong,
             'can_ho.ngay_tiepnhan' => $this->ngay_tiepnhan,
             'can_ho.ngay_bangiao' => $this->ngay_bangiao,
+            'can_ho.d_giatri_hd' => $this->d_giatri_hd,
+            'can_ho.d_sotien_thu' => $this->d_sotien_thu,
+            'can_ho.d_sotien_conlai' => $this->d_sotien_conlai,
+            'can_ho.d_bangiao' => $this->d_bangiao,
+            'can_ho.trangthai_tn' => $this->trangthai_tn,
         ]);
 
         $query->andFilterWhere(['like', 'can_ho.sohieu_can', $this->sohieu_can])
@@ -95,7 +101,8 @@ class CanHoSearch extends CanHo
             ->andFilterWhere(['like', 'can_ho.quyetdinh', $this->quyetdinh])
             ->andFilterWhere(['like', 'can_ho.geom', $this->geom])
             ->andFilterWhere(['like', 'can_ho.dv_bangiao', $this->dv_bangiao])
-            ->andFilterWhere(['like', 'can_ho.ma_dinhdanh', $this->ma_dinhdanh]);
+            ->andFilterWhere(['like', 'can_ho.ma_dinhdanh', $this->ma_dinhdanh])
+            ->andFilterWhere(['like', 'can_ho.d_hinhthuc_hd', $this->d_hinhthuc_hd]);
 
         return $dataProvider;
     }
@@ -132,6 +139,7 @@ class CanHoSearch extends CanHo
             'quyetdinh',
             'dai',
             'rong',
+            'trangthai_tn',
         ];
     }
 }

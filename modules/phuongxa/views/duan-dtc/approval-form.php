@@ -10,12 +10,10 @@ use yii\helpers\Url;
 $statusLabels = [
     'awaitingApproval' => 'Chờ phê duyệt',
     'contractSigning' => 'Ký hợp đồng',
-    'rejected' => 'Từ chối',
-    'cancelled' => 'Đã hủy',
-    'completed' => 'Hoàn thành'
+    'rejected' => 'Từ chối'
 ];
 
-$isLocked = in_array($model->status, ['contractSigning', 'rejected', 'cancelled', 'completed']);
+$isLocked = in_array($model->status, ['contractSigning', 'rejected']);
 $hasFiles = !empty($existingFiles);
 ?>
 

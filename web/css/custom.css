@@ -1055,7 +1055,7 @@ body {
     color: #000 !important;
 }
 .bg-rejected {
-    background-color: #dc3545 !important; /* Danger - Red */
+    background-color: #e83143 !important; /* Danger - Red */
     color: #fff !important;
 }
 .bg-cancelled {
@@ -1072,5 +1072,10 @@ body {
 }
 .bg-allocated {
     background-color: #20c997 !important; /* Teal */
+    color: #fff !important;
+}
+
+.bg-contractSigned {
+    background-color: #d00c99 !important; /* Info - Cyan */
     color: #fff !important;
 }

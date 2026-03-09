@@ -57,7 +57,23 @@ class DuanDtcController extends BaseController
         $searchModel = new DuanDtcSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
-        $data2 = DotDangky::find()->where(['status' => 1])->all();
+        // Logic lọc theo Phường/Xã (duantdc_px)
+        $phuongId = Yii::$app->request->get('phuong_id');
+        if ($phuongId && $phuongId > 0) {
+            $dataProvider->query->innerJoin('duantdc_px', 'duantdc_px.duan_id = duan_dtc.id')
+                ->andWhere(['duantdc_px.phuongxa_id' => $phuongId])
+                ->andWhere(['duantdc_px.status' => 1]);
+        }
+
+        $query2 = DotDangky::find()->where(['dot_dangky.status' => 1]);
+
+        if ($phuongId && $phuongId > 0) {
+            $query2->innerJoin('duantdc_px', 'duantdc_px.duan_id = dot_dangky.duan_id')
+                ->andWhere(['duantdc_px.phuongxa_id' => $phuongId])
+                ->andWhere(['duantdc_px.status' => 1]);
+        }
+
+        $data2 = $query2->all();
         $dataProvider2 = new ArrayDataProvider([
             'allModels' => $data2,
             'pagination' => [
@@ -68,7 +84,14 @@ class DuanDtcController extends BaseController
         // Lấy danh sách hồ sơ chờ phê duyệt (không lọc theo đợt)
         $queryApproval = ResettlementProcess::find()
             ->where(['resettlement_process.status' => 'awaitingApproval'])
-            ->joinWith(['hoDan', 'canho.chungcu']);
+            ->joinWith(['hoDan', 'canho.chungcu', 'nendat.khuTdc']);
+
+        if ($phuongId && $phuongId > 0) {
+            $queryApproval->innerJoin('dot_dangky', 'dot_dangky.id = resettlement_process.dot_id')
+                ->innerJoin('duantdc_px', 'duantdc_px.duan_id = dot_dangky.duan_id')
+                ->andWhere(['duantdc_px.phuongxa_id' => $phuongId])
+                ->andWhere(['duantdc_px.status' => 1]);
+        }
 
         $dataProviderApproval = new ActiveDataProvider([
             'query' => $queryApproval,

@@ -39,21 +39,40 @@ return [
     ],
     [
         'attribute' => 'canho_id',
-        'label' => 'Tên chung cư',
+        'label' => 'Chung cư',
         'hAlign' => 'center',  // Thêm để canh giữa tiêu đề cột
         'format' => 'raw',
         'value' => function ($model) {
-            return ($model->canho && isset($model->canho->chungcu)) ? Html::a($model->canho->chungcu->ten_chungcu.'. Mã căn hộ: '.$model->canho->sohieu_can, ['/quanly/can-ho/view', 'id' => $model->canho_id], ['target' => '_blank', 'data-pjax' => 0]) : '-';
+            return ($model->canho && isset($model->canho->chungcu)) ? Html::encode($model->canho->chungcu->ten_chungcu) : '-';
+        }
+    ],
+    [
+        'attribute' => 'canho_id',
+        'label' => 'Căn hộ',
+        'hAlign' => 'center',  // Thêm để canh giữa tiêu đề cột
+        'format' => 'raw',
+        'value' => function ($model) {
+            return ($model->canho) ? Html::a($model->canho->sohieu_can, ['/quanly/can-ho/view', 'id' => $model->canho_id], ['target' => '_blank', 'data-pjax' => 0]) : '-';
         }
     ],
     [ 
         'attribute' => 'nendat_id',
-        'label' => 'Tên Khu TĐC',
+        'label' => 'Khu TĐC',
         'hAlign' => 'center',  // Thêm để canh giữa tiêu đề cột
         'contentOptions' => ['class' => 'text-center'],  // Thêm để canh giữa nội dung cột
         'format' => 'raw',
         'value' => function ($model) {
-            return $model->nendat ? Html::a($model->nendat->khuTdc->ten_khu.'. Mã nền: '.$model->nendat->sohieu_can, ['/quanly/nen-dat/view', 'id' => $model->nendat_id], ['target' => '_blank', 'data-pjax' => 0]) : '-';
+            return ($model->nendat && isset($model->nendat->khuTdc)) ? Html::encode($model->nendat->khuTdc->ten_khu) : '-';
+        }
+    ],
+     [ 
+        'attribute' => 'nendat_id',
+        'label' => 'Nền đất',
+        'hAlign' => 'center',  // Thêm để canh giữa tiêu đề cột
+        'contentOptions' => ['class' => 'text-center'],  // Thêm để canh giữa nội dung cột
+        'format' => 'raw',
+        'value' => function ($model) {
+            return $model->nendat ? Html::a($model->nendat->ma_dinhdanh, ['/quanly/nen-dat/view', 'id' => $model->nendat_id], ['target' => '_blank', 'data-pjax' => 0]) : '-';
         }
     ],
     [

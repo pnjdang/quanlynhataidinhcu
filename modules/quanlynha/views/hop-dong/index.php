@@ -143,35 +143,13 @@ CrudAsset::register($this);
                     ],
                     [
                         'class' => 'kartik\grid\ActionColumn',
-                        'template' => '{update} {allocate} {upload}',
+                        'template' => '{update}',
                         'buttons' => [
                             'update' => function ($url, $model) {
-                                if ($model->status === 'contractSigning') {
-                                    return Html::a('<i class="fa fa-edit"></i>', ['update', 'id' => $model->id], [
-                                        'class' => 'btn btn-sm btn-primary',
-                                        'role' => 'modal-remote',
-                                        'title' => 'Cập nhật trạng thái',
-                                        'data-toggle' => 'tooltip'
-                                    ]);
-                                }
-                                return '';
-                            },
-                            'allocate' => function ($url, $model) {
-                                if ($model->status === 'contractSigned') {
-                                    return Html::a('<i class="fa fa-share-square"></i> Phân bổ', ['allocate', 'id' => $model->id], [
-                                        'class' => 'btn btn-sm btn-success',
-                                        'role' => 'modal-remote',
-                                        'title' => 'Phân bổ căn hộ',
-                                        'data-toggle' => 'tooltip'
-                                    ]);
-                                }
-                                return '';
-                            },
-                            'upload' => function ($url, $model) {
-                                return Html::a('<i class="fa fa-upload"></i>', ['upload', 'id' => $model->id], [
-                                    'class' => 'btn btn-sm btn-info ms-1',
+                                return Html::a('<i class="fa fa-edit"></i>', ['update', 'id' => $model->id], [
+                                    'class' => 'btn btn-sm btn-primary',
                                     'role' => 'modal-remote',
-                                    'title' => 'Quản lý tài liệu',
+                                    'title' => 'Cập nhật hồ sơ',
                                     'data-toggle' => 'tooltip'
                                 ]);
                             }

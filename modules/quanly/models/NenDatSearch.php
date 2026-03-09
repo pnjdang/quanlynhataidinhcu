@@ -26,6 +26,7 @@ class NenDatSearch extends NenDat
             [['id', 'khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'is_selected'], 'integer'],
             [['diachi', 'soto_bando', 'sothua', 'hientrang', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'geom', 'geom_geojson', 'diachi_full', 'sohieu_can', 'tang', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_bangiao', 'khu_tdc_name'], 'safe'],
             [['dientich', 'giatri', 'lat', 'long', 'dientich_from', 'dientich_to'], 'number'],
+            [['trangthai_tn'], 'boolean'],
         ];
     }
 
@@ -77,6 +78,7 @@ class NenDatSearch extends NenDat
             'nen_dat.updated_by' => $this->updated_by,
             'nen_dat.lat' => $this->lat,
             'nen_dat.long' => $this->long,
+            'nen_dat.trangthai_tn' => $this->trangthai_tn,
         ]);
         // range filter for diện tích
         $query->andFilterWhere(['>=', 'dientich', $this->dientich_from])
@@ -129,7 +131,8 @@ class NenDatSearch extends NenDat
             'geom',
             'lat',
             'long',
-            'geom_geojson',        
+            'geom_geojson',
+            'trangthai_tn',
         ];
     }
 }

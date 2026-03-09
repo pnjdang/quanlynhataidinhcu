@@ -50,8 +50,23 @@ class HopDongController extends BaseController
             'pagination' => [
                 'pageSize' => 20,
             ],
-            'sort' => ['defaultOrder' => ['updated_at' => SORT_DESC]],
         ]);
+
+        // Tạo biểu thức sắp xếp theo thứ tự trạng thái trong bước 5
+        $expression = "CASE resettlement_process.status ";
+        foreach ($step5Statuses as $idx => $status) {
+            $expression .= "WHEN '$status' THEN $idx ";
+        }
+        $expression .= "ELSE " . count($step5Statuses) . " END";
+
+        $dataProvider->sort->attributes['status_priority'] = [
+            'asc' => new \yii\db\Expression($expression),
+            'desc' => new \yii\db\Expression($expression . ' DESC'),
+        ];
+        $dataProvider->sort->defaultOrder = [
+            'status_priority' => SORT_ASC,
+            'updated_at' => SORT_DESC
+        ];
 
         return $this->render('index', [
             'dataProvider' => $dataProvider,
@@ -68,6 +83,45 @@ class HopDongController extends BaseController
         }
 
         if ($model->load($request->post())) {
+            // Lưu thông tin tài sản (Căn hộ/Nền đất)
+            $assetData = $request->post('Asset');
+            if (!empty($assetData)) {
+                $asset = $model->canho ?? $model->nendat;
+                if ($asset) {
+                    $asset->d_hinhthuc_hd = $assetData['d_hinhthuc_hd'] ?? null;
+                    $asset->d_giatri_hd = $assetData['d_giatri_hd'] ?? null;
+                    $asset->d_sotien_thu = $assetData['d_sotien_thu'] ?? null;
+                    $asset->d_sotien_conlai = $assetData['d_sotien_conlai'] ?? null;
+                    $asset->d_bangiao = $assetData['d_bangiao'] ?? 0;
+                    $asset->save(false);
+                }
+            }
+
+            // Xử lý file đính kèm
+            $files = UploadedFile::getInstancesByName('file_attach');
+            if (!empty($files)) {
+                $path = 'uploads/contracts/' . $model->id . '/';
+                if (!is_dir($path)) mkdir($path, 0777, true);
+                
+                foreach ($files as $file) {
+                    $fileName = time() . '_' . $file->baseName . '.' . $file->extension;
+                    if ($file->saveAs($path . $fileName)) {
+                        $sysFile = new SysFiles();
+                        $sysFile->object_id = $model->id;
+                        $sysFile->object_type = ResettlementProcess::class;
+                        $sysFile->group_code = 'KY_HOP_DONG';
+                        $sysFile->file_name = $file->name;
+                        $sysFile->file_path = $path . $fileName;
+                        $sysFile->file_ext = $file->extension;
+                        $sysFile->file_mime = $file->type;
+                        $sysFile->file_size = $file->size;
+                        $sysFile->created_at = date('Y-m-d H:i:s');
+                        $sysFile->created_by = Yii::$app->user->id ?? null;
+                        $sysFile->save();
+                    }
+                }
+            }
+
             if ($model->save()) {
                 if ($request->isAjax) {
                     Yii::$app->response->format = Response::FORMAT_JSON;
@@ -80,12 +134,19 @@ class HopDongController extends BaseController
             }
         }
 
+        $existingFiles = SysFiles::find()->where([
+            'object_id' => $id,
+            'object_type' => ResettlementProcess::class,
+            'group_code' => 'KY_HOP_DONG'
+        ])->all();
+
         if ($request->isAjax) {
             Yii::$app->response->format = Response::FORMAT_JSON;
             return [
                 'title' => "Cập nhật trạng thái hợp đồng",
                 'content' => $this->renderAjax('_form', [
                     'model' => $model,
+                    'existingFiles' => $existingFiles,
                 ]),
                 'footer' => '' // Footer xử lý trong view _form
             ];
@@ -93,6 +154,7 @@ class HopDongController extends BaseController
 
         return $this->render('_form', [
             'model' => $model,
+            'existingFiles' => $existingFiles,
         ]);
     }
 

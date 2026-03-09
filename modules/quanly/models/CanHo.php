@@ -40,6 +40,12 @@ use Yii;
  * @property float|null $rong Rộng
  * @property string|null $dv_bangiao Đơn vị bàn giao
  * @property string|null $ma_dinhdanh Mã định danh
+ * @property string|null $d_hinhthuc_hd Hình thức hợp đồng
+ * @property float|null $d_giatri_hd Giá trị hợp đồng
+ * @property float|null $d_sotien_thu Số tiền đã thu
+ * @property float|null $d_sotien_conlai Số tiền còn lại
+ * @property bool|null $d_bangiao Bàn giao nhà
+ * @property bool|null $trangthai_tn Trạng thái (Chưa/ Đã tiếp nhận)
  *
  * @property ChungCu $chungcu
  * @property ResettlementProcess[] $resettlementProcesses
@@ -69,8 +75,9 @@ class CanHo extends \app\modules\base\BaseModel
             [['chungcu_id', 'sohieu_can', 'tang', 'dientich', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'bienban_bangiao', 'giatri', 'nguoidan_id', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'tinhtrangvatly_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dvci', 'quyetdinh', 'geom', 'dai', 'rong', 'dv_bangiao', 'ma_dinhdanh'], 'default', 'value' => null],
             [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id'], 'default', 'value' => null],
             [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id'], 'integer'],
-            [['dientich', 'giatri', 'dai', 'rong'], 'number'],
-            [['hinhanh', 'ghichu', 'geom', 'dv_bangiao'], 'string'],
+            [['dientich', 'giatri', 'dai', 'rong', 'd_giatri_hd', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
+            [['hinhanh', 'ghichu', 'geom', 'dv_bangiao', 'd_hinhthuc_hd'], 'string'],
+            [['d_bangiao', 'trangthai_tn'], 'boolean'],
             [['created_at', 'updated_at', 'ngay_tiepnhan', 'ngay_bangiao'], 'safe'],
             [['sohieu_can', 'tang', 'bienban_bangiao', 'khoi', 'dvci', 'quyetdinh', 'ma_dinhdanh'], 'string', 'max' => 255],
             [['chungcu_id'], 'exist', 'skipOnError' => true, 'targetClass' => ChungCu::class, 'targetAttribute' => ['chungcu_id' => 'id']],
@@ -115,6 +122,12 @@ class CanHo extends \app\modules\base\BaseModel
             'rong' => 'Rộng',
             'dv_bangiao' => 'Đơn vị bàn giao',
             'ma_dinhdanh' => 'Mã định danh',
+            'd_hinhthuc_hd' => 'Hình thức hợp đồng',
+            'd_giatri_hd' => 'Giá trị hợp đồng',
+            'd_sotien_thu' => 'Số tiền đã thu',
+            'd_sotien_conlai' => 'Số tiền còn lại',
+            'd_bangiao' => 'Bàn giao nhà',
+            'trangthai_tn' => 'Trạng thái (Chưa/ Đã tiếp nhận)',
         ];
     }
 

@@ -344,14 +344,14 @@ class DotDangkyController extends BaseController
             ->alias('ch')
             ->joinWith('chungcu cc', false)
             ->where('cc.duan_id = du_an.id')
-            ->andWhere(['ch.trangthaisudung_id' => 1, 'ch.status' => 1])
+            ->andWhere(['ch.trangthaisudung_id' => 1, 'ch.status' => 1, 'ch.trangthai_tn' => true])
             ->select('COUNT(*)');
 
         $subQueryNenDat = NenDat::find()
             ->alias('nd')
             ->joinWith('khuTdc k', false)
             ->where('k.duan_id = du_an.id')
-            ->andWhere(['nd.trangthaisudung_id' => 1, 'nd.status' => 1])
+            ->andWhere(['nd.trangthaisudung_id' => 1, 'nd.status' => 1, 'nd.trangthai_tn' => true])
             ->select('COUNT(*)');
 
         // Truy vấn danh sách Dự án và đếm số lượng căn hộ/nền đất trống
@@ -419,7 +419,7 @@ class DotDangkyController extends BaseController
                              FROM can_ho ch
                              JOIN chung_cu cc ON ch.chungcu_id = cc.id
                              WHERE cc.duan_id IN (" . implode(',', array_map('intval', $selectedProjectIds)) . ")
-                             AND ch.trangthaisudung_id = 1 AND ch.status = 1";
+                             AND ch.trangthaisudung_id = 1 AND ch.status = 1 AND ch.trangthai_tn = true";
                 Yii::$app->db->createCommand($sqlCanHo, [':dot_id' => $id])->execute();
 
                 // 2. Insert Nền đất từ các dự án đã chọn
@@ -428,7 +428,7 @@ class DotDangkyController extends BaseController
                               FROM nen_dat nd
                               JOIN khu_tdc k ON nd.khu_tdc_id = k.id
                               WHERE k.duan_id IN (" . implode(',', array_map('intval', $selectedProjectIds)) . ")
-                              AND nd.trangthaisudung_id = 1 AND nd.status = 1";
+                              AND nd.trangthaisudung_id = 1 AND nd.status = 1 AND nd.trangthai_tn = true";
                 Yii::$app->db->createCommand($sqlNenDat, [':dot_id' => $id])->execute();
 
                 $transaction->commit();

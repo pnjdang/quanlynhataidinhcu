@@ -43,7 +43,7 @@ class DuanDtcSearch extends DuanDtc
      */
     public function search($params)
     {
-        $query = DuanDtc::find()->where(['status' => 1]);
+        $query = DuanDtc::find()->where(['duan_dtc.status' => 1]);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
