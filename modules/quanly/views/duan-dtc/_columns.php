@@ -31,7 +31,7 @@ return [
         'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'phuongxa_id',
         'value' => function ($model) {
-            return $model->phuongxa ? $model->phuongxa->ten : '';
+            return implode(', ', \yii\helpers\ArrayHelper::getColumn($model->phuongxas, 'ten'));
         },
     ],
     // [

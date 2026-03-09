@@ -108,6 +108,7 @@ class DuanDtc extends \app\modules\base\BaseModel
             'geom_geojson' => 'Geom Geojson',
             'diachi_full' => 'Địa chỉ',
             'geom' => 'Geom',
+            'phuongxa_id' => 'Các Phường/Xã',
         ];
     }
 

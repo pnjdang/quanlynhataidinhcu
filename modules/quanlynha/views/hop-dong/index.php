@@ -127,6 +127,51 @@ CrudAsset::register($this);
                         }
                     ],
                     [
+                        'label' => 'Hình thức HĐ',
+                        'value' => function ($model) {
+                            $asset = $model->canho ?? $model->nendat;
+                            return $asset ? $asset->d_hinhthuc_hd : '';
+                        }
+                    ],
+                    [
+                        'label' => 'Giá trị HĐ',
+                        'contentOptions' => ['class' => 'text-end'],
+                        'value' => function ($model) {
+                            $asset = $model->canho ?? $model->nendat;
+                            return ($asset && is_numeric($asset->d_giatri_hd)) ? number_format($asset->d_giatri_hd, 0, ',', '.') . ' vnđ' : '';
+                        }
+                    ],
+                    [
+                        'label' => 'Đã thu',
+                        'contentOptions' => ['class' => 'text-end'],
+                        'value' => function ($model) {
+                            $asset = $model->canho ?? $model->nendat;
+                            return ($asset && is_numeric($asset->d_sotien_thu)) ? number_format($asset->d_sotien_thu, 0, ',', '.') . ' vnđ' : '';
+                        }
+                    ],
+                    [
+                        'label' => 'Còn lại',
+                        'contentOptions' => ['class' => 'text-end'],
+                        'value' => function ($model) {
+                            $asset = $model->canho ?? $model->nendat;
+                            return ($asset && is_numeric($asset->d_sotien_conlai)) ? number_format($asset->d_sotien_conlai, 0, ',', '.') . ' vnđ' : '';
+                        }
+                    ],
+                    [
+                        'label' => 'Bàn giao',
+                        'format' => 'raw',
+                        'hAlign' => 'center',
+                        'contentOptions' => ['class' => 'text-center'],
+                        'value' => function ($model) {
+                            $asset = $model->canho ?? $model->nendat;
+                            if (!$asset) return '';
+                            return $asset->d_bangiao == 1 
+                                ? '<span class="badge bg-success">Đã bàn giao</span>' 
+                                : '<span class="badge bg-secondary">Chưa bàn giao</span>';
+                        }
+                    ],
+                    
+                    [
                         'label' => 'Tài liệu',
                         'format' => 'raw',
                         'value' => function ($model) {

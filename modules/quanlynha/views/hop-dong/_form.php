@@ -15,7 +15,7 @@ $allLabels = [
     'contractSigning' => 'Chờ ký hợp đồng',
     'contractSigned' => 'Đã ký hợp đồng',
     'cancelled' => 'Hủy hồ sơ',
-    'allocated' => 'Đã phân bổ / Bàn giao'
+    'allocated' => 'Đã bố trí'
 ];
 
 $statusOptions = [];
@@ -74,8 +74,8 @@ $asset = $model->canho ?? $model->nendat;
         <div class="col-md-12 mb-3">
             <label class="form-label d-block">Trạng thái bàn giao</label>
             <?= Html::radioList('Asset[d_bangiao]', $asset->d_bangiao ?? 0, [
-                0 => 'Chưa cấp / Chưa bàn giao',
-                1 => 'Đã cấp / Đã bàn giao'
+                0 => 'Chưa bàn giao',
+                1 => 'Đã bàn giao'
             ], [
                 'item' => function($index, $label, $name, $checked, $value) {
                     $check = $checked ? 'checked' : '';
