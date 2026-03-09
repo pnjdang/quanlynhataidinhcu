@@ -43,7 +43,7 @@ $asset = $model->canho ?? $model->nendat;
 
     <div class="row">
         <div class="col-md-12 mb-3">
-            <?= $form->field($model, 'status')->dropDownList($statusOptions, ['class' => 'form-select']) ?>
+            <?= $form->field($model, 'status')->dropDownList($statusOptions, ['class' => 'form-select'])->label('Trạng thái hồ sơ') ?>
         </div>
 
         <?php if ($asset): ?>

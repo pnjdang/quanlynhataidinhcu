@@ -88,21 +88,43 @@ CrudAsset::register($this);
                             return $model->hoDan ? $model->hoDan->cccd : '-';
                         }
                     ],
-                    [
-                        'attribute' => 'apartment_id',
-                        'label' => 'Tên chung cư',
+                     [
+                        'attribute' => 'canho_id',
+                        'label' => 'Chung cư',
+                        'hAlign' => 'center',  // Thêm để canh giữa tiêu đề cột
+                        'format' => 'raw',
                         'value' => function ($model) {
-                            // Hiển thị tên chung cư nếu có relation
-                            return ($model->canho && isset($model->canho->chungcu)) ? $model->canho->chungcu->ten_chungcu : '-';
+                            return ($model->canho && isset($model->canho->chungcu)) ? Html::encode($model->canho->chungcu->ten_chungcu) : '-';
                         }
                     ],
                     [
-                        'attribute' => 'floor',
-                        'label' => 'Tầng',
+                        'attribute' => 'canho_id',
+                        'label' => 'Căn hộ',
+                        'hAlign' => 'center',  // Thêm để canh giữa tiêu đề cột
+                        'format' => 'raw',
+                        'value' => function ($model) {
+                            return ($model->canho) ? Html::a($model->canho->sohieu_can, ['/quanly/can-ho/view', 'id' => $model->canho_id], ['target' => '_blank', 'data-pjax' => 0]) : '-';
+                        }
                     ],
-                    [
-                        'attribute' => 'unit',
-                        'label' => 'Mã căn hộ',
+                    [ 
+                        'attribute' => 'nendat_id',
+                        'label' => 'Khu TĐC',
+                        'hAlign' => 'center',  // Thêm để canh giữa tiêu đề cột
+                        'contentOptions' => ['class' => 'text-center'],  // Thêm để canh giữa nội dung cột
+                        'format' => 'raw',
+                        'value' => function ($model) {
+                            return ($model->nendat && isset($model->nendat->khuTdc)) ? Html::encode($model->nendat->khuTdc->ten_khu) : '-';
+                        }
+                    ],
+                    [ 
+                        'attribute' => 'nendat_id',
+                        'label' => 'Nền đất',
+                        'hAlign' => 'center',  // Thêm để canh giữa tiêu đề cột
+                        'contentOptions' => ['class' => 'text-center'],  // Thêm để canh giữa nội dung cột
+                        'format' => 'raw',
+                        'value' => function ($model) {
+                            return $model->nendat ? Html::a($model->nendat->ma_dinhdanh, ['/quanly/nen-dat/view', 'id' => $model->nendat_id], ['target' => '_blank', 'data-pjax' => 0]) : '-';
+                        }
                     ],
                     [
                         'label' => 'Tài liệu',
