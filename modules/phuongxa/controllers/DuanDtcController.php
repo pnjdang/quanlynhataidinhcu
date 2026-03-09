@@ -58,7 +58,7 @@ class DuanDtcController extends BaseController
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
         // Logic lọc theo Phường/Xã (duantdc_px)
-        $phuongId = Yii::$app->request->get('phuong_id');
+        $phuongId = 37; // Yii::$app->request->get('phuong_id');
         if ($phuongId && $phuongId > 0) {
             $dataProvider->query->innerJoin('duantdc_px', 'duantdc_px.duan_id = duan_dtc.id')
                 ->andWhere(['duantdc_px.phuongxa_id' => $phuongId])

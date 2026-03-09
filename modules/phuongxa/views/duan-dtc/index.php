@@ -17,12 +17,14 @@ $phuongId = Yii::$app->request->get('phuong_id', 0);
 ?>
 <div class="row">
     <div class="col-lg-12">
-        <select id="phuongxa_filter" class="form-select mb-3" style="width: auto; font-weight: bold;" onchange="location.href = '<?= Url::to(['index']) ?>?phuong_id=' + this.value">
+        <select id="phuongxa_filter" class="form-select mb-3 d-none" style="width: auto; font-weight: bold;" onchange="location.href = '<?= Url::to(['index']) ?>?phuong_id=' + this.value">
             <option value="0" <?= $phuongId == 0 ? 'selected' : '' ?>>Tất cả phường</option>
             <option value="37" <?= $phuongId == 37 ? 'selected' : '' ?>>Phường Phú An</option>
             <option value="36" <?= $phuongId == 36 ? 'selected' : '' ?>>Phường Phú Lợi</option>
             <option value="35" <?= $phuongId == 35 ? 'selected' : '' ?>>Phường An Nhơn</option>
         </select>
+
+        <h2 class="mb-4">Phường Phú An </h2>
         
         <div class="approval-list-index mb-4">
             <?= GridView::widget([
