@@ -51,24 +51,24 @@ $asset = $model->canho ?? $model->nendat;
             <h6 class="border-bottom pb-2 text-uppercase text-primary mt-2"><i class="fa fa-file-contract"></i> Thông tin hợp đồng & Bàn giao</h6>
         </div>
         
-        <div class="col-md-6 mb-3">
+        <div class="col-md-12 mb-3">
             <label class="form-label">Hình thức hợp đồng</label>
             <?= Html::textInput('Asset[d_hinhthuc_hd]', $asset->d_hinhthuc_hd ?? '', ['class' => 'form-control', 'placeholder' => 'Nhập hình thức...']) ?>
         </div>
         
-        <div class="col-md-6 mb-3">
+        <div class="col-md-4 mb-3">
             <label class="form-label">Giá trị hợp đồng</label>
-            <?= Html::textInput('Asset[d_giatri_hd]', $asset->d_giatri_hd ?? '', ['class' => 'form-control', 'type' => 'number', 'placeholder' => '0']) ?>
+            <?= Html::textInput('Asset[d_giatri_hd]', is_numeric($asset->d_giatri_hd) ? number_format($asset->d_giatri_hd, 0, ',', '.') : $asset->d_giatri_hd, ['id' => 'd_giatri_hd', 'class' => 'form-control', 'placeholder' => '0']) ?>
         </div>
 
-        <div class="col-md-6 mb-3">
+        <div class="col-md-4 mb-3">
             <label class="form-label">Số tiền đã thu</label>
-            <?= Html::textInput('Asset[d_sotien_thu]', $asset->d_sotien_thu ?? '', ['class' => 'form-control', 'type' => 'number', 'placeholder' => '0']) ?>
+            <?= Html::textInput('Asset[d_sotien_thu]', is_numeric($asset->d_sotien_thu) ? number_format($asset->d_sotien_thu, 0, ',', '.') : $asset->d_sotien_thu, ['id' => 'd_sotien_thu', 'class' => 'form-control', 'placeholder' => '0']) ?>
         </div>
 
-        <div class="col-md-6 mb-3">
+        <div class="col-md-4 mb-3">
             <label class="form-label">Số tiền còn lại</label>
-            <?= Html::textInput('Asset[d_sotien_conlai]', $asset->d_sotien_conlai ?? '', ['class' => 'form-control', 'type' => 'number', 'placeholder' => '0']) ?>
+            <?= Html::textInput('Asset[d_sotien_conlai]', is_numeric($asset->d_sotien_conlai) ? number_format($asset->d_sotien_conlai, 0, ',', '.') : $asset->d_sotien_conlai, ['id' => 'd_sotien_conlai', 'class' => 'form-control', 'placeholder' => '0', 'readonly' => true]) ?>
         </div>
 
         <div class="col-md-12 mb-3">
@@ -120,6 +120,32 @@ $asset = $model->canho ?? $model->nendat;
     <?php ActiveForm::end(); ?>
 
     <script>
+        function formatNumber(n) {
+            return n.replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+        
+        function parseNumber(n) {
+            if (!n) return 0;
+            return parseFloat(n.split('.').join(''));
+        }
+
+        $('#d_giatri_hd, #d_sotien_thu').on('input', function() {
+            $(this).val(formatNumber($(this).val()));
+            var giatri = parseNumber($('#d_giatri_hd').val());
+            var dathu = parseNumber($('#d_sotien_thu').val());
+            var conlai = giatri - dathu;
+            $('#d_sotien_conlai').val(conlai.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."));
+        });
+
+        $('form').on('submit', function() {
+            var giatri = $('#d_giatri_hd').val();
+            var dathu = $('#d_sotien_thu').val();
+            var conlai = $('#d_sotien_conlai').val();
+            $('#d_giatri_hd').val(parseNumber(giatri));
+            $('#d_sotien_thu').val(parseNumber(dathu));
+            $('#d_sotien_conlai').val(parseNumber(conlai));
+        });
+
         $('.btn-delete-file').on('click', function() {
             var fileId = $(this).data('id');
             if(confirm('Bạn có chắc chắn muốn xóa file này?')) {
