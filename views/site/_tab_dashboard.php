@@ -3,6 +3,8 @@ use app\modules\quanly\models\ChungCu;
 use app\modules\quanly\models\CanHo;
 use app\modules\quanly\models\KhuTdc;
 use app\modules\quanly\models\NenDat;
+use app\modules\quanly\models\DuanDtc;
+use app\modules\quanly\models\DuAn;
 use app\modules\quanly\models\ChungCuSearch;
 use app\modules\services\DanhmucServices;
 use yii\helpers\ArrayHelper;
@@ -29,6 +31,14 @@ $countCanHoBoTri = CanHo::find()->where(['status' => 1, 'trangthaisudung_id' => 
 $countKhuTdc = KhuTdc::find()->where(['status' => 1])->count();
 $countNenDatTrong = NenDat::find()->where(['status' => 1, 'trangthaisudung_id' => 1])->count();
 $countNenDatBoTri = NenDat::find()->where(['status' => 1, 'trangthaiphaply_id' => 3])->count();
+
+$countDuanDtc = DuanDtc::find()->where(['status' => 1])->count();
+$countDuAn = DuAn::find()->where(['status' => 1])->count();
+
+$countResettlementAwaiting = (new \yii\db\Query())
+    ->from('resettlement_process')
+    ->where(['status' => 'awaitingApproval'])
+    ->count();
 ?>
 <div  id="dashboard-data" class="sub-tab-content active-tab block block-rounded">
     <ul class="nav nav-tabs nav-tabs-block" role="tablist">
@@ -237,8 +247,8 @@ $countNenDatBoTri = NenDat::find()->where(['status' => 1, 'trangthaiphaply_id' =
                     <div class="metric-icon">
                         <i class="fa fa-square"></i>
                     </div>
-                    <div class="metric-label">🧩 Tổng nhu cầu TĐC dự kiến</div>
-                    <div class="metric-value">0</div>
+                    <div class="metric-label">Tổng nhu cầu TĐC dự kiến (demo)</div>
+                    <div class="metric-value">4780</div>
                 </div>
             </div>
 
@@ -406,23 +416,23 @@ $countNenDatBoTri = NenDat::find()->where(['status' => 1, 'trangthaiphaply_id' =
                     <div class="metric-icon">
                         <i class="fa fa-square"></i>
                     </div>
-                    <div class="metric-label">🧩 Tổng số các dự án</div>
-                    <div class="metric-value">1,652</div>
+                    <div class="metric-label">Tổng số các dự án ĐTC</div>
+                    <div class="metric-value"><?= number_format($countDuanDtc) ?></div>
                 </div>
 
                 <div class="metric-card green">
                     <div class="metric-icon">
                         <i class="fa fa-chart-line"></i>
                     </div>
-                    <div class="metric-label">📈 Tiến độ giải ngân năm 2025</div>
-                    <div class="metric-value">1,245 (87%)</div>
+                    <div class="metric-label">Tổng số các quỹ dự án TĐC</div>
+                    <div class="metric-value"><?= number_format($countDuAn) ?></div>
                 </div>
 
                 <div class="metric-card orange">
                     <div class="metric-icon">
                         <i class="fa fa-star"></i>
                     </div>
-                    <div class="metric-label">🧾 Số dự án Trọng điểm</div>
+                    <div class="metric-label">🧾 Số dự án Trọng điểm (demo)</div>
                     <div class="metric-value">182 (9%)</div>
                 </div>
 
@@ -430,7 +440,7 @@ $countNenDatBoTri = NenDat::find()->where(['status' => 1, 'trangthaiphaply_id' =
                     <div class="metric-icon">
                         <i class="fa fa-exclamation"></i>
                     </div>
-                    <div class="metric-label">🧾 Số dự án Cấp bách</div>
+                    <div class="metric-label">🧾 Số dự án Cấp bách (demo)</div>
                     <div class="metric-value">48 (4%)</div>
                 </div>
             </div>
@@ -635,7 +645,7 @@ $countNenDatBoTri = NenDat::find()->where(['status' => 1, 'trangthaiphaply_id' =
                         <i class="fa fa-square"></i>
                     </div>
                     <div class="metric-label">🧩 Tổng số Hồ sơ đăng ký</div>
-                    <div class="metric-value">1,652</div>
+                    <div class="metric-value"><?= number_format($countResettlementAwaiting) ?></div>
                 </div>
 
                 <div class="metric-card green">
