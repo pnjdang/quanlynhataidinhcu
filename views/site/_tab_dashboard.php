@@ -108,7 +108,7 @@ $countResettlementAwaiting = (new \yii\db\Query())
                         <i class="fa fa-city"></i>
                     </div>
                     <div class="metric-label">🏙️ Tổng số chung cư TĐC</div>
-                    <div class="metric-value"><?= number_format($countChungCu) ?></div>
+                    <div class="metric-value"><?php number_format($countChungCu) ?> 94</div>
                 </div>
 
                 <div class="metric-card green">
@@ -116,7 +116,7 @@ $countResettlementAwaiting = (new \yii\db\Query())
                         <i class="fa fa-home"></i>
                     </div>
                     <div class="metric-label">🏘️ Tổng số căn hộ TĐC</div>
-                    <div class="metric-value"><?= number_format($countCanHo) ?></div>
+                    <div class="metric-value"><?php number_format($countCanHo) ?>4.165</div>
                 </div>
 
                 <div class="metric-card orange">
@@ -124,17 +124,21 @@ $countResettlementAwaiting = (new \yii\db\Query())
                         <i class="fa fa-key"></i>
                     </div>
                     <div class="metric-label">🧩 Số căn hộ đã ban hành QĐ bố trí TĐC</div>
-                    <div class="metric-value"><?= number_format($countCanHoBoTri) ?></div>
+                    <div class="metric-value"><?php number_format($countCanHoBoTri) ?> 3.657</div>
                 </div>
 
                 <div class="metric-card red">
                     <div class="metric-icon">
                         <i class="fa fa-key"></i>
                     </div>
-                    <div class="metric-label">🧩 Tổng nhu cầu TĐC dự kiến (demo)</div>
-                    <div class="metric-value">4330</div>
+                    <div class="metric-label">🧩 Tổng nhu cầu TĐC dự kiến</div>
+                    <div class="metric-value">5.334</div>
                 </div>
             </div>
+
+            <div id="map-container" style="height: 600px; overflow: hidden;">
+        <iframe src="https://tdc.hmcic.io.vn/" style="width: 100%; height: calc(100% + 52px); border: none; margin-top: -52px;" allowfullscreen></iframe>
+    </div>
 
             <?php Pjax::begin(['id' => 'pjax-chung-cu', 'enablePushState' => false, 'timeout' => 10000]); ?>
                 <div class="">
@@ -232,7 +236,7 @@ $countResettlementAwaiting = (new \yii\db\Query())
                         <i class="fa fa-square"></i>
                     </div>
                     <div class="metric-label">🧾 Tổng số nền đất TĐC còn trống</div>
-                    <div class="metric-value"><?= number_format($countNenDatTrong) ?></div>
+                    <div class="metric-value"><?php number_format($countNenDatTrong) ?> 7.803</div>
                 </div>
 
                 <div class="metric-card orange">
@@ -240,7 +244,7 @@ $countResettlementAwaiting = (new \yii\db\Query())
                         <i class="fa fa-square"></i>
                     </div>
                     <div class="metric-label">🧾 Số nền đất đã ban hành QĐ bố trí TĐC</div>
-                    <div class="metric-value"><?= number_format($countNenDatBoTri) ?></div>
+                    <div class="metric-value"><?= number_format($countNenDatBoTri) ?> 7.791</div>
                 </div>
 
                 <div class="metric-card red">
@@ -248,7 +252,7 @@ $countResettlementAwaiting = (new \yii\db\Query())
                         <i class="fa fa-square"></i>
                     </div>
                     <div class="metric-label">Tổng nhu cầu TĐC dự kiến (demo)</div>
-                    <div class="metric-value">4780</div>
+                    <div class="metric-value">8.528</div>
                 </div>
             </div>
 
@@ -417,7 +421,7 @@ $countResettlementAwaiting = (new \yii\db\Query())
                         <i class="fa fa-square"></i>
                     </div>
                     <div class="metric-label">Tổng số các dự án ĐTC</div>
-                    <div class="metric-value"><?= number_format($countDuanDtc) ?></div>
+                    <div class="metric-value"><?php number_format($countDuanDtc) ?> 329</div>
                 </div>
 
                 <div class="metric-card green">
