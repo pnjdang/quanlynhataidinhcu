@@ -107,8 +107,8 @@ $countResettlementAwaiting = (new \yii\db\Query())
                     <div class="metric-icon">
                         <i class="fa fa-city"></i>
                     </div>
-                    <div class="metric-label">🏙️ Tổng số chung cư TĐC</div>
-                    <div class="metric-value"><?php number_format($countChungCu) ?> 94</div>
+                    <div class="metric-label">🏙️ Tổng số</div>
+                    <div class="metric-value"><?php number_format($countChungCu) ?> 11.968</div>
                 </div>
 
                 <div class="metric-card green">
@@ -123,8 +123,8 @@ $countResettlementAwaiting = (new \yii\db\Query())
                     <div class="metric-icon">
                         <i class="fa fa-key"></i>
                     </div>
-                    <div class="metric-label">🧩 Số căn hộ đã ban hành QĐ bố trí TĐC</div>
-                    <div class="metric-value"><?php number_format($countCanHoBoTri) ?> 3.657</div>
+                    <div class="metric-label">Tổng số nền đất TĐC</div>
+                    <div class="metric-value"><?php number_format($countCanHoBoTri) ?> 7.803</div>
                 </div>
 
                 <div class="metric-card red">
@@ -244,7 +244,7 @@ $countResettlementAwaiting = (new \yii\db\Query())
                         <i class="fa fa-square"></i>
                     </div>
                     <div class="metric-label">🧾 Số nền đất đã ban hành QĐ bố trí TĐC</div>
-                    <div class="metric-value"><?= number_format($countNenDatBoTri) ?> 7.791</div>
+                    <div class="metric-value"><?php number_format($countNenDatBoTri) ?> 7.791</div>
                 </div>
 
                 <div class="metric-card red">
