@@ -17,7 +17,7 @@ use yii\helpers\VarDumper;
 use yii\web\Controller;
 use yii\web\ForbiddenHttpException;
 
-class BaseController extends \hcmgis\user\controllers\BaseController
+class BaseController extends Controller
 {
 
     public $code;
