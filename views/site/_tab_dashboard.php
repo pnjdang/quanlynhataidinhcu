@@ -131,8 +131,8 @@ $countResettlementAwaiting = (new \yii\db\Query())
                     <div class="metric-icon">
                         <i class="fa fa-key"></i>
                     </div>
-                    <div class="metric-label">🧩 Tổng nhu cầu TĐC dự kiến</div>
-                    <div class="metric-value">0</div>
+                    <div class="metric-label">🧩 Tổng nhu cầu TĐC dự kiến (demo)</div>
+                    <div class="metric-value">4330</div>
                 </div>
             </div>
 
@@ -652,7 +652,7 @@ $countResettlementAwaiting = (new \yii\db\Query())
                     <div class="metric-icon">
                         <i class="fa fa-chart-line"></i>
                     </div>
-                    <div class="metric-label">🧾 Số Hồ sơ Đã phê duyệt</div>
+                    <div class="metric-label">🧾 Số Hồ sơ Đã phê duyệt (demo)</div>
                     <div class="metric-value">1,234 (77%)</div>
                 </div>
 
@@ -660,7 +660,7 @@ $countResettlementAwaiting = (new \yii\db\Query())
                     <div class="metric-icon">
                         <i class="fa fa-exclamation"></i>
                     </div>
-                    <div class="metric-label">🧾 Số Hồ sơ đang xử lý</div>
+                    <div class="metric-label">🧾 Số Hồ sơ đang xử lý (demo)</div>
                     <div class="metric-value">248 (18%)</div>
                 </div>
 
@@ -668,7 +668,7 @@ $countResettlementAwaiting = (new \yii\db\Query())
                     <div class="metric-icon">
                         <i class="fa fa-file"></i>
                     </div>
-                    <div class="metric-label">🧾 Số Hồ sơ từ chối/ thiếu giấy tờ</div>
+                    <div class="metric-label">🧾 Số Hồ sơ từ chối/ thiếu giấy tờ (demo)</div>
                     <div class="metric-value">34 (5%)</div>
                 </div>
             </div>
