@@ -388,21 +388,21 @@ JS
 
 
 <div class="row mb-3 item-push mt-3">
-    <div class="col-4">
+    <div class="col-6">
         <button type="button" class="btn w-100 h-100 tab-toggle btn-primary" data-target="dashboard-data">
             DASHBOARD
         </button>
     </div>
-    <div class="col-4">
+    <div class="col-6">
         <button type="button" class="btn w-100 h-100 tab-toggle btn-alt-secondary" data-target="thongke-data">
             THỐNG KÊ
         </button>
     </div>
-    <div class="col-4">
+    <!-- <div class="col-4">
         <button type="button" class="btn w-100 h-100 tab-toggle btn-alt-secondary" data-target="bando-data">
             BẢN ĐỒ
         </button>
-    </div>
+    </div> -->
 </div>
 
 <!-- Tabs Navigation -->

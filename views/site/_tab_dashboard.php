@@ -136,7 +136,7 @@ $countResettlementAwaiting = (new \yii\db\Query())
                 </div>
             </div>
 
-            <div id="map-container" style="height: 600px; overflow: hidden;">
+            <div id="map-container" style="height: 700px; overflow: hidden;">
         <iframe src="https://tdc.hmcic.io.vn/" style="width: 100%; height: calc(100% + 52px); border: none; margin-top: -52px;" allowfullscreen></iframe>
     </div>
 
