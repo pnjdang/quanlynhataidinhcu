@@ -15,10 +15,27 @@ use yii\widgets\DetailView;
 DetailView::widget([
     'model' => $model,
     'attributes' => [
-        'id',
-        'username',
-        'email:email',
         'fullname',
+        'username',
+        [
+            'attribute' => 'loaitaikhoan_id',
+            'value' => $model->loaitaikhoan ? $model->loaitaikhoan->ten : null,
+        ],
+        [
+            'attribute' => 'phuongxa_id',
+            'value' => $model->phuongxa ? $model->phuongxa->ten : null,
+            'visible' => $model->phuongxa_id !== null,
+        ],
+        [
+            'attribute' => 'chudautu_id',
+            'value' => $model->chudautu ? $model->chudautu->ten : null,
+            'visible' => $model->chudautu_id !== null,
+        ],
+        [
+            'attribute' => 'donvi_quanly_id',
+            'value' => $model->donviQuanly ? $model->donviQuanly->ten : null,
+            'visible' => $model->donvi_quanly_id !== null,
+        ],
         [
             'attribute' => 'active',
             'format' => 'html',

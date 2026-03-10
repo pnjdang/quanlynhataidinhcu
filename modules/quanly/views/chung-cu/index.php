@@ -36,7 +36,7 @@ CrudAsset::register($this);
                 ],
             ]); ?>
             <?php
-                $phuongxaList = ArrayHelper::map(Phuongxa::find()->orderBy('ma')->all(), 'id', 'ten');
+                $phuongxaList = ArrayHelper::map(Phuongxa::find()->orderBy('ten')->all(), 'id', 'ten');
                 ?>
                 <div class="row">
                 <div class="col-md-3 mb-3">

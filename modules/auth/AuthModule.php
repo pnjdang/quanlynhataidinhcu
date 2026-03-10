@@ -9,7 +9,7 @@ class AuthModule extends Module
 {
     public $actionModules = ['app','auth','baocao','quanly'];
 
-    public $layout = '@app/modules/app/layouts/layout_dashmix/main';
+    public $layout = '@app/views/layouts/topmenu/main';
 
     public function init()
     {

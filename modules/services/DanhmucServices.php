@@ -25,7 +25,7 @@ class DanhmucServices
         $danhmuc['phaply'] = DmPhaply::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
         $danhmuc['tinhtrangvatly'] = DmTinhtrangVatly::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
         $danhmuc['trangthai_da'] = DmTrangthaiDa::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
-        $danhmuc['phuongxa'] = Phuongxa::find()->orderBy('ma')->all();
+        $danhmuc['phuongxa'] = Phuongxa::find()->orderBy('ten')->all();
         return $danhmuc;
     }
 }

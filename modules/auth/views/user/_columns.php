@@ -13,13 +13,33 @@ return [
         'class' => '\kartik\grid\DataColumn',
         'attribute' => 'username',
     ],
-    [
-        'class' => '\kartik\grid\DataColumn',
-        'attribute' => 'email',
-    ],
+
     [
         'class' => '\kartik\grid\DataColumn',
         'attribute' => 'fullname',
+    ],
+    [
+        'class' => '\kartik\grid\DataColumn',
+        'attribute' => 'loaitaikhoan_id',
+        'value' => function($model) {
+            return $model->loaitaikhoan ? $model->loaitaikhoan->ten : '';
+        }
+    ],
+    [
+        'class' => '\kartik\grid\DataColumn',
+        'header' => 'Đơn vị',
+        'value' => function($model) {
+            if ($model->loaitaikhoan && $model->loaitaikhoan->code === 'PHUONGXA') {
+                return $model->phuongxa ? $model->phuongxa->ten : '';
+            }
+            if ($model->loaitaikhoan && $model->loaitaikhoan->code === 'CHUDAUTU') {
+                return $model->chudautu ? $model->chudautu->ten : '';
+            }
+            if ($model->loaitaikhoan && $model->loaitaikhoan->code === 'DONVIQUANLY') {
+                return $model->donviQuanly ? $model->donviQuanly->ten : '';
+            }
+            return '';
+        }
     ],
 
     [

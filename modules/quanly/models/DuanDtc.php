@@ -4,6 +4,7 @@ namespace app\modules\quanly\models;
 
 use app\modules\commons\models\Phuongxa;
 use app\modules\danhmuc\models\DmTrangthaiDa;
+use app\modules\danhmuc\models\DmChudautu;
 use Yii;
 
 /**
@@ -12,7 +13,8 @@ use Yii;
  * @property int $id
  * @property string|null $ten Tên dự án đầu tư công
  * @property string|null $ma Mã dự án
- * @property string|null $chudautu Chủ đầu tư
+ * @property string|null $chudautu Chủ đầu tư (Text cũ)
+ * @property int|null $chudautu_id Chủ đầu tư (Khóa ngoại)
  * @property int|null $phuongxa_id Phường/Xã
  * @property string|null $diachi Địa chỉ dự án
  * @property int|null $soho_anhhuong Tổng số hộ dân bị giải toả
@@ -64,8 +66,8 @@ class DuanDtc extends \app\modules\base\BaseModel
         return [
             [['ten', 'ma', 'chudautu', 'diachi', 'soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'trong_diem', 'trangthai_id', 'tien_do', 'so_qd_phaply', 'ngay_khoicong', 'ngay_hoanthanh', 'tyle_hoanthanh', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom'], 'default', 'value' => null],
             [['ten', 'ma', 'chudautu', 'diachi', 'tien_do', 'so_qd_phaply', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full', 'geom'], 'string'],
-            [['soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'trangthai_id', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
-            [['soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'trangthai_id', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by'], 'integer'],
+            [['soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'trangthai_id', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by', 'chudautu_id'], 'default', 'value' => null],
+            [['soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'trangthai_id', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by', 'chudautu_id'], 'integer'],
             [['trong_diem'], 'boolean'],
             [['ngay_khoicong', 'ngay_hoanthanh', 'created_at', 'updated_at', 'phuongxa_ids'], 'safe'],
             [['ten', 'ma', 'phuongxa_ids'], 'required'],
@@ -84,6 +86,7 @@ class DuanDtc extends \app\modules\base\BaseModel
             'ten' => 'Tên dự án đầu tư công',
             'ma' => 'Mã dự án',
             'chudautu' => 'Chủ đầu tư',
+            'chudautu_id' => 'Chủ đầu tư (danh mục)',
             'phuongxa_ids' => 'Phường/Xã',
             'diachi' => 'Địa chỉ dự án',
             'soho_anhhuong' => 'Tổng số hộ dân bị giải toả',
@@ -140,6 +143,16 @@ class DuanDtc extends \app\modules\base\BaseModel
     public function getPhuongxa()
     {
         return $this->hasOne(Phuongxa::class, ['id' => 'phuongxa_id']);
+    }
+
+    /**
+     * Gets query for [[DmChudautu]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDmChudautu()
+    {
+        return $this->hasOne(DmChudautu::class, ['id' => 'chudautu_id']);
     }
 
     /**

@@ -34,7 +34,7 @@ $config = [
             'key'   => 'aGNtZ2lzXzMwMzA=',
         ],
         'user' => [
-            'identityClass' => 'hcmgis\user\models\AuthUser',
+            'identityClass' => 'app\modules\auth\models\AuthUser',
             'loginUrl' => ['user/auth/login'],
             // 'enableAutoLogin' => true,
         ],
@@ -93,17 +93,17 @@ $config = [
             'timeZone' => 'Asia/Ho_Chi_Minh',
         ],
         'db' => $db,
-        'authClientCollection' => [
-            'class' => 'yii\authclient\Collection',
-            'clients' => [
-                'hcmgis' => [
-                    'class' => 'hcmgis\contrib\oauth2\HcmgisClient',
-                    'clientId' => YII_ENV_DEV ? '4B8zlO8mG3z3OVuA5ymyn2mueOga' : '23vsacxT7ff4kEVrVpt3uSy4jdQa',
-                    'clientSecret' => YII_ENV_DEV ? 'm6LyadQ7g_5Z2W8Zizb5cj7d0zbGd35Fz0matSmIwqIa' : 'QYM1TiPsnPFGJL16vv3RxdX_iPtY8qxA30nfN_yyNAoa',
-                ],
+        // 'authClientCollection' => [
+        //     'class' => 'yii\authclient\Collection',
+        //     'clients' => [
+        //         'hcmgis' => [
+        //             'class' => 'hcmgis\contrib\oauth2\HcmgisClient',
+        //             'clientId' => YII_ENV_DEV ? '4B8zlO8mG3z3OVuA5ymyn2mueOga' : '23vsacxT7ff4kEVrVpt3uSy4jdQa',
+        //             'clientSecret' => YII_ENV_DEV ? 'm6LyadQ7g_5Z2W8Zizb5cj7d0zbGd35Fz0matSmIwqIa' : 'QYM1TiPsnPFGJL16vv3RxdX_iPtY8qxA30nfN_yyNAoa',
+        //         ],
 
-            ],
-        ],
+        //     ],
+        // ],
         'urlManager' => [
             'enablePrettyUrl' => true,
             'showScriptName' => false,
@@ -142,7 +142,7 @@ $config = [
             'class' => 'kartik\grid\Module',
         ],
         'auth' => [
-            'class' => 'app\modules\auth\Module'
+            'class' => 'app\modules\auth\AuthModule'
         ],
         'user' => [
             'class' => 'hcmgis\user\Module',
@@ -209,12 +209,12 @@ if (YII_ENV_DEV) {
         'allowedIPs' => ['127.0.0.1', '::1'],
     ];
 
-    $config['on beforeRequest'] = function () {
-        if (Yii::$app->user->isGuest) {
-            $user = hcmgis\user\models\AuthUser::findOne(1); // any test user
-            Yii::$app->user->login($user);
-        }
-    };
+//    $config['on beforeRequest'] = function () {
+//        if (Yii::$app->user->isGuest) {
+//            $user = hcmgis\user\models\AuthUser::findOne(1); // any test user
+//            Yii::$app->user->login($user);
+//        }
+//    };
 }
 
 return $config;

@@ -16,11 +16,26 @@ use app\modules\auth\models\AuthUserSearch;
 use hcmgis\user\controllers\AuthUserController;
 use Yii;
 use yii\web\NotFoundHttpException;
+use yii\filters\VerbFilter;
 
 class UserController extends AuthUserController
 {
 
     public $title = 'Tài khoản người dùng';
+
+    public function behaviors()
+    {
+        return [
+            'verbs' => [
+                'class' => VerbFilter::class,
+                'actions' => [
+                    'delete' => ['POST', 'GET'],
+                    'lock' => ['POST', 'GET'],
+                    'unlock' => ['POST', 'GET'],
+                ],
+            ],
+        ];
+    }
 
     public function actionIndex()
     {
@@ -42,7 +57,7 @@ class UserController extends AuthUserController
     {
         if (Yii::$app->request->isAjax) {
             Yii::$app->response->format = Response::FORMAT_JSON;
-            $model = AuthUserService::View($id);
+            $model = $this->findModel($id);
             return [
                 'title' => "Thông tin chi tiết tài khoản",
                 'content' => $this->renderAjax('view', [
@@ -77,6 +92,9 @@ class UserController extends AuthUserController
             $groups = AuthService::getAllGroups();
             $userGroups = [];
             $loaitaikhoan = AuthLoaitaikhoan::find()->where(['status' => 1])->all();
+            $phuongXas = \app\modules\commons\models\Phuongxa::find()->select(['id', 'ten'])->orderBy('ten')->asArray()->all();
+            $chuDauTus = \app\modules\danhmuc\models\DmChudautu::find()->where(['status' => 1])->all();
+            $donviQuanLys = \app\modules\danhmuc\models\DonviQuanly::find()->where(['status' => 1])->all();
             if ($request->isGet) {
                 return [
                     'title' => "Thêm mới tài khoản",
@@ -85,6 +103,9 @@ class UserController extends AuthUserController
                         'groups' => $groups,
                         'userGroups' => $userGroups,
                         'loaitaikhoan' => $loaitaikhoan,
+                        'phuongXas' => $phuongXas,
+                        'chuDauTus' => $chuDauTus,
+                        'donviQuanLys' => $donviQuanLys,
                     ]),
                     'footer' => Html::button('Lưu', ['class' => 'btn btn-primary float-start', 'type' => "submit"]) .
                         Html::button('Đóng', ['class' => 'btn btn-light float-end', 'data-bs-dismiss' => "modal"])
@@ -111,7 +132,10 @@ class UserController extends AuthUserController
                             'model' => $model,
                             'groups' => $groups,
                             'userGroups' => $userGroups,
-                        'loaitaikhoan' => $loaitaikhoan,
+                            'loaitaikhoan' => $loaitaikhoan,
+                            'phuongXas' => $phuongXas,
+                            'chuDauTus' => $chuDauTus,
+                            'donviQuanLys' => $donviQuanLys,
                         ]),
                         'footer' => Html::button('Lưu', ['class' => 'btn btn-primary float-start', 'type' => "submit"]) .
                             Html::button('Đóng', ['class' => 'btn btn-light float-end', 'data-bs-dismiss' => "modal"])
@@ -139,6 +163,11 @@ class UserController extends AuthUserController
             $model = $this->findModel($id);
             $groups = AuthService::getAllGroups();
             $userGroups = ArrayHelper::getColumn(AuthService::getGroupsByUserId($id), 'id');
+            $loaitaikhoan = AuthLoaitaikhoan::find()->where(['status' => 1])->all();
+            $phuongXas = \app\modules\commons\models\Phuongxa::find()->select(['id', 'ten'])->orderBy('ten')->asArray()->all();
+            $chuDauTus = \app\modules\danhmuc\models\DmChudautu::find()->where(['status' => 1])->all();
+            $donviQuanLys = \app\modules\danhmuc\models\DonviQuanly::find()->where(['status' => 1])->all();
+
             if ($request->isGet) {
                 return [
                     'title' => "Cập nhật tài khoản",
@@ -146,6 +175,10 @@ class UserController extends AuthUserController
                         'model' => $model,
                         'groups' => $groups,
                         'userGroups' => $userGroups,
+                        'loaitaikhoan' => $loaitaikhoan,
+                        'phuongXas' => $phuongXas,
+                        'chuDauTus' => $chuDauTus,
+                        'donviQuanLys' => $donviQuanLys,
                     ]),
                     'footer' => Html::button('Lưu', ['class' => 'btn btn-primary float-start', 'type' => "submit"]) .
                         Html::button('Đóng', ['class' => 'btn btn-light float-end', 'data-bs-dismiss' => "modal"])
@@ -172,6 +205,10 @@ class UserController extends AuthUserController
                             'model' => $model,
                             'groups' => $groups,
                             'userGroups' => $userGroups,
+                            'loaitaikhoan' => $loaitaikhoan,
+                            'phuongXas' => $phuongXas,
+                            'chuDauTus' => $chuDauTus,
+                            'donviQuanLys' => $donviQuanLys,
                         ]),
                         'footer' => Html::button('Lưu', ['class' => 'btn btn-primary float-start', 'type' => "submit"]) .
                             Html::button('Đóng', ['class' => 'btn btn-light float-end', 'data-bs-dismiss' => "modal"])

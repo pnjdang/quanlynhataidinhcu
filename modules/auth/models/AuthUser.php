@@ -3,6 +3,9 @@
 namespace app\modules\auth\models;
 
 use Yii;
+use app\modules\danhmuc\models\DmPhuongxa;
+use app\modules\danhmuc\models\DmChudautu;
+use app\modules\danhmuc\models\DonviQuanly;
 
 /**
  * This is the model class for table "auth_user".
@@ -22,6 +25,10 @@ use Yii;
  * @property int|null $confirmed
  * @property string|null $email
  * @property bool|null $is_admin
+ * @property int|null $loaitaikhoan_id
+ * @property int|null $phuongxa_id
+ * @property int|null $chudautu_id
+ * @property int|null $donvi_quanly_id
  */
 class AuthUser extends \hcmgis\user\models\AuthUser
 {
@@ -42,13 +49,12 @@ class AuthUser extends \hcmgis\user\models\AuthUser
     {
         return [
             [['auth_key', 'created_at', 'updated_at', 'status', 'password_reset_token', 'access_token', 'active', 'avatar', 'fullname', 'confirmed', 'email', 'is_admin'], 'default', 'value' => null],
-            [['username'], 'required','message' => 'Tên đăng nhập không được để trống'],
+            [['username', 'fullname'], 'required', 'message' => '{attribute} không được để trống'],
             [['password'], 'required','message' => 'Mật khẩu không được để trống'],
             [['username'], 'unique', 'message' => 'Tên đăng nhập đã tồn tại. Vui lòng chọn tên khác.'],
-            [['email'], 'unique', 'message' => 'Email đã tồn tại. Vui lòng chọn email khác.'],
             [['created_at', 'updated_at'], 'safe'],
-            [['status', 'active', 'confirmed'], 'default', 'value' => null],
-            [['status', 'active', 'confirmed'], 'integer'],
+            [['status', 'active', 'confirmed', 'phuongxa_id', 'chudautu_id', 'donvi_quanly_id'], 'default', 'value' => null],
+            [['status', 'active', 'confirmed', 'phuongxa_id', 'chudautu_id', 'donvi_quanly_id'], 'integer'],
             [['is_admin'], 'boolean'],
             [['username', 'password', 'auth_key', 'password_reset_token', 'access_token', 'avatar', 'fullname', 'email'], 'string', 'max' => 255],
             [['loaitaikhoan_id'], 'required','message' => 'Thông tin loại tài khoản không được để trống.'],
@@ -62,21 +68,24 @@ class AuthUser extends \hcmgis\user\models\AuthUser
     {
         return [
             'id' => 'ID',
-            'username' => 'Username',
-            'password' => 'Password',
+            'username' => 'Tên đăng nhập',
+            'password' => 'Mật khẩu',
             'auth_key' => 'Auth Key',
             'created_at' => 'Created At',
             'updated_at' => 'Updated At',
-            'status' => 'Status',
+            'status' => 'Trạng thái',
             'password_reset_token' => 'Password Reset Token',
             'access_token' => 'Access Token',
             'active' => 'Active',
-            'avatar' => 'Avatar',
-            'fullname' => 'Tên',
+            'avatar' => 'Ảnh đại diện',
+            'fullname' => 'Họ và tên',
             'confirmed' => 'Confirmed',
             'email' => 'Email',
-            'is_admin' => 'Is Admin',
+            'is_admin' => 'Tài khoản Admin',
             'loaitaikhoan_id' => 'Loại tài khoản',
+            'phuongxa_id' => 'Phường / Xã',
+            'chudautu_id' => 'Chủ đầu tư',
+            'donvi_quanly_id' => 'Đơn vị quản lý',
         ];
     }
 
@@ -85,4 +94,18 @@ class AuthUser extends \hcmgis\user\models\AuthUser
         return $this->hasOne(AuthLoaitaikhoan::class, ['id' => 'loaitaikhoan_id']);
     }
 
+    public function getPhuongxa()
+    {
+        return $this->hasOne(DmPhuongxa::class, ['id' => 'phuongxa_id']);
+    }
+
+    public function getChudautu()
+    {
+        return $this->hasOne(DmChudautu::class, ['id' => 'chudautu_id']);
+    }
+
+    public function getDonviQuanly()
+    {
+        return $this->hasOne(DonviQuanly::class, ['id' => 'donvi_quanly_id']);
+    }
 }

@@ -22,7 +22,7 @@ class DmPhuongxa extends BaseModel
      */
     public static function tableName()
     {
-        return 'dm_phuongxa';
+        return 'phuongxa';
     }
 
     /**
@@ -31,9 +31,10 @@ class DmPhuongxa extends BaseModel
     public function rules()
     {
         return [
-            [['status'], 'integer'],
-            [['ten_phuong', 'ma_phuong'], 'string', 'max' => 255],
-            [['ma_quan'], 'string', 'max' => 10],
+            [['ten'], 'string', 'max' => 255],
+            [['tinh', 'alias', 'loai'], 'string', 'max' => 255],
+            [['ma', 'dan_so', 'dien_tich'], 'number'],
+            [['geojson', 'geom'], 'safe'],
         ];
     }
 
@@ -44,20 +45,12 @@ class DmPhuongxa extends BaseModel
     {
         return [
             'id' => 'ID',
-            'ma_phuong' => 'Mã phường',
-            'ten_phuong' => 'Tên phường',
-            'ma_quan' => 'Quận huyện',
-            'status' => 'Status',
+            'ma' => 'Mã phường',
+            'ten' => 'Tên phường',
+            'tinh' => 'Tỉnh / Thành phố',
+            'dan_so' => 'Dân số',
+            'dien_tich' => 'Diện tích',
+            'loai' => 'Loại',
         ];
-    }
-    
-    /**
-     * Gets query for [[SysGlobal]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getQuan()
-    {
-        return $this->hasOne(DmQuanhuyen::class, ['id' => 'ma_quan']);
     }
 }

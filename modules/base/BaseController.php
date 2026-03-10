@@ -42,16 +42,17 @@ class BaseController extends \hcmgis\user\controllers\BaseController
             return false;
         }
 
-        // // log the activity
-        // $activity = new Activity();
-        // $activity->data = VarDumper::dumpAsString(Yii::$app->request);
-        // $activity->url = Yii::$app->request->url;
+        $requireLogin = isset(Yii::$app->params['require_login']) ? Yii::$app->params['require_login'] : false;
 
-        // if (!Yii::$app->user->isGuest) {
-        //     $activity->user_id = Yii::$app->user->id;
-        //     $activity->username = Yii::$app->user->identity->username;
-        // }
-        // $activity->save();
+        if ($requireLogin && Yii::$app->user->isGuest) {
+            // Nếu request là Ajax, có thể cần trả về lỗi 403 hoặc 401
+            if (Yii::$app->request->isAjax) {
+                throw new ForbiddenHttpException('Vui lòng đăng nhập để tiếp tục.');
+            }
+            // Ngược lại, chuyển hướng sang trang đăng nhập
+            Yii::$app->user->loginRequired();
+            return false;
+        }
 
         return true;
     }

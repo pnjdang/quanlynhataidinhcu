@@ -56,7 +56,7 @@ $label = $controller->label;
                     </div>
                     <div class="col-lg-3">
                         <?= $form->field($model, 'phuongxa_id')->widget(Select2::class, [
-                            'data' => ArrayHelper::map(app\modules\commons\models\Phuongxa::find()->orderBy('ma')->all(), 'id', 'ten'),
+                            'data' => ArrayHelper::map(app\modules\commons\models\Phuongxa::find()->orderBy('ten')->all(), 'id', 'ten'),
                             'options' => [
                                 'placeholder' => 'Chọn phường',
                             ],
