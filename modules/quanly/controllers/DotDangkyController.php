@@ -20,6 +20,7 @@ use \yii\web\Response;
 use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\web\UploadedFile;
+use app\modules\commons\models\SysFiles;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -77,46 +78,52 @@ class DotDangkyController extends BaseController
      * and for non-ajax request if creation is successful, the browser will be redirected to the 'view' page.
      * @return mixed
      */
-    public function actionCreate()
+    public function actionCreate($duan_id = null)
     {
         $request = Yii::$app->request;
         $model = new DotDangky();
-        $excelTemp = new ExcelTemp();
-        
-        $duan_id = $request->get('duan_id');
-        if (!$duan_id && $request->isPost) {
-            $post = $request->post($model->formName());
-            $duan_id = $post['duan_id'] ?? null;
-        }
-        $duan = $duan_id ? DuanDtc::findOne($duan_id) : null;
+        $duan = null;
+        $existingFiles = [];
 
-        if ($model->load($request->post())) {
-            if ($duan) {
-                $model->duan_id = $duan->id;
-            } elseif ($duan_id) {
-                $model->addError('duan_id', 'Dự án không tồn tại hoặc đã bị xóa (ID: ' . $duan_id . ')');
-            }
-            
-            if (!$model->hasErrors() && $model->save()) {
-                return $this->redirect(['step2', 'id' => $model->id]);
-            } else {
-                Yii::$app->session->setFlash('error', 'Lưu thất bại: ' . Html::errorSummary($model));
-            }
-        }
-
-        $duan_id = $request->get('duan_id') ?? $model->duan_id;
         if ($duan_id) {
-            $model->duan_id = $duan_id;
             $duan = DuanDtc::findOne($duan_id);
+            if (!$duan) {
+                throw new NotFoundHttpException('Dự án không tồn tại.');
+            }
+            $model->duan_id = $duan->id;
         }
 
-        // if ($model->hasErrors()) {
-        //     Yii::$app->session->setFlash('error', Html::errorSummary($model));
-        // }
-        return $this->render('create', [
+        if ($request->isPost && $model->load($request->post()) && $model->save()) {
+            $files = UploadedFile::getInstancesByName('file_attach');
+            if (!empty($files)) {
+                $path = 'uploads/dot-dang-ky/' . $model->id . '/';
+                if (!is_dir($path)) mkdir($path, 0777, true);
+                
+                foreach ($files as $file) {
+                    $fileName = time() . '_' . $file->baseName . '.' . $file->extension;
+                    if ($file->saveAs($path . $fileName)) {
+                        $sysFile = new SysFiles();
+                        $sysFile->object_id = $model->id;
+                        $sysFile->object_type = DotDangky::class;
+                        $sysFile->group_code = 'DOT_DANG_KY_TAILIEU';
+                        $sysFile->file_name = $file->name;
+                        $sysFile->file_path = $path . $fileName;
+                        $sysFile->file_ext = $file->extension;
+                        $sysFile->file_mime = $file->type;
+                        $sysFile->file_size = $file->size;
+                        $sysFile->created_at = date('Y-m-d H:i:s');
+                        $sysFile->created_by = Yii::$app->user->id ?? null;
+                        $sysFile->save();
+                    }
+                }
+            }
+            return $this->redirect(['/quanly/dot-dangky/step2', 'id' => $model->id]);
+        }
+
+        return $this->render('@app/modules/quanly/views/dot-dangky/create', [
             'model' => $model,
-            'excelTemp' => $excelTemp,
             'duan' => $duan,
+            'existingFiles' => $existingFiles,
         ]);
     }
 
@@ -487,11 +494,44 @@ class DotDangkyController extends BaseController
         $request = Yii::$app->request;
         $model = $this->findModel($id);
 
+        $existingFiles = SysFiles::find()->where([
+            'object_id' => $model->id,
+            'object_type' => DotDangky::class,
+            'group_code' => 'DOT_DANG_KY_TAILIEU'
+        ])->all();
+
         if ($model->load($request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id]);
+            $files = UploadedFile::getInstancesByName('file_attach');
+            if (!empty($files)) {
+                $path = 'uploads/dot-dang-ky/' . $model->id . '/';
+                if (!is_dir($path)) {
+                    mkdir($path, 0777, true);
+                }
+                
+                foreach ($files as $file) {
+                    $fileName = time() . '_' . $file->baseName . '.' . $file->extension;
+                    if ($file->saveAs($path . $fileName)) {
+                        $sysFile = new SysFiles();
+                        $sysFile->object_id = $model->id;
+                        $sysFile->object_type = DotDangky::class;
+                        $sysFile->group_code = 'DOT_DANG_KY_TAILIEU';
+                        $sysFile->file_name = $file->name;
+                        $sysFile->file_path = $path . $fileName;
+                        $sysFile->file_ext = $file->extension;
+                        $sysFile->file_mime = $file->type;
+                        $sysFile->file_size = $file->size;
+                        $sysFile->created_at = date('Y-m-d H:i:s');
+                        $sysFile->created_by = Yii::$app->user->id ?? null;
+                        $sysFile->save();
+                    }
+                }
+            }
+            Yii::$app->session->setFlash('success', 'Cập nhật thành công.');
+            return $this->redirect(['update', 'id' => $model->id]);
         } else {
             return $this->render('update', [
                 'model' => $model,
+                'existingFiles' => $existingFiles,
             ]);
         }
     }
@@ -530,6 +570,31 @@ class DotDangkyController extends BaseController
         } else {
             return $this->redirect(['index']);
         }
+    }
+
+    public function actionDownloadFile($id)
+    {
+        $file = SysFiles::findOne($id);
+        if ($file && file_exists($file->file_path)) {
+            return Yii::$app->response->sendFile($file->file_path, $file->file_name);
+        }
+        throw new NotFoundHttpException('File không tồn tại hoặc đã bị xóa.');
+    }
+
+    public function actionDeleteFile($id)
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $file = SysFiles::findOne($id);
+        if ($file) {
+            if (file_exists($file->file_path)) {
+                unlink($file->file_path);
+            }
+            if ($file->delete()) {
+                return ['success' => true];
+            }
+            return ['success' => false, 'message' => 'Không thể xóa file khỏi cơ sở dữ liệu.'];
+        }
+        return ['success' => false, 'message' => 'File không tồn tại.'];
     }
 
     

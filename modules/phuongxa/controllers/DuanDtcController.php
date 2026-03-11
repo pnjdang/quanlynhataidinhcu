@@ -153,18 +153,6 @@ class DuanDtcController extends BaseController
         ]);
     }
 
-    public function actionCreate()
-    {
-        // $request = Yii::$app->request;
-        // $model = new DuAn();
-
-        // if ($model->load($request->post()) && $model->save()) {
-        //     return $this->redirect(['view', 'id' => $model->id]);
-        // } else {
-            return $this->render('create');
-        // }
-    }
-
     public function actionTest()
     {
         Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
