@@ -428,7 +428,7 @@ $countResettlementAwaiting = (new \yii\db\Query())
                     <div class="metric-icon">
                         <i class="fa fa-chart-line"></i>
                     </div>
-                    <div class="metric-label">Tổng số các quỹ dự án TĐC</div>
+                    <div class="metric-label">Tổng số dự án đầu tư công</div>
                     <div class="metric-value"><?= number_format($countDuAn) ?></div>
                 </div>
 
