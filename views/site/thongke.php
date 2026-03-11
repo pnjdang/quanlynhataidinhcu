@@ -247,3 +247,5 @@
             }, 2000);
         }
     </script>
+
+    <?= $this->render('gemini_chatbot') ?>

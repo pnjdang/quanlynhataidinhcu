@@ -67,11 +67,11 @@ class SiteController extends Controller
         return $this->render('index');
     }
 
-    public function actionThongke()
-    {
-        $this->layout = false;
-        return $this->render('thongke');
-    }
+    // public function actionThongke()
+    // {
+    //     //$this->layout = false;
+    //     return $this->render('thongke');
+    // }
 
     /**
      * Login action.

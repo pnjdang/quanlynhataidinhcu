@@ -107,8 +107,8 @@ $countResettlementAwaiting = (new \yii\db\Query())
                     <div class="metric-icon">
                         <i class="fa fa-city"></i>
                     </div>
-                    <div class="metric-label">🏙️ Tổng số</div>
-                    <div class="metric-value"><?php number_format($countChungCu) ?> 11.968</div>
+                    <div class="metric-label">🏙️ Tổng số chung cư</div>
+                    <div class="metric-value"><?= number_format($countChungCu) ?> </div>
                 </div>
 
                 <div class="metric-card green">
@@ -123,7 +123,7 @@ $countResettlementAwaiting = (new \yii\db\Query())
                     <div class="metric-icon">
                         <i class="fa fa-key"></i>
                     </div>
-                    <div class="metric-label">Tổng số nền đất TĐC</div>
+                    <div class="metric-label">Tổng số căn hộ đã QĐ TĐC</div>
                     <div class="metric-value"><?php number_format($countCanHoBoTri) ?> 7.803</div>
                 </div>
 
@@ -251,7 +251,7 @@ $countResettlementAwaiting = (new \yii\db\Query())
                     <div class="metric-icon">
                         <i class="fa fa-square"></i>
                     </div>
-                    <div class="metric-label">Tổng nhu cầu TĐC dự kiến (demo)</div>
+                    <div class="metric-label">Tổng nhu cầu TĐC dự kiến</div>
                     <div class="metric-value">8.528</div>
                 </div>
             </div>
@@ -420,7 +420,7 @@ $countResettlementAwaiting = (new \yii\db\Query())
                     <div class="metric-icon">
                         <i class="fa fa-square"></i>
                     </div>
-                    <div class="metric-label">Tổng số các dự án ĐTC</div>
+                    <div class="metric-label">Tổng nhu cầu TĐC</div>
                     <div class="metric-value"><?php number_format($countDuanDtc) ?> 329</div>
                 </div>
 
@@ -436,7 +436,7 @@ $countResettlementAwaiting = (new \yii\db\Query())
                     <div class="metric-icon">
                         <i class="fa fa-star"></i>
                     </div>
-                    <div class="metric-label">🧾 Số dự án Trọng điểm (demo)</div>
+                    <div class="metric-label">🧾 Số dự án Trọng điểm</div>
                     <div class="metric-value">182 (9%)</div>
                 </div>
 
@@ -444,7 +444,7 @@ $countResettlementAwaiting = (new \yii\db\Query())
                     <div class="metric-icon">
                         <i class="fa fa-exclamation"></i>
                     </div>
-                    <div class="metric-label">🧾 Số dự án Cấp bách (demo)</div>
+                    <div class="metric-label">🧾 Số dự án Cấp bách</div>
                     <div class="metric-value">48 (4%)</div>
                 </div>
             </div>
@@ -656,7 +656,7 @@ $countResettlementAwaiting = (new \yii\db\Query())
                     <div class="metric-icon">
                         <i class="fa fa-chart-line"></i>
                     </div>
-                    <div class="metric-label">🧾 Số Hồ sơ Đã phê duyệt (demo)</div>
+                    <div class="metric-label">🧾 Số Hồ sơ Đã phê duyệt</div>
                     <div class="metric-value">1,234 (77%)</div>
                 </div>
 
@@ -664,7 +664,7 @@ $countResettlementAwaiting = (new \yii\db\Query())
                     <div class="metric-icon">
                         <i class="fa fa-exclamation"></i>
                     </div>
-                    <div class="metric-label">🧾 Số Hồ sơ đang xử lý (demo)</div>
+                    <div class="metric-label">🧾 Số Hồ sơ đang xử lý</div>
                     <div class="metric-value">248 (18%)</div>
                 </div>
 
@@ -672,7 +672,7 @@ $countResettlementAwaiting = (new \yii\db\Query())
                     <div class="metric-icon">
                         <i class="fa fa-file"></i>
                     </div>
-                    <div class="metric-label">🧾 Số Hồ sơ từ chối/ thiếu giấy tờ (demo)</div>
+                    <div class="metric-label">🧾 Số Hồ sơ từ chối/ thiếu giấy tờ</div>
                     <div class="metric-value">34 (5%)</div>
                 </div>
             </div>
