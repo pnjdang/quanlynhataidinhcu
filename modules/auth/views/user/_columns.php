@@ -58,6 +58,11 @@ return [
     //     'format' => 'raw'
     // ],
     [
+        'class' => '\kartik\grid\BooleanColumn',
+        'attribute' => 'is_admin',
+        'label' => 'Quản trị'
+    ],
+    [
         'class' => 'kartik\grid\ActionColumn',
         'header' => 'Thao tác',
         'width' => '200px',
@@ -111,11 +116,13 @@ return [
                 ]);
             },
             'delete' => function ($url, $model) {
-                return Html::a('<span class="fas fa-trash-alt"></span>', $url, [
-                    'title' => Yii::t('yii', 'Delete'),
-                    'role' => 'modal-remote',
-                    'class' => 'btn btn-danger btn-sm'
-                ]);
+                if (!$model->is_admin) {
+                    return Html::a('<span class="fas fa-trash-alt"></span>', $url, [
+                        'title' => Yii::t('yii', 'Delete'),
+                        'role' => 'modal-remote',
+                        'class' => 'btn btn-danger btn-sm'
+                    ]);
+                }
             },
         ],
     ],

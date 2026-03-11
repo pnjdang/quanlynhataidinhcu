@@ -26,5 +26,5 @@ return [
         'id' => 'hcmgis_3030', // Configures the id (jti claim)
         'expire' => 3600 * 24, // Expiration time in seconds
     ],
-    'require_login' => true, // Thêm cấu hình bắt buộc đăng nhập
+    'require_login' => false, // Thêm cấu hình bắt buộc đăng nhập
 ];

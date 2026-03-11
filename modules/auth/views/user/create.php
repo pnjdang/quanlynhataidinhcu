@@ -22,6 +22,11 @@ $this->params['breadcrumbs'][] = $this->title;
     </div>
     <div class="row">
         <div class="col-lg-12">
+            <?= $form->field($model, 'is_admin')->checkbox() ?>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-lg-12">
             <?= $form->field($model, 'username')->textInput(['maxlength' => true]) ?>
         </div>
     </div>

@@ -73,7 +73,7 @@ class AuthUserSearch extends AuthUser
             'status' => Constant::STATUS_ACTIVE,
             'active' => $this->active,
             'confirmed' => $this->confirmed,
-            'is_admin' => false,
+            'is_admin' => $this->is_admin,
         ]);
 
         $query->andFilterWhere(['like', 'username', $this->username])

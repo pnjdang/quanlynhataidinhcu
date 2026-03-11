@@ -5,37 +5,7 @@ namespace app\views\layouts\topmenu;
 class menulist
 {
     public static $adminSidebar = [
-        [
-            'name' => 'Quản trị hệ thống',
-            'icon' => 'fa fa-cogs',
-            'items' => [
-                [
-                    'name' => 'Quản lý người dùng',
-                    'icon' => 'fa fa-users',
-                    'url' => '/auth/user/index'
-                ],
-                // [
-                //     'name' => 'Quản lý nhóm quyền',
-                //     'icon' => 'fa fa-th-list',
-                //     'url' => '/user/auth-group'
-                // ],
-                // [
-                //     'name' => 'Quản lý quyền truy cập',
-                //     'icon' => 'fa fa-th-list',
-                //     'url' => '/user/auth-role'
-                // ],
-                // [
-                //     'name' => 'Quản lý hành động',
-                //     'icon' => 'fa fa-th-list',
-                //     'url' => '/user/auth-action'
-                // ],
-                // [
-                //     'name' => 'Quản lý hoạt động người dùng',
-                //     'icon' => 'fa fa-th-list',
-                //     'url' => '/contrib/activity'
-                // ],
-            ],
-        ],
+       
         [
             'name' => 'Chủ đầu tư',
             'icon' => 'fa fa-list',
@@ -56,6 +26,37 @@ class menulist
             'icon' => 'fa fa-list',
             'url' => '/bando',
         ],
+        //  [
+        //     'name' => 'Quản trị hệ thống',
+        //     'icon' => 'fa fa-cogs',
+        //     'items' => [
+        //         [
+        //             'name' => 'Quản lý người dùng',
+        //             'icon' => 'fa fa-users',
+        //             'url' => '/auth/user/index'
+        //         ],
+        //         // [
+        //         //     'name' => 'Quản lý nhóm quyền',
+        //         //     'icon' => 'fa fa-th-list',
+        //         //     'url' => '/user/auth-group'
+        //         // ],
+        //         // [
+        //         //     'name' => 'Quản lý quyền truy cập',
+        //         //     'icon' => 'fa fa-th-list',
+        //         //     'url' => '/user/auth-role'
+        //         // ],
+        //         // [
+        //         //     'name' => 'Quản lý hành động',
+        //         //     'icon' => 'fa fa-th-list',
+        //         //     'url' => '/user/auth-action'
+        //         // ],
+        //         // [
+        //         //     'name' => 'Quản lý hoạt động người dùng',
+        //         //     'icon' => 'fa fa-th-list',
+        //         //     'url' => '/contrib/activity'
+        //         // ],
+        //     ],
+        // ],
         [
             'name' => 'Quỹ',
             'icon' => 'fa fa-list',

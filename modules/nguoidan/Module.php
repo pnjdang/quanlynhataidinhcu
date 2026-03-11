@@ -30,7 +30,7 @@ class Module extends \yii\base\Module
                 'rules' => [
                     [
                         'allow' => true,
-                        'roles' => ['@'],
+                        'roles' => (isset(\Yii::$app->params['require_login']) && \Yii::$app->params['require_login']) ? ['@'] : ['?', '@'],
                     ],
 
                 ],

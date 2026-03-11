@@ -17,8 +17,9 @@ use hcmgis\user\controllers\AuthUserController;
 use Yii;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\web\Controller;
 
-class UserController extends AuthUserController
+class UserController extends Controller
 {
 
     public $title = 'Tài khoản người dùng';
@@ -26,6 +27,21 @@ class UserController extends AuthUserController
     public function behaviors()
     {
         return [
+            'access' => [
+                'class' => \yii\filters\AccessControl::class,
+                'rules' => [
+                    [
+                        'allow' => true,
+                        'roles' => (isset(Yii::$app->params['require_login']) && Yii::$app->params['require_login']) ? ['@'] : ['?', '@'],
+                        'matchCallback' => function ($rule, $action) {
+                            if (Yii::$app->user->isGuest) {
+                                return !(isset(Yii::$app->params['require_login']) && Yii::$app->params['require_login']);
+                            }
+                            return Yii::$app->user->identity->is_admin;
+                        }
+                    ],
+                ],
+            ],
             'verbs' => [
                 'class' => VerbFilter::class,
                 'actions' => [
@@ -86,7 +102,6 @@ class UserController extends AuthUserController
             Yii::$app->response->format = Response::FORMAT_JSON;
 
             $model = new AuthUser([
-                'is_admin' => false,
                 'active' => Constant::STATUS_ACTIVE,
             ]);
             $groups = AuthService::getAllGroups();
@@ -235,6 +250,13 @@ class UserController extends AuthUserController
         if ($request->isAjax) {
             Yii::$app->response->format = Response::FORMAT_JSON;
             $model = $this->findModel($id);
+            if ($model->is_admin) {
+                return [
+                    'title' => "Xóa tài khoản",
+                    'content' => '<span class="text-danger">Không thể xóa tài khoản quản trị!</span>',
+                    'footer' => Html::button('Đóng', ['class' => 'btn btn-light float-end', 'data-bs-dismiss' => "modal"])
+                ];
+            }
             if ($request->isPost && AuthUserService::Delete($model)) {
                 return [
                     'forceReload' => '#crud-datatable-pjax',
