@@ -18,11 +18,36 @@ use app\modules\quanly\models\DotHodan;
 use app\modules\quanly\models\DotCanho;
 use yii\web\Response;
 use app\modules\commons\models\SysFiles;
+use app\modules\services\AuthService;
+
 /**
  * DuanDtcController implements the CRUD actions for DuanDtc model.
  */
 class DuanDtcController extends BaseController
 {
+
+    public function behaviors()
+    {
+        return [
+            'access' => [
+                'class' => \yii\filters\AccessControl::class,
+                'rules' => [
+                    [
+                        'allow' => true,
+                        'roles' => ['@'], // Yêu cầu người dùng phải đăng nhập
+                        'matchCallback' => function ($rule, $action) {
+                            // Cho phép nếu là Admin hoặc tài khoản Phường/Xã
+                            return AuthService::isAdmin() || AuthService::getPhuongxaId();
+                        }
+                    ],
+                ],
+                'denyCallback' => function ($rule, $action) {
+                    Yii::$app->session->setFlash('danger', 'Bạn không có quyền truy cập vào chức năng này.');
+                    return $action->controller->redirect(Yii::$app->request->referrer ?: Yii::$app->homeUrl);
+                }
+            ],
+        ];
+    }
 
     public $const;
 
@@ -57,9 +82,8 @@ class DuanDtcController extends BaseController
         $searchModel = new DuanDtcSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
-        // Logic lọc theo Phường/Xã (duantdc_px)
-        $user = Yii::$app->user->identity;
-        $phuongId = $user ? $user->phuongxa_id : null;
+        // Nếu là tài khoản Phường/Xã, chỉ hiển thị dữ liệu thuộc phường xã đó. Admin thấy tất cả.
+        $phuongId = AuthService::getPhuongxaId();
         if ($phuongId && $phuongId > 0) {
             $dataProvider->query->innerJoin('duantdc_px', 'duantdc_px.duan_id = duan_dtc.id')
                 ->andWhere(['duantdc_px.phuongxa_id' => $phuongId])

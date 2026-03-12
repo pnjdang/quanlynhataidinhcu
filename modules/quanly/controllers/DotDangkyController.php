@@ -21,6 +21,7 @@ use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\web\UploadedFile;
 use app\modules\commons\models\SysFiles;
+use app\modules\services\AuthService;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -30,6 +31,29 @@ class DotDangkyController extends BaseController
 {
 
     public $title = "Đợt đăng ký";
+
+    public function behaviors()
+    {
+        return [
+            'access' => [
+                'class' => \yii\filters\AccessControl::class,
+                'rules' => [
+                    [
+                        'allow' => true,
+                        'roles' => ['@'], // Yêu cầu người dùng phải đăng nhập
+                        'matchCallback' => function ($rule, $action) {
+                            // Cho phép nếu là Admin hoặc tài khoản Phường/Xã
+                            return AuthService::isAdmin() || AuthService::getPhuongxaId();
+                        }
+                    ],
+                ],
+                'denyCallback' => function ($rule, $action) {
+                    Yii::$app->session->setFlash('danger', 'Bạn không có quyền truy cập vào chức năng này.');
+                    return $action->controller->redirect(Yii::$app->request->referrer ?: Yii::$app->homeUrl);
+                }
+            ],
+        ];
+    }
 
     /**
      * Lists all DotDangky models.

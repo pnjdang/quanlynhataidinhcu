@@ -6,6 +6,7 @@ use Yii;
 use app\modules\base\BaseController;
 use app\modules\commons\models\ResettlementProcess;
 use app\modules\commons\models\SysFiles;
+use app\modules\services\AuthService;
 use app\modules\services\QuytrinhService;
 use yii\data\ActiveDataProvider;
 use yii\web\NotFoundHttpException;
@@ -15,6 +16,34 @@ use yii\helpers\Html;
 
 class HopDongController extends BaseController
 {
+
+    public $title = "Quản lý Hợp đồng & Bàn giao";
+
+    public function behaviors()
+    {
+        return [
+            'access' => [
+                'class' => \yii\filters\AccessControl::class,
+                'rules' => [
+                    [
+                        'allow' => true,
+                        'roles' => ['@'], // Yêu cầu người dùng phải đăng nhập
+                        'matchCallback' => function ($rule, $action) {
+                            // Cho phép nếu là Admin hoặc tài khoản có donvi_quanly_id
+                            return AuthService::isAdmin() || AuthService::getDonviQuanlyId();
+                        }
+                    ],
+                ],
+                'denyCallback' => function ($rule, $action) {
+                    Yii::$app->session->setFlash('danger', 'Bạn không có quyền truy cập vào chức năng này.');
+                    // Chuyển hướng về trang trước đó hoặc trang chủ
+                    return $action->controller->redirect(Yii::$app->request->referrer ?: Yii::$app->homeUrl);
+                }
+            ],
+        ];
+    }
+
+
     public function actionIndex()
     {
         $this->view->title = 'Quản lý Hợp đồng & Bàn giao';

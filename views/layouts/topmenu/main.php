@@ -51,7 +51,6 @@ $this->registerJsVar("APP", "{}");
                         ]) ?>
                     </nav>
                 <?php endif; ?>
-                <?= FlashMessageWidget::widget(); ?>
                 <?= $content ?>
             </div>
         </main>
@@ -60,7 +59,66 @@ $this->registerJsVar("APP", "{}");
         <?php endif ?>
     </div>
 
+    <!-- Flash Message Toasts -->
+    <div class="toast-container position-absolute top-0 end-0 p-3" style="z-index: 1100">
+        <?php
+        // Lấy tất cả thông báo flash từ session
+        $flashes = Yii::$app->session->getAllFlashes();
+        foreach ($flashes as $type => $message):
+            // Cấu hình icon và màu sắc dựa trên loại thông báo
+            $icon = 'fa fa-check';
+            $title = 'Thông báo';
+            $headerClass = 'text-primary';
+            
+            if ($type == 'error') $type = 'danger'; // Map error -> danger
+            
+            switch ($type) {
+                case 'success':
+                    $icon = 'fa fa-check-circle';
+                    $title = 'Thành công';
+                    $headerClass = 'text-success';
+                    break;
+                case 'danger':
+                    $icon = 'fa fa-times-circle';
+                    $title = 'Lỗi';
+                    $headerClass = 'text-danger';
+                    break;
+                case 'warning':
+                    $icon = 'fa fa-exclamation-triangle';
+                    $title = 'Cảnh báo';
+                    $headerClass = 'text-warning';
+                    break;
+                case 'info':
+                    $icon = 'fa fa-info-circle';
+                    $title = 'Thông tin';
+                    $headerClass = 'text-info';
+                    break;
+            }
+        ?>
+            <div class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="toast-header">
+                    <i class="<?= $icon ?> <?= $headerClass ?> me-2"></i>
+                    <strong class="me-auto <?= $headerClass ?>"><?= $title ?></strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+                <div class="toast-body">
+                    <?= $message ?>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </div>
 
+<?php
+// Kích hoạt Toast bằng JS
+if (!empty($flashes)) {
+    $this->registerJs("
+        var toastElList = [].slice.call(document.querySelectorAll('.toast'));
+        var toastList = toastElList.map(function (toastEl) {
+            return new bootstrap.Toast(toastEl).show();
+        });
+    ", \yii\web\View::POS_READY);
+}
+?>
 
     <?php $this->endBody() ?>
 </body>

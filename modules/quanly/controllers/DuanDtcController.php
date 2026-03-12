@@ -7,7 +7,9 @@ use app\modules\quanly\models\DuanDtc;
 use app\modules\quanly\models\DuanDtcSearch;
 use app\modules\base\BaseController;
 use app\modules\services\DanhmucServices;
+use app\modules\services\AuthService;
 use yii\web\NotFoundHttpException;
+use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
 use \yii\web\Response;
 use yii\helpers\Html;
@@ -21,6 +23,29 @@ class DuanDtcController extends BaseController
 
     public $title = "Dự án đầu tư công";
 
+    public function behaviors()
+    {
+        return [
+            'access' => [
+                'class' => \yii\filters\AccessControl::class,
+                'rules' => [
+                    [
+                        'allow' => true,
+                        'roles' => ['@'],
+                        'matchCallback' => function ($rule, $action) {
+                            // Cho phép nếu là Admin hoặc tài khoản có chudautu_id
+                            return AuthService::isAdmin() && AuthService::getChudautuId();
+                        }
+                    ],
+                ],
+                'denyCallback' => function ($rule, $action) {
+                    Yii::$app->session->setFlash('danger', 'Bạn không có quyền truy cập vào chức năng này.');
+                    return $action->controller->redirect(Yii::$app->request->referrer ?: Yii::$app->homeUrl);
+                }
+            ],
+        ];
+    }
+
     /**
      * Lists all DuanDtc models.
      * @return mixed
@@ -29,6 +54,11 @@ class DuanDtcController extends BaseController
     {
         $searchModel = new DuanDtcSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+
+        // Nếu là Chủ đầu tư, lọc dữ liệu theo chudautu_id
+        if ($chudautuId = AuthService::getChudautuId()) {
+            $dataProvider->query->andWhere(['chudautu_id' => $chudautuId]);
+        }
 
         return $this->render('index', [
             'searchModel' => $searchModel,
@@ -72,15 +102,20 @@ class DuanDtcController extends BaseController
     {
         $request = Yii::$app->request;
         $model = new DuanDtc();
+        
+        // Tự động gán chudautu_id nếu tài khoản thuộc chủ đầu tư
+        if ($chudautuId = AuthService::getChudautuId()) {
+            $model->chudautu_id = $chudautuId;
+        }
 
-            if ($model->load($request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
-            } else {
-                return $this->render('create', [
-                    'model' => $model,
-                    'danhmuc' => DanhmucServices::getDanhmuc(),
-                ]);
-            }
+        if ($model->load($request->post()) && $model->save()) {
+            return $this->redirect(['view', 'id' => $model->id]);
+        } else {
+            return $this->render('create', [
+                'model' => $model,
+                'danhmuc' => DanhmucServices::getDanhmuc(),
+            ]);
+        }
 
     }
 
@@ -96,15 +131,14 @@ class DuanDtcController extends BaseController
         $request = Yii::$app->request;
         $model = $this->findModel($id);
 
-       
-            if ($model->load($request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
-            } else {
-                return $this->render('update', [
-                    'model' => $model,
-                    'danhmuc' => DanhmucServices::getDanhmuc(),
-                ]);
-            }
+        if ($model->load($request->post()) && $model->save()) {
+            return $this->redirect(['view', 'id' => $model->id]);
+        } else {
+            return $this->render('update', [
+                'model' => $model,
+                'danhmuc' => DanhmucServices::getDanhmuc(),
+            ]);
+        }
     }
 
     /**
@@ -154,6 +188,13 @@ class DuanDtcController extends BaseController
     protected function findModel($id)
     {
         if (($model = DuanDtc::findOne($id)) !== null) {
+            // Kiểm tra quyền truy cập dữ liệu (nếu không phải admin và có chudautu_id)
+            $chudautuId = AuthService::getChudautuId();
+            if (!AuthService::isAdmin() && $chudautuId && $model->chudautu_id != $chudautuId) {
+                Yii::$app->session->setFlash('danger', 'Bạn không được phép truy cập dự án này.');
+                Yii::$app->response->redirect(Yii::$app->request->referrer ?: Yii::$app->homeUrl)->send();
+                exit;
+            }
             return $model;
         } else {
             throw new NotFoundHttpException('The requested page does not exist.');
