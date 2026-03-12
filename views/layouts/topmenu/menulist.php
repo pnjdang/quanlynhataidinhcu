@@ -34,6 +34,20 @@ class menulist
             ];
         }
 
+        if (AuthService::isSoxaydung()) {
+            $menu[] = [
+                'name' => 'Dự án Đầu tư công',
+                'icon' => 'fa fa-list',
+                'url' => '/quanly/duan-dtc/index',
+            ];
+
+            $menu[] = [
+                'name' => 'Hộ dân',
+                'icon' => 'fa fa-user',
+                'url' => '/quanly/ho-dan/index',
+            ];
+        }
+
         // Chỉ Admin mới thấy các menu quản lý hệ thống
         if (AuthService::isAdmin()) {
             $menu[] = [

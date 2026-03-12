@@ -28,15 +28,15 @@ class AuthService
         // Đặt ở đây để chạy trên mọi Controller (kể cả SiteController)
         // ============================================================
         
-         if (self::$overrideUser === null) self::$overrideUser = TestMockDataService::createMockUser('ADMIN');
+        //  if (self::$overrideUser === null) self::$overrideUser = TestMockDataService::createMockUser('ADMIN');
         //if (self::$overrideUser === null) self::$overrideUser = MockDataService::createMockUser(self::ROLE_PHUONGXA);
         
         // ============================================================
 
-        // Nếu có user giả lập được set, trả về ngay
-        if (self::$overrideUser !== null) {
-            return self::$overrideUser;
-        }
+        //Nếu có user giả lập được set, trả về ngay
+        // if (self::$overrideUser !== null) {
+        //     return self::$overrideUser;
+        // }
 
         if (Yii::$app->user->isGuest) {
             return null;

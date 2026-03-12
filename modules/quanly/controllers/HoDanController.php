@@ -31,7 +31,7 @@ class HoDanController extends BaseController
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
-                            return AuthService::isAdmin();
+                            return AuthService::isSoxaydung();
                         }
                     ],
                 ],
