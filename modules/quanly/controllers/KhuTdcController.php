@@ -31,7 +31,7 @@ class KhuTdcController extends BaseController
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
-                            return AuthService::isAdmin();
+                            return AuthService::isSoxaydung() || AuthService::isPhuongxa() || AuthService::isDonviquanly();
                         }
                     ],
                 ],
@@ -51,6 +51,14 @@ class KhuTdcController extends BaseController
     {
         $searchModel = new KhuTdcSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+
+        // Phân quyền: Nếu là Phường/Xã thì chỉ thấy Khu TĐC trong địa bàn của mình
+        if (!AuthService::isAdmin() && AuthService::isPhuongxa()) {
+            $phuongxaId = AuthService::getPhuongxaId();
+            if ($phuongxaId) {
+                $dataProvider->query->andWhere(['phuongxa_id' => $phuongxaId]);
+            }
+        }
 
         return $this->render('index', [
             'searchModel' => $searchModel,
@@ -275,6 +283,15 @@ class KhuTdcController extends BaseController
     protected function findModel($id)
     {
         if (($model = KhuTdc::findOne($id)) !== null) {
+            // Kiểm tra phân quyền: Phường xã chỉ được truy cập Khu TĐC thuộc địa bàn
+            if (!AuthService::isAdmin() && AuthService::isPhuongxa()) {
+                $phuongxaId = AuthService::getPhuongxaId();
+                if ($phuongxaId && $model->phuongxa_id != $phuongxaId) {
+                    Yii::$app->session->setFlash('danger', 'Bạn không có quyền truy cập dữ liệu này.');
+                    Yii::$app->response->redirect(Yii::$app->request->referrer ?: ['index'])->send();
+                    exit;
+                }
+            }
             return $model;
         } else {
             throw new NotFoundHttpException('The requested page does not exist.');

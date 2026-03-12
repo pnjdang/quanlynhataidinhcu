@@ -24,6 +24,49 @@ class menulist
                 'icon' => 'fa fa-list',
                 'url' => '/phuongxa/duan-dtc/index',
             ];
+
+            $menu[] = [
+                'name' => 'Quỹ',
+                'icon' => 'fa fa-list',
+                'items' =>
+                [
+                    // [
+                    //     'name' => 'Dự án Đầu tư công',
+                    //     'icon' => 'fa fa-list',
+                    //     'url' => '/quanly/duan-dtc/index',
+                    // ],
+                    [
+                        'name' => 'Dự án tái định cư',
+                        'icon' => 'fa fa-list',
+                        'url' => '/quanly/du-an',
+                    ],
+                    [
+                        'name' => 'Chung cư',
+                        'icon' => 'fa fa-building',
+                        'url' => '/quanly/chung-cu',
+                    ],
+                    [
+                        'name' => 'Căn hộ',
+                        'icon' => 'fa fa-home',
+                        'url' => '/quanly/can-ho',
+                    ],
+                    [
+                        'name' => 'Khu TĐC',
+                        'icon' => 'fa fa-square',
+                        'url' => '/quanly/khu-tdc/index',
+                    ],
+                    [
+                        'name' => 'Nền đất',
+                        'icon' => 'fa fa-square',
+                        'url' => '/quanly/nen-dat/index',
+                    ],
+                    // [
+                    //     'name' => 'Hộ dân',
+                    //     'icon' => 'fa fa-user',
+                    //     'url' => '/quanly/ho-dan/index',
+                    // ],
+                ],
+            ];
         }
 
         if (AuthService::isDonviquanly()) {
@@ -31,6 +74,49 @@ class menulist
                 'name' => 'ĐV QL Vận hành',
                 'icon' => 'fa fa-list',
                 'url' => '/quanlynha/hop-dong/index',
+            ];
+
+            $menu[] = [
+                'name' => 'Quỹ',
+                'icon' => 'fa fa-list',
+                'items' =>
+                [
+                    // [
+                    //     'name' => 'Dự án Đầu tư công',
+                    //     'icon' => 'fa fa-list',
+                    //     'url' => '/quanly/duan-dtc/index',
+                    // ],
+                    [
+                        'name' => 'Dự án tái định cư',
+                        'icon' => 'fa fa-list',
+                        'url' => '/quanly/du-an',
+                    ],
+                    [
+                        'name' => 'Chung cư',
+                        'icon' => 'fa fa-building',
+                        'url' => '/quanly/chung-cu',
+                    ],
+                    [
+                        'name' => 'Căn hộ',
+                        'icon' => 'fa fa-home',
+                        'url' => '/quanly/can-ho',
+                    ],
+                    [
+                        'name' => 'Khu TĐC',
+                        'icon' => 'fa fa-square',
+                        'url' => '/quanly/khu-tdc/index',
+                    ],
+                    [
+                        'name' => 'Nền đất',
+                        'icon' => 'fa fa-square',
+                        'url' => '/quanly/nen-dat/index',
+                    ],
+                    // [
+                    //     'name' => 'Hộ dân',
+                    //     'icon' => 'fa fa-user',
+                    //     'url' => '/quanly/ho-dan/index',
+                    // ],
+                ],
             ];
         }
 
@@ -45,6 +131,39 @@ class menulist
                 'name' => 'Hộ dân',
                 'icon' => 'fa fa-user',
                 'url' => '/quanly/ho-dan/index',
+            ];
+
+            $menu[] = [
+                'name' => 'Quỹ',
+                'icon' => 'fa fa-list',
+                'items' =>
+                [
+                    [
+                        'name' => 'Dự án tái định cư',
+                        'icon' => 'fa fa-list',
+                        'url' => '/quanly/du-an',
+                    ],
+                    [
+                        'name' => 'Chung cư',
+                        'icon' => 'fa fa-building',
+                        'url' => '/quanly/chung-cu',
+                    ],
+                    [
+                        'name' => 'Căn hộ',
+                        'icon' => 'fa fa-home',
+                        'url' => '/quanly/can-ho',
+                    ],
+                    [
+                        'name' => 'Khu TĐC',
+                        'icon' => 'fa fa-square',
+                        'url' => '/quanly/khu-tdc/index',
+                    ],
+                    [
+                        'name' => 'Nền đất',
+                        'icon' => 'fa fa-square',
+                        'url' => '/quanly/nen-dat/index',
+                    ],
+                ],
             ];
         }
 
