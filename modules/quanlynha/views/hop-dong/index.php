@@ -138,7 +138,7 @@ CrudAsset::register($this);
                         'contentOptions' => ['class' => 'text-end'],
                         'value' => function ($model) {
                             $asset = $model->canho ?? $model->nendat;
-                            return ($asset && is_numeric($asset->d_giatri_hd)) ? number_format($asset->d_giatri_hd, 0, ',', '.') . ' vnđ' : '';
+                            return ($asset && is_numeric($asset->d_giatri_hd)) ? number_format($asset->d_giatri_hd, 0, ',', '.') : '';
                         }
                     ],
                     [
@@ -146,7 +146,7 @@ CrudAsset::register($this);
                         'contentOptions' => ['class' => 'text-end'],
                         'value' => function ($model) {
                             $asset = $model->canho ?? $model->nendat;
-                            return ($asset && is_numeric($asset->d_sotien_thu)) ? number_format($asset->d_sotien_thu, 0, ',', '.') . ' vnđ' : '';
+                            return ($asset && is_numeric($asset->d_sotien_thu)) ? number_format($asset->d_sotien_thu, 0, ',', '.') : '';
                         }
                     ],
                     [
@@ -154,7 +154,7 @@ CrudAsset::register($this);
                         'contentOptions' => ['class' => 'text-end'],
                         'value' => function ($model) {
                             $asset = $model->canho ?? $model->nendat;
-                            return ($asset && is_numeric($asset->d_sotien_conlai)) ? number_format($asset->d_sotien_conlai, 0, ',', '.') . ' vnđ' : '';
+                            return ($asset && is_numeric($asset->d_sotien_conlai)) ? number_format($asset->d_sotien_conlai, 0, ',', '.') : '';
                         }
                     ],
                     [

@@ -1,5 +1,6 @@
 <?php
 
+use app\modules\services\AuthService;
 use app\widgets\echarts\EChartAsset;
 
 EChartAsset::register($this);
@@ -385,7 +386,6 @@ JS
 <!--        </div>-->
 <!--    </div>-->
 <!--</div>-->
-
 
 <div class="row mb-3 item-push mt-3">
     <div class="col-6">

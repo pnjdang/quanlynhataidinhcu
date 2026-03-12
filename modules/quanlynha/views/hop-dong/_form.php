@@ -14,7 +14,7 @@ $statuses = QuytrinhService::getStatusStep5();
 $allLabels = [
     'contractSigning' => 'Chờ ký hợp đồng',
     'contractSigned' => 'Đã ký hợp đồng',
-    'cancelled' => 'Hủy hồ sơ',
+    'cancelled' => 'Không ký hợp đồng',
     'allocated' => 'Đã bố trí'
 ];
 
