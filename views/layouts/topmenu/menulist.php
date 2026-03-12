@@ -24,49 +24,6 @@ class menulist
                 'icon' => 'fa fa-list',
                 'url' => '/phuongxa/duan-dtc/index',
             ];
-
-            $menu[] = [
-                'name' => 'Quỹ',
-                'icon' => 'fa fa-list',
-                'items' =>
-                [
-                    // [
-                    //     'name' => 'Dự án Đầu tư công',
-                    //     'icon' => 'fa fa-list',
-                    //     'url' => '/quanly/duan-dtc/index',
-                    // ],
-                    [
-                        'name' => 'Dự án tái định cư',
-                        'icon' => 'fa fa-list',
-                        'url' => '/quanly/du-an',
-                    ],
-                    [
-                        'name' => 'Chung cư',
-                        'icon' => 'fa fa-building',
-                        'url' => '/quanly/chung-cu',
-                    ],
-                    [
-                        'name' => 'Căn hộ',
-                        'icon' => 'fa fa-home',
-                        'url' => '/quanly/can-ho',
-                    ],
-                    [
-                        'name' => 'Khu TĐC',
-                        'icon' => 'fa fa-square',
-                        'url' => '/quanly/khu-tdc/index',
-                    ],
-                    [
-                        'name' => 'Nền đất',
-                        'icon' => 'fa fa-square',
-                        'url' => '/quanly/nen-dat/index',
-                    ],
-                    // [
-                    //     'name' => 'Hộ dân',
-                    //     'icon' => 'fa fa-user',
-                    //     'url' => '/quanly/ho-dan/index',
-                    // ],
-                ],
-            ];
         }
 
         if (AuthService::isDonviquanly()) {
@@ -74,49 +31,6 @@ class menulist
                 'name' => 'ĐV QL Vận hành',
                 'icon' => 'fa fa-list',
                 'url' => '/quanlynha/hop-dong/index',
-            ];
-
-            $menu[] = [
-                'name' => 'Quỹ',
-                'icon' => 'fa fa-list',
-                'items' =>
-                [
-                    // [
-                    //     'name' => 'Dự án Đầu tư công',
-                    //     'icon' => 'fa fa-list',
-                    //     'url' => '/quanly/duan-dtc/index',
-                    // ],
-                    [
-                        'name' => 'Dự án tái định cư',
-                        'icon' => 'fa fa-list',
-                        'url' => '/quanly/du-an',
-                    ],
-                    [
-                        'name' => 'Chung cư',
-                        'icon' => 'fa fa-building',
-                        'url' => '/quanly/chung-cu',
-                    ],
-                    [
-                        'name' => 'Căn hộ',
-                        'icon' => 'fa fa-home',
-                        'url' => '/quanly/can-ho',
-                    ],
-                    [
-                        'name' => 'Khu TĐC',
-                        'icon' => 'fa fa-square',
-                        'url' => '/quanly/khu-tdc/index',
-                    ],
-                    [
-                        'name' => 'Nền đất',
-                        'icon' => 'fa fa-square',
-                        'url' => '/quanly/nen-dat/index',
-                    ],
-                    // [
-                    //     'name' => 'Hộ dân',
-                    //     'icon' => 'fa fa-user',
-                    //     'url' => '/quanly/ho-dan/index',
-                    // ],
-                ],
             ];
         }
 
@@ -132,7 +46,19 @@ class menulist
                 'icon' => 'fa fa-user',
                 'url' => '/quanly/ho-dan/index',
             ];
+        }
 
+        // Chỉ Admin mới thấy các menu quản lý hệ thống
+        if (AuthService::isAdmin()) {
+            $menu[] = [
+                'name' => 'Người dân',
+                'icon' => 'fa fa-list',
+                'url' => '/bando',
+            ];
+        }
+
+        // Menu "Quỹ" chung cho các nhóm quyền (Tránh lặp lại)
+        if (AuthService::isPhuongxa() || AuthService::isDonviquanly() || AuthService::isSoxaydung() || AuthService::isAdmin()) {
             $menu[] = [
                 'name' => 'Quỹ',
                 'icon' => 'fa fa-list',
@@ -167,57 +93,7 @@ class menulist
             ];
         }
 
-        // Chỉ Admin mới thấy các menu quản lý hệ thống
         if (AuthService::isAdmin()) {
-            $menu[] = [
-                'name' => 'Người dân',
-                'icon' => 'fa fa-list',
-                'url' => '/bando',
-            ];
-
-            $menu[] = [
-                'name' => 'Quỹ',
-                'icon' => 'fa fa-list',
-                'items' =>
-                [
-                    // [
-                    //     'name' => 'Dự án Đầu tư công',
-                    //     'icon' => 'fa fa-list',
-                    //     'url' => '/quanly/duan-dtc/index',
-                    // ],
-                    [
-                        'name' => 'Dự án tái định cư',
-                        'icon' => 'fa fa-list',
-                        'url' => '/quanly/du-an',
-                    ],
-                    [
-                        'name' => 'Chung cư',
-                        'icon' => 'fa fa-building',
-                        'url' => '/quanly/chung-cu',
-                    ],
-                    [
-                        'name' => 'Căn hộ',
-                        'icon' => 'fa fa-home',
-                        'url' => '/quanly/can-ho',
-                    ],
-                    [
-                        'name' => 'Khu TĐC',
-                        'icon' => 'fa fa-square',
-                        'url' => '/quanly/khu-tdc/index',
-                    ],
-                    [
-                        'name' => 'Nền đất',
-                        'icon' => 'fa fa-square',
-                        'url' => '/quanly/nen-dat/index',
-                    ],
-                    // [
-                    //     'name' => 'Hộ dân',
-                    //     'icon' => 'fa fa-user',
-                    //     'url' => '/quanly/ho-dan/index',
-                    // ],
-                ],
-            ];
-
             $menu[] = [
                 'name' => 'Danh mục',
                 'icon' => 'fa fa-folder',

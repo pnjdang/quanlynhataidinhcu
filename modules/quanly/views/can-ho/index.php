@@ -41,7 +41,7 @@ CrudAsset::register($this);
                     <?= $form->field($searchModel, 'ma_dinhdanh')->textInput(['placeholder' => 'Mã định danh/Số hiệu...'])->label('Mã định danh') ?>
                 </div>
                 <div class="col-md-4 mb-3">
-                     <label class="form-label">Diện tích (m²)</label>
+                     <label class="control-label">Diện tích (m²)</label>
                     <div class="input-group">
                         <?= Html::activeTextInput($searchModel, 'dientich_from', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Từ']) ?>
                         <span class="input-group-text">-</span>

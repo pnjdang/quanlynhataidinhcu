@@ -57,8 +57,7 @@ class NenDatController extends BaseController
         if (!AuthService::isAdmin() && AuthService::isPhuongxa()) {
             $phuongxaId = AuthService::getPhuongxaId();
             if ($phuongxaId) {
-                $dataProvider->query->joinWith(['khuTdc']);
-                $dataProvider->query->andWhere(['khu_tdc.phuongxa_id' => $phuongxaId]);
+                $dataProvider->query->andWhere(['phuongxa_id' => $phuongxaId]);
             }
         }
 
@@ -267,7 +266,7 @@ class NenDatController extends BaseController
             // Kiểm tra phân quyền: Phường xã chỉ được truy cập Nền đất thuộc địa bàn
             if (!AuthService::isAdmin() && AuthService::isPhuongxa()) {
                 $phuongxaId = AuthService::getPhuongxaId();
-                if ($phuongxaId && $model->khuTdc && $model->khuTdc->phuongxa_id != $phuongxaId) {
+                if ($phuongxaId && $model->phuongxa_id != $phuongxaId) {
                     Yii::$app->session->setFlash('danger', 'Bạn không có quyền truy cập dữ liệu này.');
                     Yii::$app->response->redirect(Yii::$app->request->referrer ?: ['index'])->send();
                     exit;
