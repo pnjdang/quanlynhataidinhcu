@@ -6,7 +6,7 @@ namespace app\services;
 use app\modules\base\Constant;
 use app\modules\danhmuc\models\ChatluongVesinh;
 use app\modules\danhmuc\models\DmNguonphatsinh;
-use app\modules\danhmuc\models\DmPhuongxa;
+use app\modules\commons\models\Phuongxa;
 use app\modules\danhmuc\models\DonviQuanly;
 use app\modules\danhmuc\models\HistoryLog;
 use app\modules\danhmuc\models\LoaihinhCapphep;

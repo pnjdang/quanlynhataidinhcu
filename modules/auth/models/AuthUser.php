@@ -3,7 +3,7 @@
 namespace app\modules\auth\models;
 
 use Yii;
-use app\modules\danhmuc\models\DmPhuongxa;
+use app\modules\commons\models\Phuongxa;
 use app\modules\danhmuc\models\DmChudautu;
 use app\modules\danhmuc\models\DonviQuanly;
 
@@ -96,7 +96,7 @@ class AuthUser extends \hcmgis\user\models\AuthUser
 
     public function getPhuongxa()
     {
-        return $this->hasOne(DmPhuongxa::class, ['id' => 'phuongxa_id']);
+        return $this->hasOne(Phuongxa::class, ['id' => 'phuongxa_id']);
     }
 
     public function getChudautu()

@@ -4,7 +4,7 @@ namespace app\modules\danhmuc\controllers;
 
 use Yii;
 use app\modules\base\BaseController;
-use app\modules\danhmuc\models\DmPhuongxa;
+use app\modules\commons\models\Phuongxa;
 use app\modules\danhmuc\models\DmQuanhuyen;
 use app\modules\danhmuc\models\DmQuanhuyenSearch;
 use yii\web\NotFoundHttpException;
@@ -155,10 +155,10 @@ class DmQuanhuyenController extends BaseController
     public function actionGetPhuong($ma_quan)
     {
         Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
-        $phuongList = DmPhuongxa::find()
-            ->where(['ma_quan' => $ma_quan])
-            ->orderBy('ten_phuong')
-            ->select(['id', 'ten_phuong'])
+        $phuongList = Phuongxa::find()
+            // ->where(['ma_quan' => $ma_quan])
+            ->orderBy('ten')
+            ->select(['id', 'ten'])
             ->asArray()
             ->all();
 

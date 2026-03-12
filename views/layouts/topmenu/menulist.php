@@ -111,6 +111,19 @@ class menulist
                     ],
                 ],
             ];
+
+            $menu[]= 
+            [
+                'name' => 'Quản trị hệ thống',
+                'icon' => 'fa fa-cogs',
+                'items' => [
+                    [
+                        'name' => 'Quản lý người dùng',
+                        'icon' => 'fa fa-users',
+                        'url' => '/auth/user/index'
+                    ],
+                ],
+            ];
         }
 
         return $menu;
