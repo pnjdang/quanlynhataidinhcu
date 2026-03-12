@@ -35,7 +35,7 @@ $this->params['breadcrumbs'][] = $this->title;
             <div class="block-content">
                 
             <div class="row">
-                <div class="col-md-12">
+                <div class="col-md-6">
                     <?= $form->field($model, 'chungcu_id')->widget(Select2::class, [
                         'options' => array_merge(
                             ['placeholder' => 'Chọn chung cư...'],
@@ -55,6 +55,10 @@ $this->params['breadcrumbs'][] = $this->title;
                         ],
                         'initValueText' => $model->chungcu ? ($model->chungcu->ten_chungcu . ($model->chungcu->phuongxa ? ' (' . $model->chungcu->phuongxa->ten . ')' : '')) : ''
                     ]) ?>
+                </div>
+
+                <div class="col-md-6">
+                    <?= $form->field($model, 'dv_quanly')->textInput(['maxlength' => true]) ?>
                 </div>
                 
             </div>
@@ -96,11 +100,24 @@ $this->params['breadcrumbs'][] = $this->title;
                         ],
                     ]) ?>
                 </div>
+
+                <div class="col-md-3">
+                    <?= $form->field($model, 'ngay_tiepnhan')->widget(DatePicker::class, [
+                        'options' => ['placeholder' => 'Chọn ngày...'],
+                        'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
+                    ]); ?>
+                </div>
+                <div class="col-md-3">
+                    <?= $form->field($model, 'ngay_bangiao')->widget(DatePicker::class, [
+                        'options' => ['placeholder' => 'Chọn ngày...'],
+                        'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
+                    ]); ?>
+                </div>
                 
             </div>
 
             <div class="row">
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?= $form->field($model, 'trangthaisudung_id')->widget(Select2::class, [
                         'data' => ArrayHelper::map(DmTrangthaisudung::find()->all(), 'id', 'ten'),
                         'options' => ['placeholder' => 'Chọn trạng thái...'],
@@ -109,7 +126,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         ],
                     ]) ?>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?= $form->field($model, 'tinhtrangvatly_id')->widget(Select2::class, [
                         'data' => ArrayHelper::map(DmTinhtrangVatly::find()->all(), 'id', 'ten'),
                         'options' => ['placeholder' => 'Chọn tình trạng...'],
@@ -118,7 +135,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         ],
                     ]) ?>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?= $form->field($model, 'trangthaiphaply_id')->widget(Select2::class, [
                         'data' => ArrayHelper::map(DmPhaply::find()->all(), 'id', 'ten'),
                         'options' => ['placeholder' => 'Chọn pháp lý...'],
@@ -127,23 +144,10 @@ $this->params['breadcrumbs'][] = $this->title;
                         ],
                     ]) ?>
                 </div>
+
             </div>
 
-            <div class="row">
-                <div class="col-md-6">
-                    <?= $form->field($model, 'ngay_tiepnhan')->widget(DatePicker::class, [
-                        'options' => ['placeholder' => 'Chọn ngày...'],
-                        'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
-                    ]); ?>
-                </div>
-                <div class="col-md-6">
-                    <?= $form->field($model, 'ngay_bangiao')->widget(DatePicker::class, [
-                        'options' => ['placeholder' => 'Chọn ngày...'],
-                        'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
-                    ]); ?>
-                </div>
-            </div>
-
+        
     <?= $form->field($model, 'ghichu')->textarea(['rows' => 3]) ?>
 
     <div class="row">

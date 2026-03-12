@@ -10,7 +10,8 @@
 namespace app\modules\base;
 
 use hcmgis\contrib\activity\models\Activity;
-use hcmgis\user\services\AuthService;
+use app\modules\services\AuthService;
+use app\modules\services\TestMockDataService;
 use yii\filters\AccessControl;
 use Yii;
 use yii\helpers\VarDumper;
@@ -38,6 +39,15 @@ class BaseController extends Controller
 
     public function beforeAction($action)
     {
+        // ====================================================
+        // CẤU HÌNH TEST: Bỏ comment dòng dưới để kích hoạt
+        // ====================================================
+        
+        // AuthService::$overrideUser = MockDataService::createMockUser('ADMIN');
+        // AuthService::$overrideUser = MockDataService::createMockUser(AuthService::ROLE_PHUONGXA);
+         //AuthService::$overrideUser = TestMockDataService::createMockUser(AuthService::ROLE_CHUDAUTU);
+        // AuthService::$overrideUser = MockDataService::createMockUser(AuthService::ROLE_DONVIQUANLY);
+
         if (!parent::beforeAction($action)) {
             return false;
         }

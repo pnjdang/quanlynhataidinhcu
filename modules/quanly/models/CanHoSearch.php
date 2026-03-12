@@ -21,7 +21,7 @@ class CanHoSearch extends CanHo
     {
         return [
             [['id', 'tang', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'is_selected'], 'integer'],
-            [['sohieu_can', 'bienban_bangiao', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'chungcu_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dvci', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh', 'd_hinhthuc_hd'], 'safe'],
+            [['sohieu_can', 'bienban_bangiao', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'chungcu_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh', 'd_hinhthuc_hd'], 'safe'],
             [['dientich', 'giatri', 'dientich_from', 'dientich_to', 'dai', 'rong', 'd_giatri_hd', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
             [['d_bangiao', 'trangthai_tn'], 'boolean'],
         ];
@@ -97,7 +97,7 @@ class CanHoSearch extends CanHo
             ->andFilterWhere(['>=', 'can_ho.dientich', $this->dientich_from])
             ->andFilterWhere(['<=', 'can_ho.dientich', $this->dientich_to])
             ->andFilterWhere(['like', 'can_ho.khoi', $this->khoi])
-            ->andFilterWhere(['like', 'can_ho.dvci', $this->dvci])
+            ->andFilterWhere(['like', 'can_ho.dv_quanly', $this->dv_quanly])
             ->andFilterWhere(['like', 'can_ho.quyetdinh', $this->quyetdinh])
             ->andFilterWhere(['like', 'can_ho.geom', $this->geom])
             ->andFilterWhere(['like', 'can_ho.dv_bangiao', $this->dv_bangiao])
@@ -135,7 +135,7 @@ class CanHoSearch extends CanHo
             'khoi',
             'ngay_tiepnhan',
             'ngay_bangiao',
-            'dvci',
+            'dv_quanly',
             'quyetdinh',
             'dai',
             'rong',

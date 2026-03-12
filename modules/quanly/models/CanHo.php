@@ -33,7 +33,7 @@ use Yii;
  * @property string|null $khoi Block/ Khối
  * @property string|null $ngay_tiepnhan Ngày tiếp nhận
  * @property string|null $ngay_bangiao Ngày bàn giao
- * @property string|null $dvci DVCI bàn giao
+ * @property string|null $dv_quanly Đơn vị đang quản lý vận hành
  * @property string|null $quyetdinh Quyết định
  * @property string|null $geom
  * @property float|null $dai Dài
@@ -72,14 +72,14 @@ class CanHo extends \app\modules\base\BaseModel
     {
         return [
             [['chungcu_id'], 'required'],
-            [['chungcu_id', 'sohieu_can', 'tang', 'dientich', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'bienban_bangiao', 'giatri', 'nguoidan_id', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'tinhtrangvatly_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dvci', 'quyetdinh', 'geom', 'dai', 'rong', 'dv_bangiao', 'ma_dinhdanh'], 'default', 'value' => null],
+            [['chungcu_id', 'sohieu_can', 'tang', 'dientich', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'bienban_bangiao', 'giatri', 'nguoidan_id', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'tinhtrangvatly_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dai', 'rong', 'dv_bangiao', 'ma_dinhdanh'], 'default', 'value' => null],
             [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id'], 'default', 'value' => null],
             [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id'], 'integer'],
             [['dientich', 'giatri', 'dai', 'rong', 'd_giatri_hd', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
             [['hinhanh', 'ghichu', 'geom', 'dv_bangiao', 'd_hinhthuc_hd'], 'string'],
             [['d_bangiao', 'trangthai_tn'], 'boolean'],
             [['created_at', 'updated_at', 'ngay_tiepnhan', 'ngay_bangiao'], 'safe'],
-            [['sohieu_can', 'tang', 'bienban_bangiao', 'khoi', 'dvci', 'quyetdinh', 'ma_dinhdanh'], 'string', 'max' => 255],
+            [['sohieu_can', 'tang', 'bienban_bangiao', 'khoi', 'dv_quanly', 'quyetdinh', 'ma_dinhdanh'], 'string', 'max' => 255],
             [['chungcu_id'], 'exist', 'skipOnError' => true, 'targetClass' => ChungCu::class, 'targetAttribute' => ['chungcu_id' => 'id']],
             [['trangthaiphaply_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmPhaply::class, 'targetAttribute' => ['trangthaiphaply_id' => 'id']],
             [['tinhtrangvatly_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmTinhtrangVatly::class, 'targetAttribute' => ['tinhtrangvatly_id' => 'id']],
@@ -115,7 +115,7 @@ class CanHo extends \app\modules\base\BaseModel
             'khoi' => 'Block/ Khối',
             'ngay_tiepnhan' => 'Ngày tiếp nhận',
             'ngay_bangiao' => 'Ngày bàn giao',
-            'dvci' => 'DVCI bàn giao',
+            'dv_quanly' => 'Đơn vị đang quản lý vận hành',
             'quyetdinh' => 'Quyết định',
             'geom' => 'Geom',
             'dai' => 'Dài',

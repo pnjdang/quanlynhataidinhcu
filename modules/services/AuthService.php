@@ -13,40 +13,30 @@ class AuthService
     const ROLE_DONVIQUANLY = 'DONVIQUANLY';
 
     /**
+     * Biến static dùng để gán user giả lập khi test.
+     * Đặt giá trị này từ BaseController hoặc file test.
+     */
+    public static $overrideUser = null;
+
+    /**
      * @return AuthUser|null
      */
     public static function getUser()
     {
-        // =========================================================================
-        // CẤU HÌNH TEST PHÂN QUYỀN (DEV MODE)
-        // Bỏ comment dòng tương ứng để giả lập quyền hạn mong muốn
-        // =========================================================================
+        // ============================================================
+        // [TEST MODE] Cấu hình test user giả lập (Global)
+        // Đặt ở đây để chạy trên mọi Controller (kể cả SiteController)
+        // ============================================================
         
-        //$testRole = 'ADMIN';                // 1. Test quyền ADMIN
-        //$testRole = self::ROLE_PHUONGXA;    // 2. Test quyền Phường/Xã (ID = 1)
-        //$testRole = self::ROLE_DONVIQUANLY; // 3. Test quyền Đơn vị quản lý (ID = 1)
-        //$testRole = self::ROLE_CHUDAUTU;    // 4. Test quyền Chủ đầu tư (ID = 1)
-        $testRole = null;                   // 5. Chạy thật (Sử dụng Login)
+         if (self::$overrideUser === null) self::$overrideUser = TestMockDataService::createMockUser('ADMIN');
+        //if (self::$overrideUser === null) self::$overrideUser = MockDataService::createMockUser(self::ROLE_PHUONGXA);
+        
+        // ============================================================
 
-        if ($testRole !== null) {
-            $user = new \stdClass();
-            $user->id = 1;
-            $user->username = 'test_' . strtolower($testRole);
-            $user->is_admin = ($testRole === 'ADMIN');
-            
-            // Giả lập dữ liệu ID liên kết (Mặc định là 1)
-            $user->phuongxa_id = ($testRole === self::ROLE_PHUONGXA) ? 1 : null;
-            $user->chudautu_id = ($testRole === self::ROLE_CHUDAUTU) ? 1 : null;
-            $user->donvi_quanly_id = ($testRole === self::ROLE_DONVIQUANLY) ? 1 : null;
-            
-            // Giả lập object loaitaikhoan để truy cập ->code
-            $loai = new \stdClass();
-            $loai->code = $testRole;
-            $user->loaitaikhoan = $loai;
-
-            return $user;
+        // Nếu có user giả lập được set, trả về ngay
+        if (self::$overrideUser !== null) {
+            return self::$overrideUser;
         }
-        // =========================================================================
 
         if (Yii::$app->user->isGuest) {
             return null;
