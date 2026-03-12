@@ -47,11 +47,11 @@ class menulist
                 'icon' => 'fa fa-list',
                 'items' =>
                 [
-                    [
-                        'name' => 'Dự án Đầu tư công',
-                        'icon' => 'fa fa-list',
-                        'url' => '/quanly/duan-dtc/index',
-                    ],
+                    // [
+                    //     'name' => 'Dự án Đầu tư công',
+                    //     'icon' => 'fa fa-list',
+                    //     'url' => '/quanly/duan-dtc/index',
+                    // ],
                     [
                         'name' => 'Dự án tái định cư',
                         'icon' => 'fa fa-list',
@@ -77,11 +77,11 @@ class menulist
                         'icon' => 'fa fa-square',
                         'url' => '/quanly/nen-dat/index',
                     ],
-                    [
-                        'name' => 'Hộ dân',
-                        'icon' => 'fa fa-user',
-                        'url' => '/quanly/ho-dan/index',
-                    ],
+                    // [
+                    //     'name' => 'Hộ dân',
+                    //     'icon' => 'fa fa-user',
+                    //     'url' => '/quanly/ho-dan/index',
+                    // ],
                 ],
             ];
 
