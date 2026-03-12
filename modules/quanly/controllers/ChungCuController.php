@@ -12,6 +12,7 @@ use yii\filters\VerbFilter;
 use \yii\web\Response;
 use yii\helpers\Html;
 use yii\helpers\Url;
+use app\modules\services\AuthService;
 
 /**
  * ChungCuController implements the CRUD actions for ChungCu model.
@@ -21,6 +22,28 @@ class ChungCuController extends BaseController
 
     public $title = "Chung cư";
     public $url = 'index';
+
+    public function behaviors()
+    {
+        return [
+            'access' => [
+                'class' => \yii\filters\AccessControl::class,
+                'rules' => [
+                    [
+                        'allow' => true,
+                        'roles' => ['@'],
+                        'matchCallback' => function ($rule, $action) {
+                            return AuthService::isAdmin();
+                        }
+                    ],
+                ],
+                'denyCallback' => function ($rule, $action) {
+                    Yii::$app->session->setFlash('danger', 'Bạn không có quyền truy cập vào chức năng này.');
+                    return $action->controller->redirect(Yii::$app->request->referrer ?: Yii::$app->homeUrl);
+                }
+            ],
+        ];
+    }
 
     /**
      * Lists all ChungCu models.

@@ -14,6 +14,7 @@ use yii\helpers\Url;
 use app\modules\base\ExcelTemp;
 use yii\web\UploadedFile;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use app\modules\services\AuthService;
 
 /**
  * CanHoController implements the CRUD actions for CanHo model.
@@ -23,6 +24,28 @@ class CanHoController extends BaseController
 
     public $title = "Căn hộ";
     public $url = 'index';
+
+    public function behaviors()
+    {
+        return [
+            'access' => [
+                'class' => \yii\filters\AccessControl::class,
+                'rules' => [
+                    [
+                        'allow' => true,
+                        'roles' => ['@'],
+                        'matchCallback' => function ($rule, $action) {
+                            return AuthService::isAdmin();
+                        }
+                    ],
+                ],
+                'denyCallback' => function ($rule, $action) {
+                    Yii::$app->session->setFlash('danger', 'Bạn không có quyền truy cập vào chức năng này.');
+                    return $action->controller->redirect(Yii::$app->request->referrer ?: Yii::$app->homeUrl);
+                }
+            ],
+        ];
+    }
 
     /**
      * Lists all CanHo models.

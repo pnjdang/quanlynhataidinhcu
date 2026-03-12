@@ -34,7 +34,7 @@ class DuanDtcController extends BaseController
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
                             // Cho phép nếu là Admin hoặc tài khoản có chudautu_id
-                            return AuthService::isAdmin() && AuthService::getChudautuId();
+                            return AuthService::isChudautu();
                         }
                     ],
                 ],

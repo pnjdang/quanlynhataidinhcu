@@ -6,6 +6,7 @@ use Yii;
 use app\modules\danhmuc\models\DmTinhtrangVatly;
 use app\modules\danhmuc\models\DmTinhtrangVatlySearch;
 use app\modules\base\BaseController;
+use app\modules\services\AuthService;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use \yii\web\Response;
@@ -19,6 +20,28 @@ class DmTinhtrangVatlyController extends BaseController
 {
 
     public $title = "Tình trạng vật lý";
+
+    public function behaviors()
+    {
+        return [
+            'access' => [
+                'class' => \yii\filters\AccessControl::class,
+                'rules' => [
+                    [
+                        'allow' => true,
+                        'roles' => ['@'],
+                        'matchCallback' => function ($rule, $action) {
+                            return AuthService::isAdmin();
+                        }
+                    ],
+                ],
+                'denyCallback' => function ($rule, $action) {
+                    Yii::$app->session->setFlash('danger', 'Bạn không có quyền truy cập vào chức năng này.');
+                    return $action->controller->redirect(Yii::$app->request->referrer ?: Yii::$app->homeUrl);
+                }
+            ],
+        ];
+    }
 
     /**
      * Lists all DmTinhtrangVatly models.

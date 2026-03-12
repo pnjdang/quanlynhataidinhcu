@@ -42,8 +42,8 @@ class DotDangkyController extends BaseController
                         'allow' => true,
                         'roles' => ['@'], // Yêu cầu người dùng phải đăng nhập
                         'matchCallback' => function ($rule, $action) {
-                            // Cho phép nếu là Admin hoặc tài khoản Phường/Xã
-                            return AuthService::isAdmin() || AuthService::getPhuongxaId();
+                            // Cho phép nếu là Admin hoặc tài khoản Phường/Xã (hàm này đã bao gồm check admin)
+                            return AuthService::isPhuongxa();
                         }
                     ],
                 ],
@@ -63,6 +63,15 @@ class DotDangkyController extends BaseController
     {
         $searchModel = new DotDangkySearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+
+        // Lọc dữ liệu nếu là tài khoản Phường/Xã (và không phải Admin)
+        if (!AuthService::isAdmin() && ($phuongxaId = AuthService::getPhuongxaId())) {
+            $dataProvider->query->innerJoin('duantdc_px', 'duantdc_px.duan_id = dot_dangky.duan_id')
+                ->andWhere([
+                    'duantdc_px.phuongxa_id' => $phuongxaId,
+                    'duantdc_px.status' => 1
+                ]);
+        }
 
         return $this->render('index', [
             'searchModel' => $searchModel,
@@ -632,6 +641,24 @@ class DotDangkyController extends BaseController
     protected function findModel($id)
     {
         if (($model = DotDangky::findOne($id)) !== null) {
+            // Kiểm tra quyền truy cập dữ liệu đối với tài khoản Phường/Xã
+            if (!AuthService::isAdmin() && ($phuongxaId = AuthService::getPhuongxaId())) {
+                // Kiểm tra xem dự án của đợt đăng ký này có thuộc phường xã của user không
+                $hasAccess = (new \yii\db\Query())
+                    ->from('duantdc_px')
+                    ->where([
+                        'duan_id' => $model->duan_id,
+                        'phuongxa_id' => $phuongxaId,
+                        'status' => 1
+                    ])
+                    ->exists();
+
+                if (!$hasAccess) {
+                    Yii::$app->session->setFlash('danger', 'Bạn không có quyền truy cập dữ liệu đợt đăng ký này (Dự án không thuộc địa bàn).');
+                    Yii::$app->response->redirect(Yii::$app->request->referrer ?: ['site/index'])->send();
+                    exit;
+                }
+            }
             return $model;
         } else {
             throw new NotFoundHttpException('The requested page does not exist.');

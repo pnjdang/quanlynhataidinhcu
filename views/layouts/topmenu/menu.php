@@ -3,7 +3,7 @@
 use yii\helpers\Url;
 
 //$menu = Yii::$app->params['adminSidebar'];
-$menu = \app\views\layouts\topmenu\menulist::$adminSidebar;
+$menu = \app\views\layouts\topmenu\menulist::getAdminSidebar();
 
 ?>
 
