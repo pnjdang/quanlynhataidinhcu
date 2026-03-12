@@ -13,13 +13,19 @@ $this->params['breadcrumbs'][] = $this->title;
         </h5>
     </div>
     <div class="block-content block-content-full bg-image text-center">
-        <?= Gravatar::widget([
-            'email' => $model->email,
-            'options' => [
-                'alt' => $model->fullname,
-                'class' => 'border rounded-circle'
-            ],
-        ]) ?>
+        <?php if ($model->email): ?>
+            <?= Gravatar::widget([
+                'email' => $model->email,
+                'options' => [
+                    'alt' => $model->fullname,
+                    'class' => 'border rounded-circle'
+                ],
+            ]) ?>
+        <?php else: ?>
+            <div class="border rounded-circle d-inline-block bg-light" style="width: 80px; height: 80px; line-height: 80px;">
+                <i class="fa fa-user fa-3x text-muted"></i>
+            </div>
+        <?php endif; ?>
         <h3 class="my-2 "><?= $model->fullname ?></h3>
     </div>
     <div class="block-content block-content-full">

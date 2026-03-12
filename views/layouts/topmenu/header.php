@@ -17,8 +17,8 @@
                 </button>
                 <div class="dropdown-menu dropdown-menu-right p-0" aria-labelledby="page-header-user-dropdown">
                     <div class="p-2">
-                        <a class="dropdown-item" href="<?= Yii::$app->urlManager->createUrl(['/user/auth-user/profile']) ?>">
-                            <i class="fa fa-cogs me-1"></i> Quản trị hệ thống
+                        <a class="dropdown-item" href="<?= Yii::$app->urlManager->createUrl(['/auth/user/change-pass']) ?>">
+                            <i class="fa fa-key me-1"></i> Đổi mật khẩu
                         </a>
                         <a class="dropdown-item" href="<?= Yii::$app->urlManager->createUrl(['user/auth/logout']) ?>">
                             <i class="far fa-fw fa-arrow-alt-circle-left mr-1"></i> Đăng xuất
