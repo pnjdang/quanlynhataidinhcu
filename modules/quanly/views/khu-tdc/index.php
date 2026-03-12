@@ -1,6 +1,6 @@
 <?php
 
-use app\modules\commons\models\Phuongxa;
+use app\modules\services\DanhmucServices;
 use yii\helpers\Url;
 use yii\helpers\Html;
 use yii\bootstrap5\Modal;
@@ -37,7 +37,7 @@ CrudAsset::register($this);
                 ],
             ]); ?>
             <?php
-                $phuongxaList = ArrayHelper::map(Phuongxa::find()->orderBy('ma')->all(), 'id', 'ten');
+                $phuongxaList = ArrayHelper::map(DanhmucServices::getDanhmuc()['phuongxa'], 'id', 'ten');
                 ?>
                 <div class="row">
                 <div class="col-md-3 mb-3">

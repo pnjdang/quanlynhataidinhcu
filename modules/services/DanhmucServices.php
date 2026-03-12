@@ -16,16 +16,19 @@ use app\modules\danhmuc\models\DmPhaply;
 use app\modules\danhmuc\models\DmTinhtrangVatly;
 use app\modules\danhmuc\models\DmTrangthaiDa;
 use app\modules\danhmuc\models\DmTrangthaisudung;
+use Yii;
 
 class DanhmucServices
 {
     public static function getDanhmuc()
     {
-        $danhmuc['trangthaisudung'] = DmTrangthaisudung::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
-        $danhmuc['phaply'] = DmPhaply::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
-        $danhmuc['tinhtrangvatly'] = DmTinhtrangVatly::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
-        $danhmuc['trangthai_da'] = DmTrangthaiDa::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
-        $danhmuc['phuongxa'] = Phuongxa::find()->orderBy('ten')->all();
-        return $danhmuc;
+        return Yii::$app->cache->getOrSet('danhmuc_all', function () {
+            $danhmuc['trangthaisudung'] = DmTrangthaisudung::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
+            $danhmuc['phaply'] = DmPhaply::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
+            $danhmuc['tinhtrangvatly'] = DmTinhtrangVatly::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
+            $danhmuc['trangthai_da'] = DmTrangthaiDa::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
+            $danhmuc['phuongxa'] = Phuongxa::find()->select(['id', 'ten'])->orderBy('ten')->all();
+            return $danhmuc;
+        }, 3600);
     }
 }
