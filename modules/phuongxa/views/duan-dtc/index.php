@@ -26,23 +26,6 @@ if ($phuongId && ($modelPhuong = Phuongxa::findOne($phuongId))) {
     <div class="col-lg-12">
 
         <h2 class="mb-4"><?= Html::encode($tenPhuong) ?></h2>
-        
-        <div class="approval-list-index mb-4">
-            <?= GridView::widget([
-                'dataProvider' => $dataProviderApproval,
-                'columns' => require(__DIR__ . '/_columns_approval.php'),
-                'striped' => true,
-                'condensed' => true,
-                'responsive' => false,
-                'panelPrefix' => 'block ',
-                'panel' => [
-                    'type' => ' block-themed',
-                    'headingOptions' => ['class' => 'block-header d-block bg-warning'],
-                    'heading' => '<i class="fa fa-check-square me-2"></i> ' .  'Danh sách hồ sơ chờ phê duyệt',
-                    'footerOptions' => ['class' => 'ps-4 pb-3']
-                ]
-            ]) ?>
-        </div>
 
         <div class="duan-list-index">
             <?= GridView::widget([
@@ -61,6 +44,24 @@ if ($phuongId && ($modelPhuong = Phuongxa::findOne($phuongId))) {
                 ]
             ]) ?>
         </div>
+
+        <div class="approval-list-index mb-4">
+            <?= GridView::widget([
+                'dataProvider' => $dataProviderApproval,
+                'columns' => require(__DIR__ . '/_columns_approval.php'),
+                'striped' => true,
+                'condensed' => true,
+                'responsive' => false,
+                'panelPrefix' => 'block ',
+                'panel' => [
+                    'type' => ' block-themed',
+                    'headingOptions' => ['class' => 'block-header d-block bg-warning'],
+                    'heading' => '<i class="fa fa-check-square me-2"></i> ' .  'Danh sách hồ sơ chờ phê duyệt',
+                    'footerOptions' => ['class' => 'ps-4 pb-3']
+                ]
+            ]) ?>
+        </div>
+
         <div class="dangky-list-index">
             <?= GridView::widget([
                 'dataProvider' => $dataProvider2,
