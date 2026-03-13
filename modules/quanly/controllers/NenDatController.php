@@ -18,9 +18,10 @@ use app\modules\services\AuthService;
  */
 class NenDatController extends BaseController
 {
-
     public $title = "Nền đất";
-    public $url = 'index';
+    public $const = [
+        'title' => 'Nền đất',
+    ];
 
     public function behaviors()
     {
@@ -32,7 +33,7 @@ class NenDatController extends BaseController
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
-                           return AuthService::isSoxaydung() || AuthService::isPhuongxa() || AuthService::isDonviquanly();
+                            return AuthService::isSoxaydung() || AuthService::isPhuongxa() || AuthService::isDonviquanly();
                         }
                     ],
                 ],
@@ -53,20 +54,21 @@ class NenDatController extends BaseController
         $searchModel = new NenDatSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
-        // Phân quyền: Nếu là Phường/Xã thì chỉ thấy Nền đất thuộc Khu TĐC trong địa bàn của mình
+        // Phân quyền: Nếu là Phường/Xã thì chỉ thấy Nền đất thuộc địa bàn của mình
         if (!AuthService::isAdmin() && AuthService::isPhuongxa()) {
             $phuongxaId = AuthService::getPhuongxaId();
             if ($phuongxaId) {
-                $dataProvider->query->andWhere(['phuongxa_id' => $phuongxaId]);
+                // Specify table name to avoid ambiguous column error
+                $dataProvider->query->andWhere(['nen_dat.phuongxa_id' => $phuongxaId]);
             }
         }
 
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
+            'const' => $this->const,
         ]);
     }
-
 
     /**
      * Displays a single NenDat model.
@@ -95,23 +97,17 @@ class NenDatController extends BaseController
 
     /**
      * Creates a new NenDat model.
-     * For ajax request will return json object
-     * and for non-ajax request if creation is successful, the browser will be redirected to the 'view' page.
-     * @return mixed
      */
     public function actionCreate()
     {
         $request = Yii::$app->request;
         $model = new NenDat();
-        // if form launched from a specific KhuTdc, preset the value so ajax field shows text
+        
         if ($request->get('khu_tdc_id')) {
             $model->khu_tdc_id = $request->get('khu_tdc_id');
         }
 
         if($request->isAjax){
-            /*
-            *   Process for ajax request
-            */
             Yii::$app->response->format = Response::FORMAT_JSON;
             if($request->isGet){
                 return [
@@ -142,9 +138,6 @@ class NenDatController extends BaseController
                 ];
             }
         }else{
-            /*
-            *   Process for non-ajax request
-            */
             if ($model->load($request->post()) && $model->save()) {
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {
@@ -153,15 +146,10 @@ class NenDatController extends BaseController
                 ]);
             }
         }
-
     }
 
     /**
      * Updates an existing NenDat model.
-     * For ajax request will return json object
-     * and for non-ajax request if update is successful, the browser will be redirected to the 'view' page.
-     * @param integer $id
-     * @return mixed
      */
     public function actionUpdate($id)
     {
@@ -169,9 +157,6 @@ class NenDatController extends BaseController
         $model = $this->findModel($id);
 
         if($request->isAjax){
-            /*
-            *   Process for ajax request
-            */
             Yii::$app->response->format = Response::FORMAT_JSON;
             if($request->isGet){
                 return [
@@ -203,9 +188,6 @@ class NenDatController extends BaseController
                 ];
             }
         }else{
-            /*
-            *   Process for non-ajax request
-            */
             if ($model->load($request->post()) && $model->save()) {
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {
@@ -217,11 +199,7 @@ class NenDatController extends BaseController
     }
 
     /**
-     * Delete an existing NenDat model.
-     * For ajax request will return json object
-     * and for non-ajax request if deletion is successful, the browser will be redirected to the 'index' page.
-     * @param integer $id
-     * @return mixed
+     * Deletes an existing NenDat model.
      */
     public function actionDelete($id)
     {
@@ -233,10 +211,7 @@ class NenDatController extends BaseController
             if ($request->isPost) {
                 $model->status = 0;
                 $model->save();
-                return [
-                    'forcedClose' => true,
-                    'redirect' => Url::to(['index'])
-                ];
+                return ['forceReload'=>'#crud-datatable-pjax'];
             } else {
                 return [
                     'title' => "Xoá Nền đất #" . $id,
@@ -252,18 +227,12 @@ class NenDatController extends BaseController
         }
     }
 
-    
     /**
      * Finds the NenDat model based on its primary key value.
-     * If the model is not found, a 404 HTTP exception will be thrown.
-     * @param integer $id
-     * @return NenDat the loaded model
-     * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)
     {
         if (($model = NenDat::findOne($id)) !== null) {
-            // Kiểm tra phân quyền: Phường xã chỉ được truy cập Nền đất thuộc địa bàn
             if (!AuthService::isAdmin() && AuthService::isPhuongxa()) {
                 $phuongxaId = AuthService::getPhuongxaId();
                 if ($phuongxaId && $model->phuongxa_id != $phuongxaId) {

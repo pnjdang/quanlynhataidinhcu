@@ -20,7 +20,7 @@ $menu = \app\views\layouts\topmenu\menulist::getAdminSidebar();
                 <li class="nav-main-item">
                     <a class="nav-main-link fs-6" href="<?= Yii::$app->urlManager->createUrl('/') ?>">
                         <i class="nav-main-link-icon fa fa-home"></i>
-                        <span class="nav-main-link-name">Trang chủ</span>
+                        <span class="nav-main-link-name">Dashboard</span>
                     </a>
                 </li>
                 <?php foreach ($menu as $item) : ?>
