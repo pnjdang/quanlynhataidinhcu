@@ -30,10 +30,19 @@ class ChungCuController extends BaseController
                 'class' => \yii\filters\AccessControl::class,
                 'rules' => [
                     [
+                        'actions' => ['index', 'view', 'list'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
                             return AuthService::isSoxaydung() || AuthService::isPhuongxa() || AuthService::isDonviquanly();
+                        }
+                    ],
+                    [
+                        'actions' => ['create', 'update', 'delete'],
+                        'allow' => true,
+                        'roles' => ['@'],
+                        'matchCallback' => function ($rule, $action) {
+                            return AuthService::isPhuongxa() || AuthService::isDonviquanly();
                         }
                     ],
                 ],

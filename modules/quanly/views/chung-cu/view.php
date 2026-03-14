@@ -3,6 +3,7 @@
 use yii\helpers\Html;
 use yii\helpers\Url;
 use app\assets\LeafletAsset;
+use app\modules\services\AuthService;
 
 LeafletAsset::register($this);
 
@@ -111,11 +112,57 @@ $this->params['breadcrumbs'][] = $this->title;
                     </div>
                 </div>
 
+                <hr>
+                <h5 class="fw-bold mb-3"><i class="fa fa-building me-1"></i> Danh sách Căn hộ (<?= count($model->canHos) ?>)</h5>
+                <div class="table-responsive mb-4" style="max-height: 400px;">
+                    <table class="table table-bordered table-striped table-vcenter table-sm">
+                        <thead class="table-light" style="position: sticky; top: 0; z-index: 1;">
+                            <tr>
+                                <th class="text-center" style="width: 50px;">#</th>
+                                <th>Số hiệu căn</th>
+                                <th class="text-center">Tầng</th>
+                                <th class="text-center">Khối/Block</th>
+                                <th class="text-end">Diện tích (m²)</th>
+                                <th class="text-center">Trạng thái</th>
+                                <th class="text-center" style="width: 80px;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($model->canHos as $index => $canHo): ?>
+                            <tr>
+                                <td class="text-center"><?= $index + 1 ?></td>
+                                <td class="fw-bold text-primary"><?= Html::encode($canHo->sohieu_can) ?></td>
+                                <td class="text-center"><?= Html::encode($canHo->tang) ?></td>
+                                <td class="text-center"><?= Html::encode($canHo->khoi) ?></td>
+                                <td class="text-end"><?= Html::encode($canHo->dientich) ?></td>
+                                <td class="text-center">
+                                    <?php if ($canHo->trangthaisudung_id == 1): ?>
+                                        <span class="badge bg-success">Còn trống</span>
+                                    <?php elseif ($canHo->trangthaisudung_id == 2): ?>
+                                        <span class="badge bg-warning">Đã phân bổ</span>
+                                    <?php else: ?>
+                                        <span class="badge bg-secondary">Khác</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="text-center">
+                                    <?= Html::a('<i class="fa fa-eye"></i>', ['/quanly/can-ho/view', 'id' => $canHo->id], ['class' => 'btn btn-sm btn-info', 'target' => '_blank', 'data-pjax' => 0, 'title' => 'Xem chi tiết']) ?>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                            <?php if (empty($model->canHos)): ?>
+                                <tr><td colspan="7" class="text-center text-muted">Chưa có căn hộ nào được khai báo trong chung cư này</td></tr>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+
                 <div class="row mb-3 mt-3">
                     <div class="col-lg-12">
                         <?php if (!Yii::$app->request->isAjax){ ?>
-                            <?= Html::a('<i class="fa fa-pen"></i> Cập nhật', ['update', 'id' => $model->id], ['class' => 'btn btn-primary float-start']) ?>
-                            <?= Html::a('<i class="fa fa-plus"></i> Thêm căn hộ', ['can-ho/create','chungcu_id'=>$model->id], ['class' => 'btn btn-success float-start ms-2']) ?>
+                            <?php if (AuthService::isAdmin() || !AuthService::isSoxaydung()): ?>
+                                <?= Html::a('<i class="fa fa-pen"></i> Cập nhật', ['update', 'id' => $model->id], ['class' => 'btn btn-primary float-start']) ?>
+                                <?= Html::a('<i class="fa fa-plus"></i> Thêm căn hộ', ['can-ho/create','chungcu_id'=>$model->id], ['class' => 'btn btn-success float-start ms-2']) ?>
+                            <?php endif; ?>
                             <?= Html::a('<i class="fa fa-angle-left"></i> Quay lại', ['index'], ['class' => 'btn btn-outline-secondary float-end']) ?>
                         <?php } ?>
                     </div>

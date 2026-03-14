@@ -70,25 +70,8 @@ CrudAsset::register($this);
                 'dataProvider' => $dataProvider,
                 'columns' => [
                     ['class' => 'kartik\grid\SerialColumn'],
+
                     [
-                        'attribute' => 'process_id',
-                        'label' => 'Mã định danh',
-                    ],
-                    [
-                        'attribute' => 'ho_dan_id',
-                        'label' => 'Hộ dân',
-                        'format' => 'raw',
-                        'value' => function ($model) {
-                            return $model->hoDan ? Html::a($model->hoDan->ten, ['/quanly/ho-dan/view', 'id' => $model->ho_dan_id], ['target' => '_blank', 'data-pjax' => 0]) : '-';
-                        }
-                    ],
-                    [
-                        'label' => 'CCCD',
-                        'value' => function ($model) {
-                            return $model->hoDan ? $model->hoDan->cccd : '-';
-                        }
-                    ],
-                     [
                         'attribute' => 'canho_id',
                         'label' => 'Chung cư',
                         'hAlign' => 'center',  // Thêm để canh giữa tiêu đề cột
@@ -126,6 +109,25 @@ CrudAsset::register($this);
                             return $model->nendat ? Html::a($model->nendat->ma_dinhdanh, ['/quanly/nen-dat/view', 'id' => $model->nendat_id], ['target' => '_blank', 'data-pjax' => 0]) : '-';
                         }
                     ],
+                    [
+                        'attribute' => 'process_id',
+                        'label' => 'Mã định danh',
+                    ],
+                    [
+                        'attribute' => 'ho_dan_id',
+                        'label' => 'Hộ dân',
+                        'format' => 'raw',
+                        'value' => function ($model) {
+                            return $model->hoDan ? Html::a($model->hoDan->ten, ['/quanly/ho-dan/view', 'id' => $model->ho_dan_id], ['target' => '_blank', 'data-pjax' => 0]) : '-';
+                        }
+                    ],
+                    [
+                        'label' => 'CCCD',
+                        'value' => function ($model) {
+                            return $model->hoDan ? $model->hoDan->cccd : '-';
+                        }
+                    ],
+                     
                     [
                         'label' => 'Hình thức HĐ',
                         'value' => function ($model) {

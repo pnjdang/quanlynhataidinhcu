@@ -1,6 +1,7 @@
 <?php
 use yii\helpers\Url;
 use yii\helpers\Html;
+use app\modules\services\AuthService;
 
 return [
     [
@@ -120,7 +121,7 @@ return [
         'header' => 'Thao tác',
         'vAlign'=>'middle',
         'width' => '180px',
-        'template' => '{view} {update} {delete}',
+        'template' => (AuthService::isSoxaydung() && !AuthService::isAdmin()) ? '{view}' : '{view} {update} {delete}',
         'urlCreator' => function($action, $model, $key, $index) {
                 return Url::to([$action,'id'=>$key]);
         },

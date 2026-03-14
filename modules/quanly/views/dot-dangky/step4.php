@@ -87,6 +87,7 @@ $this->params['breadcrumbs'][] = $this->title;
             </div>
 
             <!-- Danh sách Dự án đã chọn -->
+            <?php /* ?>
             <h5 class="fw-bold border-bottom pb-2 mb-3"><i class="fa fa-building me-1"></i> Danh sách Dự án TĐC đã chọn (<?= count($selectedProjects) ?>)</h5>
             <div class="table-responsive mb-4">
                 <table class="table table-bordered table-striped table-vcenter">
@@ -119,6 +120,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     </tbody>
                 </table>
             </div>
+            <?php */ ?>
 
         </div>
         <div class="block-content block-content-full bg-body-light d-flex justify-content-between">

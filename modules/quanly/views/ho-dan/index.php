@@ -1,4 +1,6 @@
 <?php
+
+use app\modules\services\AuthService;
 use yii\helpers\Url;
 use yii\helpers\Html;
 use yii\bootstrap5\Modal;
@@ -10,8 +12,12 @@ use yii\web\View;
 /* @var $this yii\web\View */
 /* @var $searchModel app\modules\quanly\models\HoDanSearch */
 /* @var $dataProvider yii\data\ActiveDataProvider */
+$requestedAction = Yii::$app->requestedAction;
+$controller = $requestedAction->controller;
+$label = $controller->label;
 
-$this->title = (isset($const['title'])) ? $const['title'] : 'Hộ dân';
+
+$this->title = (isset($const['title'])) ? $const['title'] : 'Căn hộ';
 $this->params['breadcrumbs'][] = $this->title;
 
 CrudAsset::register($this);
@@ -57,8 +63,9 @@ CrudAsset::register($this);
             'toolbar'=> [
                 $fullExportMenu,
                 ['content'=>
+                    (AuthService::isSoxaydung() && !AuthService::isAdmin()) ? '' :
                     Html::a('Thêm mới', ['create'],
-                    ['data-pjax'=>0,'title'=> 'Thêm mới Hộ dân','class'=>'btn btn-success'])
+                    ['data-pjax'=>0,'title'=> 'Thêm mới','class'=>'btn btn-success'])
                 ],
             ],          
             'striped' => true,

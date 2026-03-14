@@ -3,14 +3,20 @@
 use yii\helpers\Html;
 use yii\widgets\DetailView;
 use app\assets\LeafletAsset;
+use app\modules\services\AuthService;
+use yii\helpers\Url;
 
 LeafletAsset::register($this);
 
 /* @var $this yii\web\View */
 /* @var $model app\modules\quanly\models\HoDan */
 
-$this->title = $model->ten;
-$this->params['breadcrumbs'][] = ['label' => 'Hộ dân', 'url' => ['index']];
+$requestedAction = Yii::$app->requestedAction;
+$controller = $requestedAction->controller;
+$label = $controller->label;
+
+$this->title = $label[$requestedAction->id] . ' ' . $controller->title;
+$this->params['breadcrumbs'][] = ['label' => $label['index'] . ' ' . $controller->title, 'url' => Url::to(['index'])];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <style>
@@ -177,7 +183,9 @@ $this->params['breadcrumbs'][] = $this->title;
                 <div class="row mb-3 mt-3">
                     <div class="col-lg-12">
                         <?php if (!Yii::$app->request->isAjax){ ?>
-                            <?= Html::a('<i class="fa fa-pen"></i> Cập nhật', ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
+                            <?php if (AuthService::isAdmin() || !AuthService::isSoxaydung()): ?>
+                                <?= Html::a('<i class="fa fa-pen"></i> Cập nhật', ['update', 'id' => $model->id], ['class' => 'btn btn-primary float-start']) ?>
+                            <?php endif; ?>
                             <?= Html::a('<i class="fa fa-angle-left"></i> Quay lại', ['index'], ['class' => 'btn btn-outline-secondary float-end']) ?>
                         <?php } ?>
                     </div>

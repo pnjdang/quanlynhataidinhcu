@@ -3,7 +3,7 @@
 namespace app\modules\quanly\models;
 
 use app\modules\commons\models\Phuongxa;
-use app\modules\danhmuc\models\DmTrangthaiDa;
+use app\modules\danhmuc\models\DmTiendoDtc;
 use app\modules\danhmuc\models\DmChudautu;
 use Yii;
 
@@ -48,6 +48,7 @@ class DuanDtc extends \app\modules\base\BaseModel
 {
 
     public $phuongxa_ids;
+    public $tiendo_ids;
 
 
     /**
@@ -64,15 +65,14 @@ class DuanDtc extends \app\modules\base\BaseModel
     public function rules()
     {
         return [
-            [['ten', 'ma', 'chudautu', 'diachi', 'soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'trong_diem', 'trangthai_id', 'tien_do', 'so_qd_phaply', 'ngay_khoicong', 'ngay_hoanthanh', 'tyle_hoanthanh', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom'], 'default', 'value' => null],
+            [['ten', 'ma', 'chudautu', 'diachi', 'soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'trong_diem', 'tien_do', 'so_qd_phaply', 'ngay_khoicong', 'ngay_hoanthanh', 'tyle_hoanthanh', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom'], 'default', 'value' => null],
             [['ten', 'ma', 'chudautu', 'diachi', 'tien_do', 'so_qd_phaply', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full', 'geom'], 'string'],
-            [['soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'trangthai_id', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by', 'chudautu_id'], 'default', 'value' => null],
-            [['soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'trangthai_id', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by', 'chudautu_id'], 'integer'],
+            [['soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by', 'chudautu_id'], 'default', 'value' => null],
+            [['soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by', 'chudautu_id'], 'integer'],
             [['trong_diem'], 'boolean'],
-            [['ngay_khoicong', 'ngay_hoanthanh', 'created_at', 'updated_at', 'phuongxa_ids'], 'safe'],
-            [['ten', 'ma', 'phuongxa_ids'], 'required'],
+            [['ngay_khoicong', 'ngay_hoanthanh', 'created_at', 'updated_at', 'phuongxa_ids', 'tiendo_ids'], 'safe'],
+            [['ten', 'ma', 'phuongxa_ids', 'tiendo_ids', 'soho_anhhuong'], 'required'],
             [['lat', 'long'], 'number'],
-            // [['phuongxa_id'], 'exist', 'skipOnError' => true, 'targetClass' => Phuongxa::class, 'targetAttribute' => ['phuongxa_id' => 'id']],
         ];
     }
 
@@ -93,7 +93,7 @@ class DuanDtc extends \app\modules\base\BaseModel
             'nhucau_canho' => 'Số căn hộ TĐC dự kiến cần',
             'nhucau_nendat' => 'Số nền đất TĐC dự kiến cần',
             'trong_diem' => 'Dự án trọng điểm/ cấp bách',
-            'trangthai_id' => 'Trạng thái tổng thể',
+            'tiendo_ids' => 'Tiến độ dự án',
             'tien_do' => 'Mô tả tiến độ',
             'so_qd_phaply' => 'Số QĐ phê duyệt dự án',
             'ngay_khoicong' => 'Ngày khởi công',
@@ -126,13 +126,13 @@ class DuanDtc extends \app\modules\base\BaseModel
     }
 
     /**
-     * Gets query for [[DmTrangthaiDa]].
+     * Gets query for [[DuandtcTiendos]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getDmTrangthaiDa()
+    public function getDuandtcTiendos()
     {
-        return $this->hasOne(DmTrangthaiDa::class, ['id' => 'trangthai_id']);
+        return $this->hasMany(DuandtcTiendo::class, ['duandtc_id' => 'id']);
     }
 
     /**
@@ -175,11 +175,22 @@ class DuanDtc extends \app\modules\base\BaseModel
         return $this->hasMany(Phuongxa::class, ['id' => 'phuongxa_id'])->viaTable('duantdc_px', ['duan_id' => 'id']);
     }
 
+    /**
+     * Gets query for [[Tiendos]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getTiendos()
+    {
+        return $this->hasMany(DmTiendoDtc::class, ['id' => 'tiendo_id'])->viaTable('duandtc_tiendo', ['duandtc_id' => 'id']);
+    }
+
     public function afterFind()
     {
         parent::afterFind();
         if (!$this->isNewRecord) {
             $this->phuongxa_ids = $this->getPhuongxas()->select('id')->column();
+            $this->tiendo_ids = $this->getTiendos()->select('id')->column();
         }
     }
 
@@ -195,6 +206,17 @@ class DuanDtc extends \app\modules\base\BaseModel
                 $duanPx->duan_id = $this->id;
                 $duanPx->phuongxa_id = $phuongxa_id;
                 $duanPx->save();
+            }
+        }
+        
+        DuandtcTiendo::deleteAll(['duandtc_id' => $this->id]);
+        
+        if (!empty($this->tiendo_ids)) {
+            foreach ($this->tiendo_ids as $tiendo_id) {
+                $tiendo = new DuandtcTiendo();
+                $tiendo->duandtc_id = $this->id;
+                $tiendo->tiendo_id = $tiendo_id;
+                $tiendo->save();
             }
         }
     }

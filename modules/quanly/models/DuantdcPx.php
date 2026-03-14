@@ -2,7 +2,6 @@
 
 namespace app\modules\quanly\models;
 
-use app\modules\commons\models\Phuongxa;
 use Yii;
 
 /**
@@ -16,6 +15,8 @@ use Yii;
  * @property string|null $created_at
  * @property string|null $updated_at
  * @property int|null $updated_by
+ * @property float|null $nhucau_canho Nhu cầu căn hộ
+ * @property string|null $nhucau_nendat Nhu cầu nền đất
  *
  * @property DuanDtc $duan
  * @property Phuongxa $phuongxa
@@ -38,10 +39,12 @@ class DuantdcPx extends \app\modules\base\BaseModel
     public function rules()
     {
         return [
-            [['duan_id', 'phuongxa_id', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by'], 'default', 'value' => null],
+            [['duan_id', 'phuongxa_id', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'nhucau_canho', 'nhucau_nendat'], 'default', 'value' => null],
             [['duan_id', 'phuongxa_id', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
             [['duan_id', 'phuongxa_id', 'status', 'created_by', 'updated_by'], 'integer'],
             [['created_at', 'updated_at'], 'safe'],
+            [['nhucau_canho'], 'number'],
+            [['nhucau_nendat'], 'string'],
             [['duan_id'], 'exist', 'skipOnError' => true, 'targetClass' => DuanDtc::class, 'targetAttribute' => ['duan_id' => 'id']],
             [['phuongxa_id'], 'exist', 'skipOnError' => true, 'targetClass' => Phuongxa::class, 'targetAttribute' => ['phuongxa_id' => 'id']],
         ];
@@ -61,6 +64,8 @@ class DuantdcPx extends \app\modules\base\BaseModel
             'created_at' => 'Created At',
             'updated_at' => 'Updated At',
             'updated_by' => 'Updated By',
+            'nhucau_canho' => 'Nhu cầu căn hộ',
+            'nhucau_nendat' => 'Nhu cầu nền đất',
         ];
     }
 

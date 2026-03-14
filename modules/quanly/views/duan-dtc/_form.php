@@ -75,7 +75,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 </div>
 
                 <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-12">
                         <?= $form->field($model, 'diachi')->textInput(['maxlength' => true]) ?>
                     </div>
                     <div class="col-md-6">
@@ -90,6 +90,18 @@ $this->params['breadcrumbs'][] = $this->title;
                             ],
                         ]) ?>
                     </div>
+
+                    <div class="col-lg-6">
+                        <?= $form->field($model, 'tiendo_ids')->widget(Select2::class, [
+                            'data' => ArrayHelper::map($danhmuc['tiendo_dtc'], 'id', 'ten'),
+                            'options' => [
+                                'placeholder' => 'Chọn tiến độ',
+                                'multiple' => true,
+                            ],
+                            'pluginOptions' => [
+                                'allowClear' => true,
+                            ]
+                        ]) ?>
 
                     <hr>
                     <!-- <div class="col-md-3">
@@ -106,44 +118,19 @@ $this->params['breadcrumbs'][] = $this->title;
                     <div class="col-md-3">
                         <?= $form->field($model, 'soho_anhhuong')->textInput(['type' => 'number']) ?>
                     </div>
-                    <div class="col-md-3">
-                        <?= $form->field($model, 'nhucau_canho')->textInput(['type' => 'number']) ?>
-                    </div>
-                    <div class="col-md-3">
-                        <?= $form->field($model, 'nhucau_nendat')->textInput(['type' => 'number']) ?>
-                    </div>
-                    <div class="col-lg-3">
-                        <?= $form->field($model, 'trangthai_id')->widget(Select2::class, [
-                            'data' => ArrayHelper::map($danhmuc['trangthai_da'], 'id', 'ten'),
-                            'options' => [
-                                'placeholder' => 'Chọn trạng thái',
-                            ],
-                            'pluginOptions' => [
-                                'allowClear' => true,
-                            ]
-                        ]) ?>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-3">
-                        <?= $form->field($model, 'so_qd_phaply')->textInput(['maxlength' => true]) ?>
-                    </div>
-                    <div class="col-md-3">
+                    
+                     <div class="col-md-3">
                         <?= $form->field($model, 'ngay_khoicong')->textInput(['type' => 'date']) ?>
                     </div>
                     <div class="col-md-3">
                         <?= $form->field($model, 'ngay_hoanthanh')->textInput(['type' => 'date']) ?>
                     </div>
-                    <div class="col-md-3">
-                        <?= $form->field($model, 'tyle_hoanthanh')->textInput(['type' => 'number']) ?>
-                    </div>
                 </div>
 
+            
 
                 <div class="row">
-                    <div class="col-md-12">
-                        <?= $form->field($model, 'tien_do')->textarea(['rows' => 4]) ?>
+                    <div class="col-md-12"> 
                         <?= $form->field($model, 'ghichu')->textarea(['rows' => 4]) ?>
                     </div>
                     <div class="col-md-12">

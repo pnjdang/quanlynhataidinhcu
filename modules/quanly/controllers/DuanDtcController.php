@@ -30,11 +30,20 @@ class DuanDtcController extends BaseController
                 'class' => \yii\filters\AccessControl::class,
                 'rules' => [
                     [
+                        'actions' => ['index', 'view'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
                             // Cho phép nếu là Admin hoặc tài khoản có chudautu_id
                             return AuthService::isSoxaydung() || AuthService::isPhuongxa() || AuthService::isDonviquanly();
+                        }
+                    ],
+                    [
+                        'actions' => ['create', 'update', 'delete'],
+                        'allow' => true,
+                        'roles' => ['@'],
+                        'matchCallback' => function ($rule, $action) {
+                            return AuthService::isPhuongxa() || AuthService::isDonviquanly();
                         }
                     ],
                 ],

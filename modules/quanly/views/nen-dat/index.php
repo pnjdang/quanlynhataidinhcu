@@ -1,4 +1,6 @@
 <?php
+
+use app\modules\services\AuthService;
 use yii\helpers\Url;
 use yii\helpers\Html;
 use yii\bootstrap5\Modal;
@@ -99,8 +101,9 @@ CrudAsset::register($this);
             'toolbar'=> [
                 $fullExportMenu,
                 ['content'=>
+                    (AuthService::isSoxaydung() && !AuthService::isAdmin()) ? '' :
                     Html::a('Thêm mới', ['create'],
-                    ['data-pjax'=> 0,'title'=> 'Thêm mới Nền đất','class'=>'btn btn-success'])
+                    ['data-pjax'=>0,'title'=> 'Thêm mới','class'=>'btn btn-success'])
                 ],
             ],          
             'striped' => true,

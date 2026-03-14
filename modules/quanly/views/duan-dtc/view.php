@@ -2,11 +2,21 @@
 
 use yii\helpers\Html;
 use app\assets\LeafletAsset;
+use app\modules\services\AuthService;
+use yii\helpers\Url;
 
 LeafletAsset::register($this);
 
 /* @var $this yii\web\View */
 /* @var $model app\modules\quanly\models\DuAn */
+
+$requestedAction = Yii::$app->requestedAction;
+$controller = $requestedAction->controller;
+$label = $controller->label;
+
+$this->title = $label[$requestedAction->id] . ' ' . $controller->title;
+$this->params['breadcrumbs'][] = ['label' => $label['index'] . ' ' . $controller->title, 'url' => Url::to(['index'])];
+$this->params['breadcrumbs'][] = $this->title;
 ?>
 <style>
     .view-label {
@@ -114,8 +124,8 @@ LeafletAsset::register($this);
                         <div class="view-value"><?= Html::encode($model->nhucau_nendat) ?></div>
                     </div>
                     <div class="col-md-3">
-                        <div class="view-label">Trạng thái</div>
-                        <div class="view-value"><?= Html::encode($model->trangthai_id != null ? $model->dmTrangthaiDa->ten : '') ?></div>
+                        <div class="view-label">Tiến độ</div>
+                        <div class="view-value"><?= Html::encode(implode(', ', \yii\helpers\ArrayHelper::getColumn($model->tiendos, 'ten'))) ?></div>
                     </div>
                 </div>
 
@@ -132,20 +142,10 @@ LeafletAsset::register($this);
                         <div class="view-label">Ngày hoàn thành</div>
                         <div class="view-value"><?= Yii::$app->formatter->asDate($model->ngay_hoanthanh, 'php:d/m/Y') ?></div>
                     </div>
-                    <div class="col-md-3">
-                        <div class="view-label">Tỷ lệ hoàn thành (%)</div>
-                        <div class="view-value">
-                            <div class="progress" style="height: 20px;">
-                                <div class="progress-bar" role="progressbar" style="width: <?= $model->tyle_hoanthanh ?>%;" aria-valuenow="<?= $model->tyle_hoanthanh ?>" aria-valuemin="0" aria-valuemax="100"><?= $model->tyle_hoanthanh ?>%</div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
 
                 <div class="row">
                     <div class="col-md-12">
-                        <div class="view-label">Tiến độ</div>
-                        <div class="view-value" style="min-height: 100px;"><?= nl2br(Html::encode($model->tien_do)) ?></div>
                         
                         <div class="view-label">Ghi chú</div>
                         <div class="view-value" style="min-height: 100px;"><?= nl2br(Html::encode($model->ghichu)) ?></div>
@@ -168,7 +168,9 @@ LeafletAsset::register($this);
                 <div class="row mb-3 mt-3">
                     <div class="col-lg-12">
                         <?php if (!Yii::$app->request->isAjax){ ?>
-                            <?= Html::a('<i class="fa fa-pen"></i> Cập nhật', ['update', 'id' => $model->id], ['class' => 'btn btn-primary float-start']) ?>
+                            <?php if (AuthService::isAdmin() || !AuthService::isSoxaydung()): ?>
+                                <?= Html::a('<i class="fa fa-pen"></i> Cập nhật', ['update', 'id' => $model->id], ['class' => 'btn btn-primary float-start']) ?>
+                            <?php endif; ?>
                             <?= Html::a('<i class="fa fa-angle-left"></i> Quay lại', ['index'], ['class' => 'btn btn-outline-secondary float-end']) ?>
                         <?php } ?>
                     </div>

@@ -9,6 +9,7 @@ use kartik\form\ActiveForm;
 use yii\helpers\ArrayHelper;
 use app\modules\commons\models\Phuongxa;
 use yii\web\View;
+use app\modules\services\AuthService;
 
 /* @var $this yii\web\View */
 /* @var $searchModel app\modules\quanly\models\ChungCuSearch */
@@ -106,6 +107,7 @@ CrudAsset::register($this);
             'toolbar'=> [
                 $fullExportMenu,
                 ['content'=>
+                    (AuthService::isSoxaydung() && !AuthService::isAdmin()) ? '' :
                     Html::a('Thêm mới chung cư', ['create'],
                     ['data-pjax'=>0,'title'=> 'Thêm mới Chung cư','class'=>'btn btn-success'])
                 ],
