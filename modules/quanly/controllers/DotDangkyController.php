@@ -12,6 +12,8 @@ use app\modules\quanly\models\NenDat;
 use app\modules\quanly\models\DuanDtc;
 use app\modules\quanly\models\HoDan;
 use app\modules\quanly\models\DuAn;
+use app\modules\quanly\models\ChungCu;
+use app\modules\quanly\models\KhuTdc;
 use app\modules\base\ExcelTemp;
 use app\modules\base\BaseController;
 use yii\web\NotFoundHttpException;
@@ -360,9 +362,6 @@ class DotDangkyController extends BaseController
                 Yii::$app->db->createCommand()->delete('dot_hodan', ['dot_id' => $id])->execute();
             }
 
-            if (!empty($errors)) {
-                Yii::$app->session->setFlash('error', "Có lỗi xảy ra với " . count($errors) . " dòng:<br>" . implode('<br>', array_slice($errors, 0, 5)));
-            }
             Yii::$app->session->setFlash('success', "Đã lưu thành công $count hộ dân.");
             return $this->redirect(['step3', 'id' => $id]);
         }
@@ -373,106 +372,203 @@ class DotDangkyController extends BaseController
     {
         $model = $this->findModel($id);
 
-        // Lấy danh sách dự án đã chọn trước đó
-        $selectedProjectIds = (new \yii\db\Query())
-            ->select('duan_id')
-            ->from('dot_duan')
-            ->where(['dot_id' => $id])
-            ->column();
-        
+        // Lấy danh sách Chung cư có căn hộ trống
         $subQueryCanHo = CanHo::find()
-            ->alias('ch')
-            ->joinWith('chungcu cc', false)
-            ->where('cc.duan_id = du_an.id')
-            ->andWhere(['ch.trangthaisudung_id' => 1, 'ch.status' => 1, 'ch.trangthai_tn' => true])
+            ->where('chungcu_id = chung_cu.id')
+            ->andWhere(['trangthaisudung_id' => 1, 'status' => 1, 'trangthai_tn' => true])
             ->select('COUNT(*)');
 
-        $subQueryNenDat = NenDat::find()
-            ->alias('nd')
-            ->joinWith('khuTdc k', false)
-            ->where('k.duan_id = du_an.id')
-            ->andWhere(['nd.trangthaisudung_id' => 1, 'nd.status' => 1, 'nd.trangthai_tn' => true])
-            ->select('COUNT(*)');
-
-        // Truy vấn danh sách Dự án và đếm số lượng căn hộ/nền đất trống
-        // Sử dụng Sub-query để tối ưu hiệu năng thay vì join trực tiếp gây duplicate rows
-        $query = DuAn::find()
+        $chungCus = ChungCu::find()
             ->select([
-                'du_an.id', 
-                'du_an.ten',
-                'count_canho' => $subQueryCanHo,
-                'count_nendat' => $subQueryNenDat
+                'id', 'ten' => 'ten_chungcu', 'diachi', 'lat', 'long',
+                'type' => new \yii\db\Expression("'Chung cư'"),
+                'prefix' => new \yii\db\Expression("'cc_'"),
+                'count_trong' => $subQueryCanHo
             ])
-            ->where(['du_an.status' => 1]);
-        
-        // Chỉ lấy các dự án có tài sản trống
-        $query->andWhere(['or', 
-            ['>', $subQueryCanHo, 0],
-            ['>', $subQueryNenDat, 0]
-        ]);
+            ->where(['status' => 1])
+            ->andWhere(['>', $subQueryCanHo, 0])
+            ->asArray()
+            ->all();
 
-        $dataProvider = new \yii\data\ActiveDataProvider([
-            'query' => $query,
+        // Lấy danh sách Khu TĐC có nền đất trống
+        $subQueryNenDat = NenDat::find()
+            ->where('khu_tdc_id = khu_tdc.id')
+            ->andWhere(['trangthaisudung_id' => 1, 'status' => 1, 'trangthai_tn' => true])
+            ->select('COUNT(*)');
+
+        $khuTdcs = KhuTdc::find()
+            ->select([
+                'id', 'ten' => 'ten_khu', 'diachi', 'lat', 'long',
+                'type' => new \yii\db\Expression("'Khu TĐC'"),
+                'prefix' => new \yii\db\Expression("'kt_'"),
+                'count_trong' => $subQueryNenDat
+            ])
+            ->where(['status' => 1])
+            ->andWhere(['>', $subQueryNenDat, 0])
+            ->asArray()
+            ->all();
+
+        $allData = array_merge($chungCus, $khuTdcs);
+        
+        // Gán prefix vào ID cho GridView selection
+        foreach ($allData as &$item) {
+            $item['grid_id'] = $item['prefix'] . $item['id'];
+        }
+
+        // Lấy danh sách đã chọn trước đó
+        $selectedIds = array_merge(
+            array_map(fn($v) => 'cc_' . $v, (new \yii\db\Query())->select('chungcu_id')->from('dot_canho dc')->innerJoin('can_ho ch', 'dc.canho_id = ch.id')->where(['dc.dot_id' => $id])->distinct()->column()),
+            array_map(fn($v) => 'kt_' . $v, (new \yii\db\Query())->select('khu_tdc_id')->from('dot_nendat dn')->innerJoin('nen_dat nd', 'dn.nendat_id = nd.id')->where(['dn.dot_id' => $id])->distinct()->column())
+        );
+
+        $dataProvider = new \yii\data\ArrayDataProvider([
+            'allModels' => $allData,
             'pagination' => false,
             'sort' => [
-                'attributes' => ['ten', 'count_canho', 'count_nendat']
-            ]
+                'attributes' => ['ten', 'type', 'count_trong'],
+            ],
         ]);
 
         return $this->render('step3', [
             'model' => $model,
             'dataProvider' => $dataProvider,
-            'selectedProjectIds' => $selectedProjectIds,
+            'selectedIds' => $selectedIds,
+            'allData' => $allData,
         ]);
+    }
+
+    public function actionFilterByCircle()
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $request = Yii::$app->request;
+        $lat = $request->post('lat');
+        $lng = $request->post('lng');
+        $radius = $request->post('radius');
+
+        if (!$lat || !$lng || !$radius) {
+            return ['success' => false, 'message' => 'Thiếu dữ liệu'];
+        }
+
+        try {
+            // Filter Chung cư (chỉ lấy các cc có quỹ trống như actionStep3)
+            $subQueryCanHo = (new \yii\db\Query())
+                ->from('can_ho')
+                ->where('chungcu_id = chung_cu.id')
+                ->andWhere(['trangthaisudung_id' => 1, 'status' => 1, 'trangthai_tn' => true])
+                ->select('COUNT(*)');
+
+            $ccIds = (new \yii\db\Query())
+                ->select(['id'])
+                ->from('chung_cu')
+                ->where('ST_DWithin(geom, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography, :radius)', [
+                    ':lng' => (float)$lng,
+                    ':lat' => (float)$lat,
+                    ':radius' => (float)$radius
+                ])
+                ->andWhere(['status' => 1])
+                ->andWhere(['>', $subQueryCanHo, 0])
+                ->column();
+
+            // Filter Khu TĐC (chỉ lấy các khu có quỹ trống như actionStep3)
+            $subQueryNenDat = (new \yii\db\Query())
+                ->from('nen_dat')
+                ->where('khu_tdc_id = khu_tdc.id')
+                ->andWhere(['trangthaisudung_id' => 1, 'status' => 1, 'trangthai_tn' => true])
+                ->select('COUNT(*)');
+
+            $ktIds = (new \yii\db\Query())
+                ->select(['id'])
+                ->from('khu_tdc')
+                ->where('ST_DWithin(geom, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography, :radius)', [
+                    ':lng' => (float)$lng,
+                    ':lat' => (float)$lat,
+                    ':radius' => (float)$radius
+                ])
+                ->andWhere(['status' => 1])
+                ->andWhere(['>', $subQueryNenDat, 0])
+                ->column();
+
+            $result = array_merge(
+                array_map(fn($v) => 'cc_' . $v, $ccIds),
+                array_map(fn($v) => 'kt_' . $v, $ktIds)
+            );
+
+            return ['success' => true, 'ids' => $result];
+        } catch (\Exception $e) {
+            return ['success' => false, 'message' => $e->getMessage()];
+        }
     }
 
     public function actionSaveStep3($id)
     {
         $request = Yii::$app->request;
         if ($request->isPost) {
-            $selectedProjectIds = $request->post('selection', []);
+            $selection = $request->post('selection', []);
+            $lat = $request->post('lat');
+            $lng = $request->post('lng');
+            $radius = $request->post('radius');
 
-            if (empty($selectedProjectIds)) {
-                Yii::$app->session->setFlash('warning', 'Vui lòng chọn ít nhất một dự án.');
+            $model = $this->findModel($id);
+            $model->filter_lat = $lat ? (float)$lat : null;
+            $model->filter_lng = $lng ? (float)$lng : null;
+            $model->filter_radius = $radius ? (float)$radius : null;
+            $model->save(false);
+
+            if (empty($selection)) {
+                Yii::$app->session->setFlash('warning', 'Vui lòng chọn ít nhất một khu vực.');
                 return $this->redirect(['step3', 'id' => $id]);
+            }
+
+            $ccIds = [];
+            $ktIds = [];
+            foreach ($selection as $item) {
+                if (strpos($item, 'cc_') === 0) {
+                    $ccIds[] = str_replace('cc_', '', $item);
+                } elseif (strpos($item, 'kt_') === 0) {
+                    $ktIds[] = str_replace('kt_', '', $item);
+                }
             }
 
             $transaction = Yii::$app->db->beginTransaction();
             try {
-                // Lưu các dự án đã chọn vào bảng dot_duan
+                // Xóa dữ liệu cũ của đợt này
+                Yii::$app->db->createCommand()->delete('dot_canho', ['dot_id' => $id])->execute();
+                Yii::$app->db->createCommand()->delete('dot_nendat', ['dot_id' => $id])->execute();
                 Yii::$app->db->createCommand()->delete('dot_duan', ['dot_id' => $id])->execute();
-                $rows = [];
-                foreach ($selectedProjectIds as $projectId) {
-                    $rows[] = [$id, $projectId];
+
+                // 1. Lưu Căn hộ
+                if (!empty($ccIds)) {
+                    $sqlCanHo = "INSERT INTO dot_canho (dot_id, canho_id, status, created_at) 
+                                 SELECT :dot_id, id, 1, NOW()
+                                 FROM can_ho 
+                                 WHERE chungcu_id IN (" . implode(',', array_map('intval', $ccIds)) . ")
+                                 AND trangthaisudung_id = 1 AND status = 1 AND trangthai_tn = true";
+                    Yii::$app->db->createCommand($sqlCanHo, [':dot_id' => $id])->execute();
                 }
-                if (!empty($rows)) {
+
+                // 2. Lưu Nền đất
+                if (!empty($ktIds)) {
+                    $sqlNenDat = "INSERT INTO dot_nendat (dot_id, nendat_id, status, created_at) 
+                                  SELECT :dot_id, id, 1, NOW()
+                                  FROM nen_dat 
+                                  WHERE khu_tdc_id IN (" . implode(',', array_map('intval', $ktIds)) . ")
+                                  AND trangthaisudung_id = 1 AND status = 1 AND trangthai_tn = true";
+                    Yii::$app->db->createCommand($sqlNenDat, [':dot_id' => $id])->execute();
+                }
+
+                // 3. Tự động thêm Dự án liên quan để phục vụ hiển thị báo cáo nếu cần
+                $duanIds = array_merge(
+                    (new \yii\db\Query())->select('duan_id')->from('chung_cu')->where(['id' => $ccIds])->column(),
+                    (new \yii\db\Query())->select('duan_id')->from('khu_tdc')->where(['id' => $ktIds])->column()
+                );
+                $duanIds = array_unique(array_filter($duanIds));
+                if (!empty($duanIds)) {
+                    $rows = array_map(fn($daId) => [$id, $daId], $duanIds);
                     Yii::$app->db->createCommand()->batchInsert('dot_duan', ['dot_id', 'duan_id'], $rows)->execute();
                 }
 
-                // Xóa dữ liệu cũ
-                Yii::$app->db->createCommand()->delete('dot_canho', ['dot_id' => $id])->execute();
-                Yii::$app->db->createCommand()->delete('dot_nendat', ['dot_id' => $id])->execute();
-
-                // 1. Insert Căn hộ từ các dự án đã chọn
-                $sqlCanHo = "INSERT INTO dot_canho (dot_id, canho_id, status, created_at) 
-                             SELECT :dot_id, ch.id, 1, NOW()
-                             FROM can_ho ch
-                             JOIN chung_cu cc ON ch.chungcu_id = cc.id
-                             WHERE cc.duan_id IN (" . implode(',', array_map('intval', $selectedProjectIds)) . ")
-                             AND ch.trangthaisudung_id = 1 AND ch.status = 1 AND ch.trangthai_tn = true";
-                Yii::$app->db->createCommand($sqlCanHo, [':dot_id' => $id])->execute();
-
-                // 2. Insert Nền đất từ các dự án đã chọn
-                $sqlNenDat = "INSERT INTO dot_nendat (dot_id, nendat_id, status, created_at) 
-                              SELECT :dot_id, nd.id, 1, NOW()
-                              FROM nen_dat nd
-                              JOIN khu_tdc k ON nd.khu_tdc_id = k.id
-                              WHERE k.duan_id IN (" . implode(',', array_map('intval', $selectedProjectIds)) . ")
-                              AND nd.trangthaisudung_id = 1 AND nd.status = 1 AND nd.trangthai_tn = true";
-                Yii::$app->db->createCommand($sqlNenDat, [':dot_id' => $id])->execute();
-
                 $transaction->commit();
-                Yii::$app->session->setFlash('success', 'Đã lưu danh sách Căn hộ/Nền đất thành công.');
+                Yii::$app->session->setFlash('success', 'Đã lưu danh mục khu vực được chọn.');
                 return $this->redirect(['step4', 'id' => $id]);
             } catch (\Exception $e) {
                 $transaction->rollBack();
