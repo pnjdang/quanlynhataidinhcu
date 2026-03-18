@@ -131,10 +131,6 @@ $this->params['breadcrumbs'][] = $this->title;
 
                 <div class="row">
                     <div class="col-md-3">
-                        <div class="view-label">Số QĐ pháp lý</div>
-                        <div class="view-value"><?= Html::encode($model->so_qd_phaply) ?></div>
-                    </div>
-                    <div class="col-md-3">
                         <div class="view-label">Ngày khởi công</div>
                         <div class="view-value"><?= Yii::$app->formatter->asDate($model->ngay_khoicong, 'php:d/m/Y') ?></div>
                     </div>
