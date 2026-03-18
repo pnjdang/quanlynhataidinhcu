@@ -517,8 +517,34 @@ JS
             <!-- Tab 3: Quản lý Dự án Đầu tư công -->
             <h4 class="section-title-modern">Quản lý Dự án Đầu tư công</h4>
             <div class="row g-3 mt-3">
+                <!-- General Info Row -->
+                <div class="col-md-6">
+                    <div class="stat-card-modern stat-blue">
+                        <div class="stat-icon">
+                            <i class="fa fa-building"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Tổng số dự án đầu tư công</div>
+                            <div class="stat-value"><?= number_format($countDuAn) ?></div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="col-md-6">
                     <div class="stat-card-modern stat-purple">
+                        <div class="stat-icon">
+                            <i class="fa fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Tổng số trường hợp bị ảnh hưởng</div>
+                            <div class="stat-value">1.542</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Needs Row -->
+                <div class="col-md-4">
+                    <div class="stat-card-modern stat-indigo">
                         <div class="stat-icon">
                             <i class="fa fa-project-diagram"></i>
                         </div>
@@ -529,14 +555,26 @@ JS
                     </div>
                 </div>
 
-                <div class="col-md-6">
-                    <div class="stat-card-modern stat-blue">
+                <div class="col-md-4">
+                    <div class="stat-card-modern stat-orange">
                         <div class="stat-icon">
-                            <i class="fa fa-building"></i>
+                            <i class="fa fa-home"></i>
                         </div>
                         <div class="stat-content">
-                            <div class="stat-label">Tổng số dự án đầu tư công</div>
-                            <div class="stat-value"><?= number_format($countDuAn) ?></div>
+                            <div class="stat-label">Nhu cầu căn hộ dự kiến</div>
+                            <div class="stat-value">124</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="stat-card-modern stat-green">
+                        <div class="stat-icon">
+                            <i class="fa fa-map-marked-alt"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Nhu cầu nền đất dự kiến</div>
+                            <div class="stat-value">205</div>
                         </div>
                     </div>
                 </div>
