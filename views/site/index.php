@@ -28,6 +28,9 @@ $countNenDatBoTri = NenDat::find()->where(['status' => 1, 'trangthaiphaply_id' =
 $countDuanDtc = DuanDtc::find()->where(['status' => 1])->count();
 $countDuAn = DuAn::find()->where(['status' => 1])->count();
 
+// Tính tổng số trường hợp bị ảnh hưởng của tất cả dự án đầu tư công
+$sumSoHoAnhHuong = DuanDtc::find()->where(['status' => 1])->sum('soho_anhhuong');
+
 $countResettlementAwaiting = (new \yii\db\Query())
     ->from('resettlement_process')
     ->where(['status' => 'awaitingApproval'])
@@ -525,7 +528,7 @@ JS
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Tổng số dự án đầu tư công</div>
-                            <div class="stat-value"><?= number_format($countDuAn) ?></div>
+                            <div class="stat-value"><?= number_format($countDuanDtc) ?></div>
                         </div>
                     </div>
                 </div>
@@ -537,7 +540,7 @@ JS
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Tổng số trường hợp bị ảnh hưởng</div>
-                            <div class="stat-value">1.542</div>
+                            <div class="stat-value"><?= number_format($sumSoHoAnhHuong) ?></div>
                         </div>
                     </div>
                 </div>

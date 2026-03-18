@@ -17,7 +17,7 @@ use Yii;
  * @property int|null $chudautu_id Chủ đầu tư (Khóa ngoại)
  * @property int|null $phuongxa_id Phường/Xã
  * @property string|null $diachi Địa chỉ dự án
- * @property int|null $soho_anhhuong Tổng số hộ dân bị giải toả
+ * @property int|null $soho_anhhuong Tổng số trường hợp bị ảnh hưởng
  * @property int|null $nhucau_canho Số căn hộ TĐC dự kiến cần
  * @property int|null $nhucau_nendat Số nền đất TĐC dự kiến cần
  * @property bool|null $trong_diem Dự án trọng điểm/ cấp bách
@@ -89,7 +89,7 @@ class DuanDtc extends \app\modules\base\BaseModel
             'chudautu_id' => 'Chủ đầu tư (danh mục)',
             'phuongxa_ids' => 'Phường/Xã',
             'diachi' => 'Địa chỉ dự án',
-            'soho_anhhuong' => 'Tổng số hộ dân bị giải toả',
+            'soho_anhhuong' => 'Tổng số trường hợp bị ảnh hưởng',
             'nhucau_canho' => 'Số căn hộ TĐC dự kiến cần',
             'nhucau_nendat' => 'Số nền đất TĐC dự kiến cần',
             'trong_diem' => 'Dự án trọng điểm/ cấp bách',
