@@ -560,7 +560,7 @@ JS
                 <div class="col-md-3">
                     <div class="stat-card-modern stat-green">
                         <div class="stat-icon">
-                            <i class="fa fa-file-check"></i>
+                            <i class="fa fa-check-circle"></i>
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Hồ sơ Đã phê duyệt</div>
@@ -572,7 +572,7 @@ JS
                 <div class="col-md-3">
                     <div class="stat-card-modern stat-orange">
                         <div class="stat-icon">
-                            <i class="fa fa-file-edit"></i>
+                            <i class="fa fa-edit"></i>
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Hồ sơ đang xử lý</div>
@@ -584,7 +584,7 @@ JS
                 <div class="col-md-3">
                     <div class="stat-card-modern stat-red">
                         <div class="stat-icon">
-                            <i class="fa fa-file-exclamation"></i>
+                            <i class="fa fa-exclamation-circle"></i>
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Từ chối/ Thiếu giấy tờ</div>
