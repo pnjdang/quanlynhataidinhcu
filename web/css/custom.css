@@ -1185,4 +1185,14 @@ body {
 .tab-pane > .section-title-modern:first-child {
     margin-top: 1rem;
 }
+
+/* Fix redundant scrollbars on Hop Dong Index */
+.hop-dong-index .block-content {
+    overflow-x: hidden !important;
+}
+
+.hop-dong-index .table-responsive {
+    overflow-x: auto !important;
+    max-width: 100%;
+}
 

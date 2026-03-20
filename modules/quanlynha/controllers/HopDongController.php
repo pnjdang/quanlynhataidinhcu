@@ -6,6 +6,7 @@ use Yii;
 use app\modules\base\BaseController;
 use app\modules\commons\models\ResettlementProcess;
 use app\modules\commons\models\SysFiles;
+use app\modules\quanlynha\models\HopDongSearch;
 use app\modules\services\AuthService;
 use app\modules\services\QuytrinhService;
 use yii\data\ActiveDataProvider;
@@ -48,57 +49,17 @@ class HopDongController extends BaseController
     {
         $this->view->title = 'Quản lý Hợp đồng & Bàn giao';
 
-        // Lấy danh sách trạng thái bước 5
-        $step5Statuses = QuytrinhService::getStatusStep5();
+        $searchModelCanho = new HopDongSearch();
+        $searchModelNendat = new HopDongSearch();
 
-        // Query lấy tất cả hồ sơ thuộc bước 5 (không giới hạn dot_dangky_id)
-        $query = ResettlementProcess::find()
-            ->where(['in', 'resettlement_process.status', $step5Statuses]);
-        
-        // relation names are case-sensitive; model defines getCanho()
-        $query->joinWith(['hoDan', 'canho.chungcu']);
-
-        // Bộ lọc tìm kiếm
-        $request = Yii::$app->request;
-        if ($name = $request->get('search_name')) {
-            $query->andFilterWhere(['like', 'ho_dan.ten', $name]);
-        }
-        if ($cccd = $request->get('search_cccd')) {
-            $query->andFilterWhere(['like', 'ho_dan.cccd', $cccd]);
-        }
-        if ($apt = $request->get('search_apartment')) {
-            // use lowercase relation name as defined in ResettlementProcess
-            $query->andFilterWhere(['like', 'canho.sohieu_can', $apt]);
-        }
-        if ($status = $request->get('search_status')) {
-            $query->andFilterWhere(['resettlement_process.status' => $status]);
-        }
-
-        $dataProvider = new ActiveDataProvider([
-            'query' => $query,
-            'pagination' => [
-                'pageSize' => 20,
-            ],
-        ]);
-
-        // Tạo biểu thức sắp xếp theo thứ tự trạng thái trong bước 5
-        $expression = "CASE resettlement_process.status ";
-        foreach ($step5Statuses as $idx => $status) {
-            $expression .= "WHEN '$status' THEN $idx ";
-        }
-        $expression .= "ELSE " . count($step5Statuses) . " END";
-
-        $dataProvider->sort->attributes['status_priority'] = [
-            'asc' => new \yii\db\Expression($expression),
-            'desc' => new \yii\db\Expression($expression . ' DESC'),
-        ];
-        $dataProvider->sort->defaultOrder = [
-            'status_priority' => SORT_ASC,
-            'updated_at' => SORT_DESC
-        ];
+        $dataProviderCanho = $searchModelCanho->searchCanho(Yii::$app->request->queryParams);
+        $dataProviderNendat = $searchModelNendat->searchNendat(Yii::$app->request->queryParams);
 
         return $this->render('index', [
-            'dataProvider' => $dataProvider,
+            'searchModelCanho' => $searchModelCanho,
+            'dataProviderCanho' => $dataProviderCanho,
+            'searchModelNendat' => $searchModelNendat,
+            'dataProviderNendat' => $dataProviderNendat,
         ]);
     }
 

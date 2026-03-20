@@ -34,18 +34,21 @@ use Yii;
  * @property string|null $ngay_tiepnhan Ngày tiếp nhận
  * @property string|null $ngay_bangiao Ngày bàn giao
  * @property string|null $dv_quanly Đơn vị đang quản lý vận hành
- * @property string|null $quyetdinh Quyết định
+ * @property string|null $quyetdinh Quyết định bố trí tái định cư
  * @property string|null $geom
  * @property float|null $dai Dài
  * @property float|null $rong Rộng
  * @property string|null $dv_bangiao Đơn vị bàn giao
  * @property string|null $ma_dinhdanh Mã định danh
- * @property string|null $d_hinhthuc_hd Hình thức hợp đồng
+ * @property string|null $d_hinhthuc_hd Hình thức bố trí
  * @property float|null $d_giatri_hd Giá trị hợp đồng
  * @property float|null $d_sotien_thu Số tiền đã thu
  * @property float|null $d_sotien_conlai Số tiền còn lại
  * @property bool|null $d_bangiao Bàn giao nhà
  * @property bool|null $trangthai_tn Trạng thái (Chưa/ Đã tiếp nhận)
+ * @property string|null $phap_ly_giao_quan_ly Pháp lý giao quản lý
+ * @property string|null $don_vi_duoc_giao_quan_ly Đơn vị được giao quản lý
+ * @property string|null $thoi_han_su_dung Thời hạn sử dụng
  *
  * @property ChungCu $chungcu
  * @property ResettlementProcess[] $resettlementProcesses
@@ -79,7 +82,7 @@ class CanHo extends \app\modules\base\BaseModel
             [['hinhanh', 'ghichu', 'geom', 'dv_bangiao', 'd_hinhthuc_hd'], 'string'],
             [['d_bangiao', 'trangthai_tn'], 'boolean'],
             [['created_at', 'updated_at', 'ngay_tiepnhan', 'ngay_bangiao'], 'safe'],
-            [['sohieu_can', 'tang', 'bienban_bangiao', 'khoi', 'dv_quanly', 'quyetdinh', 'ma_dinhdanh'], 'string', 'max' => 255],
+            [['sohieu_can', 'tang', 'bienban_bangiao', 'khoi', 'dv_quanly', 'quyetdinh', 'ma_dinhdanh', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'thoi_han_su_dung'], 'string', 'max' => 255],
             [['chungcu_id'], 'exist', 'skipOnError' => true, 'targetClass' => ChungCu::class, 'targetAttribute' => ['chungcu_id' => 'id']],
             [['trangthaiphaply_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmPhaply::class, 'targetAttribute' => ['trangthaiphaply_id' => 'id']],
             [['tinhtrangvatly_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmTinhtrangVatly::class, 'targetAttribute' => ['tinhtrangvatly_id' => 'id']],
@@ -116,18 +119,21 @@ class CanHo extends \app\modules\base\BaseModel
             'ngay_tiepnhan' => 'Ngày tiếp nhận',
             'ngay_bangiao' => 'Ngày bàn giao',
             'dv_quanly' => 'Đơn vị đang quản lý vận hành',
-            'quyetdinh' => 'Quyết định',
+            'quyetdinh' => 'Quyết định bố trí tái định cư',
             'geom' => 'Geom',
             'dai' => 'Dài',
             'rong' => 'Rộng',
             'dv_bangiao' => 'Đơn vị bàn giao',
             'ma_dinhdanh' => 'Mã định danh',
-            'd_hinhthuc_hd' => 'Hình thức hợp đồng',
+            'd_hinhthuc_hd' => 'Hình thức bố trí',
             'd_giatri_hd' => 'Giá trị hợp đồng',
             'd_sotien_thu' => 'Số tiền đã thu',
             'd_sotien_conlai' => 'Số tiền còn lại',
             'd_bangiao' => 'Bàn giao nhà',
             'trangthai_tn' => 'Trạng thái (Chưa/ Đã tiếp nhận)',
+            'phap_ly_giao_quan_ly' => 'Pháp lý giao quản lý',
+            'don_vi_duoc_giao_quan_ly' => 'Đơn vị được giao quản lý',
+            'thoi_han_su_dung' => 'Thời hạn sử dụng',
         ];
     }
 
