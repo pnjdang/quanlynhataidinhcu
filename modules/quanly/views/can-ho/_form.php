@@ -7,6 +7,7 @@ use app\modules\quanly\models\ChungCu;
 use app\modules\danhmuc\models\DmTrangthaisudung;
 use app\modules\danhmuc\models\DmPhaply;
 use app\modules\danhmuc\models\DmTinhtrangVatly;
+use app\modules\danhmuc\models\DmTiendobotri;
 use app\modules\quanly\models\HoDan;
 use kartik\number\NumberControl;
 use kartik\date\DatePicker;
@@ -35,7 +36,7 @@ $this->params['breadcrumbs'][] = $this->title;
             <div class="block-content">
                 
             <div class="row">
-                <div class="col-md-6">
+                <div class="col-md-8">
                     <?= $form->field($model, 'chungcu_id')->widget(Select2::class, [
                         'options' => array_merge(
                             ['placeholder' => 'Chọn chung cư...'],
@@ -56,30 +57,33 @@ $this->params['breadcrumbs'][] = $this->title;
                         'initValueText' => $model->chungcu ? ($model->chungcu->ten_chungcu . ($model->chungcu->phuongxa ? ' (' . $model->chungcu->phuongxa->ten . ')' : '')) : ''
                     ]) ?>
                 </div>
-
-                <div class="col-md-6">
-                    <?= $form->field($model, 'dv_quanly')->textInput(['maxlength' => true]) ?>
+                <div class="col-md-4">
+                    <?php 
+                        if ($model->trangthai_loai === true || $model->trangthai_loai === 't' || $model->trangthai_loai == 1) {
+                            $model->trangthai_loai = 1;
+                        } elseif ($model->trangthai_loai === false || $model->trangthai_loai === 'f' || $model->trangthai_loai === 0 || $model->trangthai_loai === '0') {
+                            $model->trangthai_loai = 0;
+                        }
+                    ?>
+                    <?= $form->field($model, 'trangthai_loai')->radioList([0 => 'Đấu giá', 1 => 'Nhà ở xã hội'], ['inline' => true]) ?>
                 </div>
-                
             </div>
 
             <div class="row">
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <?= $form->field($model, 'khoi')->textInput(['maxlength' => true]) ?>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <?= $form->field($model, 'tang')->textInput(['maxlength' => true]) ?>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <?= $form->field($model, 'sohieu_can')->textInput(['maxlength' => true]) ?>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <?= $form->field($model, 'sophong_ngu')->textInput(['type' => 'number']) ?>
                 </div>
-            </div>
-
-            <div class="row">
-                <div class="col-md-3">
+            
+                <div class="col-md-4">
                     <?= $form->field($model, 'dientich')->widget(NumberControl::class, [
                         'maskedInputOptions' => [
                             'suffix' => ' m²',
@@ -89,8 +93,8 @@ $this->params['breadcrumbs'][] = $this->title;
                     ]) ?>
                 </div>
                 
-                <div class="col-md-3">
-                    <?= $form->field($model, 'giatri')->widget(NumberControl::class, [
+                <div class="col-md-4">
+                    <?= $form->field($model, 'giatri_hd')->widget(NumberControl::class, [
                         'maskedInputOptions' => [
                             'prefix' => 'đ ',
                             'groupSeparator' => '.',
@@ -101,13 +105,17 @@ $this->params['breadcrumbs'][] = $this->title;
                     ]) ?>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col-md-4">
+                    <?= $form->field($model, 'dv_quanly')->textInput(['maxlength' => true]) ?>
+                </div>
+
+                <div class="col-md-4">
                     <?= $form->field($model, 'ngay_tiepnhan')->widget(DatePicker::class, [
                         'options' => ['placeholder' => 'Chọn ngày...'],
                         'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                     ]); ?>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <?= $form->field($model, 'ngay_bangiao')->widget(DatePicker::class, [
                         'options' => ['placeholder' => 'Chọn ngày...'],
                         'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
@@ -120,7 +128,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 <div class="col-md-3">
                     <?= $form->field($model, 'trangthaisudung_id')->widget(Select2::class, [
                         'data' => ArrayHelper::map(DmTrangthaisudung::find()->all(), 'id', 'ten'),
-                        'options' => ['placeholder' => 'Chọn trạng thái...'],
+                        'options' => ['placeholder' => 'Chọn hình thức bố trí...'],
                         'pluginOptions' => [
                             'allowClear' => true
                         ],
@@ -144,11 +152,80 @@ $this->params['breadcrumbs'][] = $this->title;
                         ],
                     ]) ?>
                 </div>
-
+                <div class="col-md-3">
+                    <?= $form->field($model, 'tiendo_id')->widget(Select2::class, [
+                        'data' => ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten'),
+                        'options' => ['placeholder' => 'Chọn tiến độ...'],
+                        'pluginOptions' => [
+                            'allowClear' => true
+                        ],
+                    ]) ?>
+                </div>
             </div>
 
-        
-    <?= $form->field($model, 'ghichu')->textarea(['rows' => 3]) ?>
+            <div class="row">
+                <div class="col-md-3">
+                    <?= $form->field($model, 'ma_dinhdanh')->textInput(['maxlength' => true]) ?>
+                </div>
+                <div class="col-md-3">
+                    <?= $form->field($model, 'dv_bangiao')->textInput(['maxlength' => true]) ?>
+                </div>
+                <div class="col-md-3">
+                    <?= $form->field($model, 'phap_ly_giao_quan_ly')->textInput(['maxlength' => true]) ?>
+                </div>
+                <div class="col-md-3">
+                    <?= $form->field($model, 'don_vi_duoc_giao_quan_ly')->textInput(['maxlength' => true]) ?>
+                </div>
+
+                
+            </div>
+
+            <div class="row">
+                <div class="col-md-3">
+                    <?= $form->field($model, 'thoi_han_su_dung')->textInput(['maxlength' => true]) ?>
+                </div>
+
+                <div class="col-md-3">
+                    <?php 
+                        if ($model->trangthai_noptien === true || $model->trangthai_noptien === 't' || $model->trangthai_noptien == 1) {
+                            $model->trangthai_noptien = 1;
+                        } elseif ($model->trangthai_noptien === false || $model->trangthai_noptien === 'f' || $model->trangthai_noptien === 0 || $model->trangthai_noptien === '0' || $model->trangthai_noptien === null) {
+                            $model->trangthai_noptien = 0;
+                        }
+                    ?>
+                    <?= $form->field($model, 'trangthai_noptien')->radioList([0 => 'Chưa nộp', 1 => 'Đã nộp'], ['inline' => true]) ?>
+                </div>
+
+                <div class="col-md-3">
+                    <?= $form->field($model, 'd_sotien_thu')->widget(NumberControl::class, [
+                        'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
+                        'disabled' => $model->trangthai_noptien == 0,
+                    ]) ?>
+                </div>
+                <div class="col-md-3">
+                    <?= $form->field($model, 'd_sotien_conlai')->widget(NumberControl::class, [
+                        'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
+                        'disabled' => $model->trangthai_noptien == 0,
+                    ]) ?>
+                </div>
+            </div>
+
+            <div class="row mb-3 mt-1">
+                <div class="col-md-4">
+                    <?php 
+                        if ($model->trangthai_capgiay === true || $model->trangthai_capgiay === 't' || $model->trangthai_capgiay == 1) {
+                            $model->trangthai_capgiay = 1;
+                        } elseif ($model->trangthai_capgiay === false || $model->trangthai_capgiay === 'f' || $model->trangthai_capgiay === 0 || $model->trangthai_capgiay === '0') {
+                            $model->trangthai_capgiay = 0;
+                        }
+                    ?>
+                    <?= $form->field($model, 'trangthai_capgiay')->radioList([0 => 'Chưa cấp', 1 => 'Đã cấp'], ['inline' => true]) ?>
+                </div>
+                
+                
+            </div>
+
+            <?= $form->field($model, 'ghichu')->textarea(['rows' => 3]) ?>
 
     <div class="row">
                 <div class="col-md-12 mb-3">
@@ -196,3 +273,31 @@ $this->params['breadcrumbs'][] = $this->title;
         </div>
     </div>
 </div>
+
+<?php
+$js = <<<JS
+    function toggleSoTien() {
+        var isDaNop = $('input[name="CanHo[trangthai_noptien]"]:checked').val() == 1;
+        var thuInputDisp = $('#canho-d_sotien_thu-disp');
+        var conlaiInputDisp = $('#canho-d_sotien_conlai-disp');
+        var thuInput = $('#canho-d_sotien_thu');
+        var conlaiInput = $('#canho-d_sotien_conlai');
+        
+        if (isDaNop) {
+            thuInputDisp.prop('disabled', false);
+            conlaiInputDisp.prop('disabled', false);
+            thuInput.prop('disabled', false);
+            conlaiInput.prop('disabled', false);
+        } else {
+            thuInputDisp.prop('disabled', true);
+            conlaiInputDisp.prop('disabled', true);
+            thuInput.prop('disabled', true);
+            conlaiInput.prop('disabled', true);
+        }
+    }
+
+    $('input[name="CanHo[trangthai_noptien]"]').on('change', toggleSoTien);
+    toggleSoTien();
+JS;
+$this->registerJs($js);
+?>
