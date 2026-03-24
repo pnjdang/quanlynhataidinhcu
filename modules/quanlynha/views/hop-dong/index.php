@@ -195,7 +195,7 @@ $statusOptions = [
                         'label' => 'Giá trị HĐ',
                         'contentOptions' => ['class' => 'text-end'],
                         'value' => function ($model) {
-                            return ($model->canho && is_numeric($model->canho->d_giatri_hd)) ? number_format($model->canho->d_giatri_hd, 0, ',', '.') : '';
+                            return ($model->canho && is_numeric($model->canho->giatri_hd)) ? number_format($model->canho->giatri_hd, 0, ',', '.') : '';
                         }
                     ],
                     [
@@ -219,7 +219,7 @@ $statusOptions = [
                         'contentOptions' => ['class' => 'text-center'],
                         'value' => function ($model) {
                             if (!$model->canho) return '';
-                            return $model->canho->d_bangiao == 1
+                            return $model->canho->dv_bangiao == 1
                                 ? '<span class="badge bg-success">Đã bàn giao</span>'
                                 : '<span class="badge bg-secondary">Chưa bàn giao</span>';
                         }

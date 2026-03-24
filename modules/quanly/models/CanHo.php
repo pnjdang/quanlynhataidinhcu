@@ -2,8 +2,8 @@
 
 namespace app\modules\quanly\models;
 
-use app\modules\commons\models\ResettlementProcess;
 use app\modules\danhmuc\models\DmPhaply;
+use app\modules\danhmuc\models\DmTiendobotri;
 use app\modules\danhmuc\models\DmTinhtrangVatly;
 use app\modules\danhmuc\models\DmTrangthaisudung;
 use Yii;
@@ -17,10 +17,9 @@ use Yii;
  * @property string|null $tang Số tầng
  * @property float|null $dientich Diện tích căn hộ (m²)
  * @property int|null $sophong_ngu Số phòng ngủ
- * @property int|null $trangthaisudung_id Trạng thái sử dụng
+ * @property int|null $trangthaisudung_id Hình thức bố trí
  * @property int|null $trangthaiphaply_id Trạng thái pháp lý
- * @property string|null $bienban_bangiao Biên bản bàn giao
- * @property float|null $giatri Giá trị tiền
+ * @property float|null $giatri_hd Giá trị hợp đồng
  * @property int|null $nguoidan_id Người dân được bố trí
  * @property string|null $hinhanh Ảnh thực tế căn hộ
  * @property string|null $ghichu Ghi chú
@@ -31,27 +30,27 @@ use Yii;
  * @property int|null $updated_by
  * @property int|null $tinhtrangvatly_id Tình trạng căn hộ
  * @property string|null $khoi Block/ Khối
- * @property string|null $ngay_tiepnhan Ngày tiếp nhận
- * @property string|null $ngay_bangiao Ngày bàn giao
- * @property string|null $dv_quanly Đơn vị đang quản lý vận hành
+ * @property string|null $ngay_tiepnhan Ngày đơn vị đang quản lý tiếp nhận
+ * @property string|null $ngay_bangiao Ngày bàn giao cho người dân
+ * @property string|null $dv_quanly Đơn vị hiện đang quản lý
  * @property string|null $quyetdinh Quyết định bố trí tái định cư
  * @property string|null $geom
- * @property float|null $dai Dài
- * @property float|null $rong Rộng
  * @property string|null $dv_bangiao Đơn vị bàn giao
  * @property string|null $ma_dinhdanh Mã định danh
- * @property string|null $d_hinhthuc_hd Hình thức bố trí
- * @property float|null $d_giatri_hd Giá trị hợp đồng
  * @property float|null $d_sotien_thu Số tiền đã thu
  * @property float|null $d_sotien_conlai Số tiền còn lại
- * @property bool|null $d_bangiao Bàn giao nhà
- * @property bool|null $trangthai_tn Trạng thái (Chưa/ Đã tiếp nhận)
+ * @property bool|null $trangthai_capgiay Cấp giấy CNQSDĐ (Đã cấp/ Chưa cấp)
+ * @property bool|null $trangthai_noptien Nộp tiền (Chưa nộp/ Đã nộp)
  * @property string|null $phap_ly_giao_quan_ly Pháp lý giao quản lý
  * @property string|null $don_vi_duoc_giao_quan_ly Đơn vị được giao quản lý
  * @property string|null $thoi_han_su_dung Thời hạn sử dụng
+ * @property int|null $tiendo_id Tiến độ bố trí
+ * @property bool|null $trangthai_loai Đấu giá/ Nhà ở xã hội
  *
  * @property ChungCu $chungcu
+ * @property HoDan $nguoidan
  * @property ResettlementProcess[] $resettlementProcesses
+ * @property DmTiendobotri $tiendo
  * @property DmTinhtrangVatly $tinhtrangvatly
  * @property DmPhaply $trangthaiphaply
  * @property DmTrangthaisudung $trangthaisudung
@@ -74,19 +73,20 @@ class CanHo extends \app\modules\base\BaseModel
     public function rules()
     {
         return [
-            [['chungcu_id'], 'required'],
-            [['chungcu_id', 'sohieu_can', 'tang', 'dientich', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'bienban_bangiao', 'giatri', 'nguoidan_id', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'tinhtrangvatly_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dai', 'rong', 'dv_bangiao', 'ma_dinhdanh'], 'default', 'value' => null],
-            [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id'], 'default', 'value' => null],
-            [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id'], 'integer'],
-            [['dientich', 'giatri', 'dai', 'rong', 'd_giatri_hd', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
-            [['hinhanh', 'ghichu', 'geom', 'dv_bangiao', 'd_hinhthuc_hd'], 'string'],
-            [['d_bangiao', 'trangthai_tn'], 'boolean'],
+            [['chungcu_id', 'sohieu_can', 'tang', 'dientich', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'giatri_hd', 'nguoidan_id', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'tinhtrangvatly_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh', 'd_sotien_thu', 'd_sotien_conlai', 'trangthai_capgiay', 'trangthai_noptien', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'thoi_han_su_dung', 'tiendo_id', 'trangthai_loai'], 'default', 'value' => null],
+            [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'tiendo_id'], 'default', 'value' => null],
+            [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'tiendo_id'], 'integer'],
+            [['dientich', 'giatri_hd', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
+            [['hinhanh', 'ghichu', 'geom', 'dv_bangiao'], 'string'],
             [['created_at', 'updated_at', 'ngay_tiepnhan', 'ngay_bangiao'], 'safe'],
-            [['sohieu_can', 'tang', 'bienban_bangiao', 'khoi', 'dv_quanly', 'quyetdinh', 'ma_dinhdanh', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'thoi_han_su_dung'], 'string', 'max' => 255],
+            [['trangthai_capgiay', 'trangthai_noptien', 'trangthai_loai'], 'boolean'],
+            [['sohieu_can', 'tang', 'khoi', 'dv_quanly', 'quyetdinh', 'ma_dinhdanh', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'thoi_han_su_dung'], 'string', 'max' => 255],
             [['chungcu_id'], 'exist', 'skipOnError' => true, 'targetClass' => ChungCu::class, 'targetAttribute' => ['chungcu_id' => 'id']],
             [['trangthaiphaply_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmPhaply::class, 'targetAttribute' => ['trangthaiphaply_id' => 'id']],
+            [['tiendo_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmTiendobotri::class, 'targetAttribute' => ['tiendo_id' => 'id']],
             [['tinhtrangvatly_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmTinhtrangVatly::class, 'targetAttribute' => ['tinhtrangvatly_id' => 'id']],
             [['trangthaisudung_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmTrangthaisudung::class, 'targetAttribute' => ['trangthaisudung_id' => 'id']],
+            [['nguoidan_id'], 'exist', 'skipOnError' => true, 'targetClass' => HoDan::class, 'targetAttribute' => ['nguoidan_id' => 'id']],
         ];
     }
 
@@ -102,10 +102,9 @@ class CanHo extends \app\modules\base\BaseModel
             'tang' => 'Số tầng',
             'dientich' => 'Diện tích căn hộ (m²)',
             'sophong_ngu' => 'Số phòng ngủ',
-            'trangthaisudung_id' => 'Trạng thái sử dụng',
+            'trangthaisudung_id' => 'Hình thức bố trí',
             'trangthaiphaply_id' => 'Trạng thái pháp lý',
-            'bienban_bangiao' => 'Biên bản bàn giao',
-            'giatri' => 'Giá trị tiền',
+            'giatri_hd' => 'Giá trị hợp đồng',
             'nguoidan_id' => 'Người dân được bố trí',
             'hinhanh' => 'Ảnh thực tế căn hộ',
             'ghichu' => 'Ghi chú',
@@ -116,28 +115,26 @@ class CanHo extends \app\modules\base\BaseModel
             'updated_by' => 'Updated By',
             'tinhtrangvatly_id' => 'Tình trạng căn hộ',
             'khoi' => 'Block/ Khối',
-            'ngay_tiepnhan' => 'Ngày tiếp nhận',
-            'ngay_bangiao' => 'Ngày bàn giao',
-            'dv_quanly' => 'Đơn vị đang quản lý vận hành',
+            'ngay_tiepnhan' => 'Ngày đơn vị đang quản lý tiếp nhận',
+            'ngay_bangiao' => 'Ngày bàn giao cho người dân',
+            'dv_quanly' => 'Đơn vị hiện đang quản lý',
             'quyetdinh' => 'Quyết định bố trí tái định cư',
             'geom' => 'Geom',
-            'dai' => 'Dài',
-            'rong' => 'Rộng',
             'dv_bangiao' => 'Đơn vị bàn giao',
             'ma_dinhdanh' => 'Mã định danh',
-            'd_hinhthuc_hd' => 'Hình thức bố trí',
-            'd_giatri_hd' => 'Giá trị hợp đồng',
             'd_sotien_thu' => 'Số tiền đã thu',
             'd_sotien_conlai' => 'Số tiền còn lại',
-            'd_bangiao' => 'Bàn giao nhà',
-            'trangthai_tn' => 'Trạng thái (Chưa/ Đã tiếp nhận)',
+            'trangthai_capgiay' => 'Cấp giấy CNQSDĐ (Đã cấp/ Chưa cấp)',
+            'trangthai_noptien' => 'Nộp tiền (Chưa nộp/ Đã nộp)',
             'phap_ly_giao_quan_ly' => 'Pháp lý giao quản lý',
             'don_vi_duoc_giao_quan_ly' => 'Đơn vị được giao quản lý',
             'thoi_han_su_dung' => 'Thời hạn sử dụng',
+            'tiendo_id' => 'Tiến độ bố trí',
+            'trangthai_loai' => 'Đấu giá/ Nhà ở xã hội',
         ];
     }
 
-    /**
+     /**
      * {@inheritdoc}
      */
     public function beforeSave($insert)
@@ -172,6 +169,16 @@ class CanHo extends \app\modules\base\BaseModel
     }
 
     /**
+     * Gets query for [[Nguoidan]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getNguoidan()
+    {
+        return $this->hasOne(HoDan::class, ['id' => 'nguoidan_id']);
+    }
+
+    /**
      * Gets query for [[ResettlementProcesses]].
      *
      * @return \yii\db\ActiveQuery
@@ -179,6 +186,16 @@ class CanHo extends \app\modules\base\BaseModel
     public function getResettlementProcesses()
     {
         return $this->hasMany(ResettlementProcess::class, ['canho_id' => 'id']);
+    }
+
+    /**
+     * Gets query for [[Tiendo]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getTiendo()
+    {
+        return $this->hasOne(DmTiendobotri::class, ['id' => 'tiendo_id']);
     }
 
     /**
@@ -199,16 +216,6 @@ class CanHo extends \app\modules\base\BaseModel
     public function getTrangthaiphaply()
     {
         return $this->hasOne(DmPhaply::class, ['id' => 'trangthaiphaply_id']);
-    }
-
-     /**
-     * Gets query for [[Trangthaiphaply]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getHodan()
-    {
-        return $this->hasOne(HoDan::class, ['id' => 'nguoidan_id']);
     }
 
     /**

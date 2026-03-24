@@ -114,6 +114,11 @@ class menulist
                         'icon' => 'fa fa-caret-right',
                         'url' => '/danhmuc/dm-tinhtrang-vatly',
                     ],
+                    [
+                        'name' => 'DM Tiến độ bố trí',
+                        'icon' => 'fa fa-caret-right',
+                        'url' => '/danhmuc/dm-tiendobotri',
+                    ],
                 ],
             ];
         }
