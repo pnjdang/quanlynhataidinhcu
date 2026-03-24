@@ -133,14 +133,9 @@ return [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'tiendo_id',
-        'value'=>'tiendo.ten_tiendo',
+        'value'=>'tiendo.ten',
         'label' => 'Tiến độ',
     ],
-    // [
-    //     'class'=>'\kartik\grid\DataColumn',
-    //     'headerOptions'=>['class' => 'text-center'],
-    //     'attribute'=>'sophong_ngu',
-    // ],
     // [
     //     'class'=>'\kartik\grid\DataColumn',
     //     'attribute'=>'trangthaisudung_id',
@@ -150,50 +145,6 @@ return [
     //     'class'=>'\kartik\grid\DataColumn',
     //     'attribute'=>'tinhtrangvatly_id',
     //     'value'=>'tinhtrangvatly.ten',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'bienban_bangiao',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'giatri',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'nguoidan_id',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'hinhanh',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'ghichu',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'status',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'created_by',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'created_at',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'updated_at',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'updated_by',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'tinhtrangvatly_id',
     // ],
     [
         'class' => 'kartik\grid\ActionColumn',

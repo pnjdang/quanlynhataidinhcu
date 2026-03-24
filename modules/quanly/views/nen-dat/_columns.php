@@ -30,76 +30,84 @@ return [
         'attribute'=>'phuongxa_id',
         'value'=>'phuongxa.ten',
     ],
-    // [
-    //     'class'=>'\kartik\grid\DataColumn',
-    //     'headerOptions'=>['class' => 'text-center'],
-    //     'attribute'=>'soto_bando',
-    // ],
-    // [
-    //     'class'=>'\kartik\grid\DataColumn',
-    //     'headerOptions'=>['class' => 'text-center'],
-    //     'attribute'=>'sothua',
-    // ],
     [
         'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'dientich',
     ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'hientrang',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'trangthaisudung_id',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'trangthaiphaply_id',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'giatri',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'hinhanh',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'ghichu',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'status',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'created_by',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'created_at',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'updated_at',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'updated_by',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'geom',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'lat',
-    // ],
-    // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'long',
-    // ],
+     [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'ngay_tiepnhan',
+        'label' => 'Ngày tiếp nhận',
+        'format' => ['date', 'php:d/m/Y'],
+    ],
+     [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'phap_ly_giao_quan_ly',
+    ],
+     [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'don_vi_duoc_giao_quan_ly',
+    ],
+     [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'dv_quanly',
+    ],
+     [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'quyetdinh',
+    ],
+     [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'ngay_bangiao',
+        'label' => 'Ngày bàn giao',
+        'format' => ['date', 'php:d/m/Y'],
+    ],
+     [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'dv_bangiao',
+    ],
+     [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'giatri',
+        'contentOptions' => ['class' => 'text-end'],
+        'value' => function ($model) {
+            return is_numeric($model->giatri) ? number_format($model->giatri, 0, ',', '.') : '';
+        },
+    ],
+     [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'d_sotien_thu',
+        'contentOptions' => ['class' => 'text-end'],
+        'value' => function ($model) {
+            return is_numeric($model->d_sotien_thu) ? number_format($model->d_sotien_thu, 0, ',', '.') : '';
+        },
+    ],
+     [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'d_sotien_conlai',
+        'contentOptions' => ['class' => 'text-end'],
+        'value' => function ($model) {
+            return is_numeric($model->d_sotien_conlai) ? number_format($model->d_sotien_conlai, 0, ',', '.') : '';
+        },
+    ],
+     [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'tiendo_id',
+        'value'=>'tiendo.ten',
+        'label' => 'Tiến độ',
+    ],
     // [
         // 'class'=>'\kartik\grid\DataColumn',
         // 'attribute'=>'geom_geojson',

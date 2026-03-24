@@ -293,6 +293,11 @@ $js = <<<JS
             conlaiInputDisp.prop('disabled', true);
             thuInput.prop('disabled', true);
             conlaiInput.prop('disabled', true);
+
+            thuInputDisp.val('0');
+            conlaiInputDisp.val('0');
+            thuInput.val('0');
+            conlaiInput.val('0');
         }
     }
 

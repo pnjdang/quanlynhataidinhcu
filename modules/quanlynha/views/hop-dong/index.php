@@ -213,15 +213,13 @@ $statusOptions = [
                         }
                     ],
                     [
-                        'label' => 'Bàn giao',
+                        'label' => 'Tiến độ',
                         'format' => 'raw',
                         'hAlign' => 'center',
                         'contentOptions' => ['class' => 'text-center'],
                         'value' => function ($model) {
                             if (!$model->canho) return '';
-                            return $model->canho->dv_bangiao == 1
-                                ? '<span class="badge bg-success">Đã bàn giao</span>'
-                                : '<span class="badge bg-secondary">Chưa bàn giao</span>';
+                            return $model->canho->tiendo->ten;
                         }
                     ],
                     [

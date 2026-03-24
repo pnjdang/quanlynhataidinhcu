@@ -24,9 +24,10 @@ class NenDatSearch extends NenDat
     {
         return [
             [['id', 'khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'is_selected'], 'integer'],
-            [['diachi', 'soto_bando', 'sothua', 'hientrang', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'geom', 'geom_geojson', 'diachi_full', 'sohieu_can', 'tang', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_bangiao', 'khu_tdc_name'], 'safe'],
-            [['dientich', 'giatri', 'lat', 'long', 'dientich_from', 'dientich_to'], 'number'],
-            [['trangthai_tn'], 'boolean'],
+           [['sohieu_can', 'hinhanh', 'ghichu', 'created_at', 'updated_at','ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly'], 'safe'],
+            [['dientich', 'giatri', 'dientich_from', 'dientich_to', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
+            [[ 'trangthai_capgiay', 'trangthai_noptien'], 'boolean'],
+            [['khu_tdc_name'], 'string'],
         ];
     }
 
@@ -70,15 +71,18 @@ class NenDatSearch extends NenDat
             'nen_dat.dientich' => $this->dientich,
             'nen_dat.trangthaisudung_id' => $this->trangthaisudung_id,
             'nen_dat.trangthaiphaply_id' => $this->trangthaiphaply_id,
+            'nen_dat.tiendo_id' => $this->tiendo_id,
             'nen_dat.giatri' => $this->giatri,
-            'nen_dat.status' => $this->status,
             'nen_dat.created_by' => $this->created_by,
             'nen_dat.created_at' => $this->created_at,
             'nen_dat.updated_at' => $this->updated_at,
             'nen_dat.updated_by' => $this->updated_by,
-            'nen_dat.lat' => $this->lat,
-            'nen_dat.long' => $this->long,
-            'nen_dat.trangthai_tn' => $this->trangthai_tn,
+            'nen_dat.ngay_tiepnhan' => $this->ngay_tiepnhan,
+            'nen_dat.ngay_bangiao' => $this->ngay_bangiao,
+            'nen_dat.d_sotien_thu' => $this->d_sotien_thu,
+            'nen_dat.d_sotien_conlai' => $this->d_sotien_conlai,
+            'nen_dat.trangthai_capgiay' => $this->trangthai_capgiay,
+            'nen_dat.trangthai_noptien' => $this->trangthai_noptien,
         ]);
         // range filter for diện tích
         $query->andFilterWhere(['>=', 'dientich', $this->dientich_from])
@@ -86,18 +90,19 @@ class NenDatSearch extends NenDat
         // text search for khu name
         $query->andFilterWhere(['ilike', 'khu_tdc.ten_khu', $this->khu_tdc_name]);
 
-        $query->andFilterWhere(['ilike', 'diachi', mb_strtoupper($this->diachi)])
-            ->andFilterWhere(['ilike', 'diachi_full', mb_strtoupper($this->diachi_full)])
-            ->andFilterWhere(['ilike', 'soto_bando', mb_strtoupper($this->soto_bando)])
-            ->andFilterWhere(['ilike', 'sothua', mb_strtoupper($this->sothua)])
-            ->andFilterWhere(['ilike', 'sohieu_can', mb_strtoupper($this->sohieu_can)])
-            ->andFilterWhere(['ilike', 'tang', mb_strtoupper($this->tang)])
-            ->andFilterWhere(['ilike', 'khoi', mb_strtoupper($this->khoi)])
-            ->andFilterWhere(['ilike', 'hientrang', mb_strtoupper($this->hientrang)])
-            ->andFilterWhere(['ilike', 'hinhanh', mb_strtoupper($this->hinhanh)])
-            ->andFilterWhere(['ilike', 'ghichu', mb_strtoupper($this->ghichu)])
-            ->andFilterWhere(['ilike', 'geom', mb_strtoupper($this->geom)])
-            ->andFilterWhere(['ilike', 'geom_geojson', mb_strtoupper($this->geom_geojson)]);
+       $query->andFilterWhere(['like', 'nen_dat.sohieu_can', $this->sohieu_can])
+            ->andFilterWhere(['like', 'nen_dat.hinhanh', $this->hinhanh])
+            ->andFilterWhere(['like', 'nen_dat.ghichu', $this->ghichu])
+            ->andFilterWhere(['>=', 'nen_dat.dientich', $this->dientich_from])
+            ->andFilterWhere(['<=', 'nen_dat.dientich', $this->dientich_to])
+            ->andFilterWhere(['like', 'nen_dat.khoi', $this->khoi])
+            ->andFilterWhere(['like', 'nen_dat.dv_quanly', $this->dv_quanly])
+            ->andFilterWhere(['like', 'nen_dat.quyetdinh', $this->quyetdinh])
+            ->andFilterWhere(['like', 'nen_dat.geom', $this->geom])
+            ->andFilterWhere(['like', 'nen_dat.dv_bangiao', $this->dv_bangiao])
+            ->andFilterWhere(['like', 'nen_dat.ma_dinhdanh', $this->ma_dinhdanh])
+            ->andFilterWhere(['like', 'nen_dat.phap_ly_giao_quan_ly', $this->phap_ly_giao_quan_ly])
+            ->andFilterWhere(['like', 'nen_dat.don_vi_duoc_giao_quan_ly', $this->don_vi_duoc_giao_quan_ly]);
 
         return $dataProvider;
     }
@@ -112,27 +117,25 @@ class NenDatSearch extends NenDat
             'khu_tdc_id',
             'diachi',
             'diachi_full',
+            'lat',
+            'long',
             'phuongxa.ten',
-            'soto_bando',
-            'sothua',
-            'sohieu_can',
-            'tang',
-            'khoi',
-            'ngay_tiepnhan',
-            'ngay_bangiao',
-            'dv_bangiao',
             'dientich',
-            'hientrang',
             'trangthaisudung.ten',
             'trangthaiphaply.ten',
+            'tiendo.ten',
             'giatri',
             'hinhanh',
             'ghichu',
-            'geom',
-            'lat',
-            'long',
-            'geom_geojson',
-            'trangthai_tn',
+            'tinhtrangvatly.ten',
+            'ngay_tiepnhan',
+            'ngay_bangiao',
+            'dv_quanly',
+            'quyetdinh',
+            'trangthai_capgiay',
+            'trangthai_noptien',
+            'phap_ly_giao_quan_ly',
+            'don_vi_duoc_giao_quan_ly',
         ];
     }
 }

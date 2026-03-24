@@ -5,6 +5,7 @@ namespace app\modules\quanly\models;
 use app\modules\commons\models\Phuongxa;
 use app\modules\commons\models\ResettlementProcess;
 use app\modules\danhmuc\models\DmPhaply;
+use app\modules\danhmuc\models\DmTiendobotri;
 use app\modules\danhmuc\models\DmTrangthaisudung;
 use Yii;
 
@@ -17,11 +18,11 @@ use Yii;
  * @property int|null $phuongxa_id Phường/Xã
  * @property string|null $soto_bando Số tờ bản đồ
  * @property string|null $sothua Số thửa đất
- * @property float|null $dientich Diện tích nền đất
+ * @property float|null $dientich Diện tích
  * @property string|null $hientrang Hiện trạng hạ tầng kỹ thuật
  * @property int|null $trangthaisudung_id Trạng thái sử dụng
  * @property int|null $trangthaiphaply_id Trạng thái pháp lý
- * @property float|null $giatri Giá trị định giá của nền đất
+ * @property float|null $giatri Giá trị HĐ
  * @property string|null $hinhanh Ảnh thực tế nền đất
  * @property string|null $ghichu Ghi chú
  * @property int|null $status
@@ -35,22 +36,27 @@ use Yii;
  * @property string|null $diachi_full Địa chỉ
  * @property string|null $geom
  * @property string|null $ma_dinhdanh Mã định danh
- * @property string|null $sohieu_can Số hiệu căn
+ * @property string|null $sohieu_can Mã căn
  * @property string|null $tang Tầng
  * @property string|null $khoi Khối
- * @property string|null $ngay_tiepnhan Ngày tiếp nhận
  * @property string|null $ngay_bangiao Ngày bàn giao
- * @property string|null $dv_bangiao Đơn vị bàn giao
  * @property string|null $d_hinhthuc_hd Hình thức hợp đồng
- * @property float|null $d_giatri_hd Giá trị hợp đồng
+ * @property string|null $ngay_tiepnhan Ngày đơn vị đang quản lý tiếp nhận
+ * @property string|null $dv_quanly Đơn vị hiện đang quản lý
+ * @property string|null $quyetdinh Quyết định bố trí tái định cư
+ * @property string|null $dv_bangiao Đơn vị bàn giao
  * @property float|null $d_sotien_thu Số tiền đã thu
  * @property float|null $d_sotien_conlai Số tiền còn lại
- * @property bool|null $d_bangiao Bàn giao nhà
- * @property bool|null $trangthai_tn Trạng thái (Chưa/ Đã tiếp nhận)
+ * @property bool|null $trangthai_capgiay Cấp giấy CNQSDĐ (Đã cấp/ Chưa cấp)
+ * @property bool|null $trangthai_noptien Nộp tiền (Chưa nộp/ Đã nộp)
+ * @property string|null $phap_ly_giao_quan_ly Pháp lý giao quản lý
+ * @property string|null $don_vi_duoc_giao_quan_ly Đơn vị được giao quản lý
+ * @property int|null $tiendo_id Tiến độ bố trí
  *
  * @property KhuTdc $khuTdc
  * @property Phuongxa $phuongxa
  * @property ResettlementProcess[] $resettlementProcesses
+ * @property DmTiendobotri $tiendo
  * @property DmPhaply $trangthaiphaply
  * @property DmTrangthaisudung $trangthaisudung
  */
@@ -72,17 +78,16 @@ class NenDat extends \app\modules\base\BaseModel
     public function rules()
     {
         return [
-            // khu_tdc_id must always be selected when creating/editing a record
-            [['khu_tdc_id'], 'required'],
-            [['khu_tdc_id', 'diachi', 'phuongxa_id', 'soto_bando', 'sothua', 'dientich', 'hientrang', 'trangthaisudung_id', 'trangthaiphaply_id', 'giatri', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'sohieu_can', 'tang', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_bangiao'], 'default', 'value' => null],
-            [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
-            [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by'], 'integer'],
-            [['dientich', 'giatri', 'lat', 'long', 'd_giatri_hd', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
-            [['hientrang', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'dv_bangiao', 'd_hinhthuc_hd'], 'string'],
-            [['d_bangiao', 'trangthai_tn'], 'boolean'],
-            [['created_at', 'updated_at', 'ngay_tiepnhan', 'ngay_bangiao'], 'safe'],
+            [['khu_tdc_id', 'diachi', 'phuongxa_id', 'soto_bando', 'sothua', 'dientich', 'hientrang', 'trangthaisudung_id', 'trangthaiphaply_id', 'giatri', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'sohieu_can', 'tang', 'khoi', 'ngay_bangiao', 'd_hinhthuc_hd', 'ngay_tiepnhan', 'dv_quanly', 'quyetdinh', 'dv_bangiao', 'd_sotien_thu', 'd_sotien_conlai', 'trangthai_capgiay', 'trangthai_noptien', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'tiendo_id'], 'default', 'value' => null],
+            [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'tiendo_id'], 'default', 'value' => null],
+            [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'tiendo_id'], 'integer'],
+            [['dientich', 'giatri', 'lat', 'long', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
+            [['hientrang', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'd_hinhthuc_hd', 'dv_quanly', 'quyetdinh', 'dv_bangiao', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly'], 'string'],
+            [['created_at', 'updated_at', 'ngay_bangiao', 'ngay_tiepnhan'], 'safe'],
+            [['trangthai_capgiay', 'trangthai_noptien'], 'boolean'],
             [['diachi', 'soto_bando', 'sothua', 'sohieu_can', 'tang', 'khoi'], 'string', 'max' => 255],
             [['trangthaiphaply_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmPhaply::class, 'targetAttribute' => ['trangthaiphaply_id' => 'id']],
+            [['tiendo_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmTiendobotri::class, 'targetAttribute' => ['tiendo_id' => 'id']],
             [['trangthaisudung_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmTrangthaisudung::class, 'targetAttribute' => ['trangthaisudung_id' => 'id']],
             [['khu_tdc_id'], 'exist', 'skipOnError' => true, 'targetClass' => KhuTdc::class, 'targetAttribute' => ['khu_tdc_id' => 'id']],
             [['phuongxa_id'], 'exist', 'skipOnError' => true, 'targetClass' => Phuongxa::class, 'targetAttribute' => ['phuongxa_id' => 'id']],
@@ -101,11 +106,11 @@ class NenDat extends \app\modules\base\BaseModel
             'phuongxa_id' => 'Phường/Xã',
             'soto_bando' => 'Số tờ bản đồ',
             'sothua' => 'Số thửa đất',
-            'dientich' => 'Diện tích nền đất',
+            'dientich' => 'Diện tích (m2)',
             'hientrang' => 'Hiện trạng hạ tầng kỹ thuật',
             'trangthaisudung_id' => 'Trạng thái sử dụng',
             'trangthaiphaply_id' => 'Trạng thái pháp lý',
-            'giatri' => 'Giá trị định giá của nền đất',
+            'giatri' => 'Giá trị HĐ',
             'hinhanh' => 'Ảnh thực tế nền đất',
             'ghichu' => 'Ghi chú',
             'status' => 'Status',
@@ -119,19 +124,47 @@ class NenDat extends \app\modules\base\BaseModel
             'diachi_full' => 'Địa chỉ',
             'geom' => 'Geom',
             'ma_dinhdanh' => 'Mã định danh',
-            'sohieu_can' => 'Số hiệu',
+            'sohieu_can' => 'Mã nền',
             'tang' => 'Tầng',
             'khoi' => 'Khối',
-            'ngay_tiepnhan' => 'Ngày tiếp nhận',
             'ngay_bangiao' => 'Ngày bàn giao',
-            'dv_bangiao' => 'Đơn vị bàn giao',
             'd_hinhthuc_hd' => 'Hình thức hợp đồng',
-            'd_giatri_hd' => 'Giá trị hợp đồng',
+            'ngay_tiepnhan' => 'Ngày đơn vị đang quản lý tiếp nhận',
+            'dv_quanly' => 'Đơn vị hiện đang quản lý',
+            'quyetdinh' => 'Quyết định bố trí tái định cư',
+            'dv_bangiao' => 'Đơn vị bàn giao',
             'd_sotien_thu' => 'Số tiền đã thu',
             'd_sotien_conlai' => 'Số tiền còn lại',
-            'd_bangiao' => 'Bàn giao nhà',
-            'trangthai_tn' => 'Trạng thái (Chưa/ Đã tiếp nhận)',
+            'trangthai_capgiay' => 'Cấp giấy CNQSDĐ (Đã cấp/ Chưa cấp)',
+            'trangthai_noptien' => 'Nộp tiền (Chưa nộp/ Đã nộp)',
+            'phap_ly_giao_quan_ly' => 'Pháp lý giao quản lý',
+            'don_vi_duoc_giao_quan_ly' => 'Đơn vị được giao quản lý',
+            'tiendo_id' => 'Tiến độ bố trí',
         ];
+    }
+
+     /**
+     * {@inheritdoc}
+     */
+    public function beforeSave($insert)
+    {
+        if (parent::beforeSave($insert)) {
+            if (!empty($this->ngay_tiepnhan) && strpos($this->ngay_tiepnhan, '/') !== false) {
+                $date = \DateTime::createFromFormat('d/m/Y', $this->ngay_tiepnhan);
+                if ($date) {
+                    $this->ngay_tiepnhan = $date->format('Y-m-d');
+                }
+            }
+
+            if (!empty($this->ngay_bangiao) && strpos($this->ngay_bangiao, '/') !== false) {
+                $date = \DateTime::createFromFormat('d/m/Y', $this->ngay_bangiao);
+                if ($date) {
+                    $this->ngay_bangiao = $date->format('Y-m-d');
+                }
+            }
+            return true;
+        }
+        return false;
     }
 
     /**
@@ -161,7 +194,17 @@ class NenDat extends \app\modules\base\BaseModel
      */
     public function getResettlementProcesses()
     {
-        return $this->hasMany(ResettlementProcess::class, ['nen_dat_id' => 'id']);
+        return $this->hasMany(ResettlementProcess::class, ['nendat_id' => 'id']);
+    }
+
+    /**
+     * Gets query for [[Tiendo]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getTiendo()
+    {
+        return $this->hasOne(DmTiendobotri::class, ['id' => 'tiendo_id']);
     }
 
     /**
