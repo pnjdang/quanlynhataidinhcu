@@ -375,7 +375,7 @@ class DotDangkyController extends BaseController
         // Lấy danh sách Chung cư có căn hộ trống
         $subQueryCanHo = CanHo::find()
             ->where('chungcu_id = chung_cu.id')
-            ->andWhere(['trangthaisudung_id' => 1, 'status' => 1, 'trangthai_tn' => true])
+            ->andWhere(['trangthaisudung_id' => 1, 'status' => 1, ])
             ->select('COUNT(*)');
 
         $chungCus = ChungCu::find()
@@ -393,7 +393,7 @@ class DotDangkyController extends BaseController
         // Lấy danh sách Khu TĐC có nền đất trống
         $subQueryNenDat = NenDat::find()
             ->where('khu_tdc_id = khu_tdc.id')
-            ->andWhere(['trangthaisudung_id' => 1, 'status' => 1, 'trangthai_tn' => true])
+            ->andWhere(['trangthaisudung_id' => 1, 'status' => 1, ])
             ->select('COUNT(*)');
 
         $khuTdcs = KhuTdc::find()
@@ -454,7 +454,7 @@ class DotDangkyController extends BaseController
             $subQueryCanHo = (new \yii\db\Query())
                 ->from('can_ho')
                 ->where('chungcu_id = chung_cu.id')
-                ->andWhere(['trangthaisudung_id' => 1, 'status' => 1, 'trangthai_tn' => true])
+                ->andWhere(['trangthaisudung_id' => 1, 'status' => 1])
                 ->select('COUNT(*)');
 
             $ccIds = (new \yii\db\Query())
@@ -473,7 +473,7 @@ class DotDangkyController extends BaseController
             $subQueryNenDat = (new \yii\db\Query())
                 ->from('nen_dat')
                 ->where('khu_tdc_id = khu_tdc.id')
-                ->andWhere(['trangthaisudung_id' => 1, 'status' => 1, 'trangthai_tn' => true])
+                ->andWhere(['trangthaisudung_id' => 1, 'status' => 1])
                 ->select('COUNT(*)');
 
             $ktIds = (new \yii\db\Query())
@@ -556,17 +556,6 @@ class DotDangkyController extends BaseController
                     Yii::$app->db->createCommand($sqlNenDat, [':dot_id' => $id])->execute();
                 }
 
-                // 3. Tự động thêm Dự án liên quan để phục vụ hiển thị báo cáo nếu cần
-                $duanIds = array_merge(
-                    (new \yii\db\Query())->select('duan_id')->from('chung_cu')->where(['id' => $ccIds])->column(),
-                    (new \yii\db\Query())->select('duan_id')->from('khu_tdc')->where(['id' => $ktIds])->column()
-                );
-                $duanIds = array_unique(array_filter($duanIds));
-                if (!empty($duanIds)) {
-                    $rows = array_map(fn($daId) => [$id, $daId], $duanIds);
-                    Yii::$app->db->createCommand()->batchInsert('dot_duan', ['dot_id', 'duan_id'], $rows)->execute();
-                }
-
                 $transaction->commit();
                 Yii::$app->session->setFlash('success', 'Đã lưu danh mục khu vực được chọn.');
                 return $this->redirect(['step4', 'id' => $id]);
@@ -589,25 +578,9 @@ class DotDangkyController extends BaseController
             ->where(['dot_hodan.dot_id' => $id])
             ->all();
 
-        // Lấy danh sách dự án đã chọn và đếm số lượng tài sản tương ứng
-        $selectedProjects = (new \yii\db\Query())
-            ->select([
-                'da.id',
-                'da.ten',
-                'da.diachi',
-                'canho_count' => '(SELECT COUNT(*) FROM dot_canho dc JOIN can_ho ch ON dc.canho_id = ch.id JOIN chung_cu cc ON ch.chungcu_id = cc.id WHERE dc.dot_id = :dot_id AND cc.duan_id = da.id)',
-                'nendat_count' => '(SELECT COUNT(*) FROM dot_nendat dn JOIN nen_dat nd ON dn.nendat_id = nd.id JOIN khu_tdc kt ON nd.khu_tdc_id = kt.id WHERE dn.dot_id = :dot_id AND kt.duan_id = da.id)'
-            ])
-            ->from(['da' => 'du_an'])
-            ->innerJoin('dot_duan', 'dot_duan.duan_id = da.id')
-            ->where(['dot_duan.dot_id' => $id])
-            ->params([':dot_id' => $id])
-            ->all();
-
         return $this->render('step4', [
             'model' => $model,
             'hoDans' => $hoDans,
-            'selectedProjects' => $selectedProjects,
         ]);
     }
 

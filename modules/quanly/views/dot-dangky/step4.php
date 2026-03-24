@@ -86,41 +86,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 </table>
             </div>
 
-            <!-- Danh sách Dự án đã chọn -->
-            <?php /* ?>
-            <h5 class="fw-bold border-bottom pb-2 mb-3"><i class="fa fa-building me-1"></i> Danh sách Dự án TĐC đã chọn (<?= count($selectedProjects) ?>)</h5>
-            <div class="table-responsive mb-4">
-                <table class="table table-bordered table-striped table-vcenter">
-                    <thead>
-                        <tr>
-                            <th class="text-center" style="width: 50px;">#</th>
-                            <th>Tên Dự án</th>
-                            <th class="text-center">Số lượng Căn hộ</th>
-                            <th class="text-center">Số lượng Nền đất</th>
-                            <th class="text-center">Tổng cộng</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php $i = 0; foreach ($selectedProjects as $item): $i++; ?>
-                        <tr>
-                            <td class="text-center"><?= $i ?></td>
-                            <td>
-                                <?= Html::a(Html::encode($item['ten']), ['/quanly/du-an/view', 'id' => $item['id']], ['target' => '_blank']) ?>
-                                <br>
-                                <small class="text-muted"><?= Html::encode($item['diachi']) ?></small>
-                            </td>
-                            <td class="text-center fw-bold text-info"><?= $item['canho_count'] ?></td>
-                            <td class="text-center fw-bold text-warning"><?= $item['nendat_count'] ?></td>
-                            <td class="text-center fw-bold"><?= $item['canho_count'] + $item['nendat_count'] ?></td>
-                        </tr>
-                        <?php endforeach; ?>
-                        <?php if(empty($selectedProjects)): ?>
-                            <tr><td colspan="5" class="text-center text-muted">Chưa có dự án nào được chọn</td></tr>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
-            <?php */ ?>
+
 
         </div>
         <div class="block-content block-content-full bg-body-light d-flex justify-content-between">
