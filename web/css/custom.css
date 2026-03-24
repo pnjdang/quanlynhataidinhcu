@@ -771,6 +771,18 @@ body {
     border-left-color: #f44336;
 }
 
+.metric-card.purple {
+    border-left-color: #9c27b0;
+}
+
+.metric-card.teal {
+    border-left-color: #009688;
+}
+
+.metric-card.indigo {
+    border-left-color: #3f51b5;
+}
+
 .metric-card .metric-label {
     font-size: 13px;
     color: #666;
@@ -1157,6 +1169,15 @@ body {
 
 .stat-indigo .stat-icon { background: rgba(79, 70, 229, 0.1); color: #4f46e5; }
 .stat-indigo:hover { border-bottom: 4px solid #4f46e5; }
+
+.stat-yellow .stat-icon { background: rgba(234, 179, 8, 0.1); color: #eab308; }
+.stat-yellow:hover { border-bottom: 4px solid #eab308; }
+
+.stat-pink .stat-icon { background: rgba(236, 72, 153, 0.1); color: #ec4899; }
+.stat-pink:hover { border-bottom: 4px solid #ec4899; }
+
+.stat-teal .stat-icon { background: rgba(20, 184, 166, 0.1); color: #14b8a6; }
+.stat-teal:hover { border-bottom: 4px solid #14b8a6; }
 
 /* Modern Section Titles */
 .section-title-modern {

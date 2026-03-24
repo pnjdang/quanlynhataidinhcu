@@ -534,7 +534,6 @@ class DotDangkyController extends BaseController
                 // Xóa dữ liệu cũ của đợt này
                 Yii::$app->db->createCommand()->delete('dot_canho', ['dot_id' => $id])->execute();
                 Yii::$app->db->createCommand()->delete('dot_nendat', ['dot_id' => $id])->execute();
-                Yii::$app->db->createCommand()->delete('dot_duan', ['dot_id' => $id])->execute();
 
                 // 1. Lưu Căn hộ
                 if (!empty($ccIds)) {

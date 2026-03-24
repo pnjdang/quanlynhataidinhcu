@@ -65,7 +65,51 @@ class SiteController extends Controller
      */
     public function actionIndex()
     {
-        return $this->render('index');
+        $countChungCu = \app\modules\quanly\models\ChungCu::find()->where(['status' => 1])->count();
+        $countCanHo = \app\modules\quanly\models\CanHo::find()->where(['status' => 1])->count();
+        $countCanHoBoTri = \app\modules\quanly\models\CanHo::find()->where(['status' => 1, 'trangthaisudung_id' => 4])->count();
+
+        $countKhuTdc = \app\modules\quanly\models\KhuTdc::find()->where(['status' => 1])->count();
+        $countNenDatTrong = \app\modules\quanly\models\NenDat::find()->where(['status' => 1, 'trangthaisudung_id' => 1])->count();
+        $countNenDatBoTri = \app\modules\quanly\models\NenDat::find()->where(['status' => 1, 'trangthaiphaply_id' => 3])->count();
+
+        $countDuanDtc = \app\modules\quanly\models\DuanDtc::find()->where(['status' => 1])->count();
+        $countDuAn = \app\modules\quanly\models\DuAn::find()->where(['status' => 1])->count();
+
+        $sumSoHoAnhHuong = \app\modules\quanly\models\DuanDtc::find()->where(['status' => 1])->sum('soho_anhhuong');
+
+        $countResettlementAwaiting = (new \yii\db\Query())
+            ->from('resettlement_process')
+            ->where(['status' => 'awaitingApproval'])
+            ->count();
+
+        $countDuanDtcDaPhanBo = (new \yii\db\Query())
+            ->select('duan_dtc.id')
+            ->distinct()
+            ->from('duan_dtc')
+            ->innerJoin('dot_dangky', 'dot_dangky.duan_id = duan_dtc.id')
+            ->where(['duan_dtc.status' => 1])
+            ->andWhere(['!=', 'dot_dangky.status', 0])
+            ->andWhere([
+                'OR',
+                ['exists', (new \yii\db\Query())->from('dot_canho')->where('dot_canho.dot_id = dot_dangky.id')],
+                ['exists', (new \yii\db\Query())->from('dot_nendat')->where('dot_nendat.dot_id = dot_dangky.id')]
+            ])
+            ->count();
+
+        return $this->render('index', [
+            'countChungCu' => $countChungCu,
+            'countCanHo' => $countCanHo,
+            'countCanHoBoTri' => $countCanHoBoTri,
+            'countKhuTdc' => $countKhuTdc,
+            'countNenDatTrong' => $countNenDatTrong,
+            'countNenDatBoTri' => $countNenDatBoTri,
+            'countDuanDtc' => $countDuanDtc,
+            'countDuAn' => $countDuAn,
+            'sumSoHoAnhHuong' => $sumSoHoAnhHuong,
+            'countResettlementAwaiting' => $countResettlementAwaiting,
+            'countDuanDtcDaPhanBo' => $countDuanDtcDaPhanBo,
+        ]);
     }
 
     // public function actionThongke()

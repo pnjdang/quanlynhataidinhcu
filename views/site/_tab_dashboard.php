@@ -17,22 +17,7 @@ use kartik\select2\Select2;
 $danhmuc = DanhmucServices::getDanhmuc();
 $phuongXaList = ArrayHelper::map($danhmuc['phuongxa'], 'id', 'ten');
 
-// Thống kê số liệu
-$countChungCu = ChungCu::find()->where(['status' => 1])->count();
-$countCanHo = CanHo::find()->where(['status' => 1])->count();
-$countCanHoBoTri = CanHo::find()->where(['status' => 1, 'trangthaisudung_id' => 4])->count();
-
-$countKhuTdc = KhuTdc::find()->where(['status' => 1])->count();
-$countNenDatTrong = NenDat::find()->where(['status' => 1, 'trangthaisudung_id' => 1])->count();
-$countNenDatBoTri = NenDat::find()->where(['status' => 1, 'trangthaiphaply_id' => 3])->count();
-
-$countDuanDtc = DuanDtc::find()->where(['status' => 1])->count();
-$countDuAn = DuAn::find()->where(['status' => 1])->count();
-
-$countResettlementAwaiting = (new \yii\db\Query())
-    ->from('resettlement_process')
-    ->where(['status' => 'awaitingApproval'])
-    ->count();
+// Variables should be passed from the Controller if this view is used
 ?>
 <div  class="block block-rounded">
    <div class="block-header block-header-default">
@@ -136,7 +121,31 @@ $countResettlementAwaiting = (new \yii\db\Query())
             <!-- Tab 3: Quản lý Dự án Đầu tư công -->
             <h4>Quản lý Dự án Đầu tư công</h4>
             <div class="metrics-grid mt-3">
-                <div class="metric-card green">
+                <div class="metric-card orange">
+                    <div class="metric-icon">
+                        <i class="fa fa-home"></i>
+                    </div>
+                    <div class="metric-label">Nhu cầu căn hộ hiện hữu</div>
+                    <div class="metric-value">0</div>
+                </div>
+
+                <div class="metric-card teal">
+                    <div class="metric-icon">
+                        <i class="fa fa-square"></i>
+                    </div>
+                    <div class="metric-label">Nhu cầu nền đất hiện hữu</div>
+                    <div class="metric-value">0</div>
+                </div>
+
+                <div class="metric-card purple" title="Số lượng dự án đầu tư công có ít nhất 1 phường xã đã chọn căn hộ hoặc nền đất cho đợt liên kết với dự án đầu tư công">
+                    <div class="metric-icon">
+                        <i class="fa fa-check-circle"></i>
+                    </div>
+                    <div class="metric-label">Tổng dự án đầu tư công đã phân bổ</div>
+                    <div class="metric-value"><?= number_format($countDuanDtcDaPhanBo) ?></div>
+                </div>
+
+                <div class="metric-card indigo">
                     <div class="metric-icon">
                         <i class="fa fa-square"></i>
                     </div>

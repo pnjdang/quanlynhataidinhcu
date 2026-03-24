@@ -16,25 +16,7 @@ EChartAsset::register($this);
 $danhmuc = DanhmucServices::getDanhmuc();
 $phuongXaList = ArrayHelper::map($danhmuc['phuongxa'], 'id', 'ten');
 
-// Thống kê số liệu
-$countChungCu = ChungCu::find()->where(['status' => 1])->count();
-$countCanHo = CanHo::find()->where(['status' => 1])->count();
-$countCanHoBoTri = CanHo::find()->where(['status' => 1, 'trangthaisudung_id' => 4])->count();
-
-$countKhuTdc = KhuTdc::find()->where(['status' => 1])->count();
-$countNenDatTrong = NenDat::find()->where(['status' => 1, 'trangthaisudung_id' => 1])->count();
-$countNenDatBoTri = NenDat::find()->where(['status' => 1, 'trangthaiphaply_id' => 3])->count();
-
-$countDuanDtc = DuanDtc::find()->where(['status' => 1])->count();
-$countDuAn = DuAn::find()->where(['status' => 1])->count();
-
-// Tính tổng số trường hợp bị ảnh hưởng của tất cả dự án đầu tư công
-$sumSoHoAnhHuong = DuanDtc::find()->where(['status' => 1])->sum('soho_anhhuong');
-
-$countResettlementAwaiting = (new \yii\db\Query())
-    ->from('resettlement_process')
-    ->where(['status' => 'awaitingApproval'])
-    ->count();
+// Variables are passed from SiteController
 
 $this->registerJs(<<<JS
 $(document).ready(function () {
@@ -519,9 +501,9 @@ JS
 
             <!-- Tab 3: Quản lý Dự án Đầu tư công -->
             <h4 class="section-title-modern">Quản lý Dự án Đầu tư công</h4>
-            <div class="row g-3 mt-3">
+            <div class="row row-cols-1 row-cols-md-3 row-cols-xl-5 g-3 mt-3">
                 <!-- General Info Row -->
-                <div class="col-md-6">
+                <div class="col">
                     <div class="stat-card-modern stat-blue">
                         <div class="stat-icon">
                             <i class="fa fa-building"></i>
@@ -533,7 +515,7 @@ JS
                     </div>
                 </div>
 
-                <div class="col-md-6">
+                <div class="col">
                     <div class="stat-card-modern stat-purple">
                         <div class="stat-icon">
                             <i class="fa fa-users"></i>
@@ -546,7 +528,7 @@ JS
                 </div>
 
                 <!-- Needs Row -->
-                <div class="col-md-4">
+                <div class="col">
                     <div class="stat-card-modern stat-indigo">
                         <div class="stat-icon">
                             <i class="fa fa-project-diagram"></i>
@@ -558,7 +540,7 @@ JS
                     </div>
                 </div>
 
-                <div class="col-md-4">
+                <div class="col">
                     <div class="stat-card-modern stat-orange">
                         <div class="stat-icon">
                             <i class="fa fa-home"></i>
@@ -570,7 +552,7 @@ JS
                     </div>
                 </div>
 
-                <div class="col-md-4">
+                <div class="col">
                     <div class="stat-card-modern stat-green">
                         <div class="stat-icon">
                             <i class="fa fa-map-marked-alt"></i>
@@ -578,6 +560,44 @@ JS
                         <div class="stat-content">
                             <div class="stat-label">Nhu cầu nền đất dự kiến</div>
                             <div class="stat-value">205</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row row-cols-1 row-cols-md-3 g-3 mt-3">
+                <div class="col">
+                    <div class="stat-card-modern stat-yellow">
+                        <div class="stat-icon">
+                            <i class="fa fa-home"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Nhu cầu căn hộ hiện hữu</div>
+                            <div class="stat-value">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="stat-card-modern stat-pink">
+                        <div class="stat-icon">
+                            <i class="fa fa-square"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Nhu cầu nền đất hiện hữu</div>
+                            <div class="stat-value">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="stat-card-modern stat-teal" title="Số lượng dự án đầu tư công có ít nhất 1 phường xã đã chọn căn hộ hoặc nền đất cho đợt liên kết với dự án đầu tư công">
+                        <div class="stat-icon">
+                            <i class="fa fa-check-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Tổng dự án đầu tư công đã phân bổ</div>
+                            <div class="stat-value"><?= number_format($countDuanDtcDaPhanBo) ?></div>
                         </div>
                     </div>
                 </div>
