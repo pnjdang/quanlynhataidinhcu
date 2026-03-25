@@ -30,7 +30,7 @@ class DuAnController extends BaseController
                 'class' => \yii\filters\AccessControl::class,
                 'rules' => [
                     [
-                        'actions' => ['index', 'view'],
+                        'actions' => ['index', 'view', 'list'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
@@ -175,6 +175,28 @@ class DuAnController extends BaseController
         } else {
             return $this->redirect(['index']);
         }
+    }
+
+    /**
+     * AJAX select2 search for Dự án
+     * @param string|null $q
+     * @return array
+     */
+    public function actionList($q = null)
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $out = ['results' => []];
+        if (!is_null($q)) {
+            $data = DuAn::find()
+                ->select(["id", "ten AS text"])
+                ->where(['ilike', 'ten', $q])
+                ->andWhere(['status' => 1])
+                ->limit(20)
+                ->asArray()
+                ->all();
+            $out['results'] = $data;
+        }
+        return $out;
     }
 
     

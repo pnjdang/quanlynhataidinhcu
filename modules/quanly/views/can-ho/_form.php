@@ -54,7 +54,7 @@ $this->params['breadcrumbs'][] = $this->title;
                             'templateResult' => new \yii\web\JsExpression('function(data){return data.text;}'),
                             'templateSelection' => new \yii\web\JsExpression('function(data){return data.text;}'),
                         ],
-                        'initValueText' => $model->chungcu ? ($model->chungcu->ten_chungcu . ($model->chungcu->phuongxa ? ' (' . $model->chungcu->phuongxa->ten . ')' : '')) : ''
+                        'initValueText' => $model->chungcu ? str_replace(["\r", "\n", "'", '"'], [' ', ' ', '’', '”'], $model->chungcu->ten_chungcu . ($model->chungcu->phuongxa ? ' (' . $model->chungcu->phuongxa->ten . ')' : '')) : ''
                     ]) ?>
                 </div>
                 <div class="col-md-4">
@@ -227,6 +227,28 @@ $this->params['breadcrumbs'][] = $this->title;
 
             <?= $form->field($model, 'ghichu')->textarea(['rows' => 3]) ?>
 
+            <hr>
+            <div class="row mb-3 mt-1">
+                <div class="col-lg-12 mb-2">
+                    <h6 class="fw-bold text-primary">Hình ảnh thực tế</h6>
+                </div>
+                <div class="col-lg-12">
+                    <?php if (isset($existingFiles) && !empty($existingFiles)): ?>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <?php foreach ($existingFiles as $file): ?>
+                                <div class="position-relative" id="file-<?= $file->id ?>" style="width: 120px;">
+                                    <?= Html::img(Url::to('@web/' . $file->file_path), ['class' => 'img-thumbnail w-100', 'style' => 'height: 100px; object-fit: cover;']) ?>
+                                    <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1 delete-file-btn" data-id="<?= $file->id ?>" title="Xóa">
+                                        <i class="fa fa-times"></i>
+                                    </button>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                    <?= $form->field($model, 'file_attach[]')->fileInput(['multiple' => true, 'accept' => 'image/*'])->label(false) ?>
+                </div>
+            </div>
+
     <div class="row">
                 <div class="col-md-12 mb-3">
                     <label class="form-label">Thông tin hộ dân được bố trí</label>
@@ -275,6 +297,7 @@ $this->params['breadcrumbs'][] = $this->title;
 </div>
 
 <?php
+$deleteFileUrl = Url::to(['delete-file']);
 $js = <<<JS
     function toggleSoTien() {
         var isDaNop = $('input[name="CanHo[trangthai_noptien]"]:checked').val() == 1;
@@ -303,6 +326,28 @@ $js = <<<JS
 
     $('input[name="CanHo[trangthai_noptien]"]').on('change', toggleSoTien);
     toggleSoTien();
+
+    document.querySelectorAll('.delete-file-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            if (confirm('Bạn có chắc chắn muốn xóa hình ảnh này?')) {
+                const fileId = this.getAttribute('data-id');
+                fetch('{$deleteFileUrl}?id=' + fileId, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-Token': yii.getCsrfToken()
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('file-' + fileId).remove();
+                    } else {
+                        alert(data.message);
+                    }
+                });
+            }
+        });
+    });
 JS;
 $this->registerJs($js);
 ?>

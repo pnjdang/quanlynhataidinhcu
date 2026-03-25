@@ -13,6 +13,8 @@ use \yii\web\Response;
 use yii\helpers\Html;
 use yii\helpers\Url;
 use app\modules\services\AuthService;
+use app\modules\commons\models\SysFiles;
+use yii\web\UploadedFile;
 
 /**
  * ChungCuController implements the CRUD actions for ChungCu model.
@@ -38,7 +40,7 @@ class ChungCuController extends BaseController
                         }
                     ],
                     [
-                        'actions' => ['create', 'update', 'delete'],
+                        'actions' => ['create', 'update', 'delete', 'delete-file'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
@@ -116,11 +118,13 @@ class ChungCuController extends BaseController
         $model = new ChungCu();
 
         if ($model->load($request->post()) && $model->save()) {
+            $this->handleUpload($model);
             return $this->redirect(['view', 'id' => $model->id]);
         } else {
             return $this->render('create', [
                 'model' => $model,
                 'danhmuc' => DanhmucServices::getDanhmuc(),
+                'existingFiles' => [],
             ]);
         }
     }
@@ -137,12 +141,20 @@ class ChungCuController extends BaseController
         $request = Yii::$app->request;
         $model = $this->findModel($id);
 
+        $existingFiles = SysFiles::find()->where([
+            'object_id' => $model->id,
+            'object_type' => ChungCu::class,
+            'group_code' => 'CHUNG_CU_HINHANH'
+        ])->all();
+
         if ($model->load($request->post()) && $model->save()) {
+            $this->handleUpload($model);
             return $this->redirect(['view', 'id' => $model->id]);
         } else {
             return $this->render('update', [
                 'model' => $model,
                 'danhmuc' => DanhmucServices::getDanhmuc(),
+                'existingFiles' => $existingFiles,
             ]);
         }
     }
@@ -181,6 +193,46 @@ class ChungCuController extends BaseController
         } else {
             return $this->redirect(['index']);
         }
+    }
+
+    private function handleUpload($model)
+    {
+        $files = UploadedFile::getInstances($model, 'file_attach');
+        if (!empty($files)) {
+            $path = 'uploads/chung-cu/' . $model->id . '/';
+            if (!is_dir($path)) {
+                mkdir($path, 0777, true);
+            }
+            
+            foreach ($files as $file) {
+                $fileName = time() . '_' . $file->baseName . '.' . $file->extension;
+                if ($file->saveAs($path . $fileName)) {
+                    $sysFile = new SysFiles();
+                    $sysFile->object_id = $model->id;
+                    $sysFile->object_type = ChungCu::class;
+                    $sysFile->group_code = 'CHUNG_CU_HINHANH';
+                    $sysFile->file_name = $file->name;
+                    $sysFile->file_path = $path . $fileName;
+                    $sysFile->file_ext = $file->extension;
+                    $sysFile->file_mime = $file->type;
+                    $sysFile->file_size = $file->size;
+                    $sysFile->created_at = date('Y-m-d H:i:s');
+                    $sysFile->created_by = Yii::$app->user->id ?? null;
+                    $sysFile->save();
+                }
+            }
+        }
+    }
+
+    public function actionDeleteFile($id)
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $file = SysFiles::findOne($id);
+        if ($file && $file->delete()) {
+            if (file_exists($file->file_path)) unlink($file->file_path);
+            return ['success' => true];
+        }
+        return ['success' => false, 'message' => 'Lỗi khi xóa file.'];
     }
 
     /**

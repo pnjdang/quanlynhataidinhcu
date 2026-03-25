@@ -10,5 +10,6 @@ use yii\helpers\Html;
 <div class="can-ho-create">
     <?= $this->render('_form', [
         'model' => $model,
+        'existingFiles' => $existingFiles ?? [],
     ]) ?>
 </div>

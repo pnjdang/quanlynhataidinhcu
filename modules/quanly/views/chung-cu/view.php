@@ -4,6 +4,7 @@ use yii\helpers\Html;
 use yii\helpers\Url;
 use app\assets\LeafletAsset;
 use app\modules\services\AuthService;
+use app\modules\commons\models\SysFiles;
 
 LeafletAsset::register($this);
 
@@ -17,6 +18,12 @@ $label = $controller->label;
 $this->title = $label[$requestedAction->id] . ' ' . $controller->title;
 $this->params['breadcrumbs'][] = ['label' => $label['index'] . ' ' . $controller->title, 'url' => Url::to(['index'])];
 $this->params['breadcrumbs'][] = $this->title;
+
+$images = SysFiles::find()->where([
+    'object_id' => $model->id,
+    'object_type' => app\modules\quanly\models\ChungCu::class,
+    'group_code' => 'CHUNG_CU_HINHANH'
+])->all();
 ?>
 <style>
     .view-label {
@@ -45,11 +52,11 @@ $this->params['breadcrumbs'][] = $this->title;
 
                 <div class="row mb-3">
                     <div class="col-md-6">
-                        <div class="view-label">Vĩ độ</div>
+                        <div class="view-label"><?= $model->getAttributeLabel('lat') ?></div>
                         <div class="view-value" id="view-lat"><?= Html::encode($model->lat) ?></div>
                     </div>
                     <div class="col-md-6">
-                        <div class="view-label">Kinh độ</div>
+                        <div class="view-label"><?= $model->getAttributeLabel('long') ?></div>
                         <div class="view-value" id="view-long"><?= Html::encode($model->long) ?></div>
                     </div>
                 </div>
@@ -57,60 +64,189 @@ $this->params['breadcrumbs'][] = $this->title;
                 <hr>
 
                 <div class="row">
-                    <div class="col-md-9">
-                        <div class="view-label">Tên chung cư</div>
-                        <div class="view-value"><?= Html::encode($model->ten_chungcu) ?></div>
+                    <div class="col-lg-12 mb-2">
+                        <h6 class="fw-bold text-primary">Thông tin chung</h6>
                     </div>
-                    <div class="col-md-3">
-                        <div class="view-label">Mã định danh</div>
-                        <div class="view-value"><?= Html::encode($model->ma_dinhdanh) ?></div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-9">
-                        <div class="view-label">Địa chỉ</div>
-                        <div class="view-value"><?= Html::encode($model->diachi_full) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label">Phường/Xã</div>
-                        <div class="view-value"><?= Html::encode($model->phuongxa ? $model->phuongxa->ten : '') ?></div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-3">
-                        <div class="view-label">Dự án</div>
+                    <div class="col-md-12">
+                        <div class="view-label"><?= $model->getAttributeLabel('duan_id') ?></div>
                         <div class="view-value"><?= Html::encode($model->duan ? $model->duan->ten : '') ?></div>
                     </div>
                     <div class="col-md-3">
-                        <div class="view-label">Đơn vị quản lý</div>
+                        <div class="view-label"><?= $model->getAttributeLabel('ma_dinhdanh') ?></div>
+                        <div class="view-value"><?= Html::encode($model->ma_dinhdanh) ?></div>
+                    </div>
+                    <div class="col-md-9">
+                        <div class="view-label"><?= $model->getAttributeLabel('ten_chungcu') ?></div>
+                        <div class="view-value"><?= Html::encode($model->ten_chungcu) ?></div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('donvi_quanly') ?></div>
                         <div class="view-value"><?= Html::encode($model->donvi_quanly) ?></div>
                     </div>
-                    <div class="col-md-2">
-                        <div class="view-label">Tổng số căn</div>
-                        <div class="view-value"><?= Html::encode($model->tongso_can) ?></div>
-                    </div>
-                    <div class="col-md-2">
-                        <div class="view-label">Số tầng</div>
-                        <div class="view-value"><?= Html::encode($model->sotang) ?></div>
-                    </div>
-                    <div class="col-md-2">
-                        <div class="view-label">Năm bàn giao</div>
+                    <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('nam_bangiao') ?></div>
                         <div class="view-value"><?= Html::encode($model->nam_bangiao) ?></div>
                     </div>
                 </div>
 
                 <div class="row">
+                    <div class="col-lg-12 mb-2">
+                        <h6 class="fw-bold text-primary">Thông tin địa chỉ</h6>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('so_nha') ?></div>
+                        <div class="view-value"><?= Html::encode($model->so_nha) ?></div>
+                    </div>
+                    <div class="col-md-9">
+                        <div class="view-label"><?= $model->getAttributeLabel('ten_duong') ?></div>
+                        <div class="view-value"><?= Html::encode($model->ten_duong) ?></div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('phuongxa_id') ?></div>
+                        <div class="view-value"><?= Html::encode($model->phuongxa ? $model->phuongxa->ten : '') ?></div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('ten_px_cu') ?></div>
+                        <div class="view-value"><?= Html::encode($model->ten_px_cu) ?></div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('ten_qh_cu') ?></div>
+                        <div class="view-value"><?= Html::encode($model->ten_qh_cu) ?></div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('ten_tp_cu') ?></div>
+                        <div class="view-value"><?= Html::encode($model->ten_tp_cu) ?></div>
+                    </div>
+                </div>
+
+                <div class="row">
+
+                    <div class="col-lg-12 mb-2">
+                        <h6 class="fw-bold text-primary">Quy mô - Số lượng</h6>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('block') ?></div>
+                        <div class="view-value"><?= Html::encode($model->block) ?></div>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('sotang') ?></div>
+                        <div class="view-value"><?= Html::encode($model->sotang) ?></div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('tong_qm') ?></div>
+                        <div class="view-value"><?= Html::encode($model->tong_qm) ?></div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('tongso_can') ?></div>
+                        <div class="view-value"><?= Html::encode($model->tongso_can) ?></div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('tong_tdc') ?></div>
+                        <div class="view-value"><?= Html::encode($model->tong_tdc) ?></div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('botri') ?></div>
+                        <div class="view-value"><?= Html::encode($model->botri) ?></div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('sl_trong') ?></div>
+                        <div class="view-value"><?= Html::encode($model->sl_trong) ?></div>
+                    </div>
+
                     <div class="col-md-6">
-                        <div class="view-label">Tiện ích</div>
+                        <div class="view-label"><?= $model->getAttributeLabel('sl_qd') ?></div>
+                        <div class="view-value"><?= Html::encode($model->sl_qd) ?></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="view-label"><?= $model->getAttributeLabel('sl_chua_qd') ?></div>
+                        <div class="view-value"><?= Html::encode($model->sl_chua_qd) ?></div>
+                    </div>
+                </div>
+                <hr>
+
+                <div class="row">
+                    <div class="col-lg-12 mb-2">
+                        <h6 class="fw-bold text-primary">Nguồn vốn</h6>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="view-label"><?= $model->getAttributeLabel('von_hinhthanh') ?></div>
+                        <div class="view-value"><?= Html::encode($model->von_hinhthanh) ?></div>
+                    </div>
+                    <div class="col-lg-4">
+                         <div class="view-label"><?= $model->getAttributeLabel('tamung_boithuong') ?></div>
+                        <div class="view-value"><?= Html::encode($model->tamung_boithuong) ?></div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="view-label"><?= $model->getAttributeLabel('tamung_tp') ?></div>
+                        <div class="view-value"><?= Html::encode($model->tamung_tp) ?></div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="view-label"><?= $model->getAttributeLabel('dautu_ngansach') ?></div>
+                        <div class="view-value"><?= Html::encode($model->dautu_ngansach) ?></div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="view-label"><?= $model->getAttributeLabel('vonvay_tp') ?></div>
+                        <div class="view-value"><?= Html::encode($model->vonvay_tp) ?></div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="view-label"><?= $model->getAttributeLabel('dat_hoandoi') ?></div>
+                        <div class="view-value"><?= Html::encode($model->dat_hoandoi) ?></div>
+                    </div>
+                    <div class="col-lg-4">
+                         <div class="view-label"><?= $model->getAttributeLabel('von_khac') ?></div>
+                        <div class="view-value"><?= Html::encode($model->von_khac) ?></div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="view-label"><?= $model->getAttributeLabel('tienich') ?></div>
                         <div class="view-value" style="min-height:100px;"><?= nl2br(Html::encode($model->tienich)) ?></div>
                     </div>
                     <div class="col-md-6">
-                        <div class="view-label">Ghi chú</div>
+                        <div class="view-label"><?= $model->getAttributeLabel('ghichu') ?></div>
                         <div class="view-value" style="min-height:100px;"><?= nl2br(Html::encode($model->ghichu)) ?></div>
                     </div>
                 </div>
+
+                <?php if (!empty($images)): ?>
+                <hr>
+                <h5 class="fw-bold mb-3"><i class="fa fa-images me-1"></i> Hình ảnh thực tế</h5>
+                <div class="row mb-4">
+                    <?php foreach ($images as $img): ?>
+                        <div class="col-md-2 mb-3">
+                            <a href="javascript:void(0)" class="image-lightbox" data-bs-toggle="modal" data-bs-target="#lightboxModal" data-src="<?= Url::to('@web/' . $img->file_path) ?>">
+                                <?= Html::img(Url::to('@web/' . $img->file_path), ['class' => 'img-thumbnail w-100', 'style' => 'height: 120px; object-fit: cover; cursor: pointer;']) ?>
+                            </a>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+
+                <!-- Lightbox Modal -->
+                <div class="modal fade" id="lightboxModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-xl">
+                        <div class="modal-content bg-transparent border-0 shadow-none">
+                            <div class="modal-header border-0 pb-0">
+                                <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(1) grayscale(100%) brightness(200%);"></button>
+                            </div>
+                            <div class="modal-body text-center pt-0">
+                                <img id="lightboxImage" src="" class="img-fluid rounded shadow" style="max-height: 85vh;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <?php endif; ?>
 
                 <hr>
                 <h5 class="fw-bold mb-3"><i class="fa fa-building me-1"></i> Danh sách Căn hộ (<?= count($model->canHos) ?>)</h5>
@@ -192,5 +328,12 @@ $this->params['breadcrumbs'][] = $this->title;
         <?php endif; ?>
         
         setTimeout(function(){ map.invalidateSize(); }, 500);
+
+        document.querySelectorAll('.image-lightbox').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.getElementById('lightboxImage').src = this.getAttribute('data-src');
+            });
+        });
     });
 </script>

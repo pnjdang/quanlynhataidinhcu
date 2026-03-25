@@ -30,15 +30,26 @@ use Yii;
  * @property string|null $geom_geojson
  * @property string|null $diachi_full Địa chỉ
  * @property string|null $geom
- * @property string|null $block Block/Lô/Khối
+ * @property string|null $block Khối
  * @property string|null $so_nha Số nhà
  * @property string|null $ten_duong Tên đường
  * @property string|null $ten_px_cu Tên phường/xã cũ
  * @property string|null $ten_qh_cu Tên quận/huyện cũ
  * @property string|null $ten_tp_cu Tên thành phố cũ
  * @property float|null $botri Số đã bố trí
- * @property float|null $sl_trong Số lượng còn trống
+ * @property float|null $sl_trong Số lượng căn hộ TĐC còn trống
  * @property string|null $ma_dinhdanh Mã định danh
+ * @property float|null $tong_qm Tổng quy mô căn hộ
+ * @property float|null $tong_tdc Tổng số lượng căn hộ phụ vụ TĐC
+ * @property float|null $sl_qd Số lượng căn hộ đã ban hành quyết định bố trí TĐC
+ * @property float|null $sl_chua_qd Số lượng căn hộ chưa ban hành quyết định bố trí TĐC
+ * @property float|null $von_hinhthanh Nguồn vốn hình thành
+ * @property float|null $tamung_boithuong Tạm ứng ngân sách từ tiền bồi thường của dự án đầu tư công để mua lại
+ * @property float|null $tamung_tp Tạm ứng ngân sách Thành phố để mua lại
+ * @property float|null $dautu_ngansach Đầu tư xây dựng bằng nguồn vốn ngân sách
+ * @property float|null $vonvay_tp Vốn vay của Công ty Đầu tư Tài chính Nhà nước TP
+ * @property float|null $dat_hoandoi Đất công hoán đổi
+ * @property float|null $von_khac Vốn khác
  *
  * @property CanHo[] $canHos
  * @property DuAn $duan
@@ -46,6 +57,7 @@ use Yii;
  */
 class ChungCu extends \app\modules\base\BaseModel
 {
+    public $file_attach;
 
 
     /**
@@ -62,13 +74,15 @@ class ChungCu extends \app\modules\base\BaseModel
     public function rules()
     {
         return [
-            [['ten_chungcu', 'diachi', 'phuongxa_id', 'duan_id', 'donvi_quanly', 'tongso_can', 'sotang', 'nam_bangiao', 'tienich', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom', 'block', 'so_nha', 'ten_duong', 'ten_px_cu', 'ten_qh_cu', 'ten_tp_cu', 'botri', 'sl_trong', 'ma_dinhdanh'], 'default', 'value' => null],
+            [['ten_chungcu', 'diachi', 'phuongxa_id', 'duan_id', 'donvi_quanly', 'tongso_can', 'sotang', 'nam_bangiao', 'tienich', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom', 'block', 'so_nha', 'ten_duong', 'ten_px_cu', 'ten_qh_cu', 'ten_tp_cu', 'botri', 'sl_trong', 'ma_dinhdanh', 'tong_qm', 'tong_tdc', 'sl_qd', 'sl_chua_qd', 'von_hinhthanh', 'tamung_boithuong', 'tamung_tp', 'dautu_ngansach', 'vonvay_tp', 'dat_hoandoi', 'von_khac'], 'default', 'value' => null],
             [['phuongxa_id', 'duan_id', 'tongso_can', 'sotang', 'nam_bangiao', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
             [['phuongxa_id', 'duan_id', 'tongso_can', 'sotang', 'nam_bangiao', 'status', 'created_by', 'updated_by'], 'integer'],
             [['tienich', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full', 'geom', 'block', 'so_nha', 'ten_duong', 'ten_px_cu', 'ten_qh_cu', 'ten_tp_cu', 'ma_dinhdanh'], 'string'],
             [['created_at', 'updated_at'], 'safe'],
-            [['lat', 'long', 'botri', 'sl_trong'], 'number'],
+            [['duan_id'], 'required', 'when' => function($model) { return $model->isNewRecord; }, 'message' => 'Vui lòng chọn Dự án.'],
+            [['lat', 'long', 'botri', 'sl_trong', 'tong_qm', 'tong_tdc', 'sl_qd', 'sl_chua_qd', 'von_hinhthanh', 'tamung_boithuong', 'tamung_tp', 'dautu_ngansach', 'vonvay_tp', 'dat_hoandoi', 'von_khac'], 'number'],
             [['ten_chungcu', 'diachi', 'donvi_quanly'], 'string', 'max' => 255],
+            [['file_attach'], 'file', 'skipOnEmpty' => true, 'extensions' => 'png, jpg, jpeg', 'maxFiles' => 20],
             [['duan_id'], 'exist', 'skipOnError' => true, 'targetClass' => DuAn::class, 'targetAttribute' => ['duan_id' => 'id']],
             [['phuongxa_id'], 'exist', 'skipOnError' => true, 'targetClass' => Phuongxa::class, 'targetAttribute' => ['phuongxa_id' => 'id']],
         ];
@@ -84,7 +98,7 @@ class ChungCu extends \app\modules\base\BaseModel
             'ten_chungcu' => 'Tên chung cư',
             'diachi' => 'Địa chỉ',
             'phuongxa_id' => 'Phường/Xã',
-            'duan_id' => 'dự án đầu tư công/TĐC',
+            'duan_id' => 'Dự án TĐC',
             'donvi_quanly' => 'Cơ quan, đơn vị đang quản lý vận hành',
             'tongso_can' => 'Tổng số lượng căn hộ trong chung cư',
             'sotang' => 'Số tầng',
@@ -102,15 +116,27 @@ class ChungCu extends \app\modules\base\BaseModel
             'geom_geojson' => 'Geom Geojson',
             'diachi_full' => 'Địa chỉ',
             'geom' => 'Geom',
-            'block' => 'Block/Lô/Khối',
+            'block' => 'Khối',
             'so_nha' => 'Số nhà',
             'ten_duong' => 'Tên đường',
             'ten_px_cu' => 'Tên phường/xã cũ',
             'ten_qh_cu' => 'Tên quận/huyện cũ',
             'ten_tp_cu' => 'Tên thành phố cũ',
             'botri' => 'Số đã bố trí',
-            'sl_trong' => 'Số lượng còn trống',
+            'sl_trong' => 'Số lượng căn hộ TĐC còn trống',
             'ma_dinhdanh' => 'Mã định danh',
+            'tong_qm' => 'Tổng quy mô căn hộ',
+            'tong_tdc' => 'Tổng số lượng căn hộ phục vụ TĐC',
+            'sl_qd' => 'Số lượng căn hộ đã ban hành quyết định bố trí TĐC',
+            'sl_chua_qd' => 'Số lượng căn hộ chưa ban hành quyết định bố trí TĐC',
+            'von_hinhthanh' => 'Nguồn vốn hình thành',
+            'tamung_boithuong' => 'Tạm ứng ngân sách từ tiền bồi thường của dự án đầu tư công để mua lại',
+            'tamung_tp' => 'Tạm ứng ngân sách Thành phố để mua lại',
+            'dautu_ngansach' => 'Đầu tư xây dựng bằng nguồn vốn ngân sách',
+            'vonvay_tp' => 'Vốn vay của Công ty Đầu tư Tài chính Nhà nước TP',
+            'dat_hoandoi' => 'Đất công hoán đổi',
+            'von_khac' => 'Vốn khác',
+            'file_attach' => 'Hình ảnh đính kèm',
         ];
     }
 

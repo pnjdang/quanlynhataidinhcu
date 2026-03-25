@@ -15,6 +15,7 @@ use app\modules\base\ExcelTemp;
 use yii\web\UploadedFile;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use app\modules\services\AuthService;
+use app\modules\commons\models\SysFiles;
 
 /**
  * CanHoController implements the CRUD actions for CanHo model.
@@ -40,7 +41,7 @@ class CanHoController extends BaseController
                         }
                     ],
                     [
-                        'actions' => ['create', 'update', 'delete', 'import'],
+                        'actions' => ['create', 'update', 'delete', 'import', 'delete-file'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
@@ -131,11 +132,13 @@ class CanHoController extends BaseController
                     'title'=> "Thêm mới Căn hộ",
                     'content'=>$this->renderAjax('create', [
                         'model' => $model,
+                        'existingFiles' => [],
                     ]),
                     'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
                             Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
                 ];
             }else if($model->load($request->post()) && $model->save()){
+                $this->handleUpload($model);
                 return [
                     'forceReload'=>'#crud-datatable-pjax',
                     'title'=> "Thêm mới Căn hộ",
@@ -148,6 +151,7 @@ class CanHoController extends BaseController
                     'title'=> "Thêm mới Căn hộ",
                     'content'=>$this->renderAjax('create', [
                         'model' => $model,
+                        'existingFiles' => [],
                     ]),
                     'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
                             Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
@@ -159,10 +163,12 @@ class CanHoController extends BaseController
             *   Process for non-ajax request
             */
             if ($model->load($request->post()) && $model->save()) {
+                $this->handleUpload($model);
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {
                 return $this->render('create', [
                     'model' => $model,
+                    'existingFiles' => [],
                 ]);
             }
         }
@@ -181,6 +187,12 @@ class CanHoController extends BaseController
         $request = Yii::$app->request;
         $model = $this->findModel($id);
 
+        $existingFiles = SysFiles::find()->where([
+            'object_id' => $model->id,
+            'object_type' => CanHo::class,
+            'group_code' => 'CAN_HO_HINHANH'
+        ])->all();
+
         if($request->isAjax){
             /*
             *   Process for ajax request
@@ -191,11 +203,13 @@ class CanHoController extends BaseController
                     'title'=> "Cập nhật Căn hộ #".$id,
                     'content'=>$this->renderAjax('update', [
                         'model' => $model,
+                        'existingFiles' => $existingFiles,
                     ]),
                     'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
                             Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
                 ];
             }else if($model->load($request->post()) && $model->save()){
+                $this->handleUpload($model);
                 return [
                     'forceReload'=>'#crud-datatable-pjax',
                     'title'=> "Căn hộ #".$id,
@@ -210,6 +224,7 @@ class CanHoController extends BaseController
                     'title'=> "Cập nhật Căn hộ #".$id,
                     'content'=>$this->renderAjax('update', [
                         'model' => $model,
+                        'existingFiles' => $existingFiles,
                     ]),
                     'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
                             Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
@@ -220,10 +235,12 @@ class CanHoController extends BaseController
             *   Process for non-ajax request
             */
             if ($model->load($request->post()) && $model->save()) {
+                $this->handleUpload($model);
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {
                 return $this->render('update', [
                     'model' => $model,
+                    'existingFiles' => $existingFiles,
                 ]);
             }
         }
@@ -405,6 +422,45 @@ class CanHoController extends BaseController
         ]);
     }
 
+    private function handleUpload($model)
+    {
+        $files = UploadedFile::getInstances($model, 'file_attach');
+        if (!empty($files)) {
+            $path = 'uploads/can-ho/' . $model->id . '/';
+            if (!is_dir($path)) {
+                mkdir($path, 0777, true);
+            }
+            
+            foreach ($files as $file) {
+                $fileName = time() . '_' . $file->baseName . '.' . $file->extension;
+                if ($file->saveAs($path . $fileName)) {
+                    $sysFile = new SysFiles();
+                    $sysFile->object_id = $model->id;
+                    $sysFile->object_type = CanHo::class;
+                    $sysFile->group_code = 'CAN_HO_HINHANH';
+                    $sysFile->file_name = $file->name;
+                    $sysFile->file_path = $path . $fileName;
+                    $sysFile->file_ext = $file->extension;
+                    $sysFile->file_mime = $file->type;
+                    $sysFile->file_size = $file->size;
+                    $sysFile->created_at = date('Y-m-d H:i:s');
+                    $sysFile->created_by = Yii::$app->user->id ?? null;
+                    $sysFile->save();
+                }
+            }
+        }
+    }
+
+    public function actionDeleteFile($id)
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $file = SysFiles::findOne($id);
+        if ($file && $file->delete()) {
+            if (file_exists($file->file_path)) unlink($file->file_path);
+            return ['success' => true];
+        }
+        return ['success' => false, 'message' => 'Lỗi khi xóa file.'];
+    }
     
     /**
      * Finds the CanHo model based on its primary key value.
