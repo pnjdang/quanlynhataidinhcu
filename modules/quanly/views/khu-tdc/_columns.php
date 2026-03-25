@@ -16,6 +16,11 @@ return [
     [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'ma_dinhdanh',
+    ],
+    [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'ten_khu',
     ],
     // [
@@ -45,7 +50,7 @@ return [
     // ],
     [
         'class'=>'\kartik\grid\DataColumn',
-        'attribute'=>'tongso_can',
+        'attribute'=>'tong_tdc',
     ],
     // [
         // 'class'=>'\kartik\grid\DataColumn',

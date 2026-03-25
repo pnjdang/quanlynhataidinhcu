@@ -4,6 +4,7 @@ use yii\helpers\Html;
 use app\assets\LeafletAsset;
 use app\modules\services\AuthService;
 use yii\helpers\Url;
+use app\modules\commons\models\SysFiles;
 
 LeafletAsset::register($this);
 
@@ -17,6 +18,12 @@ $label = $controller->label;
 $this->title = $label[$requestedAction->id] . ' ' . $controller->title;
 $this->params['breadcrumbs'][] = ['label' => $label['index'] . ' ' . $controller->title, 'url' => Url::to(['index'])];
 $this->params['breadcrumbs'][] = $this->title;
+
+$files = SysFiles::find()->where([
+    'object_id' => $model->id,
+    'object_type' => \app\modules\quanly\models\DuAn::class,
+    'group_code' => 'DU_AN_PHAP_LY'
+])->all();
 ?>
 <style>
     .view-label {
@@ -72,81 +79,95 @@ $this->params['breadcrumbs'][] = $this->title;
                 <hr>
 
                 <div class="row">
-                    <div class="col-md-9">
-                        <div class="view-label">Tên dự án</div>
+                    <div class="col-md-2">
+                        <div class="view-label"><?= $model->getAttributeLabel('ma') ?></div>
+                        <div class="view-value"><?= Html::encode($model->ma) ?></div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="view-label"><?= $model->getAttributeLabel('ten') ?></div>
                         <div class="view-value"><?= Html::encode($model->ten) ?></div>
                     </div>
                     <div class="col-md-3">
-                        <div class="view-label">Mã dự án</div>
-                        <div class="view-value"><?= Html::encode($model->ma) ?></div>
+                        <div class="view-label"><?= $model->getAttributeLabel('chudautu') ?></div>
+                        <div class="view-value"><?= Html::encode($model->chudautu) ?></div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('loai') ?></div>
+                        <div class="view-value"><?= Html::encode($model->loai) ?></div>
                     </div>
                 </div>
 
-                <div class="row">
-                    <div class="col-md-9">
-                        <div class="view-label">Địa chỉ</div>
-                        <div class="view-value"><?= Html::encode($model->diachi) ?></div>
+                <div class="row mt-2">
+                    <div class="col-md-12"><h6 class="fw-bold text-primary mb-3">Thông tin địa chỉ</h6></div>
+                    
+                    <div class="col-md-2">
+                        <div class="view-label"><?= $model->getAttributeLabel('so_nha') ?></div>
+                        <div class="view-value"><?= Html::encode($model->so_nha) ?></div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="view-label"><?= $model->getAttributeLabel('ten_duong') ?></div>
+                        <div class="view-value"><?= Html::encode($model->ten_duong) ?></div>
                     </div>
                     <div class="col-md-3">
-                        <div class="view-label">Phường/Xã</div>
+                        <div class="view-label"><?= $model->getAttributeLabel('phuongxa_id') ?></div>
                         <div class="view-value"><?= Html::encode($model->phuongxa ? $model->phuongxa->ten : '') ?></div>
                     </div>
                 </div>
 
-                <div class="row">
-                    <div class="col-md-3">
-                        <div class="view-label">Chủ đầu tư</div>
-                        <div class="view-value"><?= Html::encode($model->chudautu) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label">Trọng điểm</div>
-                        <div class="view-value">
-                            <?php if($model->trong_diem): ?>
-                                <span class="badge bg-danger">Có</span>
-                            <?php else: ?>
-                                <span class="badge bg-secondary">Không</span>
-                            <?php endif; ?>
+                <div class="row mt-2">
+                    <div class="col-md-12"><h6 class="fw-bold text-primary">Quy mô - Số lượng (Tổng hợp)</h6></div>
+                    
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded mb-3 bg-light">
+                            <h6 class="fw-bold text-success mb-3">Quỹ Căn hộ</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="view-label"><?= $model->getAttributeLabel('tong_qm_canho') ?></div>
+                                    <div class="view-value"><?= Html::encode($model->tong_qm_canho) ?></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="view-label"><?= $model->getAttributeLabel('tong_sl_canho') ?></div>
+                                    <div class="view-value"><?= Html::encode($model->tong_sl_canho) ?></div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="view-label"><?= $model->getAttributeLabel('sl_canho_trong') ?></div>
+                                    <div class="view-value"><?= Html::encode($model->sl_canho_trong) ?></div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="view-label"><?= $model->getAttributeLabel('sl_canho_qd') ?></div>
+                                    <div class="view-value"><?= Html::encode($model->sl_canho_qd) ?></div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="view-label"><?= $model->getAttributeLabel('sl_canho_chua_qd') ?></div>
+                                    <div class="view-value"><?= Html::encode($model->sl_canho_chua_qd) ?></div>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-3">
-                        <div class="view-label">Số hộ ảnh hưởng</div>
-                        <div class="view-value"><?= Html::encode($model->soho_anhhuong) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label">Nhu cầu căn hộ</div>
-                        <div class="view-value"><?= Html::encode($model->nhucau_canho) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label">Nhu cầu nền đất</div>
-                        <div class="view-value"><?= Html::encode($model->nhucau_nendat) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label">Trạng thái</div>
-                        <div class="view-value"><?= Html::encode($model->dmTrangthaiDa ? $model->dmTrangthaiDa->ten : '') ?></div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-3">
-                        <div class="view-label">Số QĐ pháp lý</div>
-                        <div class="view-value"><?= Html::encode($model->so_qd_phaply) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label">Ngày khởi công</div>
-                        <div class="view-value"><?= Yii::$app->formatter->asDate($model->ngay_khoicong, 'php:d/m/Y') ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label">Ngày hoàn thành</div>
-                        <div class="view-value"><?= Yii::$app->formatter->asDate($model->ngay_hoanthanh, 'php:d/m/Y') ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label">Tỷ lệ hoàn thành (%)</div>
-                        <div class="view-value">
-                            <div class="progress" style="height: 20px;">
-                                <div class="progress-bar" role="progressbar" style="width: <?= $model->tyle_hoanthanh ?>%;" aria-valuenow="<?= $model->tyle_hoanthanh ?>" aria-valuemin="0" aria-valuemax="100"><?= $model->tyle_hoanthanh ?>%</div>
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded mb-3 bg-light">
+                            <h6 class="fw-bold text-warning mb-3">Quỹ Nền đất</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="view-label"><?= $model->getAttributeLabel('tong_qm_nendat') ?></div>
+                                    <div class="view-value"><?= Html::encode($model->tong_qm_nendat) ?></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="view-label"><?= $model->getAttributeLabel('tong_sl_nendat') ?></div>
+                                    <div class="view-value"><?= Html::encode($model->tong_sl_nendat) ?></div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="view-label"><?= $model->getAttributeLabel('sl_nendat_trong') ?></div>
+                                    <div class="view-value"><?= Html::encode($model->sl_nendat_trong) ?></div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="view-label"><?= $model->getAttributeLabel('sl_nendat_qd') ?></div>
+                                    <div class="view-value"><?= Html::encode($model->sl_nendat_qd) ?></div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="view-label"><?= $model->getAttributeLabel('sl_nendat_chua_qd') ?></div>
+                                    <div class="view-value"><?= Html::encode($model->sl_nendat_chua_qd) ?></div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -154,24 +175,30 @@ $this->params['breadcrumbs'][] = $this->title;
 
                 <div class="row">
                     <div class="col-md-12">
-                        <div class="view-label">Tiến độ</div>
-                        <div class="view-value" style="min-height: 100px;"><?= nl2br(Html::encode($model->tien_do)) ?></div>
-                        
-                        <div class="view-label">Ghi chú</div>
+                        <div class="view-label"><?= $model->getAttributeLabel('ghichu') ?></div>
                         <div class="view-value" style="min-height: 100px;"><?= nl2br(Html::encode($model->ghichu)) ?></div>
                     </div>
                     <div class="col-md-12">
-                        <h3>Hồ sơ & Bản vẽ đính kèm</h3>
+                        <h3>Đính kèm pháp lý</h3>
                         <div class="file-upload-group">
-                            <div class="file-item">
-                                <i class="fa fa-file-pdf text-danger"></i> Bản đồ quy hoạch.pdf
-                            </div>
-                            <div class="file-item">
-                                <i class="fa fa-file-word text-primary"></i> Quyết định thu hồi đất.doc
-                            </div>
-                            <div class="file-item">
-                                <i class="fa fa-file-excel text-success"></i> Danh sách bàn giao.xlsx
-                            </div>
+                            <?php if (!empty($files)): ?>
+                                <?php foreach ($files as $file): ?>
+                                    <?php
+                                    $icon = 'fa-file';
+                                    if (in_array(strtolower($file->file_ext), ['pdf'])) $icon = 'fa-file-pdf text-danger';
+                                    elseif (in_array(strtolower($file->file_ext), ['doc', 'docx'])) $icon = 'fa-file-word text-primary';
+                                    elseif (in_array(strtolower($file->file_ext), ['xls', 'xlsx'])) $icon = 'fa-file-excel text-success';
+                                    elseif (in_array(strtolower($file->file_ext), ['png', 'jpg', 'jpeg'])) $icon = 'fa-file-image text-info';
+                                    ?>
+                                    <div class="file-item">
+                                        <a href="<?= Url::to(['download-file', 'id' => $file->id]) ?>" target="_blank" class="text-decoration-none">
+                                            <i class="fa <?= $icon ?> me-2"></i> <?= Html::encode($file->file_name) ?>
+                                        </a>
+                                    </div>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <span class="text-muted">Không có tệp đính kèm.</span>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </div>

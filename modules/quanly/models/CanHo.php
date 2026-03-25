@@ -2,6 +2,7 @@
 
 namespace app\modules\quanly\models;
 
+use app\modules\danhmuc\models\DmHinhthucbotri;
 use app\modules\danhmuc\models\DmPhaply;
 use app\modules\danhmuc\models\DmTiendobotri;
 use app\modules\danhmuc\models\DmTinhtrangVatly;
@@ -76,9 +77,9 @@ class CanHo extends \app\modules\base\BaseModel
     {
         return [
             [['file_attach'], 'safe'],
-            [['chungcu_id', 'sohieu_can', 'tang', 'dientich', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'giatri_hd', 'nguoidan_id', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'tinhtrangvatly_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh', 'd_sotien_thu', 'd_sotien_conlai', 'trangthai_capgiay', 'trangthai_noptien', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'thoi_han_su_dung', 'tiendo_id', 'trangthai_loai'], 'default', 'value' => null],
-            [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'tiendo_id'], 'default', 'value' => null],
-            [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'tiendo_id'], 'integer'],
+            [['chungcu_id', 'sohieu_can', 'tang', 'dientich', 'sophong_ngu', 'trangthaisudung_id','hinhthucbotri_id','trangthaiphaply_id', 'giatri_hd', 'nguoidan_id', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'tinhtrangvatly_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh', 'd_sotien_thu', 'd_sotien_conlai', 'trangthai_capgiay', 'trangthai_noptien', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'thoi_han_su_dung', 'tiendo_id', 'trangthai_loai'], 'default', 'value' => null],
+            [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'hinhthucbotri_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'tiendo_id'], 'default', 'value' => null],
+            [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'hinhthucbotri_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'tiendo_id'], 'integer'],
             [['dientich', 'giatri_hd', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
             [['hinhanh', 'ghichu', 'geom', 'dv_bangiao'], 'string'],
             [['created_at', 'updated_at', 'ngay_tiepnhan', 'ngay_bangiao'], 'safe'],
@@ -89,6 +90,7 @@ class CanHo extends \app\modules\base\BaseModel
             [['tiendo_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmTiendobotri::class, 'targetAttribute' => ['tiendo_id' => 'id']],
             [['tinhtrangvatly_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmTinhtrangVatly::class, 'targetAttribute' => ['tinhtrangvatly_id' => 'id']],
             [['trangthaisudung_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmTrangthaisudung::class, 'targetAttribute' => ['trangthaisudung_id' => 'id']],
+            [['hinhthucbotri_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmHinhthucbotri::class, 'targetAttribute' => ['hinhthucbotri_id' => 'id']],
             [['nguoidan_id'], 'exist', 'skipOnError' => true, 'targetClass' => HoDan::class, 'targetAttribute' => ['nguoidan_id' => 'id']],
         ];
     }
@@ -105,7 +107,7 @@ class CanHo extends \app\modules\base\BaseModel
             'tang' => 'Tầng',
             'dientich' => 'Diện tích (m²)',
             'sophong_ngu' => 'Số phòng ngủ',
-            'trangthaisudung_id' => 'Hình thức bố trí',
+            'trangthaisudung_id' => 'Trạng thái sử dụng',
             'trangthaiphaply_id' => 'Trạng thái pháp lý',
             'giatri_hd' => 'Giá trị HĐ',
             'nguoidan_id' => 'Người dân được bố trí',
@@ -134,6 +136,7 @@ class CanHo extends \app\modules\base\BaseModel
             'thoi_han_su_dung' => 'Thời hạn sử dụng',
             'tiendo_id' => 'Tiến độ bố trí',
             'trangthai_loai' => 'Hình thức HĐ',
+            'hinhthucbotri_id' => 'Hình thức bố trí',
         ];
     }
 
@@ -229,6 +232,16 @@ class CanHo extends \app\modules\base\BaseModel
     public function getTrangthaisudung()
     {
         return $this->hasOne(DmTrangthaisudung::class, ['id' => 'trangthaisudung_id']);
+    }
+
+    /**
+     * Gets query for [[Hinhthucbotri]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getHinhthucbotri()
+    {
+        return $this->hasOne(DmHinhthucbotri::class, ['id' => 'hinhthucbotri_id']);
     }
 
 }

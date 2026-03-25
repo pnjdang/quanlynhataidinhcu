@@ -41,10 +41,13 @@ class DotDangky extends \app\modules\base\BaseModel
     public function rules()
     {
         return [
-            [['ten', 'thoihan', 'duan_id', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'filter_lat', 'filter_lng', 'filter_radius'], 'default', 'value' => null],
+            [['ten', 'thoihan', 'duan_id', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'filter_lat', 'filter_lng', 'filter_radius', 'nhucau_canho', 'nhucau_nendat'], 'default', 'value' => null],
             [['thoihan', 'created_at', 'updated_at', 'tai_lieu'], 'safe'],
             [['duan_id', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
             [['duan_id', 'status', 'created_by', 'updated_by'], 'integer'],
+            [['nhucau_canho', 'nhucau_nendat'], 'number'],
+            [['ten', 'ghichu'], 'string', 'max' => 255],
+            [['duan_id'], 'exist', 'skipOnError' => true, 'targetClass' => DuanDtc::class, 'targetAttribute' => ['duan_id' => 'id']],
             [['ghichu'], 'string'],
             [['filter_lat', 'filter_lng', 'filter_radius'], 'number'],
             [['ten'], 'string', 'max' => 255],
@@ -72,6 +75,8 @@ class DotDangky extends \app\modules\base\BaseModel
             'filter_lat' => 'Vĩ độ lọc',
             'filter_lng' => 'Kinh độ lọc',
             'filter_radius' => 'Bán kính lọc',
+            'nhucau_canho' => 'Nhu cầu căn hộ dự kiến',
+            'nhucau_nendat' => 'Nhu cầu nền đất dự kiến',
         ];
     }
 

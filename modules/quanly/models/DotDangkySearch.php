@@ -20,6 +20,7 @@ class DotDangkySearch extends DotDangky
         return [
             [['id', 'duan_id', 'status', 'created_by', 'updated_by'], 'integer'],
             [['ten', 'thoihan', 'ghichu', 'created_at', 'updated_at'], 'safe'],
+            [['nhucau_canho', 'nhucau_nendat'], 'number'],
         ];
     }
 
@@ -67,7 +68,9 @@ class DotDangkySearch extends DotDangky
         ]);
 
         $query->andFilterWhere(['ilike', 'ten', mb_strtoupper($this->ten)])
-            ->andFilterWhere(['ilike', 'ghichu', mb_strtoupper($this->ghichu)]);
+            ->andFilterWhere(['ilike', 'ghichu', mb_strtoupper($this->ghichu)])
+            ->andFilterWhere(['>=', 'nhucau_canho', $this->nhucau_canho])
+            ->andFilterWhere(['>=', 'nhucau_nendat', $this->nhucau_nendat]);
 
         return $dataProvider;
     }
@@ -87,7 +90,9 @@ class DotDangkySearch extends DotDangky
             'created_by',
             'created_at',
             'updated_at',
-            'updated_by',        
+            'updated_by',
+            'nhucau_canho',
+            'nhucau_nendat',
         ];
     }
 }

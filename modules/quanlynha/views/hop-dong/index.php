@@ -347,6 +347,71 @@ $statusOptions = [
                         }
                     ],
                     [
+                        'attribute' => 'search_dientich',
+                        'label' => 'Diện tích(m2)',
+                        'filter' => Html::activeTextInput($searchModelNendat, 'search_dientich', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc diện tích...']),
+                        'value' => function ($model) {
+                            return $model->nendat ? $model->nendat->dientich : '';
+                        }
+                    ],
+                    [
+                        'attribute' => 'search_ngay_tiepnhan',
+                        'label' => 'Ngày tiếp nhận',
+                        'filter' => Html::activeTextInput($searchModelNendat, 'search_ngay_tiepnhan', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc ngày TN...']),
+                        'value' => function ($model) {
+                            return $model->nendat ? $model->nendat->ngay_tiepnhan : '';
+                        }
+                    ],
+                    [
+                        'attribute' => 'search_phaply_giao_ql',
+                        'label' => 'Pháp lý giao quản lý',
+                        'filter' => Html::activeTextInput($searchModelNendat, 'search_phaply_giao_ql', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc pháp lý...']),
+                        'value' => function ($model) {
+                            return $model->nendat ? $model->nendat->phap_ly_giao_quan_ly : '';
+                        }
+                    ],
+                    [
+                        'attribute' => 'search_dv_duoc_giao_ql',
+                        'label' => 'Đơn vị được giao quản lý',
+                        'filter' => Html::activeTextInput($searchModelNendat, 'search_dv_duoc_giao_ql', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc đơn vị...']),
+                        'value' => function ($model) {
+                            return $model->nendat ? $model->nendat->don_vi_duoc_giao_quan_ly : '';
+                        }
+                    ],
+                    [
+                        'attribute' => 'search_dv_quanly',
+                        'label' => 'Đơn vị hiện đang quản lý',
+                        'filter' => Html::activeTextInput($searchModelNendat, 'search_dv_quanly', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc đơn vị...']),
+                        'value' => function ($model) {
+                            return $model->nendat ? $model->nendat->dv_quanly : '';
+                        }
+                    ],
+                    [
+                        'attribute' => 'search_quyetdinh',
+                        'label' => 'Quyết định bố trí tái định cư',
+                        'filter' => Html::activeTextInput($searchModelNendat, 'search_quyetdinh', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc quyết định...']),
+                        'value' => function ($model) {
+                            return $model->nendat ? $model->nendat->quyetdinh : '';
+                        }
+                    ],
+                   
+                    [
+                        'attribute' => 'search_ngay_bangiao',
+                        'label' => 'Ngày bàn giao',
+                        'filter' => Html::activeTextInput($searchModelNendat, 'search_ngay_bangiao', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc ngày BG...']),
+                        'value' => function ($model) {
+                            return $model->nendat ? $model->nendat->ngay_bangiao : '';
+                        }
+                    ],
+                    [
+                        'attribute' => 'search_dv_bangiao',
+                        'label' => 'Đơn vị bàn giao',
+                        'filter' => Html::activeTextInput($searchModelNendat, 'search_dv_bangiao', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc đơn vị...']),
+                        'value' => function ($model) {
+                            return $model->nendat ? $model->nendat->dv_bangiao : '';
+                        }
+                    ],
+                    [
                         'label' => 'Hình thức HĐ',
                         'filter' => Html::activeTextInput($searchModelNendat, 'search_hinhthuc_hd', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc hình thức...']),
                         'value' => function ($model) {
@@ -375,15 +440,13 @@ $statusOptions = [
                         }
                     ],
                     [
-                        'label' => 'Bàn giao',
+                        'label' => 'Tiến độ',
                         'format' => 'raw',
                         'hAlign' => 'center',
                         'contentOptions' => ['class' => 'text-center'],
                         'value' => function ($model) {
                             if (!$model->nendat) return '';
-                            return $model->nendat->d_bangiao == 1
-                                ? '<span class="badge bg-success">Đã bàn giao</span>'
-                                : '<span class="badge bg-secondary">Chưa bàn giao</span>';
+                            return $model->nendat->tiendo->ten;
                         }
                     ],
                     [

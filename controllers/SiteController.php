@@ -67,20 +67,41 @@ class SiteController extends Controller
     {
         $countChungCu = \app\modules\quanly\models\ChungCu::find()->where(['status' => 1])->count();
         $countCanHo = \app\modules\quanly\models\CanHo::find()->where(['status' => 1])->count();
-        $countCanHoBoTri = \app\modules\quanly\models\CanHo::find()->where(['status' => 1, 'trangthaisudung_id' => 4])->count();
+        $countCanHoTrong = \app\modules\quanly\models\CanHo::find()->where(['status' => 1, 'tiendo_id' => 1])->count();
+        $countCanHoChuaBoTri = \app\modules\quanly\models\CanHo::find()->where(['status' => 1, 'tiendo_id' => 2])->count();
+        $countCanHoDaBoTri = \app\modules\quanly\models\CanHo::find()->where(['status' => 1, 'tiendo_id' => 3])->count();
 
         $countKhuTdc = \app\modules\quanly\models\KhuTdc::find()->where(['status' => 1])->count();
-        $countNenDatTrong = \app\modules\quanly\models\NenDat::find()->where(['status' => 1, 'trangthaisudung_id' => 1])->count();
-        $countNenDatBoTri = \app\modules\quanly\models\NenDat::find()->where(['status' => 1, 'trangthaiphaply_id' => 3])->count();
+        $countNenDat = \app\modules\quanly\models\NenDat::find()->where(['status' => 1])->count();
+        $countNenDatTrong = \app\modules\quanly\models\NenDat::find()->where(['status' => 1, 'tiendo_id' => 1])->count();
+        $countNenChuaBoTri = \app\modules\quanly\models\NenDat::find()->where(['status' => 1, 'tiendo_id' => 2])->count();
+        $countNenDatBoTri = \app\modules\quanly\models\NenDat::find()->where(['status' => 1, 'tiendo_id' => 3])->count();
 
         $countDuanDtc = \app\modules\quanly\models\DuanDtc::find()->where(['status' => 1])->count();
         $countDuAn = \app\modules\quanly\models\DuAn::find()->where(['status' => 1])->count();
 
         $sumSoHoAnhHuong = \app\modules\quanly\models\DuanDtc::find()->where(['status' => 1])->sum('soho_anhhuong');
+        $sumNhuCauCanHo = \app\modules\quanly\models\DotDangky::find()->where(['status' => 1])->sum('nhucau_canho');
+        $sumNhuCauNenDat = \app\modules\quanly\models\DotDangky::find()->where(['status' => 1])->sum('nhucau_nendat');
 
-        $countResettlementAwaiting = (new \yii\db\Query())
+        $countHoSoDangKy = (new \yii\db\Query())
             ->from('resettlement_process')
             ->where(['status' => 'awaitingApproval'])
+            ->count();
+
+        $countHoSoDaPheDuyet = (new \yii\db\Query())
+            ->from('resettlement_process')
+            ->where(['status' => 'approved'])
+            ->count();
+
+        $countHoSoDangXuLy = (new \yii\db\Query())
+            ->from('resettlement_process')
+            ->where(['status' => 'inProgress'])
+            ->count();
+
+        $countHoSoTuChoi = (new \yii\db\Query())
+            ->from('resettlement_process')
+            ->where(['status' => 'Cancelled'])
             ->count();
 
         $countDuanDtcDaPhanBo = (new \yii\db\Query())
@@ -100,14 +121,23 @@ class SiteController extends Controller
         return $this->render('index', [
             'countChungCu' => $countChungCu,
             'countCanHo' => $countCanHo,
-            'countCanHoBoTri' => $countCanHoBoTri,
+            'countCanHoTrong' => $countCanHoTrong,
+            'countCanHoChuaBoTri' => $countCanHoChuaBoTri,
+            'countCanHoDaBoTri' => $countCanHoDaBoTri,
             'countKhuTdc' => $countKhuTdc,
+            'countNenDat' => $countNenDat,
             'countNenDatTrong' => $countNenDatTrong,
+            'countNenChuaBoTri' => $countNenChuaBoTri,
             'countNenDatBoTri' => $countNenDatBoTri,
             'countDuanDtc' => $countDuanDtc,
+            'sumNhuCauCanHo' => $sumNhuCauCanHo,
+            'sumNhuCauNenDat' => $sumNhuCauNenDat,
             'countDuAn' => $countDuAn,
             'sumSoHoAnhHuong' => $sumSoHoAnhHuong,
-            'countResettlementAwaiting' => $countResettlementAwaiting,
+            'countHoSoDangKy' => $countHoSoDangKy,
+            'countHoSoDaPheDuyet' => $countHoSoDaPheDuyet,
+            'countHoSoDangXuLy' => $countHoSoDangXuLy,
+            'countHoSoTuChoi' => $countHoSoTuChoi,
             'countDuanDtcDaPhanBo' => $countDuanDtcDaPhanBo,
         ]);
     }

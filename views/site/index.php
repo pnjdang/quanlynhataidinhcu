@@ -398,7 +398,7 @@ JS
         <div class="tab-pane fade show active" id="tab-apartments" role="tabpanel" aria-labelledby="tab-apartments-tab" tabindex="0">
             <h4 class="section-title-modern">Quản lý Chung cư / Căn hộ</h4>
             <div class="row g-3 mt-3">
-                <div class="col-md-3">
+                <div class="col-md-6">
                     <div class="stat-card-modern stat-blue">
                         <div class="stat-icon">
                             <i class="fa fa-city"></i>
@@ -410,38 +410,50 @@ JS
                     </div>
                 </div>
 
-                <div class="col-md-3">
-                    <div class="stat-card-modern stat-orange">
+                <div class="col-md-6">
+                    <div class="stat-card-modern stat-blue">
                         <div class="stat-icon">
                             <i class="fa fa-home"></i>
                         </div>
                         <div class="stat-content">
-                            <div class="stat-label">Tổng căn hộ trống</div>
-                            <div class="stat-value">4.165</div>
+                            <div class="stat-label">Tổng số căn hộ</div>
+                            <div class="stat-value"><?= number_format($countCanHo) ?></div>
                         </div>
                     </div>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col-md-4">
+                    <div class="stat-card-modern stat-orange">
+                        <div class="stat-icon">
+                            <i class="fa fa-square"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Tổng căn hộ trống</div>
+                            <div class="stat-value"><?= number_format($countCanHoTrong) ?></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
                     <div class="stat-card-modern stat-green">
                         <div class="stat-icon">
                             <i class="fa fa-check-circle"></i>
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Đã ban hành QĐ bố trí</div>
-                            <div class="stat-value">1.803</div>
+                            <div class="stat-value"><?= number_format($countCanHoDaBoTri) ?></div>
                         </div>
                     </div>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <div class="stat-card-modern stat-red">
                         <div class="stat-icon">
                             <i class="fa fa-clock"></i>
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Chưa ban hành QĐ bố trí</div>
-                            <div class="stat-value">2.368</div>
+                            <div class="stat-value"><?= number_format($countCanHoChuaBoTri) ?></div>
                         </div>
                     </div>
                 </div>
@@ -450,7 +462,7 @@ JS
             <!-- Tab 2: Quản lý Nền đất -->
             <h4 class="section-title-modern">Quản lý Khu TĐC / Nền đất</h4>
             <div class="row g-3 mt-3">
-                <div class="col-md-3">
+                <div class="col-md-6">
                     <div class="stat-card-modern stat-indigo">
                         <div class="stat-icon">
                             <i class="fa fa-map-marked-alt"></i>
@@ -462,38 +474,50 @@ JS
                     </div>
                 </div>
 
-                <div class="col-md-3">
-                    <div class="stat-card-modern stat-orange">
+                <div class="col-md-6">
+                    <div class="stat-card-modern stat-indigo">
                         <div class="stat-icon">
                             <i class="fa fa-vector-square"></i>
                         </div>
                         <div class="stat-content">
-                            <div class="stat-label">Tổng nền đất trống</div>
-                            <div class="stat-value">7.803</div>
+                            <div class="stat-label">Tổng nền đất</div>
+                            <div class="stat-value"><?= number_format($countNenDat) ?></div>
                         </div>
                     </div>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col-md-4">
+                    <div class="stat-card-modern stat-orange">
+                        <div class="stat-icon">
+                            <i class="fa fa-square"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Tổng nền đất trống</div>
+                            <div class="stat-value"><?= number_format($countNenDatTrong) ?></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
                     <div class="stat-card-modern stat-green">
                         <div class="stat-icon">
                             <i class="fa fa-file-signature"></i>
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Đã ban hành QĐ bố trí</div>
-                            <div class="stat-value">791</div>
+                            <div class="stat-value"><?= number_format($countNenDatBoTri) ?></div>
                         </div>
                     </div>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <div class="stat-card-modern stat-red">
                         <div class="stat-icon">
                             <i class="fa fa-exclamation-triangle"></i>
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Chưa ban hành QĐ bố trí</div>
-                            <div class="stat-value">7.012</div>
+                            <div class="stat-value"><?= number_format($countNenChuaBoTri) ?></div>
                         </div>
                     </div>
                 </div>
@@ -535,7 +559,7 @@ JS
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Tổng nhu cầu TĐC dự kiến</div>
-                            <div class="stat-value">329</div>
+                            <div class="stat-value"><?= number_format($sumNhuCauCanHo + $sumNhuCauNenDat) ?></div>
                         </div>
                     </div>
                 </div>
@@ -547,7 +571,7 @@ JS
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Nhu cầu căn hộ dự kiến</div>
-                            <div class="stat-value">124</div>
+                            <div class="stat-value"><?= number_format($sumNhuCauCanHo) ?></div>
                         </div>
                     </div>
                 </div>
@@ -559,7 +583,7 @@ JS
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Nhu cầu nền đất dự kiến</div>
-                            <div class="stat-value">205</div>
+                            <div class="stat-value"><?= number_format($sumNhuCauNenDat) ?></div>
                         </div>
                     </div>
                 </div>
@@ -613,7 +637,7 @@ JS
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Tổng số Hồ sơ đăng ký</div>
-                            <div class="stat-value"><?= number_format($countResettlementAwaiting) ?></div>
+                            <div class="stat-value"><?= number_format($countHoSoDangKy) ?></div>
                         </div>
                     </div>
                 </div>
@@ -625,7 +649,7 @@ JS
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Hồ sơ Đã phê duyệt</div>
-                            <div class="stat-value">1,234</div>
+                            <div class="stat-value"><?= number_format($countHoSoDaPheDuyet) ?></div>
                         </div>
                     </div>
                 </div> 
@@ -637,7 +661,7 @@ JS
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Hồ sơ đang xử lý</div>
-                            <div class="stat-value">248</div>
+                            <div class="stat-value"><?= number_format($countHoSoDangXuLy) ?></div>
                         </div>
                     </div>
                 </div>
@@ -649,13 +673,13 @@ JS
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Từ chối/ Thiếu giấy tờ</div>
-                            <div class="stat-value">34</div>
+                            <div class="stat-value"><?= number_format($countHoSoTuChoi) ?></div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div id="map-container" style="height: 700px; overflow: hidden;">
+            <div id="map-container" class="mt-5" style="height: 700px; overflow: hidden;">
                 <iframe src="https://tdc.hmcic.io.vn/" style="width: 100%; height: calc(100% + 52px); border: none; margin-top: -52px;" allowfullscreen></iframe>
             </div>
         </div>

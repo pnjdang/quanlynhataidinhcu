@@ -228,11 +228,17 @@ class ChungCuController extends BaseController
     {
         Yii::$app->response->format = Response::FORMAT_JSON;
         $file = SysFiles::findOne($id);
-        if ($file && $file->delete()) {
-            if (file_exists($file->file_path)) unlink($file->file_path);
-            return ['success' => true];
+        if (!$file) {
+            return ['success' => false, 'message' => 'File không tồn tại.'];
         }
-        return ['success' => false, 'message' => 'Lỗi khi xóa file.'];
+
+        $absoluteFilePath = Yii::getAlias('@webroot') . '/' . $file->file_path;
+        if (file_exists($absoluteFilePath)) {
+            if (!unlink($absoluteFilePath)) {
+                return ['success' => false, 'message' => 'Không thể xóa file vật lý.'];
+            }
+        }
+        return ['success' => $file->delete(), 'message' => 'Lỗi khi xóa file khỏi cơ sở dữ liệu.'];
     }
 
     /**

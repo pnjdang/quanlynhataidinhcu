@@ -37,10 +37,16 @@ use yii\helpers\Url;
         <?php endif; ?>
         
         <div class="row mb-3">
-            <div class="col-md-9 col-sm-12">
+            <div class="col-md-12 col-sm-12">
                 <?= $form->field($model, 'ten')->textInput(['maxlength' => true]) ?>
             </div>
-            <div class="col-md-3 col-sm-12">
+            <div class="col-md-4 col-sm-12">
+                <?= $form->field($model, 'nhucau_canho')->textInput(['type' => 'number', 'step' => 'any']) ?>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <?= $form->field($model, 'nhucau_nendat')->textInput(['type' => 'number', 'step' => 'any']) ?>
+            </div>
+            <div class="col-md-4 col-sm-12">
                 <?= $form->field($model, 'thoihan')->textInput(['type' => 'date']) ?>
             </div>
             <div class="col-md-12">

@@ -1,4 +1,6 @@
 <?php
+
+use app\modules\danhmuc\models\DmHinhthucbotri;
 use yii\helpers\Html;
 use kartik\form\ActiveForm;
 use kartik\select2\Select2;
@@ -126,8 +128,8 @@ $this->params['breadcrumbs'][] = $this->title;
 
             <div class="row">
                 <div class="col-md-3">
-                    <?= $form->field($model, 'trangthaisudung_id')->widget(Select2::class, [
-                        'data' => ArrayHelper::map(DmTrangthaisudung::find()->all(), 'id', 'ten'),
+                    <?= $form->field($model, 'hinhthucbotri_id')->widget(Select2::class, [
+                        'data' => ArrayHelper::map(DmHinhthucbotri::find()->all(), 'id', 'ten'),
                         'options' => ['placeholder' => 'Chọn hình thức bố trí...'],
                         'pluginOptions' => [
                             'allowClear' => true

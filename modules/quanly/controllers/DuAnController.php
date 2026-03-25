@@ -6,6 +6,7 @@ use Yii;
 use app\modules\quanly\models\DuAn;
 use app\modules\quanly\models\DuAnSearch;
 use app\modules\base\BaseController;
+use app\modules\commons\models\SysFiles;
 use app\modules\services\DanhmucServices;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
@@ -13,6 +14,7 @@ use \yii\web\Response;
 use yii\helpers\Html;
 use yii\helpers\Url;
 use app\modules\services\AuthService;
+use yii\web\UploadedFile;
 
 /**
  * DuAnController implements the CRUD actions for DuAn model.
@@ -30,19 +32,11 @@ class DuAnController extends BaseController
                 'class' => \yii\filters\AccessControl::class,
                 'rules' => [
                     [
-                        'actions' => ['index', 'view', 'list'],
+                        'actions' => ['index', 'view', 'list', 'create', 'update', 'delete', 'download-file', 'delete-file'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
-                            return AuthService::isSoxaydung() || AuthService::isPhuongxa() || AuthService::isDonviquanly();
-                        }
-                    ],
-                    [
-                        'actions' => ['create', 'update', 'delete'],
-                        'allow' => true,
-                        'roles' => ['@'],
-                        'matchCallback' => function ($rule, $action) {
-                            return AuthService::isPhuongxa() || AuthService::isDonviquanly();
+                            return AuthService::isAdmin() || AuthService::isSoxaydung() || AuthService::isPhuongxa() || AuthService::isDonviquanly();
                         }
                     ],
                 ],
@@ -108,6 +102,7 @@ class DuAnController extends BaseController
         $model = new DuAn();
 
             if ($model->load($request->post()) && $model->save()) {
+                $this->handleUpload($model); // Gọi hàm xử lý upload file
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {
                 return $this->render('create', [
@@ -131,7 +126,8 @@ class DuAnController extends BaseController
         $model = $this->findModel($id);
 
        
-            if ($model->load($request->post()) && $model->save()) {
+            if ($model->load($request->post()) && $model->save()) { // Sửa lỗi cú pháp: thiếu dấu ngoặc nhọn
+                $this->handleUpload($model); // Gọi hàm xử lý upload file
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {
                 return $this->render('update', [
@@ -197,6 +193,99 @@ class DuAnController extends BaseController
             $out['results'] = $data;
         }
         return $out;
+    }
+
+    private function handleUpload($model)
+    {
+        $files = UploadedFile::getInstances($model, 'file_phaply'); // Đổi 'file_attach' thành 'file_phaply'
+        if (!empty($files)) {
+            $path = 'uploads/du-an/' . $model->id . '/';
+            if (!is_dir($path)) {
+                mkdir($path, 0777, true);
+            }
+            
+            foreach ($files as $file) {
+                $fileName = time() . '_' . $file->baseName . '.' . $file->extension;
+                if ($file->saveAs($path . $fileName)) {
+                    $sysFile = new SysFiles();
+                    $sysFile->object_id = $model->id;
+                    $sysFile->object_type = DuAn::class;
+                    $sysFile->group_code = 'DU_AN_PHAP_LY';
+                    $sysFile->file_name = $file->name;
+                    $sysFile->file_path = $path . $fileName;
+                    $sysFile->file_ext = $file->extension;
+                    $sysFile->file_mime = $file->type;
+                    $sysFile->file_size = $file->size;
+                    $sysFile->created_at = date('Y-m-d H:i:s');
+                    $sysFile->created_by = Yii::$app->user->id ?? null;
+                    $sysFile->save();
+                }
+            }
+        }
+    }
+
+    /**
+     * Download file đính kèm
+     */
+    public function actionDownloadFile($id)
+    {
+        $file = SysFiles::findOne($id);
+        $absoluteFilePath = Yii::getAlias('@webroot') . '/' . $file->file_path; // Sử dụng đường dẫn tuyệt đối
+        if ($file && file_exists($absoluteFilePath)) {
+            return Yii::$app->response->sendFile($absoluteFilePath, $file->file_name);
+        }
+        throw new NotFoundHttpException('File không tồn tại hoặc đã bị xóa.');
+    }
+
+    public function actionDeleteFile($id)
+    {
+        $file = SysFiles::findOne($id);
+        if (!$file) {
+            if (Yii::$app->request->isAjax) {
+                Yii::$app->response->format = Response::FORMAT_JSON;
+                return ['success' => false, 'message' => 'File không tồn tại hoặc đã bị xóa.'];
+            } else {
+                Yii::$app->session->setFlash('error', 'File không tồn tại hoặc đã bị xóa.');
+                return $this->redirect(Yii::$app->request->referrer ?: ['index']);
+            }
+        }
+
+        $duAnId = $file->object_id; // Lấy ID của dự án cha từ file
+
+        $absoluteFilePath = Yii::getAlias('@webroot') . '/' . $file->file_path;
+        $fileDeletedFromDisk = true;
+        if (file_exists($absoluteFilePath)) {
+            if (!unlink($absoluteFilePath)) {
+                $fileDeletedFromDisk = false;
+                Yii::error("Failed to delete file from disk: " . $absoluteFilePath); // Ghi log lỗi
+            }
+        }
+        
+        if ($file->delete()) {
+            if (Yii::$app->request->isAjax) {
+                Yii::$app->response->format = Response::FORMAT_JSON;
+                return [
+                    'success' => true,
+                    'message' => 'File đã được xóa thành công.',
+                    'redirectUrl' => Url::to(['update', 'id' => $duAnId]) // Gợi ý URL để client redirect
+                ];
+            } else {
+                Yii::$app->session->setFlash('success', 'File đã được xóa thành công.');
+                return $this->redirect(['update', 'id' => $duAnId]);
+            }
+        } else {
+            $message = 'Lỗi khi xóa file khỏi cơ sở dữ liệu.';
+            if (!$fileDeletedFromDisk) {
+                $message .= ' (Không thể xóa file vật lý.)'; // Thêm thông tin nếu xóa file vật lý cũng thất bại
+            }
+            if (Yii::$app->request->isAjax) {
+                Yii::$app->response->format = Response::FORMAT_JSON;
+                return ['success' => false, 'message' => $message];
+            } else {
+                Yii::$app->session->setFlash('error', $message);
+                return $this->redirect(['update', 'id' => $duAnId]);
+            }
+        }
     }
 
     

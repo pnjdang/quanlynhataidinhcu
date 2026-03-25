@@ -33,11 +33,12 @@ class DuanDtcController extends BaseController
                 'class' => \yii\filters\AccessControl::class,
                 'rules' => [
                     [
+                        'actions' => ['index', 'view', 'hodan', 'test', 'pheduyet', 'approve-process', 'upload-process', 'download-file', 'delete-file'], // Thêm 'download-file' và các action khác
                         'allow' => true,
                         'roles' => ['@'], // Yêu cầu người dùng phải đăng nhập
                         'matchCallback' => function ($rule, $action) {
                             // Cho phép nếu là Admin hoặc tài khoản Phường/Xã
-                            return AuthService::isPhuongxa();
+                            return AuthService::isAdmin() || AuthService::isPhuongxa();
                         }
                     ],
                 ],
@@ -400,8 +401,9 @@ class DuanDtcController extends BaseController
     public function actionDownloadFile($id)
     {
         $file = SysFiles::findOne($id);
-        if ($file && file_exists($file->file_path)) {
-            return Yii::$app->response->sendFile($file->file_path, $file->file_name);
+        $absoluteFilePath = Yii::getAlias('@webroot') . '/' . $file->file_path;
+        if ($file && file_exists($absoluteFilePath)) {
+            return Yii::$app->response->sendFile($absoluteFilePath, $file->file_name);
         }
         throw new NotFoundHttpException('File không tồn tại hoặc đã bị xóa.');
     }
@@ -410,14 +412,17 @@ class DuanDtcController extends BaseController
     {
         Yii::$app->response->format = Response::FORMAT_JSON;
         $file = SysFiles::findOne($id);
-        if ($file) {
-            if (file_exists($file->file_path)) {
-                unlink($file->file_path);
-            }
-            $file->delete();
-            return ['success' => true];
+        if (!$file) {
+            return ['success' => false, 'message' => 'File không tồn tại.'];
         }
-        return ['success' => false, 'message' => 'File không tồn tại.'];
+
+        $absoluteFilePath = Yii::getAlias('@webroot') . '/' . $file->file_path;
+        if (file_exists($absoluteFilePath)) {
+            if (!unlink($absoluteFilePath)) {
+                return ['success' => false, 'message' => 'Không thể xóa file vật lý.'];
+            }
+        }
+        return ['success' => $file->delete(), 'message' => 'Lỗi khi xóa file khỏi cơ sở dữ liệu.'];
     }
 
     /**
