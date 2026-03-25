@@ -10,5 +10,7 @@ use yii\helpers\Html;
 <div class="khu-tdc-create">
     <?= $this->render('_form', [
         'model' => $model,
+        'danhmuc' => $danhmuc,
+        'existingFiles' => $existingFiles ?? [],
     ]) ?>
 </div>

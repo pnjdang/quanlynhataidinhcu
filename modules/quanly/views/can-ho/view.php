@@ -200,6 +200,23 @@ $images = SysFiles::find()->where([
                 </div>
                 <hr>
 
+                <!-- Lightbox Modal -->
+                <div class="modal fade" id="lightboxModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-xl">
+                        <div class="modal-content bg-transparent border-0 shadow-none">
+                            <div class="modal-header border-0 pb-0">
+                                <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(1) grayscale(100%) brightness(200%);"></button>
+                            </div>
+                            <div class="modal-body text-center pt-0 position-relative">
+                                <button id="lightboxPrev" class="btn btn-outline-light position-absolute top-50 start-0 translate-middle-y border-0" style="margin-left: 10px; font-size: 2rem; display: none;"><i class="fa fa-angle-left"></i></button>
+                                <img id="lightboxImage" src="" class="img-fluid rounded shadow" style="max-height: 85vh;">
+                                <button id="lightboxNext" class="btn btn-outline-light position-absolute top-50 end-0 translate-middle-y border-0" style="margin-right: 10px; font-size: 2rem; display: none;"><i class="fa fa-angle-right"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <?php endif; ?>
+
                 <div class="row mt-3">
                     <div class="col-md-12 mb-3">
                         <div class="view-label mb-2">Thông tin hộ dân được bố trí</div>
@@ -234,21 +251,6 @@ $images = SysFiles::find()->where([
                     </div>
                 </div>
 
-                <!-- Lightbox Modal -->
-                <div class="modal fade" id="lightboxModal" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered modal-xl">
-                        <div class="modal-content bg-transparent border-0 shadow-none">
-                            <div class="modal-header border-0 pb-0">
-                                <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(1) grayscale(100%) brightness(200%);"></button>
-                            </div>
-                            <div class="modal-body text-center pt-0">
-                                <img id="lightboxImage" src="" class="img-fluid rounded shadow" style="max-height: 85vh;">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <?php endif; ?>
-
                 <div class="row mb-3 mt-3">
                     <div class="col-lg-12">
                         <?php if (!Yii::$app->request->isAjax){ ?>
@@ -266,11 +268,30 @@ $images = SysFiles::find()->where([
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {
-        document.querySelectorAll('.image-lightbox').forEach(link => {
+        let imagesList = [];
+        let currentImageIndex = 0;
+
+        document.querySelectorAll('.image-lightbox').forEach((link, index) => {
+            imagesList.push(link.getAttribute('data-src'));
             link.addEventListener('click', function(e) {
                 e.preventDefault();
-                document.getElementById('lightboxImage').src = this.getAttribute('data-src');
+                currentImageIndex = index;
+                updateLightboxImage();
             });
+        });
+
+        function updateLightboxImage() {
+            document.getElementById('lightboxImage').src = imagesList[currentImageIndex];
+            document.getElementById('lightboxPrev').style.display = currentImageIndex > 0 ? 'block' : 'none';
+            document.getElementById('lightboxNext').style.display = currentImageIndex < imagesList.length - 1 ? 'block' : 'none';
+        }
+
+        document.getElementById('lightboxPrev')?.addEventListener('click', function() {
+            if (currentImageIndex > 0) { currentImageIndex--; updateLightboxImage(); }
+        });
+
+        document.getElementById('lightboxNext')?.addEventListener('click', function() {
+            if (currentImageIndex < imagesList.length - 1) { currentImageIndex++; updateLightboxImage(); }
         });
     });
 </script>

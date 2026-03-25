@@ -12,6 +12,8 @@ use \yii\web\Response;
 use yii\helpers\Html;
 use yii\helpers\Url;
 use app\modules\services\AuthService;
+use app\modules\commons\models\SysFiles;
+use yii\web\UploadedFile;
 
 /**
  * NenDatController implements the CRUD actions for NenDat model.
@@ -38,7 +40,7 @@ class NenDatController extends BaseController
                         }
                     ],
                     [
-                        'actions' => ['create', 'update', 'delete'],
+                        'actions' => ['create', 'update', 'delete', 'delete-file'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
@@ -128,6 +130,7 @@ class NenDatController extends BaseController
                             Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
                 ];
             }else if($model->load($request->post()) && $model->save()){
+                $this->uploadFiles($model);
                 return [
                     'forceReload'=>'#crud-datatable-pjax',
                     'title'=> "Thêm mới Nền đất",
@@ -148,6 +151,7 @@ class NenDatController extends BaseController
             }
         }else{
             if ($model->load($request->post()) && $model->save()) {
+                $this->uploadFiles($model);
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {
                 return $this->render('create', [
@@ -164,6 +168,12 @@ class NenDatController extends BaseController
     {
         $request = Yii::$app->request;
         $model = $this->findModel($id);
+        
+        $existingFiles = SysFiles::find()->where([
+            'object_id' => $id,
+            'object_type' => NenDat::class,
+            'group_code' => 'NEN_DAT_HINHANH'
+        ])->all();
 
         if($request->isAjax){
             Yii::$app->response->format = Response::FORMAT_JSON;
@@ -172,11 +182,13 @@ class NenDatController extends BaseController
                     'title'=> "Cập nhật Nền đất #".$id,
                     'content'=>$this->renderAjax('update', [
                         'model' => $model,
+                        'existingFiles' => $existingFiles,
                     ]),
                     'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
                             Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
                 ];
             }else if($model->load($request->post()) && $model->save()){
+                $this->uploadFiles($model);
                 return [
                     'forceReload'=>'#crud-datatable-pjax',
                     'title'=> "Nền đất #".$id,
@@ -191,6 +203,7 @@ class NenDatController extends BaseController
                     'title'=> "Cập nhật Nền đất #".$id,
                     'content'=>$this->renderAjax('update', [
                         'model' => $model,
+                        'existingFiles' => $existingFiles,
                     ]),
                     'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
                             Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
@@ -198,10 +211,12 @@ class NenDatController extends BaseController
             }
         }else{
             if ($model->load($request->post()) && $model->save()) {
+                $this->uploadFiles($model);
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {
                 return $this->render('update', [
                     'model' => $model,
+                    'existingFiles' => $existingFiles,
                 ]);
             }
         }
@@ -234,6 +249,53 @@ class NenDatController extends BaseController
         } else {
             return $this->redirect(['index']);
         }
+    }
+
+    /**
+     * Xử lý tải lên các file hình ảnh
+     */
+    protected function uploadFiles($model)
+    {
+        $files = UploadedFile::getInstancesByName('file_attach');
+        if (empty($files)) {
+            $files = UploadedFile::getInstances($model, 'file_attach');
+        }
+
+        if (!empty($files)) {
+            $path = 'uploads/nen-dat/' . $model->id . '/';
+            if (!is_dir($path)) {
+                mkdir($path, 0777, true);
+            }
+            
+            foreach ($files as $file) {
+                $fileName = time() . '_' . $file->baseName . '.' . $file->extension;
+                if ($file->saveAs($path . $fileName)) {
+                    $sysFile = new SysFiles();
+                    $sysFile->object_id = $model->id;
+                    $sysFile->object_type = NenDat::class;
+                    $sysFile->group_code = 'NEN_DAT_HINHANH';
+                    $sysFile->file_name = $file->name;
+                    $sysFile->file_path = $path . $fileName;
+                    $sysFile->file_ext = $file->extension;
+                    $sysFile->file_mime = $file->type;
+                    $sysFile->file_size = $file->size;
+                    $sysFile->created_at = date('Y-m-d H:i:s');
+                    $sysFile->created_by = Yii::$app->user->id ?? null;
+                    $sysFile->save();
+                }
+            }
+        }
+    }
+
+    public function actionDeleteFile($id)
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $file = SysFiles::findOne($id);
+        if ($file && $file->delete()) {
+            if (file_exists($file->file_path)) unlink($file->file_path);
+            return ['success' => true];
+        }
+        return ['success' => false, 'message' => 'Lỗi khi xóa file.'];
     }
 
     /**

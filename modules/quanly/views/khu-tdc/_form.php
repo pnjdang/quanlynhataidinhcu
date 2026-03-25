@@ -46,56 +46,146 @@ $label = $controller->label;
                 <hr>
 
                 <div class="row">
+                    <div class="col-lg-12 mb-2">
+                        <h6 class="fw-bold text-primary">Thông tin chung</h6>
+                    </div>
                     <div class="col-lg-12">
-                        <?= $form->field($model, 'ten_khu')->input('text') ?>
+                        <?= $form->field($model, 'duan_id', [
+                            'options' => ['class' => $model->isNewRecord ? 'mb-3 required' : 'mb-3']
+                        ])->widget(Select2::class, [
+                            'options' => array_merge(
+                                ['placeholder' => 'Gõ từ khoá tìm dự án...'],
+                                !$model->isNewRecord ? ['disabled' => true] : []
+                            ),
+                            'pluginOptions' => [
+                                'allowClear' => $model->isNewRecord,
+                                'minimumInputLength' => 2,
+                                'ajax' => [
+                                    'url' => Url::to(['du-an/list']),
+                                    'dataType' => 'json',
+                                    'data' => new \yii\web\JsExpression('function(params){return {q:params.term};}')
+                                ],
+                                'escapeMarkup' => new \yii\web\JsExpression('function(markup){return markup;}'),
+                                'templateResult' => new \yii\web\JsExpression('function(data){return data.text;}'),
+                                'templateSelection' => new \yii\web\JsExpression('function(data){return data.text;}'),
+                            ],
+                            'initValueText' => $model->duan ? str_replace(["\r", "\n", "'", '"'], [' ', ' ', '’', '”'], $model->duan->ten) : ''
+                        ]) ?>
+                    </div>
+                    <div class="col-lg-4">
+                        <?= $form->field($model, 'ma_dinhdanh')->textInput(['maxlength' => true]) ?>
+                    </div>
+                    <div class="col-lg-8">
+                        <?= $form->field($model, 'ten_khu')->textInput(['maxlength' => true]) ?>
                     </div>
                 </div>
 
+                <hr>
                 <div class="row">
-                    <div class="col-lg-9">
-                        <?= $form->field($model, 'diachi')->input('text') ?>
+                    <div class="col-lg-12 mb-2">
+                        <h6 class="fw-bold text-primary">Thông tin địa chỉ</h6>
+                    </div>
+                    <div class="col-lg-3">
+                        <?= $form->field($model, 'so_nha')->textInput(['maxlength' => true]) ?>
+                    </div>
+                    <div class="col-lg-6">
+                        <?= $form->field($model, 'ten_duong')->textInput(['maxlength' => true]) ?>
                     </div>
                     <div class="col-lg-3">
                         <?= $form->field($model, 'phuongxa_id')->widget(Select2::class, [
-                            'data' => ArrayHelper::map(DanhmucServices::getDanhmuc()['phuongxa'], 'id', 'ten'),
-                            'options' => [
-                                'placeholder' => 'Chọn phường',
-                            ],
-                            'pluginOptions' => [
-                                'allowClear' => true,
-                            ]
+                            'data' => ArrayHelper::map($danhmuc['phuongxa'], 'id', 'ten'),
+                            'options' => ['placeholder' => 'Chọn phường'],
+                            'pluginOptions' => ['allowClear' => true]
                         ]) ?>
                     </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-lg-6">
-                        <?= $form->field($model, 'duan_id')->textInput(['maxlength' => true]) ?>
-                    </div>
-                    <div class="col-lg-6">
-                        <?= $form->field($model, 'donvi_quanly')->textInput(['maxlength' => true]) ?>
-                    </div>
-                </div>
-                <div class="row">
                     <div class="col-lg-3">
-                        <?= $form->field($model, 'tongso_can')->input('number') ?>
+                        <?= $form->field($model, 'ten_px_cu')->textInput(['maxlength' => true]) ?>
                     </div>
                     <div class="col-lg-3">
-                        <?= $form->field($model, 'sotang')->input('number') ?>
+                        <?= $form->field($model, 'ten_qh_cu')->textInput(['maxlength' => true]) ?>
                     </div>
                     <div class="col-lg-3">
-                        <?= $form->field($model, 'nam_bangiao')->input('number') ?>
+                        <?= $form->field($model, 'ten_tp_cu')->textInput(['maxlength' => true]) ?>
                     </div>
                 </div>
 
+                <hr>
                 <div class="row">
-                    <div class="col-lg-6">
-                        <?= $form->field($model, 'tienich')->textarea(['rows' => 4]) ?>
+                    <div class="col-lg-12 mb-2">
+                        <h6 class="fw-bold text-primary">Quy mô - Số lượng</h6>
                     </div>
-                    <div class="col-lg-6">
-                        <?= $form->field($model, 'ghichu')->textarea(['rows' => 4]) ?>
+                    
+                    <div class="col-lg-3">
+                        <?= $form->field($model, 'tong_qm')->input('number', ['step' => 'any']) ?>
+                    </div>
+        
+                    <div class="col-lg-3">
+                        <?= $form->field($model, 'tong_tdc')->input('number', ['step' => 'any']) ?>
+                    </div>
+                    <div class="col-lg-3">
+                        <?= $form->field($model, 'botri')->input('number', ['step' => 'any']) ?>
+                    </div>
+                    <div class="col-lg-3">
+                        <?= $form->field($model, 'sl_trong')->input('number', ['step' => 'any']) ?>
+                    </div>
+                    <div class="col-lg-3">
+                        <?= $form->field($model, 'sl_qd')->input('number', ['step' => 'any']) ?>
+                    </div>
+                    <div class="col-lg-3">
+                        <?= $form->field($model, 'sl_chua_qd')->input('number', ['step' => 'any']) ?>
                     </div>
                 </div>
+
+                <hr>
+                <div class="row">
+                    <div class="col-lg-12 mb-2">
+                        <h6 class="fw-bold text-primary">Nguồn vốn</h6>
+                    </div>
+                    <div class="col-lg-4">
+                        <?= $form->field($model, 'von_hinhthanh')->input('number', ['step' => 'any']) ?>
+                    </div>
+                    <div class="col-lg-4">
+                        <?= $form->field($model, 'tamung_boithuong')->input('number', ['step' => 'any']) ?>
+                    </div>
+                    <div class="col-lg-4">
+                        <?= $form->field($model, 'tamung_tp')->input('number', ['step' => 'any']) ?>
+                    </div>
+                    <div class="col-lg-4">
+                        <?= $form->field($model, 'dautu_ngansach')->input('number', ['step' => 'any']) ?>
+                    </div>
+                    <div class="col-lg-4">
+                        <?= $form->field($model, 'vonvay_tp')->input('number', ['step' => 'any']) ?>
+                    </div>
+                    <div class="col-lg-4">
+                        <?= $form->field($model, 'dat_hoandoi')->input('number', ['step' => 'any']) ?>
+                    </div>
+                    <div class="col-lg-4">
+                        <?= $form->field($model, 'von_khac')->input('number', ['step' => 'any']) ?>
+                    </div>
+                </div>
+
+                <hr>
+                <div class="row mb-3">
+                    <div class="col-lg-12 mb-2">
+                        <h6 class="fw-bold text-primary">Hình ảnh thực tế</h6>
+                    </div>
+                    <div class="col-lg-12">
+                        <?php if (isset($existingFiles) && !empty($existingFiles)): ?>
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <?php foreach ($existingFiles as $file): ?>
+                                    <div class="position-relative" id="file-<?= $file->id ?>" style="width: 120px;">
+                                        <?= Html::img(Url::to('@web/' . $file->file_path), ['class' => 'img-thumbnail w-100', 'style' => 'height: 100px; object-fit: cover;']) ?>
+                                        <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1 delete-file-btn" data-id="<?= $file->id ?>" title="Xóa">
+                                            <i class="fa fa-times"></i>
+                                        </button>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+                        <?= $form->field($model, 'file_attach[]')->fileInput(['multiple' => true, 'accept' => 'image/*']) ?>
+                    </div>
+                </div>
+                <hr>
 
                 <div class="row mb-3">
                     <div class="col-lg-12">

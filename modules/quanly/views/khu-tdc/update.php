@@ -9,6 +9,8 @@ use yii\helpers\Html;
 
     <?= $this->render('_form', [
         'model' => $model,
+        'danhmuc' => $danhmuc,
+        'existingFiles' => $existingFiles ?? [],
     ]) ?>
 
 </div>

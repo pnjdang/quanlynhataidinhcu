@@ -4,6 +4,8 @@ use yii\helpers\Html;
 use yii\helpers\Url;
 use app\assets\LeafletAsset;
 use app\modules\services\AuthService;
+use app\modules\commons\models\SysFiles;
+use app\modules\quanly\models\NenDat;
 
 LeafletAsset::register($this);
 
@@ -17,6 +19,12 @@ $label = $controller->label;
 $this->title = $label[$requestedAction->id] . ' ' . $controller->title;
 $this->params['breadcrumbs'][] = ['label' => $label['index'] . ' ' . $controller->title, 'url' => Url::to(['index'])];
 $this->params['breadcrumbs'][] = $this->title;
+
+$images = SysFiles::find()->where([
+    'object_id' => $model->id,
+    'object_type' => NenDat::class,
+    'group_code' => 'NEN_DAT_HINHANH'
+])->all();
 ?>
 <style>
     .view-label {
@@ -146,6 +154,38 @@ $this->params['breadcrumbs'][] = $this->title;
                     </div>
                 </div>
 
+                
+                   <?php if (!empty($images)): ?>
+                <hr>
+                <h5 class="fw-bold mb-3"><i class="fa fa-images me-1"></i> Hình ảnh thực tế</h5>
+                <div class="row mb-4">
+                    <?php foreach ($images as $img): ?>
+                        <div class="col-md-2 mb-3">
+                            <a href="javascript:void(0)" class="image-lightbox" data-bs-toggle="modal" data-bs-target="#lightboxModal" data-src="<?= Url::to('@web/' . $img->file_path) ?>">
+                                <?= Html::img(Url::to('@web/' . $img->file_path), ['class' => 'img-thumbnail w-100', 'style' => 'height: 120px; object-fit: cover; cursor: pointer;']) ?>
+                            </a>
+                        </div>
+                    <?php endforeach; ?>
+
+                </div>
+
+                <!-- Lightbox Modal -->
+                <div class="modal fade" id="lightboxModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-xl">
+                        <div class="modal-content bg-transparent border-0 shadow-none">
+                            <div class="modal-header border-0 pb-0">
+                                <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(1) grayscale(100%) brightness(200%);"></button>
+                            </div>
+                            <div class="modal-body text-center pt-0 position-relative">
+                                <button id="lightboxPrev" class="btn btn-outline-light position-absolute top-50 start-0 translate-middle-y border-0" style="margin-left: 10px; font-size: 2rem; z-index: 10; display: none;"><i class="fa fa-angle-left"></i></button>
+                                <img id="lightboxImage" src="" class="img-fluid rounded shadow" style="max-height: 85vh;">
+                                <button id="lightboxNext" class="btn btn-outline-light position-absolute top-50 end-0 translate-middle-y border-0" style="margin-right: 10px; font-size: 2rem; z-index: 10; display: none;"><i class="fa fa-angle-right"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <?php endif; ?>
+
                 <div class="row">
                     <div class="col-md-12">
                         <div class="view-label">Ghi chú</div>
@@ -186,5 +226,42 @@ $this->params['breadcrumbs'][] = $this->title;
             .openPopup();
         <?php endif; ?>
         setTimeout(function(){ map.invalidateSize(); }, 500);
+
+        let imagesList = [];
+        let currentImageIndex = 0;
+
+        document.querySelectorAll('.image-lightbox').forEach((link, index) => {
+            imagesList.push(link.getAttribute('data-src'));
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                currentImageIndex = index;
+                updateLightboxImage();
+            });
+        });
+
+        function updateLightboxImage() {
+            document.getElementById('lightboxImage').src = imagesList[currentImageIndex];
+            document.getElementById('lightboxPrev').style.display = currentImageIndex > 0 ? 'block' : 'none';
+            document.getElementById('lightboxNext').style.display = currentImageIndex < imagesList.length - 1 ? 'block' : 'none';
+        }
+
+        document.getElementById('lightboxPrev')?.addEventListener('click', function() {
+            if (currentImageIndex > 0) { currentImageIndex--; updateLightboxImage(); }
+        });
+
+        document.getElementById('lightboxNext')?.addEventListener('click', function() {
+            if (currentImageIndex < imagesList.length - 1) { currentImageIndex++; updateLightboxImage(); }
+        });
+
+        // Bắt sự kiện bàn phím
+        document.addEventListener('keydown', function(e) {
+            if (document.getElementById('lightboxModal').classList.contains('show')) {
+                if (e.key === 'ArrowLeft' && currentImageIndex > 0) {
+                    document.getElementById('lightboxPrev').click();
+                } else if (e.key === 'ArrowRight' && currentImageIndex < imagesList.length - 1) {
+                    document.getElementById('lightboxNext').click();
+                }
+            }
+        });
     });
 </script>

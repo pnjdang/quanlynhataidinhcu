@@ -11,6 +11,8 @@ use app\modules\danhmuc\models\DmTinhtrangVatly;
 use app\modules\danhmuc\models\DmTrangthaisudung;
 use kartik\date\DatePicker;
 use kartik\number\NumberControl;
+use app\modules\commons\models\SysFiles;
+use app\modules\quanly\models\NenDat;
 
 LeafletAsset::register($this);
 
@@ -203,7 +205,30 @@ $this->params['breadcrumbs'][] = $this->title;
                 
             </div>
 
-            <?= $form->field($model, 'ghichu')->textarea(['rows' => 3]) ?>
+                <div class="row mb-3 mt-3">
+                    <div class="col-lg-12 mb-2">
+                        <h6 class="fw-bold text-primary">Hình ảnh đính kèm</h6>
+                    </div>
+                    <div class="col-lg-12">
+                        
+                        <?php if (isset($existingFiles) && !empty($existingFiles)): ?>
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <?php foreach ($existingFiles as $file): ?>
+                                    <div class="position-relative" id="file-<?= $file->id ?>" style="width: 120px;">
+                                        <?= Html::img(Url::to('@web/' . $file->file_path), ['class' => 'img-thumbnail w-100', 'style' => 'height: 100px; object-fit: cover;']) ?>
+                                        <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1 delete-file-btn" data-id="<?= $file->id ?>" title="Xóa">
+                                            <i class="fa fa-times"></i>
+                                        </button>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+                        <label class="form-label">Tải lên hình ảnh mới</label>
+                        <?= Html::fileInput('file_attach[]', null, ['multiple' => true, 'accept' => 'image/*', 'class' => 'form-control']) ?>
+                    </div>
+                </div>
+
+                <?= $form->field($model, 'ghichu')->textarea(['rows' => 3]) ?>
 
                 <div class="row mb-3">
                     <div class="col-lg-12">
@@ -256,6 +281,28 @@ $this->params['breadcrumbs'][] = $this->title;
         latInput.addEventListener('change', updateMarker);
         longInput.addEventListener('change', updateMarker);
         setTimeout(function(){ map.invalidateSize(); },500);
+
+        document.querySelectorAll('.delete-file-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                if (confirm('Bạn có chắc chắn muốn xóa hình ảnh này?')) {
+                    const fileId = this.getAttribute('data-id');
+                    fetch('<?= Url::to(['delete-file']) ?>?id=' + fileId, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-Token': yii.getCsrfToken()
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            document.getElementById('file-' + fileId).remove();
+                        } else {
+                            alert(data.message || 'Có lỗi xảy ra');
+                        }
+                    });
+                }
+            });
+        });
     });
 </script>
 

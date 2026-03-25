@@ -6,12 +6,15 @@ use Yii;
 use app\modules\quanly\models\KhuTdc;
 use app\modules\quanly\models\KhuTdcSearch;
 use app\modules\base\BaseController;
+use app\modules\commons\models\SysFiles;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use \yii\web\Response;
 use yii\helpers\Html;
 use yii\helpers\Url;
 use app\modules\services\AuthService;
+use app\modules\services\DanhmucServices;
+use yii\web\UploadedFile;
 
 /**
  * KhuTdcController implements the CRUD actions for KhuTdc model.
@@ -137,50 +140,15 @@ class KhuTdcController extends BaseController
         $request = Yii::$app->request;
         $model = new KhuTdc();
 
-        if($request->isAjax){
-            /*
-            *   Process for ajax request
-            */
-            Yii::$app->response->format = Response::FORMAT_JSON;
-            if($request->isGet){
-                return [
-                    'title'=> "Thêm mới Khu TĐC",
-                    'content'=>$this->renderAjax('create', [
-                        'model' => $model,
-                    ]),
-                    'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
-                            Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
-                ];
-            }else if($model->load($request->post()) && $model->save()){
-                return [
-                    'forceReload'=>'#crud-datatable-pjax',
-                    'title'=> "Thêm mới Khu TĐC",
-                    'content'=>'<span class="text-success">Thêm mới Khu TĐC thành công</span>',
-                    'footer'=> Html::a('Tiếp tục thêm mới',['create'],['class'=>'btn btn-primary float-start','role'=>'modal-remote']).
-                            Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
-                ];
-            }else{
-                return [
-                    'title'=> "Thêm mới Khu TĐC",
-                    'content'=>$this->renderAjax('create', [
-                        'model' => $model,
-                    ]),
-                    'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
-                            Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
-
-                ];
-            }
-        }else{
-            /*
-            *   Process for non-ajax request
-            */
-            if ($model->load($request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
-            } else {
-                return $this->render('create', [
-                    'model' => $model,
-                ]);
-            }
+       if ($model->load($request->post()) && $model->save()) {
+            $this->handleUpload($model);
+            return $this->redirect(['view', 'id' => $model->id]);
+        } else {
+            return $this->render('create', [
+                'model' => $model,
+                'danhmuc' => DanhmucServices::getDanhmuc(),
+                'existingFiles' => [],
+            ]);
         }
 
     }
@@ -197,51 +165,21 @@ class KhuTdcController extends BaseController
         $request = Yii::$app->request;
         $model = $this->findModel($id);
 
-        if($request->isAjax){
-            /*
-            *   Process for ajax request
-            */
-            Yii::$app->response->format = Response::FORMAT_JSON;
-            if($request->isGet){
-                return [
-                    'title'=> "Cập nhật Khu TĐC #".$id,
-                    'content'=>$this->renderAjax('update', [
-                        'model' => $model,
-                    ]),
-                    'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
-                            Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
-                ];
-            }else if($model->load($request->post()) && $model->save()){
-                return [
-                    'forceReload'=>'#crud-datatable-pjax',
-                    'title'=> "Khu TĐC #".$id,
-                    'content'=>$this->renderAjax('view', [
-                        'model' => $model,
-                    ]),
-                    'footer'=> Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"]).
-                            Html::a('Cập nhật',['update','id'=>$id],['class'=>'btn btn-primary float-start','role'=>'modal-remote'])
-                ];
-            }else{
-                 return [
-                    'title'=> "Cập nhật Khu TĐC #".$id,
-                    'content'=>$this->renderAjax('update', [
-                        'model' => $model,
-                    ]),
-                    'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
-                            Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
-                ];
-            }
-        }else{
-            /*
-            *   Process for non-ajax request
-            */
-            if ($model->load($request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
-            } else {
-                return $this->render('update', [
-                    'model' => $model,
-                ]);
-            }
+        $existingFiles = SysFiles::find()->where([
+            'object_id' => $model->id,
+            'object_type' => KhuTdc::class,
+            'group_code' => 'KHU_TDC_HINHANH'
+        ])->all();
+
+        if ($model->load($request->post()) && $model->save()) {
+            $this->handleUpload($model);
+            return $this->redirect(['view', 'id' => $model->id]);
+        } else {
+            return $this->render('update', [
+                'model' => $model,
+                'danhmuc' => DanhmucServices::getDanhmuc(),
+                'existingFiles' => $existingFiles,
+            ]);
         }
     }
 
@@ -281,6 +219,45 @@ class KhuTdcController extends BaseController
         }
     }
 
+    private function handleUpload($model)
+    {
+        $files = UploadedFile::getInstances($model, 'file_attach');
+        if (!empty($files)) {
+            $path = 'uploads/khu-tdc/' . $model->id . '/';
+            if (!is_dir($path)) {
+                mkdir($path, 0777, true);
+            }
+            
+            foreach ($files as $file) {
+                $fileName = time() . '_' . $file->baseName . '.' . $file->extension;
+                if ($file->saveAs($path . $fileName)) {
+                    $sysFile = new SysFiles();
+                    $sysFile->object_id = $model->id;
+                    $sysFile->object_type = KhuTdc::class;
+                    $sysFile->group_code = 'KHU_TDC_HINHANH';
+                    $sysFile->file_name = $file->name;
+                    $sysFile->file_path = $path . $fileName;
+                    $sysFile->file_ext = $file->extension;
+                    $sysFile->file_mime = $file->type;
+                    $sysFile->file_size = $file->size;
+                    $sysFile->created_at = date('Y-m-d H:i:s');
+                    $sysFile->created_by = Yii::$app->user->id ?? null;
+                    $sysFile->save();
+                }
+            }
+        }
+    }
+
+    public function actionDeleteFile($id)
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $file = SysFiles::findOne($id);
+        if ($file && $file->delete()) {
+            if (file_exists($file->file_path)) unlink($file->file_path);
+            return ['success' => true];
+        }
+        return ['success' => false, 'message' => 'Lỗi khi xóa file.'];
+    }
     
     /**
      * Finds the KhuTdc model based on its primary key value.

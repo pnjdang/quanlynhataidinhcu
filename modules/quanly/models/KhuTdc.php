@@ -59,6 +59,7 @@ use Yii;
 class KhuTdc extends \app\modules\base\BaseModel
 {
 
+    public $file_attach;
 
     /**
      * {@inheritdoc}
@@ -81,6 +82,7 @@ class KhuTdc extends \app\modules\base\BaseModel
             [['created_at', 'updated_at'], 'safe'],
             [['lat', 'long', 'botri', 'sl_trong', 'tong_qm', 'tong_tdc', 'sl_qd', 'sl_chua_qd', 'von_hinhthanh', 'tamung_boithuong', 'tamung_tp', 'dautu_ngansach', 'vonvay_tp', 'dat_hoandoi', 'von_khac'], 'number'],
             [['quan_cu'], 'string', 'max' => 255],
+            [['file_attach'], 'file', 'skipOnEmpty' => true, 'extensions' => 'png, jpg, jpeg', 'maxFiles' => 20],
             [['duan_id'], 'exist', 'skipOnError' => true, 'targetClass' => DuAn::class, 'targetAttribute' => ['duan_id' => 'id']],
             [['phuongxa_id'], 'exist', 'skipOnError' => true, 'targetClass' => Phuongxa::class, 'targetAttribute' => ['phuongxa_id' => 'id']],
         ];
@@ -93,7 +95,7 @@ class KhuTdc extends \app\modules\base\BaseModel
     {
         return [
             'id' => 'ID',
-            'ten_khu' => 'Ten Khu',
+            'ten_khu' => 'Tên khu',
             'diachi' => 'Địa chỉ',
             'phuongxa_id' => 'Phường/ Xã',
             'duan_id' => 'dự án TĐC',
@@ -135,6 +137,7 @@ class KhuTdc extends \app\modules\base\BaseModel
             'vonvay_tp' => 'Vốn vay của Công ty Đầu tư Tài chính Nhà nước TP',
             'dat_hoandoi' => 'Đất công hoán đổi',
             'von_khac' => 'Vốn khác',
+            'file_attach' => 'Hình ảnh đính kèm',
         ];
     }
 
