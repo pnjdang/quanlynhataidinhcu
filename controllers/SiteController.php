@@ -67,15 +67,15 @@ class SiteController extends Controller
     {
         $countChungCu = \app\modules\quanly\models\ChungCu::find()->where(['status' => 1])->count();
         $countCanHo = \app\modules\quanly\models\CanHo::find()->where(['status' => 1])->count();
-        $countCanHoTrong = \app\modules\quanly\models\CanHo::find()->where(['status' => 1, 'tiendo_id' => 1])->count();
-        $countCanHoChuaBoTri = \app\modules\quanly\models\CanHo::find()->where(['status' => 1, 'tiendo_id' => 2])->count();
+        $countCanHoDaBanGiao = \app\modules\quanly\models\CanHo::find()->where(['status' => 1, 'tiendo_id' => 2])->count();
+        $countCanHoChuaBoTri = \app\modules\quanly\models\CanHo::find()->where(['status' => 1, 'tiendo_id' => 1])->count();
         $countCanHoDaBoTri = \app\modules\quanly\models\CanHo::find()->where(['status' => 1, 'tiendo_id' => 3])->count();
 
         $countKhuTdc = \app\modules\quanly\models\KhuTdc::find()->where(['status' => 1])->count();
         $countNenDat = \app\modules\quanly\models\NenDat::find()->where(['status' => 1])->count();
-        $countNenDatTrong = \app\modules\quanly\models\NenDat::find()->where(['status' => 1, 'tiendo_id' => 1])->count();
-        $countNenChuaBoTri = \app\modules\quanly\models\NenDat::find()->where(['status' => 1, 'tiendo_id' => 2])->count();
-        $countNenDatBoTri = \app\modules\quanly\models\NenDat::find()->where(['status' => 1, 'tiendo_id' => 3])->count();
+        $countNenDatDaBanGiao = \app\modules\quanly\models\NenDat::find()->where(['status' => 1, 'tiendo_id' => 2])->count();
+        $countNenDatChuaBoTri = \app\modules\quanly\models\NenDat::find()->where(['status' => 1, 'tiendo_id' => 1])->count();
+        $countNenDatDaBoTri = \app\modules\quanly\models\NenDat::find()->where(['status' => 1, 'tiendo_id' => 3])->count();
 
         $countDuanDtc = \app\modules\quanly\models\DuanDtc::find()->where(['status' => 1])->count();
         $countDuAn = \app\modules\quanly\models\DuAn::find()->where(['status' => 1])->count();
@@ -121,14 +121,14 @@ class SiteController extends Controller
         return $this->render('index', [
             'countChungCu' => $countChungCu,
             'countCanHo' => $countCanHo,
-            'countCanHoTrong' => $countCanHoTrong,
+            'countCanHoDaBanGiao' => $countCanHoDaBanGiao,
             'countCanHoChuaBoTri' => $countCanHoChuaBoTri,
             'countCanHoDaBoTri' => $countCanHoDaBoTri,
             'countKhuTdc' => $countKhuTdc,
             'countNenDat' => $countNenDat,
-            'countNenDatTrong' => $countNenDatTrong,
-            'countNenChuaBoTri' => $countNenChuaBoTri,
-            'countNenDatBoTri' => $countNenDatBoTri,
+            'countNenDatDaBanGiao' => $countNenDatDaBanGiao,
+            'countNenDatChuaBoTri' => $countNenDatChuaBoTri,
+            'countNenDatDaBoTri' => $countNenDatDaBoTri,
             'countDuanDtc' => $countDuanDtc,
             'sumNhuCauCanHo' => $sumNhuCauCanHo,
             'sumNhuCauNenDat' => $sumNhuCauNenDat,

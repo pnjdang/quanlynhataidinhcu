@@ -8,6 +8,9 @@ use app\widgets\crud\CrudAsset;
 use app\widgets\export\ExportMenu;
 use app\widgets\gridview\GridView;
 use yii\web\View;
+use yii\helpers\ArrayHelper;
+use app\modules\danhmuc\models\DmTiendobotri;
+use kartik\select2\Select2;
 use yii\widgets\ActiveForm;
 
 /* @var $this yii\web\View */
@@ -18,6 +21,9 @@ $this->title = (isset($const['title'])) ? $const['title'] : 'Căn hộ';
 $this->params['breadcrumbs'][] = $this->title;
 
 CrudAsset::register($this);
+
+// Get the list of progress statuses
+$tiendoList = ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten');
 
 ?>
 <div class="can-ho-index">
@@ -49,6 +55,15 @@ CrudAsset::register($this);
                         <span class="input-group-text">-</span>
                         <?= Html::activeTextInput($searchModel, 'dientich_to', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Đến']) ?>
                     </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <?= $form->field($searchModel, 'tiendo_id')->widget(Select2::class, [
+                        'data' => $tiendoList,
+                        'options' => ['placeholder' => '-- Chọn tiến độ --'],
+                        'pluginOptions' => [
+                            'allowClear' => true,
+                        ],
+                    ])->label('Tiến độ bố trí') ?>
                 </div>
                 <div class="col-md-12 pb-3">
                     <?= Html::submitButton('<i class="fa fa-search"></i> Tìm kiếm', ['class' => 'btn btn-primary btn-sm']) ?>

@@ -9,6 +9,8 @@ use app\widgets\export\ExportMenu;
 use app\widgets\gridview\GridView;
 use hcmgis\contrib\select2\Select2;
 use kartik\form\ActiveForm;
+use app\modules\danhmuc\models\DmTiendobotri;
+use yii\helpers\ArrayHelper;
 use yii\web\View;
 
 /* @var $this yii\web\View */
@@ -19,6 +21,9 @@ $this->title = (isset($const['title'])) ? $const['title'] : 'Nền đất';
 $this->params['breadcrumbs'][] = $this->title;
 
 CrudAsset::register($this);
+
+// Get the list of progress statuses
+$tiendoList = ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten');
 
 ?>
 <div class="nen-dat-index block">
@@ -53,6 +58,17 @@ CrudAsset::register($this);
                         </div>
                     </div>
                 </div>
+
+                <div class="col-md-4 mb-3">
+                    <?= $form->field($searchModel, 'tiendo_id')->widget(Select2::class, [
+                        'data' => $tiendoList,
+                        'options' => ['placeholder' => '-- Chọn tiến độ --'],
+                        'pluginOptions' => [
+                            'allowClear' => true,
+                        ],
+                    ])->label('Tiến độ bố trí') ?>
+                </div>
+                
                 <div class="col-md-12 pb-3">
                     <?= Html::submitButton('<i class="fa fa-search"></i> Tìm kiếm', ['class' => 'btn btn-primary btn-sm']) ?>
                     <?= Html::a('<i class="fa fa-sync"></i> Làm mới', ['index'], ['class' => 'btn btn-secondary btn-sm']) ?>

@@ -10,6 +10,7 @@ use app\modules\quanly\models\DuanDtc;
 use app\modules\quanly\models\DuAn;
 use app\modules\services\DanhmucServices;
 use yii\helpers\ArrayHelper;
+use yii\helpers\Url;
 
 EChartAsset::register($this);
 
@@ -392,13 +393,16 @@ JS
       <h3 class="text-white m-0">Dashboard - Tổng quan</h3>
     </div>
 
-    <div class="block-content tab-content pb-3">
+    <div class="block-content tab-content pb-3 bg-light">
 
         <!-- Tab 1: Quản lý Chung cư / Căn hộ -->
         <div class="tab-pane fade show active" id="tab-apartments" role="tabpanel" aria-labelledby="tab-apartments-tab" tabindex="0">
-            <h4 class="section-title-modern">Quản lý Chung cư / Căn hộ</h4>
-            <div class="row g-3 mt-3">
-                <div class="col-md-6">
+
+        <h4 class="section-title-modern">Quản lý Chung cư / Căn hộ</h4>
+<div class="row g-3 mt-3">
+
+            <div class="col-md-12">
+                <a href="<?= Url::to(['/quanly/chung-cu/index']) ?>" target="_blank" class="text-decoration-none h-100">
                     <div class="stat-card-modern stat-blue">
                         <div class="stat-icon">
                             <i class="fa fa-city"></i>
@@ -408,10 +412,13 @@ JS
                             <div class="stat-value"><?= number_format($countChungCu) ?></div>
                         </div>
                     </div>
-                </div>
+                </a>
+            </div>
 
-                <div class="col-md-6">
-                    <div class="stat-card-modern stat-blue">
+                <div class="col-md-3">
+                    <a href="<?= Url::to(['/quanly/can-ho/index']) ?>" target="_blank" class="text-decoration-none h-100">
+
+                        <div class="stat-card-modern stat-blue h-100">
                         <div class="stat-icon">
                             <i class="fa fa-home"></i>
                         </div>
@@ -420,62 +427,90 @@ JS
                             <div class="stat-value"><?= number_format($countCanHo) ?></div>
                         </div>
                     </div>
+                    </a>
                 </div>
 
-                <div class="col-md-4">
-                    <div class="stat-card-modern stat-orange">
+                <div class="col-md-3">
+                    <a href="<?= Url::to(['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => 2]) ?>" target="_blank" class="text-decoration-none h-100">
+
+                        <div class="stat-card-modern stat-blue h-100">
+                        <div class="stat-icon">
+                            <i class="fa fa-handshake"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Đã bàn giao cho người dân</div>
+                            <div class="stat-value"><?= number_format($countCanHoDaBanGiao) ?></div>
+                        </div>
+                    </div>
+                    </a>
+                </div>
+
+                <div class="col-md-3">
+                    <a href="<?= Url::to(['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => 1]) ?>" target="_blank" class="text-decoration-none h-100">
+                        <div class="stat-card-modern stat-orange h-100">
                         <div class="stat-icon">
                             <i class="fa fa-square"></i>
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Tổng căn hộ trống</div>
-                            <div class="stat-value"><?= number_format($countCanHoTrong) ?></div>
+                            <div class="stat-value"><?= number_format($countCanHoDaBoTri + $countCanHoChuaBoTri) ?></div>
                         </div>
                     </div>
+                    </a>
                 </div>
 
-                <div class="col-md-4">
-                    <div class="stat-card-modern stat-green">
-                        <div class="stat-icon">
-                            <i class="fa fa-check-circle"></i>
+                <div class="col-md-3">
+                    <div class="d-flex flex-column gap-3 h-100">
+                        <a href="<?= Url::to(['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => 3]) ?>" target="_blank" class="text-decoration-none flex-fill">
+                            <div class="stat-card-modern stat-green flex-fill">
+                            <div class="stat-icon" style="font-size: 1.2rem;">
+                                <i class="fa fa-check-circle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-label" style="font-size: 0.85rem;">Đã ban hành QĐ bố trí</div>
+                                <div class="stat-value" style="font-size: 1.2rem;"><?= number_format($countCanHoDaBoTri) ?></div>
+                            </div>
                         </div>
-                        <div class="stat-content">
-                            <div class="stat-label">Đã ban hành QĐ bố trí</div>
-                            <div class="stat-value"><?= number_format($countCanHoDaBoTri) ?></div>
+                        </a>
+                        <a href="<?= Url::to(['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => 1]) ?>" target="_blank" class="text-decoration-none flex-fill">
+                            <div class="stat-card-modern stat-red flex-fill">
+                            <div class="stat-icon" style="font-size: 1.2rem;">
+                                <i class="fa fa-clock"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-label" style="font-size: 0.85rem;">Chưa ban hành QĐ bố trí</div>
+                                <div class="stat-value" style="font-size: 1.2rem;"><?= number_format($countCanHoChuaBoTri) ?></div>
+                            </div>
                         </div>
-                    </div>
-                </div>
-
-                <div class="col-md-4">
-                    <div class="stat-card-modern stat-red">
-                        <div class="stat-icon">
-                            <i class="fa fa-clock"></i>
-                        </div>
-                        <div class="stat-content">
-                            <div class="stat-label">Chưa ban hành QĐ bố trí</div>
-                            <div class="stat-value"><?= number_format($countCanHoChuaBoTri) ?></div>
-                        </div>
+                        </a>
                     </div>
                 </div>
             </div>
 
+
             <!-- Tab 2: Quản lý Nền đất -->
             <h4 class="section-title-modern">Quản lý Khu TĐC / Nền đất</h4>
             <div class="row g-3 mt-3">
-                <div class="col-md-6">
-                    <div class="stat-card-modern stat-indigo">
+
+            <div class="col-md-12">
+                <a href="<?= Url::to(['/quanly/khu-tdc/index']) ?>" target="_blank" class="text-decoration-none h-100">
+                    <div class="stat-card-modern stat-blue">
                         <div class="stat-icon">
-                            <i class="fa fa-map-marked-alt"></i>
+                            <i class="fa fa-city"></i>
                         </div>
                         <div class="stat-content">
-                            <div class="stat-label">Khu TĐC có nền đất</div>
+                            <div class="stat-label">Tổng số Khu TĐC</div>
                             <div class="stat-value"><?= number_format($countKhuTdc) ?></div>
                         </div>
                     </div>
-                </div>
+                </a>
+            </div>
 
-                <div class="col-md-6">
-                    <div class="stat-card-modern stat-indigo">
+
+                <div class="col-md-3">
+                    <a href="<?= Url::to(['/quanly/nen-dat/index']) ?>" target="_blank" class="text-decoration-none h-100">
+
+                        <div class="stat-card-modern stat-indigo">
                         <div class="stat-icon">
                             <i class="fa fa-vector-square"></i>
                         </div>
@@ -484,41 +519,63 @@ JS
                             <div class="stat-value"><?= number_format($countNenDat) ?></div>
                         </div>
                     </div>
+                    </a>
                 </div>
 
-                <div class="col-md-4">
-                    <div class="stat-card-modern stat-orange">
+                <div class="col-md-3">
+                    <a href="<?= Url::to(['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => 2]) ?>" target="_blank" class="text-decoration-none h-100">
+
+                        <div class="stat-card-modern stat-indigo">
+                        <div class="stat-icon">
+                            <i class="fa fa-map-marked-alt"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Đã bàn giao cho người dân</div>
+                            <div class="stat-value"><?= number_format($countNenDatDaBanGiao) ?></div>
+                        </div>
+                    </div>
+                    </a>
+                </div>
+
+                <div class="col-md-3">
+                    <a href="<?= Url::to(['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => 1]) ?>" target="_blank" class="text-decoration-none h-100">
+
+                        <div class="stat-card-modern stat-orange">
                         <div class="stat-icon">
                             <i class="fa fa-square"></i>
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Tổng nền đất trống</div>
-                            <div class="stat-value"><?= number_format($countNenDatTrong) ?></div>
+                            <div class="stat-value"><?= number_format($countNenDatDaBoTri + $countNenDatChuaBoTri) ?></div>
                         </div>
                     </div>
+                    </a>
                 </div>
 
-                <div class="col-md-4">
-                    <div class="stat-card-modern stat-green">
-                        <div class="stat-icon">
-                            <i class="fa fa-file-signature"></i>
-                        </div>
-                        <div class="stat-content">
-                            <div class="stat-label">Đã ban hành QĐ bố trí</div>
-                            <div class="stat-value"><?= number_format($countNenDatBoTri) ?></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-4">
-                    <div class="stat-card-modern stat-red">
-                        <div class="stat-icon">
-                            <i class="fa fa-exclamation-triangle"></i>
-                        </div>
-                        <div class="stat-content">
-                            <div class="stat-label">Chưa ban hành QĐ bố trí</div>
-                            <div class="stat-value"><?= number_format($countNenChuaBoTri) ?></div>
-                        </div>
+                <div class="col-md-3">
+                    <div class="d-flex flex-column gap-3 h-100">
+                        <a href="<?= Url::to(['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => 3]) ?>" target="_blank" class="text-decoration-none flex-fill">
+                            <div class="stat-card-modern stat-green flex-fill">
+                                <div class="stat-icon" style="font-size: 1.2rem;">
+                                    <i class="fa fa-file-signature"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-label" style="font-size: 0.85rem;">Đã ban hành QĐ bố trí</div>
+                                    <div class="stat-value" style="font-size: 1.2rem;"><?= number_format($countNenDatDaBoTri) ?></div>
+                                </div>
+                            </div>
+                        </a>
+                        <a href="<?= Url::to(['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => 2]) ?>" target="_blank" class="text-decoration-none flex-fill">
+                            <div class="stat-card-modern stat-red flex-fill">
+                                <div class="stat-icon" style="font-size: 1.2rem;">
+                                    <i class="fa fa-exclamation-triangle"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-label" style="font-size: 0.85rem;">Chưa ban hành QĐ bố trí</div>
+                                    <div class="stat-value" style="font-size: 1.2rem;"><?= number_format($countNenDatChuaBoTri) ?></div>
+                                </div>
+                            </div>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -526,9 +583,11 @@ JS
             <!-- Tab 3: Quản lý Dự án Đầu tư công -->
             <h4 class="section-title-modern">Quản lý Dự án Đầu tư công</h4>
             <div class="row row-cols-1 row-cols-md-3 row-cols-xl-5 g-3 mt-3">
+
                 <!-- General Info Row -->
                 <div class="col">
-                    <div class="stat-card-modern stat-blue">
+                    <a href="<?= Url::to(['/quanly/duan-dtc/index']) ?>" target="_blank" class="text-decoration-none h-100">
+                        <div class="stat-card-modern stat-blue">
                         <div class="stat-icon">
                             <i class="fa fa-building"></i>
                         </div>
@@ -537,10 +596,13 @@ JS
                             <div class="stat-value"><?= number_format($countDuanDtc) ?></div>
                         </div>
                     </div>
+                    </a>
                 </div>
 
                 <div class="col">
-                    <div class="stat-card-modern stat-purple">
+                    <a href="#?" class="text-decoration-none h-100">
+
+                        <div class="stat-card-modern stat-purple">
                         <div class="stat-icon">
                             <i class="fa fa-users"></i>
                         </div>
@@ -549,11 +611,14 @@ JS
                             <div class="stat-value"><?= number_format($sumSoHoAnhHuong) ?></div>
                         </div>
                     </div>
+                    </a>
                 </div>
 
                 <!-- Needs Row -->
                 <div class="col">
-                    <div class="stat-card-modern stat-indigo">
+                    <a href="#?" class="text-decoration-none h-100">
+
+                        <div class="stat-card-modern stat-indigo">
                         <div class="stat-icon">
                             <i class="fa fa-project-diagram"></i>
                         </div>
@@ -562,10 +627,13 @@ JS
                             <div class="stat-value"><?= number_format($sumNhuCauCanHo + $sumNhuCauNenDat) ?></div>
                         </div>
                     </div>
+                    </a>
                 </div>
 
                 <div class="col">
-                    <div class="stat-card-modern stat-orange">
+                    <a href="#?" class="text-decoration-none h-100">
+
+                        <div class="stat-card-modern stat-orange">
                         <div class="stat-icon">
                             <i class="fa fa-home"></i>
                         </div>
@@ -574,10 +642,13 @@ JS
                             <div class="stat-value"><?= number_format($sumNhuCauCanHo) ?></div>
                         </div>
                     </div>
+                    </a>
                 </div>
 
                 <div class="col">
-                    <div class="stat-card-modern stat-green">
+                    <a href="#?" class="text-decoration-none h-100">
+
+                        <div class="stat-card-modern stat-green">
                         <div class="stat-icon">
                             <i class="fa fa-map-marked-alt"></i>
                         </div>
@@ -586,12 +657,15 @@ JS
                             <div class="stat-value"><?= number_format($sumNhuCauNenDat) ?></div>
                         </div>
                     </div>
+                    </a>
                 </div>
             </div>
 
             <div class="row row-cols-1 row-cols-md-3 g-3 mt-3">
                 <div class="col">
-                    <div class="stat-card-modern stat-yellow">
+                    <a href="#?" class="text-decoration-none h-100">
+
+                        <div class="stat-card-modern stat-yellow">
                         <div class="stat-icon">
                             <i class="fa fa-home"></i>
                         </div>
@@ -600,10 +674,13 @@ JS
                             <div class="stat-value">0</div>
                         </div>
                     </div>
+                    </a>
                 </div>
 
                 <div class="col">
-                    <div class="stat-card-modern stat-pink">
+                    <a href="#?" class="text-decoration-none h-100">
+
+                        <div class="stat-card-modern stat-pink">
                         <div class="stat-icon">
                             <i class="fa fa-square"></i>
                         </div>
@@ -612,10 +689,13 @@ JS
                             <div class="stat-value">0</div>
                         </div>
                     </div>
+                    </a>
                 </div>
 
                 <div class="col">
-                    <div class="stat-card-modern stat-teal" title="Số lượng dự án đầu tư công có ít nhất 1 phường xã đã chọn căn hộ hoặc nền đất cho đợt liên kết với dự án đầu tư công">
+                    <a href="#?" class="text-decoration-none h-100">
+
+                        <div class="stat-card-modern stat-teal" title="Số lượng dự án đầu tư công có ít nhất 1 phường xã đã chọn căn hộ hoặc nền đất cho đợt liên kết với dự án đầu tư công">
                         <div class="stat-icon">
                             <i class="fa fa-check-circle"></i>
                         </div>
@@ -624,14 +704,17 @@ JS
                             <div class="stat-value"><?= number_format($countDuanDtcDaPhanBo) ?></div>
                         </div>
                     </div>
+                    </a>
                 </div>
             </div>
 
             <!-- Tab 4: Quản lý Đăng ký & Xử lý -->
             <h4 class="section-title-modern">Quản lý Đăng ký & Quy trình xử lý</h4>
             <div class="row g-3 mt-3">
+
                 <div class="col-md-3">
-                    <div class="stat-card-modern stat-indigo">
+                    <a href="#?" class="text-decoration-none h-100">
+                        <div class="stat-card-modern stat-indigo">
                         <div class="stat-icon">
                             <i class="fa fa-folder-open"></i>
                         </div>
@@ -640,10 +723,12 @@ JS
                             <div class="stat-value"><?= number_format($countHoSoDangKy) ?></div>
                         </div>
                     </div>
+                    </a>
                 </div>
 
                 <div class="col-md-3">
-                    <div class="stat-card-modern stat-green">
+                    <a href="#?" class="text-decoration-none h-100">
+                        <div class="stat-card-modern stat-green">
                         <div class="stat-icon">
                             <i class="fa fa-check-circle"></i>
                         </div>
@@ -652,10 +737,12 @@ JS
                             <div class="stat-value"><?= number_format($countHoSoDaPheDuyet) ?></div>
                         </div>
                     </div>
+                    </a>
                 </div> 
 
                 <div class="col-md-3">
-                    <div class="stat-card-modern stat-orange">
+                    <a href="#?" class="text-decoration-none h-100">
+                        <div class="stat-card-modern stat-orange">
                         <div class="stat-icon">
                             <i class="fa fa-edit"></i>
                         </div>
@@ -664,10 +751,12 @@ JS
                             <div class="stat-value"><?= number_format($countHoSoDangXuLy) ?></div>
                         </div>
                     </div>
+                    </a>
                 </div>
 
                 <div class="col-md-3">
-                    <div class="stat-card-modern stat-red">
+                    <a href="#?" class="text-decoration-none h-100">
+                        <div class="stat-card-modern stat-red">
                         <div class="stat-icon">
                             <i class="fa fa-exclamation-circle"></i>
                         </div>
@@ -676,6 +765,7 @@ JS
                             <div class="stat-value"><?= number_format($countHoSoTuChoi) ?></div>
                         </div>
                     </div>
+                    </a>
                 </div>
             </div>
 
