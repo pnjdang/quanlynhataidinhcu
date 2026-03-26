@@ -95,17 +95,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     ]) ?>
                 </div>
                 
-                <div class="col-md-4">
-                    <?= $form->field($model, 'giatri_hd')->widget(NumberControl::class, [
-                        'maskedInputOptions' => [
-                            'prefix' => 'đ ',
-                            'groupSeparator' => '.',
-                            'radixPoint' => ',',
-                            'allowMinus' => false,
-                            'rightAlign' => false,
-                        ],
-                    ]) ?>
-                </div>
+                
 
                 <div class="col-md-4">
                     <?= $form->field($model, 'dv_quanly')->textInput(['maxlength' => true]) ?>
@@ -123,11 +113,41 @@ $this->params['breadcrumbs'][] = $this->title;
                         'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                     ]); ?>
                 </div>
+
+                <div class="col-md-4">
+                    <?= $form->field($model, 'thoi_han_su_dung')->textInput(['maxlength' => true]) ?>
+                </div>
                 
             </div>
 
             <div class="row">
-                <div class="col-md-3">
+                <div class="col-md-4">
+                    <?= $form->field($model, 'giatri_hd')->widget(NumberControl::class, [
+                        'maskedInputOptions' => [
+                            'prefix' => 'đ ',
+                            'groupSeparator' => '.',
+                            'radixPoint' => ',',
+                            'allowMinus' => false,
+                            'rightAlign' => false,
+                        ],
+                    ]) ?>
+                </div>
+
+                <div class="col-md-4">
+                    <?= $form->field($model, 'd_sotien_thu')->widget(NumberControl::class, [
+                        'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
+                    ]) ?>
+                </div>
+                <div class="col-md-4">
+                    <?= $form->field($model, 'd_sotien_conlai')->widget(NumberControl::class, [
+                        'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
+                        'displayOptions' => ['readonly' => true],
+                    ]) ?>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
                     <?= $form->field($model, 'hinhthucbotri_id')->widget(Select2::class, [
                         'data' => ArrayHelper::map(DmHinhthucbotri::find()->all(), 'id', 'ten'),
                         'options' => ['placeholder' => 'Chọn hình thức bố trí...'],
@@ -136,7 +156,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         ],
                     ]) ?>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <?= $form->field($model, 'tinhtrangvatly_id')->widget(Select2::class, [
                         'data' => ArrayHelper::map(DmTinhtrangVatly::find()->all(), 'id', 'ten'),
                         'options' => ['placeholder' => 'Chọn tình trạng...'],
@@ -145,7 +165,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         ],
                     ]) ?>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <?= $form->field($model, 'trangthaiphaply_id')->widget(Select2::class, [
                         'data' => ArrayHelper::map(DmPhaply::find()->all(), 'id', 'ten'),
                         'options' => ['placeholder' => 'Chọn pháp lý...'],
@@ -154,7 +174,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         ],
                     ]) ?>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <?= $form->field($model, 'tiendo_id')->widget(Select2::class, [
                         'data' => ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten'),
                         'options' => ['placeholder' => 'Chọn tiến độ...'],
@@ -163,56 +183,20 @@ $this->params['breadcrumbs'][] = $this->title;
                         ],
                     ]) ?>
                 </div>
-            </div>
-
-            <div class="row">
-                <div class="col-md-3">
+   
+                <div class="col-md-4">
                     <?= $form->field($model, 'ma_dinhdanh')->textInput(['maxlength' => true]) ?>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <?= $form->field($model, 'dv_bangiao')->textInput(['maxlength' => true]) ?>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <?= $form->field($model, 'phap_ly_giao_quan_ly')->textInput(['maxlength' => true]) ?>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <?= $form->field($model, 'don_vi_duoc_giao_quan_ly')->textInput(['maxlength' => true]) ?>
                 </div>
-
                 
-            </div>
-
-            <div class="row">
-                <div class="col-md-3">
-                    <?= $form->field($model, 'thoi_han_su_dung')->textInput(['maxlength' => true]) ?>
-                </div>
-
-                <div class="col-md-3">
-                    <?php 
-                        if ($model->trangthai_noptien === true || $model->trangthai_noptien === 't' || $model->trangthai_noptien == 1) {
-                            $model->trangthai_noptien = 1;
-                        } elseif ($model->trangthai_noptien === false || $model->trangthai_noptien === 'f' || $model->trangthai_noptien === 0 || $model->trangthai_noptien === '0' || $model->trangthai_noptien === null) {
-                            $model->trangthai_noptien = 0;
-                        }
-                    ?>
-                    <?= $form->field($model, 'trangthai_noptien')->radioList([0 => 'Chưa nộp', 1 => 'Đã nộp'], ['inline' => true]) ?>
-                </div>
-
-                <div class="col-md-3">
-                    <?= $form->field($model, 'd_sotien_thu')->widget(NumberControl::class, [
-                        'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
-                        'disabled' => $model->trangthai_noptien == 0,
-                    ]) ?>
-                </div>
-                <div class="col-md-3">
-                    <?= $form->field($model, 'd_sotien_conlai')->widget(NumberControl::class, [
-                        'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
-                        'disabled' => $model->trangthai_noptien == 0,
-                    ]) ?>
-                </div>
-            </div>
-
-            <div class="row mb-3 mt-1">
                 <div class="col-md-4">
                     <?php 
                         if ($model->trangthai_capgiay === true || $model->trangthai_capgiay === 't' || $model->trangthai_capgiay == 1) {
@@ -301,33 +285,18 @@ $this->params['breadcrumbs'][] = $this->title;
 <?php
 $deleteFileUrl = Url::to(['delete-file']);
 $js = <<<JS
-    function toggleSoTien() {
-        var isDaNop = $('input[name="CanHo[trangthai_noptien]"]:checked').val() == 1;
-        var thuInputDisp = $('#canho-d_sotien_thu-disp');
-        var conlaiInputDisp = $('#canho-d_sotien_conlai-disp');
-        var thuInput = $('#canho-d_sotien_thu');
-        var conlaiInput = $('#canho-d_sotien_conlai');
+    function calculateSoTienConLai() {
+        var giatri = parseFloat($('#canho-giatri_hd').val()) || 0;
+        var thu = parseFloat($('#canho-d_sotien_thu').val()) || 0;
+        var conlai = giatri - thu;
+        if (conlai < 0) conlai = 0; // Tránh hiển thị số âm nếu tiền thu > tổng
         
-        if (isDaNop) {
-            thuInputDisp.prop('disabled', false);
-            conlaiInputDisp.prop('disabled', false);
-            thuInput.prop('disabled', false);
-            conlaiInput.prop('disabled', false);
-        } else {
-            thuInputDisp.prop('disabled', true);
-            conlaiInputDisp.prop('disabled', true);
-            thuInput.prop('disabled', true);
-            conlaiInput.prop('disabled', true);
-
-            thuInputDisp.val('0');
-            conlaiInputDisp.val('0');
-            thuInput.val('0');
-            conlaiInput.val('0');
-        }
+        $('#canho-d_sotien_conlai-disp').val(conlai).trigger('change');
     }
 
-    $('input[name="CanHo[trangthai_noptien]"]').on('change', toggleSoTien);
-    toggleSoTien();
+    $('#canho-giatri_hd-disp, #canho-d_sotien_thu-disp').on('change keyup input', function() {
+        calculateSoTienConLai();
+    });
 
     document.querySelectorAll('.delete-file-btn').forEach(button => {
         button.addEventListener('click', function() {
