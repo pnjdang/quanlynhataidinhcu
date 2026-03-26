@@ -496,7 +496,7 @@ JS
                 <a href="<?= Url::to(['/quanly/khu-tdc/index']) ?>" target="_blank" class="text-decoration-none h-100">
                     <div class="stat-card-modern stat-blue">
                         <div class="stat-icon">
-                            <i class="fa fa-city"></i>
+                            <i class="fa fa-map-marked-alt"></i>
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Tổng số Khu TĐC</div>
@@ -527,7 +527,7 @@ JS
 
                         <div class="stat-card-modern stat-indigo">
                         <div class="stat-icon">
-                            <i class="fa fa-map-marked-alt"></i>
+                            <i class="fa fa fa-handshake"></i>
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Đã bàn giao cho người dân</div>

@@ -6,8 +6,8 @@ use yii\helpers\Html;
 use yii\bootstrap5\Modal;
 use app\widgets\crud\CrudAsset;
 use app\widgets\export\ExportMenu;
-use app\widgets\gridview\GridView;
-use hcmgis\contrib\select2\Select2;
+use app\widgets\gridview\GridView; // Giữ nguyên dòng này
+use kartik\select2\Select2; // Thay thế hcmgis\contrib\select2\Select2 bằng kartik\select2\Select2
 use kartik\form\ActiveForm;
 use app\modules\danhmuc\models\DmTiendobotri;
 use yii\helpers\ArrayHelper;
@@ -42,13 +42,13 @@ $tiendoList = ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten');
                 ],
             ]); ?>
             <div class="row">
-                <div class="col-md-4 mb-3">
+                <div class="col-md-3 mb-3">
                     <?= $form->field($searchModel, 'khu_tdc_name')->textInput(['placeholder' => 'Tên khu tái định cư...'])->label('Khu TĐC') ?>
                 </div>
-                <div class="col-md-4 mb-3">
+                <div class="col-md-3 mb-3">
                     <?= $form->field($searchModel, 'ma_dinhdanh')->textInput(['placeholder' => 'Mã định danh/Số hiệu...'])->label('Mã định danh') ?>
                 </div>
-                <div class="col-md-4 mb-3">
+                <div class="col-md-3 mb-3">
                     <div class="form-group">
                         <label class="form-label d-block">Diện tích (m²)</label>
                         <div class="input-group">
@@ -59,7 +59,7 @@ $tiendoList = ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten');
                     </div>
                 </div>
 
-                <div class="col-md-4 mb-3">
+                <div class="col-md-3 mb-3">
                     <?= $form->field($searchModel, 'tiendo_id')->widget(Select2::class, [
                         'data' => $tiendoList,
                         'options' => ['placeholder' => '-- Chọn tiến độ --'],
@@ -110,7 +110,7 @@ $tiendoList = ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten');
         <?=GridView::widget([
             'id'=>'crud-datatable',
             'dataProvider' => $dataProvider,
-            'filterModel' => $searchModel,
+            //'filterModel' => $searchModel,
             'pjax'=>true,
             'columns' => require(__DIR__.'/_columns.php'),
             'export' => false,

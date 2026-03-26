@@ -42,13 +42,13 @@ $tiendoList = ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten');
                 ],
             ]); ?>
             <div class="row">
-                <div class="col-md-4 mb-3">
+                <div class="col-md-3 mb-3">
                     <?= $form->field($searchModel, 'chungcu_id')->textInput(['placeholder' => 'Tên chung cư...'])->label('Tên chung cư') ?>
                 </div>
-                <div class="col-md-4 mb-3">
+                <div class="col-md-3 mb-3">
                     <?= $form->field($searchModel, 'ma_dinhdanh')->textInput(['placeholder' => 'Mã định danh/Số hiệu...'])->label('Mã định danh') ?>
                 </div>
-                <div class="col-md-4 mb-3">
+                <div class="col-md-3 mb-3">
                      <label class="control-label">Diện tích (m²)</label>
                     <div class="input-group">
                         <?= Html::activeTextInput($searchModel, 'dientich_from', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Từ']) ?>
@@ -56,7 +56,7 @@ $tiendoList = ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten');
                         <?= Html::activeTextInput($searchModel, 'dientich_to', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Đến']) ?>
                     </div>
                 </div>
-                <div class="col-md-4 mb-3">
+                <div class="col-md-3 mb-3">
                     <?= $form->field($searchModel, 'tiendo_id')->widget(Select2::class, [
                         'data' => $tiendoList,
                         'options' => ['placeholder' => '-- Chọn tiến độ --'],
