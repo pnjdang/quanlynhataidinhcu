@@ -91,17 +91,17 @@ class DotDangkyController extends BaseController
     public function actionView($id)
     {
         $request = Yii::$app->request;
-        if($request->isAjax){
+        if ($request->isAjax) {
             Yii::$app->response->format = Response::FORMAT_JSON;
             return [
-                    'title'=> "Đợt đăng ký #".$id,
-                    'content'=>$this->renderAjax('view', [
-                        'model' => $this->findModel($id),
-                    ]),
-                    'footer'=> Html::a('Cập nhật',['update','id'=>$id],['class'=>'btn btn-primary float-start','role'=>'modal-remote']).
-                            Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
-                ];
-        }else{
+                'title' => "Đợt đăng ký #" . $id,
+                'content' => $this->renderAjax('view', [
+                    'model' => $this->findModel($id),
+                ]),
+                'footer' => Html::a('Cập nhật', ['update', 'id' => $id], ['class' => 'btn btn-primary float-start', 'role' => 'modal-remote']) .
+                    Html::button('Đóng', ['class' => 'btn btn-light float-end', 'data-bs-dismiss' => "modal"])
+            ];
+        } else {
             return $this->render('view', [
                 'model' => $this->findModel($id),
             ]);
@@ -134,7 +134,7 @@ class DotDangkyController extends BaseController
             if (!empty($files)) {
                 $path = 'uploads/dot-dang-ky/' . $model->id . '/';
                 if (!is_dir($path)) mkdir($path, 0777, true);
-                
+
                 foreach ($files as $file) {
                     $fileName = time() . '_' . $file->baseName . '.' . $file->extension;
                     if ($file->saveAs($path . $fileName)) {
@@ -174,7 +174,7 @@ class DotDangkyController extends BaseController
             ->innerJoin('dot_hodan', 'dot_hodan.hodan_id = ho_dan.id')
             ->where(['dot_hodan.dot_id' => $id])
             ->all();
-            
+
         foreach ($hoDans as $hd) {
             // Tái tạo mảng raw_data để tương thích với logic lưu (nếu người dùng nhấn Lưu lại)
             $row = [
@@ -200,7 +200,7 @@ class DotDangkyController extends BaseController
                 19 => $hd->hoso_id,
                 20 => $hd->tieuchuan_tdc,
             ];
-            
+
             $dataItem = $hd->attributes;
             $dataItem['raw_data'] = json_encode($row);
             $existingData[] = $dataItem;
@@ -218,7 +218,7 @@ class DotDangkyController extends BaseController
         Yii::$app->response->format = Response::FORMAT_JSON;
         $excelTemp = new ExcelTemp();
         $excelTemp->fileupload = UploadedFile::getInstance($excelTemp, 'fileupload');
-        
+
         if ($excelTemp->validate()) {
             $path = 'uploads/temp/';
             if (!is_dir($path)) mkdir($path, 0777, true);
@@ -231,7 +231,7 @@ class DotDangkyController extends BaseController
                     $sheet = $spreadsheet->getActiveSheet();
                     $rows = $sheet->toArray();
                     // Remove headers (2 rows)
-                    array_shift($rows); 
+                    array_shift($rows);
                     array_shift($rows);
 
                     $data = [];
@@ -260,14 +260,13 @@ class DotDangkyController extends BaseController
                             'tong_giatri_bt_ht' => $row[18] ?? null,
                             'hoso_id' => $row[19] ?? null,
                             'tieuchuan_tdc' => $row[20] ?? null,
-                            
+
                             'raw_data' => json_encode($row) // Lưu dữ liệu gốc để xử lý sau
                         ];
                     }
                     if (file_exists($filePath)) unlink($filePath);
-                    
-                    return ['success' => true, 'data' => $data];
 
+                    return ['success' => true, 'data' => $data];
                 } catch (\Exception $e) {
                     return ['success' => false, 'error' => $e->getMessage()];
                 }
@@ -291,20 +290,20 @@ class DotDangkyController extends BaseController
                 if (isset($hoDans[$index])) {
                     $data = $hoDans[$index];
                     $row = json_decode($data['raw_data'], true);
-                    
+
                     if (!$row) continue;
-                    
+
                     $ma_hs = (string)$row[0];
                     $model = HoDan::findOne(['ma_hs' => $ma_hs]);
                     if (!$model) {
                         $model = new HoDan();
                         $model->ma_hs = $ma_hs;
                     }
-                    
+
                     // if ($dotDangky->duan_id) {
                     //     $model->duan_id = $dotDangky->duan_id;
                     // }
-                    
+
                     // Map dữ liệu từ row excel vào model
                     $model->ten = $row[1] ?? null;
                     $model->cccd = $row[2] ?? null;
@@ -349,13 +348,13 @@ class DotDangkyController extends BaseController
                     }
                 }
             }
-            
+
             // Xóa các hộ dân không được chọn (hoặc đã bỏ chọn) khỏi đợt này
             if (!empty($processedIds)) {
                 Yii::$app->db->createCommand()
                     ->delete('dot_hodan', [
-                        'AND', 
-                        ['dot_id' => $id], 
+                        'AND',
+                        ['dot_id' => $id],
                         ['NOT IN', 'hodan_id', $processedIds]
                     ])
                     ->execute();
@@ -376,12 +375,16 @@ class DotDangkyController extends BaseController
         // Lấy danh sách Chung cư có căn hộ trống
         $subQueryCanHo = CanHo::find()
             ->where('chungcu_id = chung_cu.id')
-            ->andWhere(['trangthaisudung_id' => 1, 'status' => 1, ])
+            ->andWhere(['trangthaisudung_id' => 1, 'status' => 1,])
             ->select('COUNT(*)');
 
         $chungCus = ChungCu::find()
             ->select([
-                'id', 'ten' => 'ten_chungcu', 'diachi', 'lat', 'long',
+                'id',
+                'ten' => 'ten_chungcu',
+                'diachi',
+                'lat',
+                'long',
                 'type' => new \yii\db\Expression("'Chung cư'"),
                 'prefix' => new \yii\db\Expression("'cc_'"),
                 'count_trong' => $subQueryCanHo
@@ -394,12 +397,16 @@ class DotDangkyController extends BaseController
         // Lấy danh sách Khu TĐC có nền đất trống
         $subQueryNenDat = NenDat::find()
             ->where('khu_tdc_id = khu_tdc.id')
-            ->andWhere(['trangthaisudung_id' => 1, 'status' => 1, ])
+            ->andWhere(['trangthaisudung_id' => 1, 'status' => 1,])
             ->select('COUNT(*)');
 
         $khuTdcs = KhuTdc::find()
             ->select([
-                'id', 'ten' => 'ten_khu', 'diachi', 'lat', 'long',
+                'id',
+                'ten' => 'ten_khu',
+                'diachi',
+                'lat',
+                'long',
                 'type' => new \yii\db\Expression("'Khu TĐC'"),
                 'prefix' => new \yii\db\Expression("'kt_'"),
                 'count_trong' => $subQueryNenDat
@@ -410,7 +417,7 @@ class DotDangkyController extends BaseController
             ->all();
 
         $allData = array_merge($chungCus, $khuTdcs);
-        
+
         // Gán prefix vào ID cho GridView selection
         foreach ($allData as &$item) {
             $item['grid_id'] = $item['prefix'] . $item['id'];
@@ -542,7 +549,7 @@ class DotDangkyController extends BaseController
                                  SELECT :dot_id, id, 1, NOW()
                                  FROM can_ho 
                                  WHERE chungcu_id IN (" . implode(',', array_map('intval', $ccIds)) . ")
-                                 AND trangthaisudung_id = 1 AND status = 1 AND trangthai_tn = true";
+                                 AND trangthaisudung_id = 1 AND status = 1 ";
                     Yii::$app->db->createCommand($sqlCanHo, [':dot_id' => $id])->execute();
                 }
 
@@ -552,7 +559,7 @@ class DotDangkyController extends BaseController
                                   SELECT :dot_id, id, 1, NOW()
                                   FROM nen_dat 
                                   WHERE khu_tdc_id IN (" . implode(',', array_map('intval', $ktIds)) . ")
-                                  AND trangthaisudung_id = 1 AND status = 1 AND trangthai_tn = true";
+                                  AND trangthaisudung_id = 1 AND status = 1 ";
                     Yii::$app->db->createCommand($sqlNenDat, [':dot_id' => $id])->execute();
                 }
 
@@ -609,7 +616,7 @@ class DotDangkyController extends BaseController
                 if (!is_dir($path)) {
                     mkdir($path, 0777, true);
                 }
-                
+
                 foreach ($files as $file) {
                     $fileName = time() . '_' . $file->baseName . '.' . $file->extension;
                     if ($file->saveAs($path . $fileName)) {
@@ -665,8 +672,8 @@ class DotDangkyController extends BaseController
                     'content' => $this->renderAjax('delete', [
                         'model' => $model,
                     ]),
-                    'footer'=> Html::button('Xóa',['class'=>'btn btn-danger float-start','type'=>"submit"]).
-                        Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
+                    'footer' => Html::button('Xóa', ['class' => 'btn btn-danger float-start', 'type' => "submit"]) .
+                        Html::button('Đóng', ['class' => 'btn btn-light float-end', 'data-bs-dismiss' => "modal"])
                 ];
             }
         } else {
@@ -701,7 +708,7 @@ class DotDangkyController extends BaseController
         return ['success' => $file->delete(), 'message' => 'Lỗi khi xóa file khỏi cơ sở dữ liệu.'];
     }
 
-    
+
     /**
      * Finds the DotDangky model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
@@ -741,7 +748,7 @@ class DotDangkyController extends BaseController
         Yii::$app->response->format = Response::FORMAT_JSON;
         $excelTemp = new ExcelTemp();
         $excelTemp->fileupload = UploadedFile::getInstance($excelTemp, 'fileupload');
-        
+
         $summary = ['new' => 0, 'updated' => 0, 'error' => 0];
         $html = '';
 
@@ -757,7 +764,7 @@ class DotDangkyController extends BaseController
                     $sheet = $spreadsheet->getActiveSheet();
                     $rows = $sheet->toArray();
                     // Remove headers (2 rows based on view)
-                    array_shift($rows); 
+                    array_shift($rows);
                     array_shift($rows);
 
                     foreach ($rows as $row) {
@@ -795,27 +802,27 @@ class DotDangkyController extends BaseController
                         $model->tieuchuan_tdc = $row[20] ?? null;
 
                         // Map other columns as needed based on HoDan model
-                        
+
                         // if ($duan_id = Yii::$app->request->post('duan_id')) {
                         //     $model->duan_id = $duan_id;
                         // }
 
                         if ($model->save()) {
-                            if ($isNew) $summary['new']++; else $summary['updated']++;
+                            if ($isNew) $summary['new']++;
+                            else $summary['updated']++;
                         } else {
                             $summary['error']++;
                         }
-                        
+
                         $html .= '<tr>';
-                        foreach($row as $cell) {
+                        foreach ($row as $cell) {
                             $html .= '<td>' . Html::encode($cell) . '</td>';
                         }
                         $html .= '</tr>';
                     }
                     if (file_exists($filePath)) unlink($filePath);
-                    
-                    return ['success' => true, 'summary' => $summary, 'html' => $html];
 
+                    return ['success' => true, 'summary' => $summary, 'html' => $html];
                 } catch (\Exception $e) {
                     return ['success' => false, 'error' => $e->getMessage()];
                 }
@@ -834,7 +841,7 @@ class DotDangkyController extends BaseController
             return $value;
         }
         $value = str_replace(' ', '', $value);
-        
+
         // Try removing commas
         $noComma = str_replace(',', '', $value);
         if (is_numeric($noComma)) {
@@ -846,7 +853,7 @@ class DotDangkyController extends BaseController
         if (is_numeric($noDot)) {
             return $noDot;
         }
-        
+
         // Try VN format
         $vnFormat = str_replace('.', '', $value);
         $vnFormat = str_replace(',', '.', $vnFormat);
@@ -866,7 +873,7 @@ class DotDangkyController extends BaseController
         $dotDangky = $this->findModel($id);
         $excelTemp = new ExcelTemp();
         $excelTemp->fileupload = UploadedFile::getInstance($excelTemp, 'fileupload');
-        
+
         if ($excelTemp->validate()) {
             $path = 'uploads/temp/';
             if (!is_dir($path)) mkdir($path, 0777, true);
@@ -879,22 +886,22 @@ class DotDangkyController extends BaseController
                     $sheet = $spreadsheet->getActiveSheet();
                     $rows = $sheet->toArray();
                     // Remove headers (2 rows)
-                    array_shift($rows); 
+                    array_shift($rows);
                     array_shift($rows);
 
                     $count = 0;
                     $errors = [];
-                    
+
                     foreach ($rows as $index => $row) {
                         if (empty($row[0])) continue;
-                        
+
                         $ma_hs = (string)$row[0];
                         $model = HoDan::findOne(['ma_hs' => $ma_hs]);
                         if (!$model) {
                             $model = new HoDan();
                             $model->ma_hs = $ma_hs;
                         }
-                        
+
                         // Map dữ liệu từ row excel vào model
                         $model->ten = $row[1] ?? null;
                         $model->cccd = $row[2] ?? null;
@@ -938,9 +945,9 @@ class DotDangkyController extends BaseController
                             $errors[] = "MHS $ma_hs: " . implode(', ', $model->getFirstErrors());
                         }
                     }
-                    
+
                     if (file_exists($filePath)) unlink($filePath);
-                    
+
                     if (!empty($errors)) {
                         return [
                             'success' => true,
@@ -948,9 +955,8 @@ class DotDangkyController extends BaseController
                             'count' => $count
                         ];
                     }
-                    
-                    return ['success' => true, 'message' => "Đã lưu thành công $count hộ dân.", 'count' => $count];
 
+                    return ['success' => true, 'message' => "Đã lưu thành công $count hộ dân.", 'count' => $count];
                 } catch (\Exception $e) {
                     return ['success' => false, 'error' => $e->getMessage()];
                 }
@@ -968,7 +974,7 @@ class DotDangkyController extends BaseController
         $request = Yii::$app->request;
         $dot_id = $request->post('dot_id');
         $hodan_id = $request->post('hodan_id');
-        
+
         if ($dot_id && $hodan_id) {
             try {
                 Yii::$app->db->createCommand()
@@ -989,7 +995,7 @@ class DotDangkyController extends BaseController
     {
         Yii::$app->response->format = Response::FORMAT_JSON;
         $dot_id = Yii::$app->request->get('dot_id');
-       
+
         if ($dot_id) {
             $hoDans = HoDan::find()
                 ->join('INNER JOIN', 'dot_hodan', 'ho_dan.id = dot_hodan.hodan_id')
