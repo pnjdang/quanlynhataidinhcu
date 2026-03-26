@@ -16,6 +16,10 @@ LeafletAsset::register($this);
 $requestedAction = Yii::$app->requestedAction;
 $controller = $requestedAction->controller;
 $label = $controller->label;
+
+$this->title = $label[$requestedAction->id] . ' ' . $controller->title;
+$this->params['breadcrumbs'][] = ['label' => $label['index'] . ' ' . $controller->title, 'url' => Url::to(['index'])];
+$this->params['breadcrumbs'][] = $this->title;
 ?>
 
 <div class="row">
@@ -134,33 +138,12 @@ $label = $controller->label;
                     <div class="col-lg-3">
                         <?= $form->field($model, 'sl_chua_qd')->input('number', ['step' => 'any']) ?>
                     </div>
-                </div>
-
-                <hr>
-                <div class="row">
-                    <div class="col-lg-12 mb-2">
-                        <h6 class="fw-bold text-primary">Nguồn vốn</h6>
-                    </div>
-                    <div class="col-lg-4">
-                        <?= $form->field($model, 'von_hinhthanh')->input('number', ['step' => 'any']) ?>
-                    </div>
-                    <div class="col-lg-4">
-                        <?= $form->field($model, 'tamung_boithuong')->input('number', ['step' => 'any']) ?>
-                    </div>
-                    <div class="col-lg-4">
-                        <?= $form->field($model, 'tamung_tp')->input('number', ['step' => 'any']) ?>
-                    </div>
-                    <div class="col-lg-4">
-                        <?= $form->field($model, 'dautu_ngansach')->input('number', ['step' => 'any']) ?>
-                    </div>
-                    <div class="col-lg-4">
-                        <?= $form->field($model, 'vonvay_tp')->input('number', ['step' => 'any']) ?>
-                    </div>
-                    <div class="col-lg-4">
-                        <?= $form->field($model, 'dat_hoandoi')->input('number', ['step' => 'any']) ?>
-                    </div>
-                    <div class="col-lg-4">
-                        <?= $form->field($model, 'von_khac')->input('number', ['step' => 'any']) ?>
+                    <div class="col-lg-3">
+                        <?= $form->field($model, 'nguonvon_id')->widget(Select2::class, [
+                            'data' => isset($danhmuc['nguonvon']) ? ArrayHelper::map($danhmuc['nguonvon'], 'id', 'ten') : [],
+                            'options' => ['placeholder' => 'Chọn nguồn vốn'],
+                            'pluginOptions' => ['allowClear' => true]
+                        ]) ?>
                     </div>
                 </div>
 

@@ -161,49 +161,19 @@ $images = SysFiles::find()->where([
                         <div class="view-value"><?= Html::encode($model->sl_trong) ?></div>
                     </div>
 
-                    <div class="col-md-6">
+                    <div class="col-md-3">
                         <div class="view-label"><?= $model->getAttributeLabel('sl_qd') ?></div>
                         <div class="view-value"><?= Html::encode($model->sl_qd) ?></div>
                     </div>
 
-                    <div class="col-md-6">
+                    <div class="col-md-3">
                         <div class="view-label"><?= $model->getAttributeLabel('sl_chua_qd') ?></div>
                         <div class="view-value"><?= Html::encode($model->sl_chua_qd) ?></div>
                     </div>
-                </div>
-                <hr>
 
-                <div class="row">
-                    <div class="col-lg-12 mb-2">
-                        <h6 class="fw-bold text-primary">Nguồn vốn</h6>
-                    </div>
-                    <div class="col-lg-4">
-                        <div class="view-label"><?= $model->getAttributeLabel('von_hinhthanh') ?></div>
-                        <div class="view-value"><?= Html::encode($model->von_hinhthanh) ?></div>
-                    </div>
-                    <div class="col-lg-4">
-                         <div class="view-label"><?= $model->getAttributeLabel('tamung_boithuong') ?></div>
-                        <div class="view-value"><?= Html::encode($model->tamung_boithuong) ?></div>
-                    </div>
-                    <div class="col-lg-4">
-                        <div class="view-label"><?= $model->getAttributeLabel('tamung_tp') ?></div>
-                        <div class="view-value"><?= Html::encode($model->tamung_tp) ?></div>
-                    </div>
-                    <div class="col-lg-4">
-                        <div class="view-label"><?= $model->getAttributeLabel('dautu_ngansach') ?></div>
-                        <div class="view-value"><?= Html::encode($model->dautu_ngansach) ?></div>
-                    </div>
-                    <div class="col-lg-4">
-                        <div class="view-label"><?= $model->getAttributeLabel('vonvay_tp') ?></div>
-                        <div class="view-value"><?= Html::encode($model->vonvay_tp) ?></div>
-                    </div>
-                    <div class="col-lg-4">
-                        <div class="view-label"><?= $model->getAttributeLabel('dat_hoandoi') ?></div>
-                        <div class="view-value"><?= Html::encode($model->dat_hoandoi) ?></div>
-                    </div>
-                    <div class="col-lg-4">
-                         <div class="view-label"><?= $model->getAttributeLabel('von_khac') ?></div>
-                        <div class="view-value"><?= Html::encode($model->von_khac) ?></div>
+                    <div class="col-lg-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('nguonvon_id') ?></div>
+                        <div class="view-value"><?= Html::encode($model->nguonvon_id ? $model->nguonvon->ten : '') ?></div>
                     </div>
                 </div>
 

@@ -3,6 +3,7 @@
 namespace app\modules\quanly\models;
 
 use app\modules\commons\models\Phuongxa;
+use app\modules\danhmuc\models\DmNguonvon;
 use Yii;
 
 /**
@@ -44,7 +45,7 @@ use Yii;
  * @property float|null $tong_tdc Tổng số lượng nền đất phục vụ TĐC
  * @property float|null $sl_qd Số nền đất đã ban hành quyết định bố trí TĐC
  * @property float|null $sl_chua_qd Số nền đất chưa ban hành quyết định bố trí TĐC
- * @property float|null $von_hinhthanh Nguồn vốn hình thành
+
  * @property float|null $tamung_boithuong Tạm ứng ngân sách từ tiền bồi thường của dự án đầu tư công để mua lại
  * @property float|null $tamung_tp Tạm ứng ngân sách Thành phố để mua lại
  * @property float|null $dautu_ngansach Đầu tư xây dựng bằng nguồn vốn ngân sách
@@ -75,16 +76,17 @@ class KhuTdc extends \app\modules\base\BaseModel
     public function rules()
     {
         return [
-            [['ten_khu', 'diachi', 'phuongxa_id', 'duan_id', 'donvi_quanly', 'tongso_can', 'sotang', 'nam_bangiao', 'tienich', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'quan_cu', 'geom', 'block', 'so_nha', 'ten_duong', 'ten_px_cu', 'ten_qh_cu', 'ten_tp_cu', 'botri', 'sl_trong', 'ma_dinhdanh', 'tong_qm', 'tong_tdc', 'sl_qd', 'sl_chua_qd', 'von_hinhthanh', 'tamung_boithuong', 'tamung_tp', 'dautu_ngansach', 'vonvay_tp', 'dat_hoandoi', 'von_khac'], 'default', 'value' => null],
+            [['ten_khu', 'diachi', 'phuongxa_id','nguonvon_id', 'duan_id', 'donvi_quanly', 'tongso_can', 'sotang', 'nam_bangiao', 'tienich', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'quan_cu', 'geom', 'block', 'so_nha', 'ten_duong', 'ten_px_cu', 'ten_qh_cu', 'ten_tp_cu', 'botri', 'sl_trong', 'ma_dinhdanh', 'tong_qm', 'tong_tdc', 'sl_qd', 'sl_chua_qd'], 'default', 'value' => null],
             [['ten_khu', 'diachi', 'donvi_quanly', 'tienich', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full', 'geom', 'block', 'so_nha', 'ten_duong', 'ten_px_cu', 'ten_qh_cu', 'ten_tp_cu', 'ma_dinhdanh'], 'string'],
-            [['phuongxa_id', 'duan_id', 'tongso_can', 'sotang', 'nam_bangiao', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
-            [['phuongxa_id', 'duan_id', 'tongso_can', 'sotang', 'nam_bangiao', 'status', 'created_by', 'updated_by'], 'integer'],
+            [['phuongxa_id','nguonvon_id', 'duan_id', 'tongso_can', 'sotang', 'nam_bangiao', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
+            [['phuongxa_id','nguonvon_id', 'duan_id', 'tongso_can', 'sotang', 'nam_bangiao', 'status', 'created_by', 'updated_by'], 'integer'],
             [['created_at', 'updated_at'], 'safe'],
-            [['lat', 'long', 'botri', 'sl_trong', 'tong_qm', 'tong_tdc', 'sl_qd', 'sl_chua_qd', 'von_hinhthanh', 'tamung_boithuong', 'tamung_tp', 'dautu_ngansach', 'vonvay_tp', 'dat_hoandoi', 'von_khac'], 'number'],
+            [['lat', 'long', 'botri', 'sl_trong', 'tong_qm', 'tong_tdc', 'sl_qd', 'sl_chua_qd'], 'number'],
             [['quan_cu'], 'string', 'max' => 255],
             [['file_attach'], 'file', 'skipOnEmpty' => true, 'extensions' => 'png, jpg, jpeg', 'maxFiles' => 20],
             [['duan_id'], 'exist', 'skipOnError' => true, 'targetClass' => DuAn::class, 'targetAttribute' => ['duan_id' => 'id']],
             [['phuongxa_id'], 'exist', 'skipOnError' => true, 'targetClass' => Phuongxa::class, 'targetAttribute' => ['phuongxa_id' => 'id']],
+            [['nguonvon_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmNguonvon::class, 'targetAttribute' => ['nguonvon_id' => 'id']],
         ];
     }
 
@@ -98,6 +100,7 @@ class KhuTdc extends \app\modules\base\BaseModel
             'ten_khu' => 'Tên khu',
             'diachi' => 'Địa chỉ',
             'phuongxa_id' => 'Phường/ Xã',
+            'nguonvon_id' => 'Nguồn vốn hình thành',
             'duan_id' => 'dự án TĐC',
             'donvi_quanly' => 'Cơ quan, đơn vị đang quản lý vận hành',
             'tongso_can' => 'Tổng số nền',
@@ -130,13 +133,6 @@ class KhuTdc extends \app\modules\base\BaseModel
             'tong_tdc' => 'Tổng số lượng nền đất phục vụ TĐC',
             'sl_qd' => 'Số nền đất đã ban hành quyết định bố trí TĐC',
             'sl_chua_qd' => 'Số nền đất chưa ban hành quyết định bố trí TĐC',
-            'von_hinhthanh' => 'Nguồn vốn hình thành',
-            'tamung_boithuong' => 'Tạm ứng ngân sách từ tiền bồi thường của dự án đầu tư công để mua lại',
-            'tamung_tp' => 'Tạm ứng ngân sách Thành phố để mua lại',
-            'dautu_ngansach' => 'Đầu tư xây dựng bằng nguồn vốn ngân sách',
-            'vonvay_tp' => 'Vốn vay của Công ty Đầu tư Tài chính Nhà nước TP',
-            'dat_hoandoi' => 'Đất công hoán đổi',
-            'von_khac' => 'Vốn khác',
             'file_attach' => 'Hình ảnh đính kèm',
         ];
     }
@@ -169,6 +165,16 @@ class KhuTdc extends \app\modules\base\BaseModel
     public function getPhuongxa()
     {
         return $this->hasOne(Phuongxa::class, ['id' => 'phuongxa_id']);
+    }
+
+    /**
+     * Gets query for [[DmNguonvon]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getNguonvon()
+    {
+        return $this->hasOne(DmNguonvon::class, ['id' => 'nguonvon_id']);
     }
 
 }

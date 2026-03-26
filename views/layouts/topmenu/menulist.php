@@ -124,6 +124,11 @@ class menulist
                         'icon' => 'fa fa-caret-right',
                         'url' => '/danhmuc/dm-tiendobotri',
                     ],
+                    [
+                        'name' => 'DM Nguồn vốn hình thành',
+                        'icon' => 'fa fa-caret-right',
+                        'url' => '/danhmuc/dm-nguonvon',
+                    ],
                 ],
             ];
         }

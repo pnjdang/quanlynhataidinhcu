@@ -18,9 +18,9 @@ class KhuTdcSearch extends KhuTdc
     public function rules()
     {
         return [
-            [['id', 'phuongxa_id', 'duan_id', 'tongso_can', 'sotang', 'nam_bangiao', 'status', 'created_by', 'updated_by'], 'integer'],
+            [['id', 'phuongxa_id','nguonvon_id', 'duan_id', 'tongso_can', 'sotang', 'nam_bangiao', 'status', 'created_by', 'updated_by'], 'integer'],
             [['ten_khu', 'diachi', 'donvi_quanly', 'tienich', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'geom_geojson', 'diachi_full', 'quan_cu', 'geom', 'block', 'so_nha', 'ten_duong', 'ten_px_cu', 'ten_qh_cu', 'ten_tp_cu', 'ma_dinhdanh'], 'safe'],
-            [['lat', 'long', 'botri', 'sl_trong', 'tong_qm', 'tong_tdc', 'sl_qd', 'sl_chua_qd', 'von_hinhthanh', 'tamung_boithuong', 'tamung_tp', 'dautu_ngansach', 'vonvay_tp', 'dat_hoandoi', 'von_khac'], 'number'],
+            [['lat', 'long', 'botri', 'sl_trong', 'tong_qm', 'tong_tdc', 'sl_qd', 'sl_chua_qd'], 'number'],
         ];
     }
 
@@ -60,6 +60,7 @@ class KhuTdcSearch extends KhuTdc
             'id' => $this->id,
             'phuongxa_id' => $this->phuongxa_id,
             'duan_id' => $this->duan_id,
+            'nguonvon_id' => $this->nguonvon_id,
             'tongso_can' => $this->tongso_can,
             'sotang' => $this->sotang,
             'nam_bangiao' => $this->nam_bangiao,
@@ -75,13 +76,6 @@ class KhuTdcSearch extends KhuTdc
             'tong_tdc' => $this->tong_tdc,
             'sl_qd' => $this->sl_qd,
             'sl_chua_qd' => $this->sl_chua_qd,
-            'von_hinhthanh' => $this->von_hinhthanh,
-            'tamung_boithuong' => $this->tamung_boithuong,
-            'tamung_tp' => $this->tamung_tp,
-            'dautu_ngansach' => $this->dautu_ngansach,
-            'vonvay_tp' => $this->vonvay_tp,
-            'dat_hoandoi' => $this->dat_hoandoi,
-            'von_khac' => $this->von_khac,
         ]);
 
         $query->andFilterWhere(['ilike', 'ten_khu', mb_strtoupper($this->ten_khu)])
@@ -114,8 +108,8 @@ class KhuTdcSearch extends KhuTdc
             'id',
             'ten_khu',
             'diachi',
-            'phuongxa_id',
-            'duan_id',
+            'phuongxa.ten',
+            'duan.ten',
             'donvi_quanly',
             'tongso_can',
             'sotang',
@@ -147,13 +141,7 @@ class KhuTdcSearch extends KhuTdc
             'tong_tdc',
             'sl_qd',
             'sl_chua_qd',
-            'von_hinhthanh',
-            'tamung_boithuong',
-            'tamung_tp',
-            'dautu_ngansach',
-            'vonvay_tp',
-            'dat_hoandoi',
-            'von_khac',        
+            'nguonvon.ten',   
         ];
     }
 }

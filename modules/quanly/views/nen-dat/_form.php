@@ -117,18 +117,6 @@ $this->params['breadcrumbs'][] = $this->title;
                 </div>
                 
                 <div class="col-md-3">
-                    <?= $form->field($model, 'giatri')->widget(NumberControl::class, [
-                        'maskedInputOptions' => [
-                            'prefix' => 'đ ',
-                            'groupSeparator' => '.',
-                            'radixPoint' => ',',
-                            'allowMinus' => false,
-                            'rightAlign' => false,
-                        ],
-                    ]) ?>
-                </div>
-
-                <div class="col-md-3">
                     <?= $form->field($model, 'dv_quanly')->textInput(['maxlength' => true]) ?>
                 </div>
 
@@ -145,7 +133,39 @@ $this->params['breadcrumbs'][] = $this->title;
                     ]); ?>
                 </div>
                 
+                <div class="col-md-3">
+                    <?php
+                        $model->trangthai_capgiay = in_array($model->trangthai_capgiay, [true, 't', 1, '1'], true) ? 1 : 0;
+                    ?>
+                    <?= $form->field($model, 'trangthai_capgiay')->radioList([0 => 'Chưa cấp', 1 => 'Đã cấp'], ['inline' => true]) ?>
+                </div>
                
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <?= $form->field($model, 'giatri')->widget(NumberControl::class, [
+                        'maskedInputOptions' => [
+                            'prefix' => 'đ ',
+                            'groupSeparator' => '.',
+                            'radixPoint' => ',',
+                            'allowMinus' => false,
+                            'rightAlign' => false,
+                        ],
+                    ]) ?>
+                </div>
+
+                <div class="col-md-4">
+                    <?= $form->field($model, 'd_sotien_thu')->widget(NumberControl::class, [
+                        'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
+                    ]) ?>
+                </div>
+                <div class="col-md-4">
+                    <?= $form->field($model, 'd_sotien_conlai')->widget(NumberControl::class, [
+                        'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
+                        'displayOptions' => ['readonly' => true],
+                    ]) ?>
+                </div>
             </div>
 
             <div class="row">
@@ -162,46 +182,6 @@ $this->params['breadcrumbs'][] = $this->title;
                     <?= $form->field($model, 'don_vi_duoc_giao_quan_ly')->textInput(['maxlength' => true]) ?>
                 </div>
 
-                
-            </div>
-
-            <div class="row">
-
-                <div class="col-md-3">
-                    <?php 
-                        if ($model->trangthai_noptien === true || $model->trangthai_noptien === 't' || $model->trangthai_noptien == 1) {
-                            $model->trangthai_noptien = 1;
-                        } elseif ($model->trangthai_noptien === false || $model->trangthai_noptien === 'f' || $model->trangthai_noptien === 0 || $model->trangthai_noptien === '0' || $model->trangthai_noptien === null) {
-                            $model->trangthai_noptien = 0;
-                        }
-                    ?>
-                    <?= $form->field($model, 'trangthai_noptien')->radioList([0 => 'Chưa nộp', 1 => 'Đã nộp'], ['inline' => true]) ?>
-                </div>
-
-                <div class="col-md-3">
-                    <?= $form->field($model, 'd_sotien_thu')->widget(NumberControl::class, [
-                        'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
-                        'disabled' => $model->trangthai_noptien == 0,
-                    ]) ?>
-                </div>
-                <div class="col-md-3">
-                    <?= $form->field($model, 'd_sotien_conlai')->widget(NumberControl::class, [
-                        'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
-                        'disabled' => $model->trangthai_noptien == 0,
-                    ]) ?>
-                </div>
-            
-                <div class="col-md-3">
-                    <?php 
-                        if ($model->trangthai_capgiay === true || $model->trangthai_capgiay === 't' || $model->trangthai_capgiay == 1) {
-                            $model->trangthai_capgiay = 1;
-                        } elseif ($model->trangthai_capgiay === false || $model->trangthai_capgiay === 'f' || $model->trangthai_capgiay === 0 || $model->trangthai_capgiay === '0') {
-                            $model->trangthai_capgiay = 0;
-                        }
-                    ?>
-                    <?= $form->field($model, 'trangthai_capgiay')->radioList([0 => 'Chưa cấp', 1 => 'Đã cấp'], ['inline' => true]) ?>
-                </div>
-                
                 
             </div>
 
@@ -307,34 +287,42 @@ $this->params['breadcrumbs'][] = $this->title;
 </script>
 
 <?php
+$deleteFileUrl = Url::to(['delete-file']);
 $js = <<<JS
-    function toggleSoTien() {
-        var isDaNop = $('input[name="NenDat[trangthai_noptien]"]:checked').val() == 1;
-        var thuInputDisp = $('#nendat-d_sotien_thu-disp');
-        var conlaiInputDisp = $('#nendat-d_sotien_conlai-disp');
-        var thuInput = $('#nendat-d_sotien_thu');
-        var conlaiInput = $('#nendat-d_sotien_conlai');
+    function calculateSoTienConLai() {
+        var giatri = parseFloat($('#nendat-giatri').val()) || 0;
+        var thu = parseFloat($('#nendat-d_sotien_thu').val()) || 0;
+        var conlai = giatri - thu;
+        if (conlai < 0) conlai = 0; // Tránh hiển thị số âm nếu tiền thu > tổng
         
-        if (isDaNop) {
-            thuInputDisp.prop('disabled', false);
-            conlaiInputDisp.prop('disabled', false);
-            thuInput.prop('disabled', false);
-            conlaiInput.prop('disabled', false);
-        } else {
-            thuInputDisp.prop('disabled', true);
-            conlaiInputDisp.prop('disabled', true);
-            thuInput.prop('disabled', true);
-            conlaiInput.prop('disabled', true);
-
-            thuInputDisp.val('');
-            conlaiInputDisp.val('');
-            thuInput.val('');
-            conlaiInput.val('');
-        }
+        $('#nendat-d_sotien_conlai-disp').val(conlai).trigger('change');
     }
 
-    $(document).on('change', 'input[name="NenDat[trangthai_noptien]"]', toggleSoTien);
-    toggleSoTien();
+    $('#nendat-giatri-disp, #nendat-d_sotien_thu-disp').on('change keyup input', function() {
+        calculateSoTienConLai();
+    });
+
+    document.querySelectorAll('.delete-file-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            if (confirm('Bạn có chắc chắn muốn xóa hình ảnh này?')) {
+                const fileId = this.getAttribute('data-id');
+                fetch('{$deleteFileUrl}?id=' + fileId, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-Token': yii.getCsrfToken()
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('file-' + fileId).remove();
+                    } else {
+                        alert(data.message);
+                    }
+                });
+            }
+        });
+    });
 JS;
 $this->registerJs($js);
 ?>
