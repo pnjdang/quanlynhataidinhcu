@@ -34,6 +34,12 @@ class menulist
             ];
         }
 
+        $menu[] = [
+            'name' => 'Người dân',
+            'icon' => 'fa fa-map',
+            'url' => '/bando',
+        ];
+
         // Menu "Quỹ" chung cho các nhóm quyền (Tránh lặp lại)
         if (AuthService::isPhuongxa() || AuthService::isDonviquanly() || AuthService::isSoxaydung() || AuthService::isAdmin()) {
             $menu[] = [
