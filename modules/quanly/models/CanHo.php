@@ -2,6 +2,8 @@
 
 namespace app\modules\quanly\models;
 
+use app\modules\commons\models\ResettlementProcess;
+use app\modules\danhmuc\models\DmDuanDacbiet;
 use app\modules\danhmuc\models\DmHinhthucbotri;
 use app\modules\danhmuc\models\DmPhaply;
 use app\modules\danhmuc\models\DmTiendobotri;
@@ -47,6 +49,8 @@ use Yii;
  * @property string|null $thoi_han_su_dung Thời hạn sử dụng
  * @property int|null $tiendo_id Tiến độ bố trí
  * @property bool|null $trangthai_loai Đấu giá/ Nhà ở xã hội
+ * @property bool|null $trangthai_dacbiet Căn hộ thuộc dự án đặc biệt
+ * @property int|null $dacbiet_id Dự án đặc biệt (dm_duan_dacbiet)
  *
  * @property ChungCu $chungcu
  * @property HoDan $nguoidan
@@ -55,6 +59,7 @@ use Yii;
  * @property DmTinhtrangVatly $tinhtrangvatly
  * @property DmPhaply $trangthaiphaply
  * @property DmTrangthaisudung $trangthaisudung
+ * @property DmDuanDacbiet $duanDacbiet
  */
 class CanHo extends \app\modules\base\BaseModel
 {
@@ -77,13 +82,13 @@ class CanHo extends \app\modules\base\BaseModel
     {
         return [
             [['file_attach'], 'safe'],
-            [['chungcu_id', 'sohieu_can', 'tang', 'dientich', 'sophong_ngu', 'trangthaisudung_id','hinhthucbotri_id','trangthaiphaply_id', 'giatri_hd', 'nguoidan_id', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'tinhtrangvatly_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh', 'd_sotien_thu', 'd_sotien_conlai', 'trangthai_capgiay', 'trangthai_noptien', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'thoi_han_su_dung', 'tiendo_id', 'trangthai_loai'], 'default', 'value' => null],
-            [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'hinhthucbotri_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'tiendo_id'], 'default', 'value' => null],
-            [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'hinhthucbotri_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'tiendo_id'], 'integer'],
+            [['chungcu_id', 'sohieu_can', 'tang', 'dientich', 'sophong_ngu', 'trangthaisudung_id','hinhthucbotri_id','trangthaiphaply_id', 'giatri_hd', 'nguoidan_id', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'tinhtrangvatly_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh', 'd_sotien_thu', 'd_sotien_conlai', 'trangthai_capgiay', 'trangthai_noptien', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'thoi_han_su_dung', 'tiendo_id', 'trangthai_loai', 'trangthai_dacbiet', 'dacbiet_id'], 'default', 'value' => null],
+            [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'hinhthucbotri_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'tiendo_id', 'dacbiet_id'], 'default', 'value' => null],
+            [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'hinhthucbotri_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'tiendo_id', 'dacbiet_id'], 'integer'],
             [['dientich', 'giatri_hd', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
             [['hinhanh', 'ghichu', 'geom', 'dv_bangiao'], 'string'],
             [['created_at', 'updated_at', 'ngay_tiepnhan', 'ngay_bangiao'], 'safe'],
-            [['trangthai_capgiay', 'trangthai_noptien', 'trangthai_loai'], 'boolean'],
+            [['trangthai_capgiay', 'trangthai_noptien', 'trangthai_loai', 'trangthai_dacbiet'], 'boolean'],
             [['sohieu_can', 'tang', 'khoi', 'dv_quanly', 'quyetdinh', 'ma_dinhdanh', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'thoi_han_su_dung'], 'string', 'max' => 255],
             [['chungcu_id'], 'exist', 'skipOnError' => true, 'targetClass' => ChungCu::class, 'targetAttribute' => ['chungcu_id' => 'id']],
             [['trangthaiphaply_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmPhaply::class, 'targetAttribute' => ['trangthaiphaply_id' => 'id']],
@@ -92,6 +97,7 @@ class CanHo extends \app\modules\base\BaseModel
             [['trangthaisudung_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmTrangthaisudung::class, 'targetAttribute' => ['trangthaisudung_id' => 'id']],
             [['hinhthucbotri_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmHinhthucbotri::class, 'targetAttribute' => ['hinhthucbotri_id' => 'id']],
             [['nguoidan_id'], 'exist', 'skipOnError' => true, 'targetClass' => HoDan::class, 'targetAttribute' => ['nguoidan_id' => 'id']],
+            [['dacbiet_id'], 'exist', 'skipOnError' => true, 'skipOnEmpty' => true, 'targetClass' => DmDuanDacbiet::class, 'targetAttribute' => ['dacbiet_id' => 'id']],
         ];
     }
 
@@ -137,6 +143,8 @@ class CanHo extends \app\modules\base\BaseModel
             'tiendo_id' => 'Tiến độ bố trí',
             'trangthai_loai' => 'Hình thức HĐ',
             'hinhthucbotri_id' => 'Hình thức bố trí',
+            'trangthai_dacbiet' => 'Dự án đặc biệt',
+            'dacbiet_id' => 'Danh mục dự án đặc biệt',
         ];
     }
 
@@ -158,6 +166,9 @@ class CanHo extends \app\modules\base\BaseModel
                 if ($date) {
                     $this->ngay_bangiao = $date->format('Y-m-d');
                 }
+            }
+            if (!$this->trangthai_dacbiet) {
+                $this->dacbiet_id = null;
             }
             return true;
         }
@@ -242,6 +253,16 @@ class CanHo extends \app\modules\base\BaseModel
     public function getHinhthucbotri()
     {
         return $this->hasOne(DmHinhthucbotri::class, ['id' => 'hinhthucbotri_id']);
+    }
+
+    /**
+     * Gets query for [[DuanDacbiet]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDuanDacbiet()
+    {
+        return $this->hasOne(DmDuanDacbiet::class, ['id' => 'dacbiet_id']);
     }
 
 }

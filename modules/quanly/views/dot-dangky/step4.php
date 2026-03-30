@@ -25,25 +25,6 @@ $this->params['breadcrumbs'][] = $this->title;
         </div>
     </div>
 
-    <!-- Màn hình thành công (ẩn mặc định) -->
-    <div class="block block-themed block-transparent bg-success-light" id="success-screen" style="display: none;">
-        <div class="block-content text-center py-5">
-            <div class="py-4">
-                <i class="fa fa-check-circle text-success fa-4x mb-3"></i>
-                <h3 class="fw-bold text-success">Cấp mã định danh thành công!</h3>
-                <p class="fs-lg text-muted">Hệ thống đã xử lý xong yêu cầu của bạn.</p>
-                <div class="mt-4">
-                    <a href="<?= Url::to(['/phuongxa/duan-dtc/index']) ?>" class="btn btn-alt-success me-2">
-                        <i class="fa fa-arrow-left me-1"></i> Về danh sách dự án
-                    </a>
-                    <a href="<?= Url::to(['view', 'id' => $model->id]) ?>" class="btn btn-success">
-                        <i class="fa fa-eye me-1"></i> Xem chi tiết đợt đăng ký
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Màn hình chính -->
     <div class="block block-themed" id="main-screen">
         <div class="block-header">
@@ -91,16 +72,17 @@ $this->params['breadcrumbs'][] = $this->title;
         </div>
         <div class="block-content block-content-full bg-body-light d-flex justify-content-between">
             <a href="<?= Url::to(['step3', 'id' => $model->id]) ?>" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> Quay lại Bước 3</a>
-            <button type="button" class="btn btn-success" id="btn-finish">
-                <i class="fa fa-check"></i> Hoàn thành & Gửi mã
-            </button>
+            <?php if (empty($processMap)): ?>
+                <button type="button" class="btn btn-success" id="btn-finish">
+                    <i class="fa fa-check"></i> Hoàn thành & Gửi mã
+                </button>
+            <?php endif; ?>
         </div>
     </div>
 </div>
 
 <?php
-$urlSubmit = Url::to(['/phuongxa/duan-dtc/test']);
-$dotId = $model->id;
+$urlSubmit = Url::to(['cap-ma-dinh-danh', 'id' => $model->id]);
 
 $js = <<<JS
     $('#btn-finish').click(function() {
@@ -114,12 +96,12 @@ $js = <<<JS
             $.ajax({
                 url: '$urlSubmit',
                 type: 'POST',
-                data: { id: '$dotId' },
+                data: {
+                    _csrf: yii.getCsrfToken()
+                },
                 success: function(response) {
                     if (response.success) {
-                        // Ẩn màn hình chính, hiện màn hình thành công
-                        $('#main-screen').slideUp();
-                        $('#success-screen').slideDown();
+                        location.reload();
                     } else {
                         alert('Có lỗi xảy ra: ' + response.message);
                         btn.prop('disabled', false).html(originalText);

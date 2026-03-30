@@ -10,9 +10,11 @@ use app\modules\danhmuc\models\DmTrangthaisudung;
 use app\modules\danhmuc\models\DmPhaply;
 use app\modules\danhmuc\models\DmTinhtrangVatly;
 use app\modules\danhmuc\models\DmTiendobotri;
+use app\modules\danhmuc\models\DmDuanDacbiet;
 use app\modules\quanly\models\HoDan;
 use kartik\number\NumberControl;
 use kartik\date\DatePicker;
+use kartik\switchinput\SwitchInput;
 use yii\helpers\Url;
 
 /* @var $this yii\web\View */
@@ -183,6 +185,36 @@ $this->params['breadcrumbs'][] = $this->title;
                         ],
                     ]) ?>
                 </div>
+
+                <div class="col-md-4">
+                    <?php
+                    if ($model->trangthai_dacbiet === true || $model->trangthai_dacbiet === 't' || $model->trangthai_dacbiet == 1) {
+                        $model->trangthai_dacbiet = 1;
+                    } elseif ($model->trangthai_dacbiet === false || $model->trangthai_dacbiet === 'f' || $model->trangthai_dacbiet === 0 || $model->trangthai_dacbiet === '0') {
+                        $model->trangthai_dacbiet = 0;
+                    }
+                    $dacbietSelectEnabled = (int) $model->trangthai_dacbiet === 1;
+                    ?>
+                    <?= $form->field($model, 'trangthai_dacbiet')->widget(SwitchInput::class, [
+                        'options' => ['uncheck' => '0'],
+                        'pluginOptions' => [
+                            'onText' => 'Bật',
+                            'offText' => 'Tắt',
+                        ],
+                    ]) ?>
+                </div>
+                <div class="col-md-4">
+                    <?= $form->field($model, 'dacbiet_id')->widget(Select2::class, [
+                        'data' => ArrayHelper::map(DmDuanDacbiet::find()->all(), 'id', 'ten'),
+                        'options' => array_merge(
+                            ['placeholder' => 'Chọn dự án đặc biệt...'],
+                            $dacbietSelectEnabled ? [] : ['disabled' => true]
+                        ),
+                        'pluginOptions' => [
+                            'allowClear' => true,
+                        ],
+                    ]) ?>
+                </div>
    
                 <div class="col-md-4">
                     <?= $form->field($model, 'ma_dinhdanh')->textInput(['maxlength' => true]) ?>
@@ -205,7 +237,13 @@ $this->params['breadcrumbs'][] = $this->title;
                             $model->trangthai_capgiay = 0;
                         }
                     ?>
-                    <?= $form->field($model, 'trangthai_capgiay')->radioList([0 => 'Chưa cấp', 1 => 'Đã cấp'], ['inline' => true]) ?>
+                    <?= $form->field($model, 'trangthai_capgiay')->widget(SwitchInput::class, [
+                        'options' => ['uncheck' => '0'],
+                        'pluginOptions' => [
+                            'onText' => 'Đã cấp',
+                            'offText' => 'Chưa cấp',
+                        ],
+                    ]) ?>
                 </div>
                 
                 
@@ -296,6 +334,27 @@ $js = <<<JS
 
     $('#canho-giatri_hd-disp, #canho-d_sotien_thu-disp').on('change keyup input', function() {
         calculateSoTienConLai();
+    });
+
+    var \$cbDacbiet = $('#canho-trangthai_dacbiet');
+    var \$selDacbiet = $('#canho-dacbiet_id');
+
+    function syncDacbietSelect2() {
+        var on = \$cbDacbiet.is(':checked');
+        \$selDacbiet.prop('disabled', !on);
+        if (!on) {
+            \$selDacbiet.val(null).trigger('change');
+        }
+        \$selDacbiet.trigger('change.select2');
+    }
+
+    \$cbDacbiet.on('switchChange.bootstrapSwitch change', syncDacbietSelect2);
+
+    $('#dynamic-form').on('beforeSubmit submit', function () {
+        if (!\$cbDacbiet.is(':checked')) {
+            \$selDacbiet.prop('disabled', false).val('').trigger('change');
+        }
+        return true;
     });
 
     document.querySelectorAll('.delete-file-btn').forEach(button => {

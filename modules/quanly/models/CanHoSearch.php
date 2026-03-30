@@ -20,10 +20,10 @@ class CanHoSearch extends CanHo
     public function rules()
     {
         return [
-            [['id', 'tang', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'is_selected', 'tiendo_id'], 'integer'],
+            [['id', 'tang', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'is_selected', 'tiendo_id', 'dacbiet_id'], 'integer'],
             [['sohieu_can', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'chungcu_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'thoi_han_su_dung'], 'safe'],
             [['dientich', 'giatri_hd', 'dientich_from', 'dientich_to', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
-            [[ 'trangthai_capgiay', 'trangthai_noptien', 'trangthai_loai'], 'boolean'],
+            [[ 'trangthai_capgiay', 'trangthai_noptien', 'trangthai_loai', 'trangthai_dacbiet'], 'boolean'],
         ];
     }
 
@@ -86,6 +86,8 @@ class CanHoSearch extends CanHo
             'can_ho.trangthai_capgiay' => $this->trangthai_capgiay,
             'can_ho.trangthai_noptien' => $this->trangthai_noptien,
             'can_ho.trangthai_loai' => $this->trangthai_loai,
+            'can_ho.trangthai_dacbiet' => $this->trangthai_dacbiet,
+            'can_ho.dacbiet_id' => $this->dacbiet_id,
         ]);
 
         $query->andFilterWhere(['like', 'can_ho.sohieu_can', $this->sohieu_can])
@@ -140,6 +142,8 @@ class CanHoSearch extends CanHo
             'trangthai_capgiay',
             'trangthai_noptien',
             'trangthai_loai',
+            'trangthai_dacbiet',
+            'duanDacbiet.ten',
             'phap_ly_giao_quan_ly',
             'don_vi_duoc_giao_quan_ly',
             'thoi_han_su_dung',

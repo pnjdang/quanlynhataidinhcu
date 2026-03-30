@@ -16,6 +16,7 @@ use yii\web\UploadedFile;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use app\modules\services\AuthService;
 use app\modules\commons\models\SysFiles;
+use app\modules\services\DanhmucServices;
 
 /**
  * CanHoController implements the CRUD actions for CanHo model.
@@ -121,6 +122,7 @@ class CanHoController extends BaseController
         if ($request->get('chungcu_id')) {
             $model->chungcu_id = $request->get('chungcu_id');
         }
+        $danhmuc = DanhmucServices::getDanhmuc();
 
         if($request->isAjax){
             /*
@@ -132,6 +134,7 @@ class CanHoController extends BaseController
                     'title'=> "Thêm mới Căn hộ",
                     'content'=>$this->renderAjax('create', [
                         'model' => $model,
+                        'danhmuc' => $danhmuc,
                         'existingFiles' => [],
                     ]),
                     'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
@@ -151,6 +154,7 @@ class CanHoController extends BaseController
                     'title'=> "Thêm mới Căn hộ",
                     'content'=>$this->renderAjax('create', [
                         'model' => $model,
+                        'danhmuc' => $danhmuc,
                         'existingFiles' => [],
                     ]),
                     'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
@@ -168,6 +172,7 @@ class CanHoController extends BaseController
             } else {
                 return $this->render('create', [
                     'model' => $model,
+                    'danhmuc' => $danhmuc,
                     'existingFiles' => [],
                 ]);
             }
@@ -186,6 +191,7 @@ class CanHoController extends BaseController
     {
         $request = Yii::$app->request;
         $model = $this->findModel($id);
+        $danhmuc = DanhmucServices::getDanhmuc();
 
         $existingFiles = SysFiles::find()->where([
             'object_id' => $model->id,
@@ -203,6 +209,7 @@ class CanHoController extends BaseController
                     'title'=> "Cập nhật Căn hộ #".$id,
                     'content'=>$this->renderAjax('update', [
                         'model' => $model,
+                        'danhmuc' => $danhmuc,
                         'existingFiles' => $existingFiles,
                     ]),
                     'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
@@ -224,6 +231,7 @@ class CanHoController extends BaseController
                     'title'=> "Cập nhật Căn hộ #".$id,
                     'content'=>$this->renderAjax('update', [
                         'model' => $model,
+                        'danhmuc' => $danhmuc,
                         'existingFiles' => $existingFiles,
                     ]),
                     'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
@@ -240,6 +248,7 @@ class CanHoController extends BaseController
             } else {
                 return $this->render('update', [
                     'model' => $model,
+                    'danhmuc' => $danhmuc,
                     'existingFiles' => $existingFiles,
                 ]);
             }

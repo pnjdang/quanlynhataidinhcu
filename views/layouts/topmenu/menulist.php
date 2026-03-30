@@ -134,6 +134,11 @@ class menulist
                         'name' => 'DM Nguồn vốn hình thành',
                         'icon' => 'fa fa-caret-right',
                         'url' => '/danhmuc/dm-nguonvon',
+                    ], 
+                    [
+                        'name' => 'DM Dự án đặc biệt',
+                        'icon' => 'fa fa-caret-right',
+                        'url' => '/danhmuc/dm-duan-dacbiet',
                     ],
                 ],
             ];

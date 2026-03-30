@@ -24,6 +24,7 @@ use yii\helpers\Url;
 use yii\web\UploadedFile;
 use app\modules\commons\models\SysFiles;
 use app\modules\services\AuthService;
+use app\modules\services\QuytrinhService;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -41,7 +42,7 @@ class DotDangkyController extends BaseController
                 'class' => \yii\filters\AccessControl::class,
                 'rules' => [
                     [
-                        'actions' => ['index', 'view', 'create', 'step2', 'preview-import', 'save-step2', 'step3', 'filter-by-circle', 'save-step3', 'step4', 'update', 'delete', 'download-file', 'delete-file', 'import-ho-dan', 'save-import-direct', 'delete-hodan-from-dot', 'get-hodan-list'], // Thêm 'download-file' và các action khác
+                        'actions' => ['index', 'view', 'create', 'step2', 'preview-import', 'save-step2', 'step3', 'filter-by-circle', 'save-step3', 'step4', 'update', 'delete', 'download-file', 'delete-file', 'import-ho-dan', 'save-import-direct', 'delete-hodan-from-dot', 'get-hodan-list', 'cap-ma-dinh-danh'], // Thêm 'download-file' và các action khác
                         'allow' => true,
                         'roles' => ['@'], // Yêu cầu người dùng phải đăng nhập
                         'matchCallback' => function ($rule, $action) {
@@ -592,6 +593,25 @@ class DotDangkyController extends BaseController
             'model' => $model,
             'hoDans' => $hoDans,
         ]);
+    }
+
+    /**
+     * Calls the service to issue identifiers for a registration round.
+     * @param int $id ID of the registration round
+     * @return array JSON response
+     */
+    public function actionCapMaDinhDanh($id)
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $this->findModel($id); // Ensure the model exists and user has access
+        try {
+            $result = QuytrinhService::capMadinhdanh($id);
+            // The service throws an exception on failure, so if we get here, it's a success.
+            return ['success' => true, 'message' => 'Cấp mã định danh thành công.'];
+        } catch (\Exception $e) {
+            Yii::error("Lỗi khi cấp mã định danh cho đợt {$id}: " . $e->getMessage(), 'quytrinh');
+            return ['success' => false, 'message' => $e->getMessage()];
+        }
     }
 
     /**

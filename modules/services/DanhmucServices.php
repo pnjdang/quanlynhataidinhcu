@@ -12,6 +12,7 @@ namespace app\modules\services;
 
 use app\modules\base\Constant;
 use app\modules\commons\models\Phuongxa;
+use app\modules\danhmuc\models\DmDuanDacbiet;
 use app\modules\danhmuc\models\DmNguonvon;
 use app\modules\danhmuc\models\DmPhaply;
 use app\modules\danhmuc\models\DmTiendobotri;
@@ -32,7 +33,8 @@ class DanhmucServices
             $danhmuc['trangthai_da'] = DmTrangthaiDa::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
             $danhmuc['tiendo_dtc'] = DmTiendoDtc::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
             $danhmuc['tiendo_botri'] = DmTiendobotri::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
-             $danhmuc['nguonvon'] = DmNguonvon::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
+            $danhmuc['nguonvon'] = DmNguonvon::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
+            $danhmuc['duan_dacbiet'] = DmDuanDacbiet::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
             $danhmuc['phuongxa'] = Phuongxa::find()->select(['id', 'ten'])->orderBy('ten')->all();
             return $danhmuc;
         }, 3600);
