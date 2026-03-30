@@ -565,7 +565,7 @@ JS
                                 </div>
                             </div>
                         </a>
-                        <a href="<?= Url::to(['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => 2]) ?>" target="_blank" class="text-decoration-none flex-fill">
+                        <a href="<?= Url::to(['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => 1]) ?>" target="_blank" class="text-decoration-none flex-fill">
                             <div class="stat-card-modern stat-red flex-fill">
                                 <div class="stat-icon" style="font-size: 1.2rem;">
                                     <i class="fa fa-exclamation-triangle"></i>

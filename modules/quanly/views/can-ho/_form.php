@@ -185,36 +185,6 @@ $this->params['breadcrumbs'][] = $this->title;
                         ],
                     ]) ?>
                 </div>
-
-                <div class="col-md-4">
-                    <?php
-                    if ($model->trangthai_dacbiet === true || $model->trangthai_dacbiet === 't' || $model->trangthai_dacbiet == 1) {
-                        $model->trangthai_dacbiet = 1;
-                    } elseif ($model->trangthai_dacbiet === false || $model->trangthai_dacbiet === 'f' || $model->trangthai_dacbiet === 0 || $model->trangthai_dacbiet === '0') {
-                        $model->trangthai_dacbiet = 0;
-                    }
-                    $dacbietSelectEnabled = (int) $model->trangthai_dacbiet === 1;
-                    ?>
-                    <?= $form->field($model, 'trangthai_dacbiet')->widget(SwitchInput::class, [
-                        'options' => ['uncheck' => '0'],
-                        'pluginOptions' => [
-                            'onText' => 'Có',
-                            'offText' => 'Không',
-                        ],
-                    ]) ?>
-                </div>
-                <div class="col-md-4">
-                    <?= $form->field($model, 'dacbiet_id')->widget(Select2::class, [
-                        'data' => ArrayHelper::map(DmDuanDacbiet::find()->all(), 'id', 'ten'),
-                        'options' => array_merge(
-                            ['placeholder' => 'Chọn dự án đặc biệt...'],
-                            $dacbietSelectEnabled ? [] : ['disabled' => true]
-                        ),
-                        'pluginOptions' => [
-                            'allowClear' => true,
-                        ],
-                    ]) ?>
-                </div>
    
                 <div class="col-md-4">
                     <?= $form->field($model, 'ma_dinhdanh')->textInput(['maxlength' => true]) ?>
@@ -242,6 +212,39 @@ $this->params['breadcrumbs'][] = $this->title;
                         'pluginOptions' => [
                             'onText' => 'Đã cấp',
                             'offText' => 'Chưa cấp',
+                        ],
+                    ]) ?>
+                </div>
+
+            </div>
+            <div class="row">
+
+                <div class="col-md-4">
+                    <?php
+                    if ($model->trangthai_dacbiet === true || $model->trangthai_dacbiet === 't' || $model->trangthai_dacbiet == 1) {
+                        $model->trangthai_dacbiet = 1;
+                    } elseif ($model->trangthai_dacbiet === false || $model->trangthai_dacbiet === 'f' || $model->trangthai_dacbiet === 0 || $model->trangthai_dacbiet === '0') {
+                        $model->trangthai_dacbiet = 0;
+                    }
+                    $dacbietSelectEnabled = (int) $model->trangthai_dacbiet === 1;
+                    ?>
+                    <?= $form->field($model, 'trangthai_dacbiet')->widget(SwitchInput::class, [
+                        'options' => ['uncheck' => '0'],
+                        'pluginOptions' => [
+                            'onText' => 'Có',
+                            'offText' => 'Không',
+                        ],
+                    ]) ?>
+                </div>
+                <div class="col-md-4">
+                    <?= $form->field($model, 'dacbiet_id')->widget(Select2::class, [
+                        'data' => ArrayHelper::map(DmDuanDacbiet::find()->all(), 'id', 'ten'),
+                        'options' => array_merge(
+                            ['placeholder' => 'Chọn dự án đặc thù...'],
+                            $dacbietSelectEnabled ? [] : ['disabled' => true]
+                        ),
+                        'pluginOptions' => [
+                            'allowClear' => true,
                         ],
                     ]) ?>
                 </div>

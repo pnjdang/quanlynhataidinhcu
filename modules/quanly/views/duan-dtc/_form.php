@@ -5,6 +5,7 @@ use yii\helpers\Url;
 use yii\helpers\ArrayHelper;
 use kartik\select2\Select2;
 use app\assets\LeafletAsset;
+use kartik\file\FileInput;
 use kartik\switchinput\SwitchInput;
 
 LeafletAsset::register($this);
@@ -12,6 +13,7 @@ LeafletAsset::register($this);
 /* @var $this yii\web\View */
 /* @var $model app\modules\quanly\models\DuanDtc */
 /* @var $form kartik\form\ActiveForm */
+/* @var $existingFiles app\modules\commons\models\SysFiles[] */
 
 $requestedAction = Yii::$app->requestedAction;
 $controller = $requestedAction->controller;
@@ -134,11 +136,36 @@ $this->params['breadcrumbs'][] = $this->title;
                         <?= $form->field($model, 'ghichu')->textarea(['rows' => 4]) ?>
                     </div>
                     <div class="col-md-12">
-                        <h3>Đính kèm pháp lý</h3>
-                        <div class="file-upload-group">
-                            <div class="form-group">
-                                <input type="file" multiple>
+                        <h3 class="mt-3">Đính kèm pháp lý</h3>
+                        <?php if (isset($existingFiles) && !empty($existingFiles)): ?>
+                            <div class="mb-3">
+                                <p><strong>Tài liệu đã tải lên:</strong></p>
+                                <ul class="list-group">
+                                    <?php foreach ($existingFiles as $file): ?>
+                                        <li class="list-group-item d-flex justify-content-between align-items-center" id="file-<?= $file->id ?>">
+                                            <a href="<?= Url::to(['download-file', 'id' => $file->id]) ?>" data-pjax="0" target="_blank"><?= Html::encode($file->file_name) ?></a>
+                                            <button type="button" class="btn btn-danger btn-sm delete-file-btn" data-id="<?= $file->id ?>" title="Xóa">
+                                                <i class="fa fa-times"></i>
+                                            </button>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
                             </div>
+                        <?php endif; ?>
+                        <div class="file-upload-group">
+                            <?= $form->field($model, 'file_tailieu[]')->widget(FileInput::class, [
+                                'options' => ['multiple' => true, 'accept' => '*/*'],
+                                'pluginOptions' => [
+                                    'showPreview' => true,
+                                    'showCaption' => true,
+                                    'showRemove' => true,
+                                    'showUpload' => false,
+                                    'browseLabel' => 'Chọn tệp...',
+                                    'fileActionSettings' => [
+                                        'showZoom' => false,
+                                    ]
+                                ]
+                            ])->label(false) ?>
                         </div>
                     </div>
                 </div>
@@ -207,3 +234,34 @@ $this->params['breadcrumbs'][] = $this->title;
         setTimeout(function(){ map.invalidateSize(); }, 500);
     });
 </script>
+
+<?php
+$deleteFileUrl = Url::to(['delete-file']);
+$js = <<<JS
+    document.addEventListener('click', function(e) {
+        // Check if a delete button was clicked
+        if (e.target && (e.target.classList.contains('delete-file-btn') || e.target.closest('.delete-file-btn'))) {
+            const button = e.target.closest('.delete-file-btn');
+            if (confirm('Bạn có chắc chắn muốn xóa tài liệu này?')) {
+                const fileId = button.getAttribute('data-id');
+                fetch('{$deleteFileUrl}?id=' + fileId, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-Token': yii.getCsrfToken()
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('file-' + fileId).remove();
+                    } else {
+                        alert(data.message || 'Có lỗi xảy ra khi xóa file.');
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+            }
+        }
+    });
+JS;
+$this->registerJs($js, \yii\web\View::POS_READY, 'delete-file-handler');
+?>

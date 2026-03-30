@@ -119,7 +119,7 @@ class NenDatSearch extends NenDat
             'diachi_full',
             'lat',
             'long',
-            'phuongxa.ten',
+            'KhuTdc.phuongxa.ten',
             'dientich',
             'trangthaisudung.ten',
             'trangthaiphaply.ten',

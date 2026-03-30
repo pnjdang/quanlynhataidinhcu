@@ -49,6 +49,7 @@ class DuanDtc extends \app\modules\base\BaseModel
 
     public $phuongxa_ids;
     public $tiendo_ids;
+    public $file_tailieu;
 
 
     /**
@@ -73,6 +74,7 @@ class DuanDtc extends \app\modules\base\BaseModel
             [['ngay_khoicong', 'ngay_hoanthanh', 'created_at', 'updated_at', 'phuongxa_ids', 'tiendo_ids'], 'safe'],
             [['ten', 'ma', 'phuongxa_ids', 'tiendo_ids', 'soho_anhhuong'], 'required'],
             [['lat', 'long'], 'number'],
+            [['file_tailieu'], 'file', 'skipOnEmpty' => true, 'maxFiles' => 20],
         ];
     }
 
@@ -112,6 +114,7 @@ class DuanDtc extends \app\modules\base\BaseModel
             'diachi_full' => 'Địa chỉ',
             'geom' => 'Geom',
             'phuongxa_id' => 'Các Phường/Xã',
+            'file_tailieu' => 'Đính kèm pháp lý',
         ];
     }
 

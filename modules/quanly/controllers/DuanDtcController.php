@@ -11,9 +11,11 @@ use app\modules\services\AuthService;
 use yii\web\NotFoundHttpException;
 use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
+use yii\web\UploadedFile;
 use \yii\web\Response;
 use yii\helpers\Html;
 use yii\helpers\Url;
+use app\modules\commons\models\SysFiles;
 
 /**
  * DuanDtcController implements the CRUD actions for DuanDtc model.
@@ -30,7 +32,7 @@ class DuanDtcController extends BaseController
                 'class' => \yii\filters\AccessControl::class,
                 'rules' => [
                     [
-                        'actions' => ['index', 'view'],
+                        'actions' => ['index', 'view', 'download-file'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
@@ -39,7 +41,7 @@ class DuanDtcController extends BaseController
                         }
                     ],
                     [
-                        'actions' => ['create', 'update', 'delete'],
+                        'actions' => ['create', 'update', 'delete', 'delete-file'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
@@ -118,11 +120,13 @@ class DuanDtcController extends BaseController
         }
 
         if ($model->load($request->post()) && $model->save()) {
+            $this->handleUpload($model);
             return $this->redirect(['view', 'id' => $model->id]);
         } else {
             return $this->render('create', [
                 'model' => $model,
                 'danhmuc' => DanhmucServices::getDanhmuc(),
+                'existingFiles' => [],
             ]);
         }
 
@@ -140,12 +144,20 @@ class DuanDtcController extends BaseController
         $request = Yii::$app->request;
         $model = $this->findModel($id);
 
+        $existingFiles = SysFiles::find()->where([
+            'object_id' => $model->id,
+            'object_type' => DuanDtc::class,
+            'group_code' => 'DUAN_DTC_TAILIEU'
+        ])->all();
+
         if ($model->load($request->post()) && $model->save()) {
+            $this->handleUpload($model);
             return $this->redirect(['view', 'id' => $model->id]);
         } else {
             return $this->render('update', [
                 'model' => $model,
                 'danhmuc' => DanhmucServices::getDanhmuc(),
+                'existingFiles' => $existingFiles,
             ]);
         }
     }
@@ -184,6 +196,65 @@ class DuanDtcController extends BaseController
         } else {
             return $this->redirect(['index']);
         }
+    }
+
+    private function handleUpload($model)
+    {
+        $files = UploadedFile::getInstances($model, 'file_tailieu');
+        if (!empty($files)) {
+            $path = 'uploads/duan-dtc/' . $model->id . '/';
+            if (!is_dir($path)) {
+                mkdir($path, 0777, true);
+            }
+            
+            foreach ($files as $file) {
+                $fileName = time() . '_' . $file->baseName . '.' . $file->extension;
+                if ($file->saveAs($path . $fileName)) {
+                    $sysFile = new SysFiles();
+                    $sysFile->object_id = $model->id;
+                    $sysFile->object_type = DuanDtc::class;
+                    $sysFile->group_code = 'DUAN_DTC_TAILIEU';
+                    $sysFile->file_name = $file->name;
+                    $sysFile->file_path = $path . $fileName;
+                    $sysFile->file_ext = $file->extension;
+                    $sysFile->file_mime = $file->type;
+                    $sysFile->file_size = $file->size;
+                    $sysFile->created_at = date('Y-m-d H:i:s');
+                    $sysFile->created_by = Yii::$app->user->id ?? null;
+                    $sysFile->save();
+                }
+            }
+        }
+    }
+
+    public function actionDownloadFile($id)
+    {
+        $file = SysFiles::findOne($id);
+        $absoluteFilePath = Yii::getAlias('@webroot') . '/' . $file->file_path; // Sử dụng đường dẫn tuyệt đối
+        if ($file && file_exists($absoluteFilePath)) {
+            return Yii::$app->response->sendFile($absoluteFilePath, $file->file_name);
+        }
+        throw new NotFoundHttpException('File không tồn tại hoặc đã bị xóa.');
+    }
+
+    public function actionDeleteFile($id)
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $file = SysFiles::findOne($id);
+        if (!$file) {
+            return ['success' => false, 'message' => 'File không tồn tại.'];
+        }
+
+        $absoluteFilePath = Yii::getAlias('@webroot') . '/' . $file->file_path;
+        if (file_exists($absoluteFilePath)) {
+            if (!unlink($absoluteFilePath)) {
+                return ['success' => false, 'message' => 'Không thể xóa file vật lý.'];
+            }
+        }
+        if ($file->delete()) {
+            return ['success' => true];
+        }
+        return ['success' => false, 'message' => 'Lỗi khi xóa file khỏi cơ sở dữ liệu.'];
     }
 
     

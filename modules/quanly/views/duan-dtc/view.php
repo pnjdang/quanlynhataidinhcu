@@ -4,11 +4,12 @@ use yii\helpers\Html;
 use app\assets\LeafletAsset;
 use app\modules\services\AuthService;
 use yii\helpers\Url;
+use app\modules\commons\models\SysFiles;
 
 LeafletAsset::register($this);
 
 /* @var $this yii\web\View */
-/* @var $model app\modules\quanly\models\DuAn */
+/* @var $model app\modules\quanly\models\DuanDtc */
 
 $requestedAction = Yii::$app->requestedAction;
 $controller = $requestedAction->controller;
@@ -17,6 +18,12 @@ $label = $controller->label;
 $this->title = $label[$requestedAction->id] . ' ' . $controller->title;
 $this->params['breadcrumbs'][] = ['label' => $label['index'] . ' ' . $controller->title, 'url' => Url::to(['index'])];
 $this->params['breadcrumbs'][] = $this->title;
+
+$files = SysFiles::find()->where([
+    'object_id' => $model->id,
+    'object_type' => \app\modules\quanly\models\DuanDtc::class,
+    'group_code' => 'DUAN_DTC_TAILIEU'
+])->all();
 ?>
 <style>
     .view-label {
@@ -33,7 +40,7 @@ $this->params['breadcrumbs'][] = $this->title;
         min-height: 38px;
     }
     .file-upload-group {
-        border: 2px dashed #ddd;
+        border: 1px solid #eee;
         padding: 15px;
         background: #fafafa;
         border-radius: 4px;
@@ -147,17 +154,23 @@ $this->params['breadcrumbs'][] = $this->title;
                         <div class="view-value" style="min-height: 100px;"><?= nl2br(Html::encode($model->ghichu)) ?></div>
                     </div>
                     <div class="col-md-12">
-                        <h3>Hồ sơ & Bản vẽ đính kèm</h3>
+                        <h3 class="mt-3">Đính kèm pháp lý</h3>
                         <div class="file-upload-group">
-                            <div class="file-item">
-                                <i class="fa fa-file-pdf text-danger"></i> Bản đồ quy hoạch.pdf
-                            </div>
-                            <div class="file-item">
-                                <i class="fa fa-file-word text-primary"></i> Quyết định thu hồi đất.doc
-                            </div>
-                            <div class="file-item">
-                                <i class="fa fa-file-excel text-success"></i> Danh sách bàn giao.xlsx
-                            </div>
+                            <?php if (!empty($files)): ?>
+                                <ul class="list-group list-group-flush">
+                                    <?php foreach ($files as $file): ?>
+                                        <li class="list-group-item bg-transparent px-0 py-2">
+                                            <a href="<?= Url::to(['download-file', 'id' => $file->id]) ?>" data-pjax="0" target="_blank" class="text-decoration-none">
+                                                <i class="fa fa-paperclip me-2 text-muted"></i>
+                                                <span class="fw-medium"><?= Html::encode($file->file_name) ?></span>
+                                                <small class="text-muted ms-2">(<?= Yii::$app->formatter->asShortSize($file->file_size) ?>)</small>
+                                            </a>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            <?php else: ?>
+                                <p class="text-muted mb-0">Không có tài liệu đính kèm.</p>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </div>

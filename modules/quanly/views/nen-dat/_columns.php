@@ -16,6 +16,19 @@ return [
     [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'ma_dinhdanh',
+        'label' => 'Mã định danh',
+    ],
+    [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'khu_tdc_id',
+        'value'=>'khuTdc.phuongxa.ten',
+        'label' => 'Phường/Xã',
+    ],
+    [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'khu_tdc_id',
         'value'=>'khuTdc.ten_khu',
     ],
@@ -23,12 +36,6 @@ return [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'sohieu_can',
-    ],
-    [
-        'class'=>'\kartik\grid\DataColumn',
-        'headerOptions'=>['class' => 'text-center'],
-        'attribute'=>'phuongxa_id',
-        'value'=>'phuongxa.ten',
     ],
     [
         'class'=>'\kartik\grid\DataColumn',

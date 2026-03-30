@@ -2,6 +2,7 @@
 
 namespace app\modules\quanly\models;
 
+use app\modules\commons\models\Phuongxa;
 use Yii;
 
 /**

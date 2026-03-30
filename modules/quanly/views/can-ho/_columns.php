@@ -22,6 +22,13 @@ return [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'chungcu_id',
+        'value'=>'chungcu.phuongxa.ten',
+        'label' => 'Phường/Xã',
+    ],
+    [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'chungcu_id',
         'value'=>'chungcu.ten_chungcu',
     ],
      [
