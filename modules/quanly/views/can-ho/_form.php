@@ -198,8 +198,8 @@ $this->params['breadcrumbs'][] = $this->title;
                     <?= $form->field($model, 'trangthai_dacbiet')->widget(SwitchInput::class, [
                         'options' => ['uncheck' => '0'],
                         'pluginOptions' => [
-                            'onText' => 'Bật',
-                            'offText' => 'Tắt',
+                            'onText' => 'Có',
+                            'offText' => 'Không',
                         ],
                     ]) ?>
                 </div>

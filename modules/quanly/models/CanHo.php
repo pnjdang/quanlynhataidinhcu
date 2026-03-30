@@ -143,8 +143,8 @@ class CanHo extends \app\modules\base\BaseModel
             'tiendo_id' => 'Tiến độ bố trí',
             'trangthai_loai' => 'Hình thức HĐ',
             'hinhthucbotri_id' => 'Hình thức bố trí',
-            'trangthai_dacbiet' => 'Dự án đặc biệt',
-            'dacbiet_id' => 'Danh mục dự án đặc biệt',
+            'trangthai_dacbiet' => 'Trường hợp đặc biệt',
+            'dacbiet_id' => 'Dự án đặc thù',
         ];
     }
 
