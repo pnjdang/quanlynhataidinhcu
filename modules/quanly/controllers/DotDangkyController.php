@@ -375,7 +375,8 @@ class DotDangkyController extends BaseController
         // Lấy danh sách Chung cư có căn hộ trống
         $subQueryCanHo = CanHo::find()
             ->where('chungcu_id = chung_cu.id')
-            ->andWhere(['trangthaisudung_id' => 1, 'status' => 1,])
+            ->andWhere(['tiendo_id' => 1, 'status' => 1,])
+            ->andWhere('trangthai_dacbiet IS NOT TRUE')
             ->select('COUNT(*)');
 
         $chungCus = ChungCu::find()
@@ -397,7 +398,7 @@ class DotDangkyController extends BaseController
         // Lấy danh sách Khu TĐC có nền đất trống
         $subQueryNenDat = NenDat::find()
             ->where('khu_tdc_id = khu_tdc.id')
-            ->andWhere(['trangthaisudung_id' => 1, 'status' => 1,])
+            ->andWhere(['tiendo_id' => 1, 'status' => 1,])
             ->select('COUNT(*)');
 
         $khuTdcs = KhuTdc::find()
@@ -462,7 +463,8 @@ class DotDangkyController extends BaseController
             $subQueryCanHo = (new \yii\db\Query())
                 ->from('can_ho')
                 ->where('chungcu_id = chung_cu.id')
-                ->andWhere(['trangthaisudung_id' => 1, 'status' => 1])
+                ->andWhere(['tiendo_id' => 1, 'status' => 1])
+                ->andWhere('trangthai_dacbiet IS NOT TRUE')
                 ->select('COUNT(*)');
 
             $ccIds = (new \yii\db\Query())
@@ -481,7 +483,7 @@ class DotDangkyController extends BaseController
             $subQueryNenDat = (new \yii\db\Query())
                 ->from('nen_dat')
                 ->where('khu_tdc_id = khu_tdc.id')
-                ->andWhere(['trangthaisudung_id' => 1, 'status' => 1])
+                ->andWhere(['tiendo_id' => 1, 'status' => 1])
                 ->select('COUNT(*)');
 
             $ktIds = (new \yii\db\Query())
@@ -549,7 +551,8 @@ class DotDangkyController extends BaseController
                                  SELECT :dot_id, id, 1, NOW()
                                  FROM can_ho 
                                  WHERE chungcu_id IN (" . implode(',', array_map('intval', $ccIds)) . ")
-                                 AND trangthaisudung_id = 1 AND status = 1 ";
+                                 AND tiendo_id = 1 AND status = 1 
+                                 AND trangthai_dacbiet IS NOT TRUE ";
                     Yii::$app->db->createCommand($sqlCanHo, [':dot_id' => $id])->execute();
                 }
 
@@ -559,7 +562,7 @@ class DotDangkyController extends BaseController
                                   SELECT :dot_id, id, 1, NOW()
                                   FROM nen_dat 
                                   WHERE khu_tdc_id IN (" . implode(',', array_map('intval', $ktIds)) . ")
-                                  AND trangthaisudung_id = 1 AND status = 1 ";
+                                  AND tiendo_id = 1 AND status = 1 ";
                     Yii::$app->db->createCommand($sqlNenDat, [':dot_id' => $id])->execute();
                 }
 
