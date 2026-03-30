@@ -92,10 +92,57 @@ $this->params['breadcrumbs'][] = $this->title;
                             ],
                         ]) ?>
                     </div>
-
-                    
                 </div>
 
+                <div class="row">
+                    <div class="col-md-12">
+                        <label class="control-label mb-2">Bản đồ ranh dự án <span class="text-danger">*</span></label>
+                        <?php
+                        // Lọc để lấy file có group_code = DUAN_DTC_BANDO
+                        $existingBandoFiles = array_filter($existingFiles ?? [], function($f) {
+                            return $f->group_code === 'DUAN_DTC_BANDO';
+                        });
+                        // Ràng buộc required nếu chưa có file nào tải lên
+                        $isRequired = empty($existingBandoFiles);
+                        ?>
+                        <?php if (!empty($existingBandoFiles)): ?>
+                            <div class="mb-3">
+                                <ul class="list-group">
+                                    <?php foreach ($existingBandoFiles as $file): ?>
+                                        <li class="list-group-item d-flex justify-content-between align-items-center" id="file-<?= $file->id ?>">
+                                            <a href="<?= Url::to(['download-file', 'id' => $file->id]) ?>" data-pjax="0" target="_blank"><?= Html::encode($file->file_name) ?></a>
+                                            <button type="button" class="btn btn-danger btn-sm delete-file-btn" data-id="<?= $file->id ?>" title="Xóa">
+                                                <i class="fa fa-times"></i>
+                                            </button>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </div>
+                        <?php endif; ?>
+                        <div class="file-upload-group mb-3">
+                            <?= FileInput::widget([
+                                'name' => 'file_bando[]',
+                                'options' => [
+                                    'multiple' => true,
+                                    'accept' => 'application/pdf',
+                                    'required' => $isRequired
+                                ],
+                                'pluginOptions' => [
+                                    'showPreview' => true,
+                                    'showCaption' => true,
+                                    'showRemove' => true,
+                                    'showUpload' => false,
+                                    'browseLabel' => 'Chọn tệp PDF...',
+                                    'allowedFileExtensions' => ['pdf'],
+                                    'fileActionSettings' => [
+                                        'showZoom' => false,
+                                    ]
+                                ]
+                            ]) ?>
+                        </div>
+                    </div>
+                </div>
+<hr>
                 <div class="row">
 
                     <div class="col-lg-6">
@@ -130,11 +177,17 @@ $this->params['breadcrumbs'][] = $this->title;
                     </div>
                     <div class="col-md-12">
                         <h3 class="mt-3">Đính kèm pháp lý</h3>
-                        <?php if (isset($existingFiles) && !empty($existingFiles)): ?>
+                        <?php
+                        // Lọc loại bỏ file bản đồ để hiển thị ở mục Tài liệu chung
+                        $existingPhapLyFiles = array_filter($existingFiles ?? [], function($f) {
+                            return $f->group_code !== 'DUAN_DTC_BANDO';
+                        });
+                        ?>
+                        <?php if (!empty($existingPhapLyFiles)): ?>
                             <div class="mb-3">
                                 <p><strong>Tài liệu đã tải lên:</strong></p>
                                 <ul class="list-group">
-                                    <?php foreach ($existingFiles as $file): ?>
+                                    <?php foreach ($existingPhapLyFiles as $file): ?>
                                         <li class="list-group-item d-flex justify-content-between align-items-center" id="file-<?= $file->id ?>">
                                             <a href="<?= Url::to(['download-file', 'id' => $file->id]) ?>" data-pjax="0" target="_blank"><?= Html::encode($file->file_name) ?></a>
                                             <button type="button" class="btn btn-danger btn-sm delete-file-btn" data-id="<?= $file->id ?>" title="Xóa">

@@ -53,109 +53,102 @@ $images = SysFiles::find()->where([
 
                 <div class="row mb-3">
                     <div class="col-md-6">
-                        <div class="view-label">Vĩ độ</div>
+                        <div class="view-label"><?= $model->getAttributeLabel('lat') ?></div>
                         <div class="view-value" id="view-lat"><?= Html::encode($model->lat) ?></div>
                     </div>
                     <div class="col-md-6">
-                        <div class="view-label">Kinh độ</div>
+                        <div class="view-label"><?= $model->getAttributeLabel('long') ?></div>
                         <div class="view-value" id="view-long"><?= Html::encode($model->long) ?></div>
                     </div>
                 </div>
 
                 <hr>
 
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="view-label">Khu TĐC</div>
+                <div class="row mb-3">
+                    <div class="col-lg-12">
+                        <div class="view-label"><?= $model->getAttributeLabel('khu_tdc_id') ?></div>
                         <div class="view-value"><?= Html::encode($model->khuTdc ? ($model->khuTdc->ten_khu . ($model->khuTdc->phuongxa ? ' (' . $model->khuTdc->phuongxa->ten . ')' : '')) : '') ?></div>
                     </div>
                 </div>
 
                 <div class="row">
                     <div class="col-md-3">
-                        <div class="view-label">Số hiệu căn</div>
+                        <div class="view-label"><?= $model->getAttributeLabel('sohieu_can') ?></div>
                         <div class="view-value"><?= Html::encode($model->sohieu_can) ?></div>
                     </div>
-                    <div class="col-md-9">
-                        <div class="view-label">Địa chỉ</div>
+                    <div class="col-lg-9">
+                        <div class="view-label"><?= $model->getAttributeLabel('diachi') ?></div>
                         <div class="view-value"><?= Html::encode($model->diachi) ?></div>
                     </div>
                 </div>
 
                 <div class="row">
                     <div class="col-md-3">
-                        <div class="view-label">Pháp lý</div>
+                        <div class="view-label"><?= $model->getAttributeLabel('trangthaiphaply_id') ?></div>
                         <div class="view-value"><?= Html::encode($model->trangthaiphaply ? $model->trangthaiphaply->ten : '') ?></div>
                     </div>
                     <div class="col-md-3">
-                        <div class="view-label">Tiến độ</div>
+                        <div class="view-label"><?= $model->getAttributeLabel('tiendo_id') ?></div>
                         <div class="view-value"><?= Html::encode(isset($model->tiendo) ? $model->tiendo->ten : '') ?></div>
                     </div>
                     <div class="col-md-3">
-                        <div class="view-label">Diện tích (m²)</div>
-                        <div class="view-value"><?= Html::encode($model->dientich) ?></div>
+                        <div class="view-label"><?= $model->getAttributeLabel('dientich') ?></div>
+                        <div class="view-value"><?= Html::encode($model->dientich) ? Html::encode($model->dientich) . ' m²' : '' ?></div>
                     </div>
                     <div class="col-md-3">
-                        <div class="view-label">Giá trị</div>
-                        <div class="view-value"><?= is_numeric($model->giatri) ? number_format($model->giatri, 0, ',', '.') . ' đ' : Html::encode($model->giatri) ?></div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-3">
-                        <div class="view-label">Đơn vị quản lý</div>
+                        <div class="view-label"><?= $model->getAttributeLabel('dv_quanly') ?></div>
                         <div class="view-value"><?= Html::encode($model->dv_quanly) ?></div>
                     </div>
+
                     <div class="col-md-3">
-                        <div class="view-label">Ngày tiếp nhận</div>
+                        <div class="view-label"><?= $model->getAttributeLabel('ngay_tiepnhan') ?></div>
                         <div class="view-value"><?= $model->ngay_tiepnhan ? Yii::$app->formatter->asDate($model->ngay_tiepnhan, 'php:d/m/Y') : '' ?></div>
                     </div>
                     <div class="col-md-3">
-                        <div class="view-label">Ngày bàn giao</div>
+                        <div class="view-label"><?= $model->getAttributeLabel('ngay_bangiao') ?></div>
                         <div class="view-value"><?= $model->ngay_bangiao ? Yii::$app->formatter->asDate($model->ngay_bangiao, 'php:d/m/Y') : '' ?></div>
                     </div>
                     <div class="col-md-3">
-                        <div class="view-label">Mã định danh</div>
-                        <div class="view-value"><?= Html::encode($model->ma_dinhdanh) ?></div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-4">
-                        <div class="view-label">Đơn vị bàn giao</div>
-                        <div class="view-value"><?= Html::encode($model->dv_bangiao) ?></div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="view-label">Pháp lý giao quản lý</div>
-                        <div class="view-value"><?= Html::encode($model->phap_ly_giao_quan_ly) ?></div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="view-label">Đơn vị được giao quản lý</div>
-                        <div class="view-value"><?= Html::encode($model->don_vi_duoc_giao_quan_ly) ?></div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-3">
-                        <div class="view-label">Trạng thái nộp tiền</div>
-                        <div class="view-value"><?= ($model->trangthai_noptien == 1 || $model->trangthai_noptien === 't' || $model->trangthai_noptien === true) ? 'Đã nộp' : 'Chưa nộp' ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label">Số tiền thu</div>
-                        <div class="view-value"><?= is_numeric($model->d_sotien_thu) ? number_format($model->d_sotien_thu, 0, ',', '.') . ' đ' : Html::encode($model->d_sotien_thu) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label">Số tiền còn lại</div>
-                        <div class="view-value"><?= is_numeric($model->d_sotien_conlai) ? number_format($model->d_sotien_conlai, 0, ',', '.') . ' đ' : Html::encode($model->d_sotien_conlai) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label">Trạng thái cấp giấy</div>
+                        <div class="view-label"><?= $model->getAttributeLabel('trangthai_capgiay') ?></div>
                         <div class="view-value"><?= ($model->trangthai_capgiay == 1 || $model->trangthai_capgiay === 't' || $model->trangthai_capgiay === true) ? 'Đã cấp' : 'Chưa cấp' ?></div>
                     </div>
                 </div>
 
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="view-label"><?= $model->getAttributeLabel('giatri') ?></div>
+                        <div class="view-value"><?= is_numeric($model->giatri) ? number_format($model->giatri, 0, ',', '.') . ' đ' : Html::encode($model->giatri) ?></div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="view-label"><?= $model->getAttributeLabel('d_sotien_thu') ?></div>
+                        <div class="view-value"><?= is_numeric($model->d_sotien_thu) ? number_format($model->d_sotien_thu, 0, ',', '.') . ' đ' : Html::encode($model->d_sotien_thu) ?></div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="view-label"><?= $model->getAttributeLabel('d_sotien_conlai') ?></div>
+                        <div class="view-value"><?= is_numeric($model->d_sotien_conlai) ? number_format($model->d_sotien_conlai, 0, ',', '.') . ' đ' : Html::encode($model->d_sotien_conlai) ?></div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('ma_dinhdanh') ?></div>
+                        <div class="view-value"><?= Html::encode($model->ma_dinhdanh) ?></div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('dv_bangiao') ?></div>
+                        <div class="view-value"><?= Html::encode($model->dv_bangiao) ?></div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('phap_ly_giao_quan_ly') ?></div>
+                        <div class="view-value"><?= Html::encode($model->phap_ly_giao_quan_ly) ?></div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('don_vi_duoc_giao_quan_ly') ?></div>
+                        <div class="view-value"><?= Html::encode($model->don_vi_duoc_giao_quan_ly) ?></div>
+                    </div>
+                </div>
                 
-                   <?php if (!empty($images)): ?>
+                <?php if (!empty($images)): ?>
                 <hr>
                 <h5 class="fw-bold mb-3"><i class="fa fa-images me-1"></i> Hình ảnh thực tế</h5>
                 <div class="row mb-4">
@@ -188,7 +181,7 @@ $images = SysFiles::find()->where([
 
                 <div class="row">
                     <div class="col-md-12">
-                        <div class="view-label">Ghi chú</div>
+                        <div class="view-label"><?= $model->getAttributeLabel('ghichu') ?></div>
                         <div class="view-value" style="min-height:60px;"><?= nl2br(Html::encode($model->ghichu)) ?></div>
                     </div>
                 </div>

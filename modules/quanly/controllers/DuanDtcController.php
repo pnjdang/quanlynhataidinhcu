@@ -86,19 +86,27 @@ class DuanDtcController extends BaseController
     public function actionView($id)
     {
         $request = Yii::$app->request;
+        $model = $this->findModel($id);
+        $files = SysFiles::find()->where([
+            'object_id' => $model->id,
+            'object_type' => DuanDtc::class,
+        ])->all();
+
         if($request->isAjax){
             Yii::$app->response->format = Response::FORMAT_JSON;
             return [
                     'title'=> "Dự án đầu tư công #".$id,
                     'content'=>$this->renderAjax('view', [
-                        'model' => $this->findModel($id),
+                        'model' => $model,
+                        'files' => $files,
                     ]),
                     'footer'=> Html::a('Cập nhật',['update','id'=>$id],['class'=>'btn btn-primary float-start','role'=>'modal-remote']).
                             Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
                 ];
         }else{
             return $this->render('view', [
-                'model' => $this->findModel($id),
+                'model' => $model,
+                'files' => $files,
             ]);
         }
     }
@@ -146,8 +154,7 @@ class DuanDtcController extends BaseController
 
         $existingFiles = SysFiles::find()->where([
             'object_id' => $model->id,
-            'object_type' => DuanDtc::class,
-            'group_code' => 'DUAN_DTC_TAILIEU'
+            'object_type' => DuanDtc::class
         ])->all();
 
         if ($model->load($request->post()) && $model->save()) {
@@ -200,30 +207,40 @@ class DuanDtcController extends BaseController
 
     private function handleUpload($model)
     {
+        $path = 'uploads/duan-dtc/' . $model->id . '/';
+        if (!is_dir($path)) {
+            mkdir($path, 0777, true);
+        }
+
+        $saveUploadedFile = function (UploadedFile $file, $groupCode) use ($model, $path) {
+            // Add uniqid to prevent filename collision when uploading multiple files at the same time
+            $fileName = time() . '_' . uniqid() . '_' . $file->baseName . '.' . $file->extension;
+            if ($file->saveAs($path . $fileName)) {
+                $sysFile = new SysFiles();
+                $sysFile->object_id = $model->id;
+                $sysFile->object_type = DuanDtc::class;
+                $sysFile->group_code = $groupCode;
+                $sysFile->file_name = $file->name;
+                $sysFile->file_path = $path . $fileName;
+                $sysFile->file_ext = $file->extension;
+                $sysFile->file_mime = $file->type;
+                $sysFile->file_size = $file->size;
+                $sysFile->created_at = date('Y-m-d H:i:s');
+                $sysFile->created_by = Yii::$app->user->id ?? null;
+                $sysFile->save();
+            }
+        };
+
+        // Handle legal documents (multiple)
         $files = UploadedFile::getInstances($model, 'file_tailieu');
-        if (!empty($files)) {
-            $path = 'uploads/duan-dtc/' . $model->id . '/';
-            if (!is_dir($path)) {
-                mkdir($path, 0777, true);
-            }
-            
-            foreach ($files as $file) {
-                $fileName = time() . '_' . $file->baseName . '.' . $file->extension;
-                if ($file->saveAs($path . $fileName)) {
-                    $sysFile = new SysFiles();
-                    $sysFile->object_id = $model->id;
-                    $sysFile->object_type = DuanDtc::class;
-                    $sysFile->group_code = 'DUAN_DTC_TAILIEU';
-                    $sysFile->file_name = $file->name;
-                    $sysFile->file_path = $path . $fileName;
-                    $sysFile->file_ext = $file->extension;
-                    $sysFile->file_mime = $file->type;
-                    $sysFile->file_size = $file->size;
-                    $sysFile->created_at = date('Y-m-d H:i:s');
-                    $sysFile->created_by = Yii::$app->user->id ?? null;
-                    $sysFile->save();
-                }
-            }
+        foreach ($files as $file) {
+            $saveUploadedFile($file, 'DUAN_DTC_TAILIEU');
+        }
+
+        // Handle map files (multiple)
+        $files_bando = UploadedFile::getInstancesByName('file_bando');
+        foreach ($files_bando as $file_bando) {
+            $saveUploadedFile($file_bando, 'DUAN_DTC_BANDO');
         }
     }
 

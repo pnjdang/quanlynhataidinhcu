@@ -10,20 +10,14 @@ LeafletAsset::register($this);
 
 /* @var $this yii\web\View */
 /* @var $model app\modules\quanly\models\DuanDtc */
+/* @var $files app\modules\commons\models\SysFiles[] */
 
 $requestedAction = Yii::$app->requestedAction;
 $controller = $requestedAction->controller;
-$label = $controller->label;
-
-$this->title = $label[$requestedAction->id] . ' ' . $controller->title;
-$this->params['breadcrumbs'][] = ['label' => $label['index'] . ' ' . $controller->title, 'url' => Url::to(['index'])];
+$this->title = 'Xem chi tiết ' . $controller->title;
+$this->params['breadcrumbs'][] = ['label' => 'Danh sách ' . $controller->title, 'url' => Url::to(['index'])];
 $this->params['breadcrumbs'][] = $this->title;
 
-$files = SysFiles::find()->where([
-    'object_id' => $model->id,
-    'object_type' => \app\modules\quanly\models\DuanDtc::class,
-    'group_code' => 'DUAN_DTC_TAILIEU'
-])->all();
 ?>
 <style>
     .view-label {
@@ -130,12 +124,45 @@ $files = SysFiles::find()->where([
                         <div class="view-label">Ghi chú</div>
                         <div class="view-value" style="min-height: 100px;"><?= nl2br(Html::encode($model->ghichu)) ?></div>
                     </div>
+                </div>
+<hr>
+                <div class="row">
                     <div class="col-md-12">
+                        <?php
+                        // Filter for map files
+                        $bandoFiles = array_filter($files, function($f) {
+                            return $f->group_code === 'DUAN_DTC_BANDO';
+                        });
+                        // Filter for other legal documents
+                        $phapLyFiles = array_filter($files, function($f) {
+                            return $f->group_code === 'DUAN_DTC_TAILIEU';
+                        });
+                        ?>
+
+                        <h3 class="mt-3">Bản đồ ranh dự án</h3>
+                        <div class="file-upload-group mb-4">
+                            <?php if (!empty($bandoFiles)): ?>
+                                <ul class="list-group list-group-flush">
+                                    <?php foreach ($bandoFiles as $file): ?>
+                                        <li class="list-group-item bg-transparent px-0 py-2">
+                                            <a href="<?= Url::to(['download-file', 'id' => $file->id]) ?>" data-pjax="0" target="_blank" class="text-decoration-none">
+                                                <i class="fa fa-file-pdf text-danger me-2"></i>
+                                                <span class="fw-medium"><?= Html::encode($file->file_name) ?></span>
+                                                <small class="text-muted ms-2">(<?= Yii::$app->formatter->asShortSize($file->file_size) ?>)</small>
+                                            </a>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            <?php else: ?>
+                                <p class="text-muted mb-0">Không có bản đồ đính kèm.</p>
+                            <?php endif; ?>
+                        </div>
+
                         <h3 class="mt-3">Đính kèm pháp lý</h3>
                         <div class="file-upload-group">
-                            <?php if (!empty($files)): ?>
+                            <?php if (!empty($phapLyFiles)): ?>
                                 <ul class="list-group list-group-flush">
-                                    <?php foreach ($files as $file): ?>
+                                    <?php foreach ($phapLyFiles as $file): ?>
                                         <li class="list-group-item bg-transparent px-0 py-2">
                                             <a href="<?= Url::to(['download-file', 'id' => $file->id]) ?>" data-pjax="0" target="_blank" class="text-decoration-none">
                                                 <i class="fa fa-paperclip me-2 text-muted"></i>
@@ -151,6 +178,7 @@ $files = SysFiles::find()->where([
                         </div>
                     </div>
                 </div>
+
                 <div class="row mb-3 mt-3">
                     <div class="col-lg-12">
                         <?php if (!Yii::$app->request->isAjax){ ?>
