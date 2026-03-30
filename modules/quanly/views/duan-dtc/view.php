@@ -79,7 +79,7 @@ $files = SysFiles::find()->where([
                 <hr>
 
                 <div class="row">
-                    <div class="col-md-9">
+                    <div class="col-md-6">
                         <div class="view-label">Tên dự án</div>
                         <div class="view-value"><?= Html::encode($model->ten) ?></div>
                     </div>
@@ -87,61 +87,38 @@ $files = SysFiles::find()->where([
                         <div class="view-label">Mã dự án</div>
                         <div class="view-value"><?= Html::encode($model->ma) ?></div>
                     </div>
+                    <div class="col-md-3">
+                        <div class="view-label">Chủ đầu tư</div>
+                        <div class="view-value"><?= Html::encode($model->chudautu) ?></div>
+                    </div>
                 </div>
 
                 <div class="row">
-                    <div class="col-md-9">
+                    <div class="col-md-6">
                         <div class="view-label">Địa chỉ</div>
                         <div class="view-value"><?= Html::encode($model->diachi) ?></div>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-6">
                         <div class="view-label">Phường/Xã</div>
                         <div class="view-value"><?= Html::encode(implode(', ', \yii\helpers\ArrayHelper::getColumn($model->phuongxas, 'ten'))) ?></div>
                     </div>
                 </div>
 
                 <div class="row">
-                    <div class="col-md-3">
-                        <div class="view-label">Chủ đầu tư</div>
-                        <div class="view-value"><?= Html::encode($model->chudautu) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label">Trọng điểm</div>
-                        <div class="view-value">
-                            <?php if($model->trong_diem): ?>
-                                <span class="badge bg-danger">Có</span>
-                            <?php else: ?>
-                                <span class="badge bg-secondary">Không</span>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-3">
-                        <div class="view-label">Số hộ ảnh hưởng</div>
-                        <div class="view-value"><?= Html::encode($model->soho_anhhuong) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label">Nhu cầu căn hộ</div>
-                        <div class="view-value"><?= Html::encode($model->nhucau_canho) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label">Nhu cầu nền đất</div>
-                        <div class="view-value"><?= Html::encode($model->nhucau_nendat) ?></div>
-                    </div>
-                    <div class="col-md-3">
+                     <div class="col-md-6">
                         <div class="view-label">Tiến độ</div>
                         <div class="view-value"><?= Html::encode(implode(', ', \yii\helpers\ArrayHelper::getColumn($model->tiendos, 'ten'))) ?></div>
                     </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-3">
+                    <div class="col-md-2">
+                        <div class="view-label">Số hộ ảnh hưởng</div>
+                        <div class="view-value"><?= Html::encode($model->soho_anhhuong) ?></div>
+                    </div>
+                   
+                    <div class="col-md-2">
                         <div class="view-label">Ngày khởi công</div>
                         <div class="view-value"><?= Yii::$app->formatter->asDate($model->ngay_khoicong, 'php:d/m/Y') ?></div>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-2">
                         <div class="view-label">Ngày hoàn thành</div>
                         <div class="view-value"><?= Yii::$app->formatter->asDate($model->ngay_hoanthanh, 'php:d/m/Y') ?></div>
                     </div>

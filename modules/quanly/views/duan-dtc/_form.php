@@ -77,7 +77,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 </div>
 
                 <div class="row">
-                    <div class="col-md-12">
+                    <div class="col-md-6">
                         <?= $form->field($model, 'diachi')->textInput(['maxlength' => true]) ?>
                     </div>
                     <div class="col-md-6">
@@ -93,6 +93,11 @@ $this->params['breadcrumbs'][] = $this->title;
                         ]) ?>
                     </div>
 
+                    
+                </div>
+
+                <div class="row">
+
                     <div class="col-lg-6">
                         <?= $form->field($model, 'tiendo_ids')->widget(Select2::class, [
                             'data' => ArrayHelper::map($danhmuc['tiendo_dtc'], 'id', 'ten'),
@@ -104,27 +109,15 @@ $this->params['breadcrumbs'][] = $this->title;
                                 'allowClear' => true,
                             ]
                         ]) ?>
-
-                    <hr>
-                    <!-- <div class="col-md-3">
-                        <?php $form->field($model, 'trong_diem')->widget(SwitchInput::class, [
-                            'pluginOptions' => [
-                                'onText' => 'Có',
-                                'offText' => 'Không',
-                            ]
-                        ]) ?>
-                    </div> -->
-                </div>
-
-                <div class="row">
-                    <div class="col-md-3">
+                    </div>
+                    <div class="col-md-2">
                         <?= $form->field($model, 'soho_anhhuong')->textInput(['type' => 'number']) ?>
                     </div>
                     
-                     <div class="col-md-3">
+                     <div class="col-md-2">
                         <?= $form->field($model, 'ngay_khoicong')->textInput(['type' => 'date']) ?>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-2">
                         <?= $form->field($model, 'ngay_hoanthanh')->textInput(['type' => 'date']) ?>
                     </div>
                 </div>
