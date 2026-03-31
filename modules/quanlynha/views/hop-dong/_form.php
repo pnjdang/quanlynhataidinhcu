@@ -51,14 +51,10 @@ $asset = $model->canho ?? $model->nendat;
             <h6 class="border-bottom pb-2 text-uppercase text-primary mt-2"><i class="fa fa-file-contract"></i> Thông tin hợp đồng & Bàn giao</h6>
         </div>
         
-        <div class="col-md-12 mb-3">
-            <label class="form-label">Hình thức hợp đồng</label>
-            <?= Html::textInput('Asset[d_hinhthuc_hd]', $asset->d_hinhthuc_hd ?? '', ['class' => 'form-control', 'placeholder' => 'Nhập hình thức...']) ?>
-        </div>
         
         <div class="col-md-4 mb-3">
             <label class="form-label">Giá trị hợp đồng</label>
-            <?= Html::textInput('Asset[d_giatri_hd]', is_numeric($asset->d_giatri_hd) ? number_format($asset->d_giatri_hd, 0, ',', '.') : $asset->d_giatri_hd, ['id' => 'd_giatri_hd', 'class' => 'form-control', 'placeholder' => '0']) ?>
+            <?= Html::textInput('Asset[giatri_hd]', is_numeric($asset->giatri_hd) ? number_format($asset->giatri_hd, 0, ',', '.') : $asset->giatri_hd, ['id' => 'giatri_hd', 'class' => 'form-control', 'placeholder' => '0']) ?>
         </div>
 
         <div class="col-md-4 mb-3">
@@ -73,7 +69,7 @@ $asset = $model->canho ?? $model->nendat;
 
         <div class="col-md-12 mb-3">
             <label class="form-label d-block">Trạng thái bàn giao</label>
-            <?= Html::radioList('Asset[d_bangiao]', $asset->d_bangiao ?? 0, [
+            <?= Html::radioList('Asset[dv_bangiao]', $asset->dv_bangiao ?? 0, [
                 0 => 'Chưa bàn giao',
                 1 => 'Đã bàn giao'
             ], [
@@ -129,19 +125,19 @@ $asset = $model->canho ?? $model->nendat;
             return parseFloat(n.split('.').join(''));
         }
 
-        $('#d_giatri_hd, #d_sotien_thu').on('input', function() {
+        $('#giatri_hd, #d_sotien_thu').on('input', function() {
             $(this).val(formatNumber($(this).val()));
-            var giatri = parseNumber($('#d_giatri_hd').val());
+            var giatri = parseNumber($('#giatri_hd').val());
             var dathu = parseNumber($('#d_sotien_thu').val());
             var conlai = giatri - dathu;
             $('#d_sotien_conlai').val(conlai.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."));
         });
 
         $('form').on('submit', function() {
-            var giatri = $('#d_giatri_hd').val();
+            var giatri = $('#giatri_hd').val();
             var dathu = $('#d_sotien_thu').val();
             var conlai = $('#d_sotien_conlai').val();
-            $('#d_giatri_hd').val(parseNumber(giatri));
+            $('#giatri_hd').val(parseNumber(giatri));
             $('#d_sotien_thu').val(parseNumber(dathu));
             $('#d_sotien_conlai').val(parseNumber(conlai));
         });

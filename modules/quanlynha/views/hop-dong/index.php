@@ -184,13 +184,7 @@ $statusOptions = [
                             return $model->canho ? $model->canho->dv_bangiao : '';
                         }
                     ],
-                    [
-                        'label' => 'Hình thức HĐ',
-                        'filter' => Html::activeTextInput($searchModelCanho, 'search_hinhthuc_hd', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc hình thức...']),
-                        'value' => function ($model) {
-                            return $model->canho ? $model->canho->d_hinhthuc_hd : '';
-                        }
-                    ],
+                    
                     [
                         'label' => 'Giá trị HĐ',
                         'contentOptions' => ['class' => 'text-end'],
@@ -411,18 +405,12 @@ $statusOptions = [
                             return $model->nendat ? $model->nendat->dv_bangiao : '';
                         }
                     ],
-                    [
-                        'label' => 'Hình thức HĐ',
-                        'filter' => Html::activeTextInput($searchModelNendat, 'search_hinhthuc_hd', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc hình thức...']),
-                        'value' => function ($model) {
-                            return $model->nendat ? $model->nendat->d_hinhthuc_hd : '';
-                        }
-                    ],
+                   
                     [
                         'label' => 'Giá trị HĐ',
                         'contentOptions' => ['class' => 'text-end'],
                         'value' => function ($model) {
-                            return ($model->nendat && is_numeric($model->nendat->d_giatri_hd)) ? number_format($model->nendat->d_giatri_hd, 0, ',', '.') : '';
+                            return ($model->nendat && is_numeric($model->nendat->giatri_hd)) ? number_format($model->nendat->giatri_hd, 0, ',', '.') : '';
                         }
                     ],
                     [

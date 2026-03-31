@@ -84,10 +84,10 @@ return [
      [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
-        'attribute'=>'giatri',
+        'attribute'=>'giatri_hd',
         'contentOptions' => ['class' => 'text-end'],
         'value' => function ($model) {
-            return is_numeric($model->giatri) ? number_format($model->giatri, 0, ',', '.') : '';
+            return is_numeric($model->giatri_hd) ? number_format($model->giatri_hd, 0, ',', '.') : '';
         },
     ],
      [

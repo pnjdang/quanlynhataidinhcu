@@ -173,11 +173,11 @@ $images = SysFiles::find()->where([
                 <div class="row">
                     <div class="col-md-4">
                         <div class="view-label"><?= $model->getAttributeLabel('trangthai_dacbiet') ?></div>
-                        <div class="view-value"><?= Html::encode($model->trangthai_dacbiet) ?></div>
+                        <div class="view-value"><?= $model->trangthai_dacbiet ? 'Có' : 'Không' ?></div>
                     </div>
                     <div class="col-md-4">
                         <div class="view-label"><?= $model->getAttributeLabel('dacbiet_id') ?></div>
-                        <div class="view-value"><?= Html::encode($model->dacbiet_id) ?></div>
+                        <div class="view-value"><?= $model->duanDacbiet ? Html::encode($model->duanDacbiet->ten) : '' ?></div>
                     </div>
                 </div>
 

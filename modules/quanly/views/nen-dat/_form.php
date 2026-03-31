@@ -144,7 +144,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
             <div class="row">
                 <div class="col-md-4">
-                    <?= $form->field($model, 'giatri')->widget(NumberControl::class, [
+                    <?= $form->field($model, 'giatri_hd')->widget(NumberControl::class, [
                         'maskedInputOptions' => [
                             'prefix' => 'đ ',
                             'groupSeparator' => '.',
@@ -290,7 +290,7 @@ $this->params['breadcrumbs'][] = $this->title;
 $deleteFileUrl = Url::to(['delete-file']);
 $js = <<<JS
     function calculateSoTienConLai() {
-        var giatri = parseFloat($('#nendat-giatri').val()) || 0;
+        var giatri = parseFloat($('#nendat-giatri_hd').val()) || 0;
         var thu = parseFloat($('#nendat-d_sotien_thu').val()) || 0;
         var conlai = giatri - thu;
         if (conlai < 0) conlai = 0; // Tránh hiển thị số âm nếu tiền thu > tổng
@@ -298,7 +298,7 @@ $js = <<<JS
         $('#nendat-d_sotien_conlai-disp').val(conlai).trigger('change');
     }
 
-    $('#nendat-giatri-disp, #nendat-d_sotien_thu-disp').on('change keyup input', function() {
+    $('#nendat-giatri_hd-disp, #nendat-d_sotien_thu-disp').on('change keyup input', function() {
         calculateSoTienConLai();
     });
 

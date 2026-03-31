@@ -75,14 +75,15 @@ class HopDongController extends BaseController
         if ($model->load($request->post())) {
             // Lưu thông tin tài sản (Căn hộ/Nền đất)
             $assetData = $request->post('Asset');
+            //dd($assetData);
             if (!empty($assetData)) {
                 $asset = $model->canho ?? $model->nendat;
                 if ($asset) {
-                    $asset->d_hinhthuc_hd = $assetData['d_hinhthuc_hd'] ?? null;
-                    $asset->d_giatri_hd = $assetData['d_giatri_hd'] ?? null;
+                    //$asset->d_hinhthuc_hd = $assetData['d_hinhthuc_hd'] ?? null;
+                    $asset->giatri_hd = $assetData['giatri_hd'] ?? null;
                     $asset->d_sotien_thu = $assetData['d_sotien_thu'] ?? null;
                     $asset->d_sotien_conlai = $assetData['d_sotien_conlai'] ?? null;
-                    $asset->d_bangiao = $assetData['d_bangiao'] ?? 0;
+                    $asset->dv_bangiao = $assetData['dv_bangiao'] ?? 0;
                     $asset->save(false);
                 }
             }

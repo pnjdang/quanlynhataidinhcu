@@ -25,7 +25,7 @@ class NenDatSearch extends NenDat
         return [
             [['id', 'khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'is_selected','tiendo_id'], 'integer'],
            [['sohieu_can', 'hinhanh', 'ghichu', 'created_at', 'updated_at','ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly','tiendo_id'], 'safe'],
-            [['dientich', 'giatri', 'dientich_from', 'dientich_to', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
+            [['dientich', 'giatri_hd', 'dientich_from', 'dientich_to', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
             [[ 'trangthai_capgiay', 'trangthai_noptien'], 'boolean'],
             [['khu_tdc_name'], 'string'],
         ];
@@ -72,7 +72,7 @@ class NenDatSearch extends NenDat
             'nen_dat.trangthaisudung_id' => $this->trangthaisudung_id,
             'nen_dat.trangthaiphaply_id' => $this->trangthaiphaply_id,
             'nen_dat.tiendo_id' => $this->tiendo_id,
-            'nen_dat.giatri' => $this->giatri,
+            'nen_dat.giatri_hd' => $this->giatri_hd,
             'nen_dat.created_by' => $this->created_by,
             'nen_dat.created_at' => $this->created_at,
             'nen_dat.updated_at' => $this->updated_at,
@@ -124,7 +124,7 @@ class NenDatSearch extends NenDat
             'trangthaisudung.ten',
             'trangthaiphaply.ten',
             'tiendo.ten',
-            'giatri',
+            'giatri_hd',
             'hinhanh',
             'ghichu',
             'tinhtrangvatly.ten',

@@ -116,8 +116,8 @@ $images = SysFiles::find()->where([
 
                 <div class="row">
                     <div class="col-md-4">
-                        <div class="view-label"><?= $model->getAttributeLabel('giatri') ?></div>
-                        <div class="view-value"><?= is_numeric($model->giatri) ? number_format($model->giatri, 0, ',', '.') . ' đ' : Html::encode($model->giatri) ?></div>
+                        <div class="view-label"><?= $model->getAttributeLabel('giatri_hd') ?></div>
+                        <div class="view-value"><?= is_numeric($model->giatri_hd) ? number_format($model->giatri_hd, 0, ',', '.') . ' đ' : Html::encode($model->giatri_hd) ?></div>
                     </div>
                     <div class="col-md-4">
                         <div class="view-label"><?= $model->getAttributeLabel('d_sotien_thu') ?></div>

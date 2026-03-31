@@ -22,7 +22,7 @@ use Yii;
  * @property string|null $hientrang Hiện trạng hạ tầng kỹ thuật
  * @property int|null $trangthaisudung_id Trạng thái sử dụng
  * @property int|null $trangthaiphaply_id Trạng thái pháp lý
- * @property float|null $giatri Giá trị HĐ
+ * @property float|null $giatri_hd Giá trị HĐ
  * @property string|null $hinhanh Ảnh thực tế nền đất
  * @property string|null $ghichu Ghi chú
  * @property int|null $status
@@ -78,10 +78,10 @@ class NenDat extends \app\modules\base\BaseModel
     public function rules()
     {
         return [
-            [['khu_tdc_id', 'diachi', 'phuongxa_id', 'soto_bando', 'sothua', 'dientich', 'hientrang', 'trangthaisudung_id', 'trangthaiphaply_id', 'giatri', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'sohieu_can', 'tang', 'khoi', 'ngay_bangiao', 'd_hinhthuc_hd', 'ngay_tiepnhan', 'dv_quanly', 'quyetdinh', 'dv_bangiao', 'd_sotien_thu', 'd_sotien_conlai', 'trangthai_capgiay', 'trangthai_noptien', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'tiendo_id'], 'default', 'value' => null],
+            [['khu_tdc_id', 'diachi', 'phuongxa_id', 'soto_bando', 'sothua', 'dientich', 'hientrang', 'trangthaisudung_id', 'trangthaiphaply_id', 'giatri_hd', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'sohieu_can', 'tang', 'khoi', 'ngay_bangiao', 'd_hinhthuc_hd', 'ngay_tiepnhan', 'dv_quanly', 'quyetdinh', 'dv_bangiao', 'd_sotien_thu', 'd_sotien_conlai', 'trangthai_capgiay', 'trangthai_noptien', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'tiendo_id'], 'default', 'value' => null],
             [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'tiendo_id'], 'default', 'value' => null],
             [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'tiendo_id'], 'integer'],
-            [['dientich', 'giatri', 'lat', 'long', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
+            [['dientich', 'giatri_hd', 'lat', 'long', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
             [['hientrang', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'd_hinhthuc_hd', 'dv_quanly', 'quyetdinh', 'dv_bangiao', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly'], 'string'],
             [['created_at', 'updated_at', 'ngay_bangiao', 'ngay_tiepnhan'], 'safe'],
             [['trangthai_capgiay', 'trangthai_noptien'], 'boolean'],
@@ -110,7 +110,7 @@ class NenDat extends \app\modules\base\BaseModel
             'hientrang' => 'Hiện trạng hạ tầng kỹ thuật',
             'trangthaisudung_id' => 'Trạng thái sử dụng',
             'trangthaiphaply_id' => 'Trạng thái pháp lý',
-            'giatri' => 'Giá trị HĐ',
+            'giatri_hd' => 'Giá trị HĐ',
             'hinhanh' => 'Ảnh thực tế nền đất',
             'ghichu' => 'Ghi chú',
             'status' => 'Status',
