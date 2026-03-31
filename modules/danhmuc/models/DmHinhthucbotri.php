@@ -53,7 +53,7 @@ class DmHinhthucbotri extends \app\modules\base\BaseModel
         return [
             'id' => 'ID',
             'ten' => 'Tên',
-            'ghi_chu' => 'Ghi Chu',
+            'ghi_chu' => 'Ghi chú',
             'status' => 'Status',
             'created_by' => 'Created By',
             'updated_by' => 'Updated By',

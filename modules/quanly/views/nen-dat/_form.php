@@ -122,13 +122,19 @@ $this->params['breadcrumbs'][] = $this->title;
 
                 <div class="col-md-3">
                     <?= $form->field($model, 'ngay_tiepnhan')->widget(DatePicker::class, [
-                        'options' => ['placeholder' => 'Chọn ngày...'],
+                        'options' => [
+                            'placeholder' => 'Chọn ngày...',
+                            'value' => $model->ngay_tiepnhan ? Yii::$app->formatter->asDate($model->ngay_tiepnhan, 'php:d/m/Y') : ''
+                        ],
                         'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                     ]); ?>
                 </div>
                 <div class="col-md-3">
                     <?= $form->field($model, 'ngay_bangiao')->widget(DatePicker::class, [
-                        'options' => ['placeholder' => 'Chọn ngày...'],
+                        'options' => [
+                            'placeholder' => 'Chọn ngày...',
+                            'value' => $model->ngay_bangiao ? Yii::$app->formatter->asDate($model->ngay_bangiao, 'php:d/m/Y') : ''
+                        ],
                         'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                     ]); ?>
                 </div>
