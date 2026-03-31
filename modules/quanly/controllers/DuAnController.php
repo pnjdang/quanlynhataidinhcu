@@ -33,11 +33,14 @@ class DuAnController extends BaseController
                 'rules' => [
                     [
                         'actions' => ['index', 'view', 'list', 'create', 'update', 'delete', 'download-file', 'delete-file'],
+                        'actions' => ['index', 'view', 'list', 'download-file'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
                             // isPhuongxa chỉ được phép xem, liệt kê, tải file
                             return AuthService::isAdmin() || AuthService::isSoxaydung() || AuthService::isDonviquanly() || (AuthService::isPhuongxa() && in_array($action->id, ['index', 'view', 'list', 'download-file']));
+                            // Allow view access for all relevant roles
+                            return AuthService::isAdmin() || AuthService::isSoxaydung() || AuthService::isDonviquanly() || AuthService::isPhuongxa();
                         }
                     ],
                     [
@@ -47,6 +50,8 @@ class DuAnController extends BaseController
                         'matchCallback' => function ($rule, $action) {
                             // Các hành động chỉnh sửa, xoá, thêm mới không dành cho isPhuongxa
                             return AuthService::isAdmin() || AuthService::isSoxaydung() || AuthService::isDonviquanly();
+                            // Write access only for Admin and SoXayDung
+                            return AuthService::isAdmin() || AuthService::isSoxaydung();
                         }
                     ],
                 ],

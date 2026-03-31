@@ -235,7 +235,7 @@ $images = SysFiles::find()->where([
                 <div class="row mb-3 mt-3">
                     <div class="col-lg-12">
                         <?php if (!Yii::$app->request->isAjax){ ?>
-                            <?php if (AuthService::isAdmin() || !AuthService::isSoxaydung()): ?>
+                            <?php if (AuthService::isAdmin() || AuthService::isSoxaydung()): ?>
                                <?= Html::a('<i class="fa fa-pen"></i> Cập nhật', ['update', 'id' => $model->id], ['class' => 'btn btn-primary float-start']) ?>
                             <?= Html::a('<i class="fa fa-plus"></i> Thêm nền đất', ['nen-dat/create','khu_tdc_id'=>$model->id], ['class' => 'btn btn-success float-start ms-2']) ?>
                             <?php endif; ?>

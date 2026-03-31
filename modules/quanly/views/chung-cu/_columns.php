@@ -121,7 +121,7 @@ return [
         'header' => 'Thao tác',
         'vAlign'=>'middle',
         'width' => '180px',
-        'template' => (AuthService::isSoxaydung() && !AuthService::isAdmin()) ? '{view}' : '{view} {update} {delete}',
+         'template' => (AuthService::isAdmin() || AuthService::isSoxaydung()) ? '{view} {update} {delete}' : '{view}',
         'urlCreator' => function($action, $model, $key, $index) {
                 return Url::to([$action,'id'=>$key]);
         },

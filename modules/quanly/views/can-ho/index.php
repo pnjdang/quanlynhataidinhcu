@@ -111,10 +111,9 @@ $tiendoList = ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten');
             'export' => false,
             'toolbar'=> [
                 $fullExportMenu,
-                 ['content'=>
-                    (AuthService::isSoxaydung() && !AuthService::isAdmin()) ? '' :
-                    Html::a('Thêm mới', ['create'],
-                    ['data-pjax'=>0,'title'=> 'Thêm mới','class'=>'btn btn-success'])
+                ['content'=>
+                    (AuthService::isAdmin() || AuthService::isSoxaydung()) ?
+                    Html::a('Thêm mới', ['create'], ['data-pjax'=>0,'title'=> 'Thêm mới','class'=>'btn btn-success']) : ''
                 ],
             ],          
             'striped' => true,

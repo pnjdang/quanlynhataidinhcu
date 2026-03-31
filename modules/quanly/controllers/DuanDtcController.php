@@ -38,6 +38,7 @@ class DuanDtcController extends BaseController
                         'matchCallback' => function ($rule, $action) {
                             // Cho phép nếu là Admin hoặc các vai trò liên quan
                             return AuthService::isSoxaydung() || AuthService::isPhuongxa() || AuthService::isDonviquanly() || AuthService::isChudautu();
+                            return AuthService::isAdmin() || AuthService::isSoxaydung() || AuthService::isPhuongxa() || AuthService::isDonviquanly() || AuthService::isChudautu();
                         }
                     ],
                     [
@@ -46,6 +47,8 @@ class DuanDtcController extends BaseController
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
                             return AuthService::isDonviquanly() || AuthService::isChudautu(); // isPhuongxa không được phép chỉnh sửa, xoá, thêm mới
+                            // Write access only for Admin and SoXayDung
+                            return AuthService::isAdmin() || AuthService::isSoxaydung();
                         }
                     ],
                 ],

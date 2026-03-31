@@ -107,11 +107,10 @@ CrudAsset::register($this);
             'toolbar'=> [
                 $fullExportMenu,
                 ['content'=>
-                    (AuthService::isSoxaydung() && !AuthService::isAdmin()) ? '' :
-                    Html::a('Thêm mới chung cư', ['create'],
-                    ['data-pjax'=>0,'title'=> 'Thêm mới Chung cư','class'=>'btn btn-success'])
+                    (AuthService::isAdmin() || AuthService::isSoxaydung()) ?
+                    Html::a('Thêm mới', ['create'], ['data-pjax'=>0,'title'=> 'Thêm mới','class'=>'btn btn-success']) : ''
                 ],
-            ],          
+            ],         
             'striped' => true,
             'condensed' => true,
             'responsive' => false,
