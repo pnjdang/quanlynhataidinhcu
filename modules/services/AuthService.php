@@ -12,6 +12,10 @@ class AuthService
     const ROLE_PHUONGXA = 'PHUONGXA';
     const ROLE_DONVIQUANLY = 'DONVIQUANLY';
 
+    // Nhóm quyền riêng biệt liên quan Quản lý nền đất
+    const ROLE_PHUONGXA_NENDAT = 'PHUONGXA_NENDAT';
+    const ROLE_QUANLY_NENDAT   = 'QUANLY_NENDAT';
+
     /**
      * Biến static dùng để gán user giả lập khi test.
      * Đặt giá trị này từ BaseController hoặc file test.
@@ -99,5 +103,29 @@ class AuthService
     {
         $user = self::getUser();
         return $user ? $user->donvi_quanly_id : null;
+    }
+
+    /**
+     * Nhóm quyền: Phường xã và Quản lý nền đất (PHUONGXA_NENDAT)
+     * Tài khoản độc lập, không kế thừa từ PHUONGXA hay DONVIQUANLY.
+     */
+    public static function isPhuongxaNendat()
+    {
+        if (self::isAdmin()) return true;
+        $user = self::getUser();
+        if (!$user || !$user->loaitaikhoan) return false;
+        return $user->loaitaikhoan->code === self::ROLE_PHUONGXA_NENDAT;
+    }
+
+    /**
+     * Nhóm quyền: Quản lý nền đất (QUANLY_NENDAT)
+     * Tài khoản độc lập, không kế thừa từ DONVIQUANLY.
+     */
+    public static function isQuanlyNendat()
+    {
+        if (self::isAdmin()) return true;
+        $user = self::getUser();
+        if (!$user || !$user->loaitaikhoan) return false;
+        return $user->loaitaikhoan->code === self::ROLE_QUANLY_NENDAT;
     }
 }

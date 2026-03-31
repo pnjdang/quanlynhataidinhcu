@@ -29,13 +29,13 @@ return [
         'class' => '\kartik\grid\DataColumn',
         'header' => 'Đơn vị',
         'value' => function($model) {
-            if ($model->loaitaikhoan && $model->loaitaikhoan->code === 'PHUONGXA') {
+            if ($model->loaitaikhoan && in_array($model->loaitaikhoan->code, ['PHUONGXA', 'PHUONGXA_NENDAT'])) {
                 return $model->phuongxa ? $model->phuongxa->ten : '';
             }
             if ($model->loaitaikhoan && $model->loaitaikhoan->code === 'CHUDAUTU') {
                 return $model->chudautu ? $model->chudautu->ten : '';
             }
-            if ($model->loaitaikhoan && $model->loaitaikhoan->code === 'DONVIQUANLY') {
+            if ($model->loaitaikhoan && in_array($model->loaitaikhoan->code, ['DONVIQUANLY', 'QUANLY_NENDAT'])) {
                 return $model->donviQuanly ? $model->donviQuanly->ten : '';
             }
             return '';

@@ -62,11 +62,11 @@ use yii\helpers\ArrayHelper;
             $('.div-chudautu').hide();
             $('.div-donviquanly').hide();
             
-            if (code === 'PHUONGXA') {
+            if (code === 'PHUONGXA' || code === 'PHUONGXA_NENDAT') {
                 $('.div-phuongxa').show();
             } else if (code === 'CHUDAUTU') {
                 $('.div-chudautu').show();
-            } else if (code === 'DONVIQUANLY') {
+            } else if (code === 'DONVIQUANLY' || code === 'QUANLY_NENDAT') {
                 $('.div-donviquanly').show();
             }
         }
