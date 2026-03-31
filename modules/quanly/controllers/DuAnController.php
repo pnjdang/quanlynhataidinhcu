@@ -36,7 +36,17 @@ class DuAnController extends BaseController
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
-                            return AuthService::isAdmin() || AuthService::isSoxaydung() || AuthService::isPhuongxa() || AuthService::isDonviquanly();
+                            // isPhuongxa chỉ được phép xem, liệt kê, tải file
+                            return AuthService::isAdmin() || AuthService::isSoxaydung() || AuthService::isDonviquanly() || (AuthService::isPhuongxa() && in_array($action->id, ['index', 'view', 'list', 'download-file']));
+                        }
+                    ],
+                    [
+                        'actions' => ['create', 'update', 'delete', 'delete-file'],
+                        'allow' => true,
+                        'roles' => ['@'],
+                        'matchCallback' => function ($rule, $action) {
+                            // Các hành động chỉnh sửa, xoá, thêm mới không dành cho isPhuongxa
+                            return AuthService::isAdmin() || AuthService::isSoxaydung() || AuthService::isDonviquanly();
                         }
                     ],
                 ],

@@ -46,7 +46,7 @@ class ChungCuController extends BaseController
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
-                            return AuthService::isPhuongxa() || AuthService::isDonviquanly();
+                            return AuthService::isDonviquanly(); // isPhuongxa không được phép chỉnh sửa, xoá, thêm mới
                         }
                     ],
                 ],

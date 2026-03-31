@@ -45,7 +45,7 @@ class DuanDtcController extends BaseController
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
-                            return AuthService::isPhuongxa() || AuthService::isDonviquanly() || AuthService::isChudautu();
+                            return AuthService::isDonviquanly() || AuthService::isChudautu(); // isPhuongxa không được phép chỉnh sửa, xoá, thêm mới
                         }
                     ],
                 ],
