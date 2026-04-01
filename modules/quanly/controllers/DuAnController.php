@@ -32,26 +32,29 @@ class DuAnController extends BaseController
                 'class' => \yii\filters\AccessControl::class,
                 'rules' => [
                     [
-                        'actions' => ['index', 'view', 'list', 'create', 'update', 'delete', 'download-file', 'delete-file'],
-                        'actions' => ['index', 'view', 'list', 'download-file'],
-                        'allow' => true,
-                        'roles' => ['@'],
-                        'matchCallback' => function ($rule, $action) {
-                            // isPhuongxa chỉ được phép xem, liệt kê, tải file
-                            return AuthService::isAdmin() || AuthService::isSoxaydung() || AuthService::isDonviquanly() || (AuthService::isPhuongxa() && in_array($action->id, ['index', 'view', 'list', 'download-file']));
-                            // Allow view access for all relevant roles
-                            return AuthService::isAdmin() || AuthService::isSoxaydung() || AuthService::isDonviquanly() || AuthService::isPhuongxa();
-                        }
-                    ],
-                    [
                         'actions' => ['create', 'update', 'delete', 'delete-file'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
-                            // Các hành động chỉnh sửa, xoá, thêm mới không dành cho isPhuongxa
-                            return AuthService::isAdmin() || AuthService::isSoxaydung() || AuthService::isDonviquanly();
-                            // Write access only for Admin and SoXayDung
-                            return AuthService::isAdmin() || AuthService::isSoxaydung();
+                            // Chỉ Admin và Sở Xây Dựng có quyền ghi dữ liệu
+                            return AuthService::isAdmin() || 
+                            AuthService::isDonviquanly() ||
+                            AuthService::isSoxaydung() ||
+                            AuthService::isPhuongxa() ||
+                            AuthService::isPhuongxaNendat() || AuthService::isQuanlyNendat();
+                        }
+                    ],
+                    [
+                        'actions' => ['index', 'view', 'list', 'download-file'],
+                        'allow' => true,
+                        'roles' => ['@'],
+                        'matchCallback' => function ($rule, $action) {
+                            // Các vai trò khác có quyền xem
+                            return AuthService::isAdmin() || 
+                            AuthService::isSoxaydung() || 
+                            AuthService::isDonviquanly() || 
+                            AuthService::isPhuongxa() ||
+                            AuthService::isPhuongxaNendat() || AuthService::isQuanlyNendat();
                         }
                     ],
                 ],

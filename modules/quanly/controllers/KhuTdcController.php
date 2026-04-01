@@ -35,7 +35,11 @@ class KhuTdcController extends BaseController
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
-                            return AuthService::isSoxaydung() || AuthService::isPhuongxa() || AuthService::isDonviquanly();
+                            return AuthService::isAdmin() || 
+                            AuthService::isSoxaydung() || 
+                            AuthService::isPhuongxa() || 
+                            AuthService::isDonviquanly() || 
+                            AuthService::isPhuongxaNendat() || AuthService::isQuanlyNendat();
                         }
                     ],
                     [
@@ -43,7 +47,11 @@ class KhuTdcController extends BaseController
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
-                            return AuthService::isDonviquanly(); // isPhuongxa không được phép chỉnh sửa, xoá, thêm mới
+                            // Chỉ Admin và Sở Xây Dựng có quyền ghi dữ liệu
+                            return AuthService::isAdmin() || 
+                            AuthService::isDonviquanly() ||
+                            AuthService::isSoxaydung() || 
+                            AuthService::isPhuongxaNendat() || AuthService::isQuanlyNendat();
                         }
                     ],
                 ],

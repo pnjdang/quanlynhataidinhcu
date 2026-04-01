@@ -5,6 +5,7 @@ use app\assets\LeafletAsset;
 use app\modules\services\AuthService;
 use yii\helpers\Url;
 use app\modules\commons\models\SysFiles;
+use hcmgis\user\models\Auth;
 
 LeafletAsset::register($this);
 
@@ -205,7 +206,10 @@ $files = SysFiles::find()->where([
                 <div class="row mb-3 mt-3">
                     <div class="col-lg-12">
                         <?php if (!Yii::$app->request->isAjax){ ?>
-                            <?php if (AuthService::isAdmin() || AuthService::isSoxaydung()): ?>
+                            <?php if (AuthService::isAdmin() || 
+                            AuthService::isSoxaydung() ||
+                            AuthService::isDonviquanly() ||  
+                            AuthService::isPhuongxaNendat() || AuthService::isQuanlyNendat()): ?>
                                 <?= Html::a('<i class="fa fa-pen"></i> Cập nhật', ['update', 'id' => $model->id], ['class' => 'btn btn-primary float-start']) ?>
                             <?php endif; ?>
                             <?= Html::a('<i class="fa fa-angle-left"></i> Quay lại', ['index'], ['class' => 'btn btn-outline-secondary float-end']) ?>

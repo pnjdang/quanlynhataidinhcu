@@ -1,6 +1,7 @@
 <?php
 
 use app\modules\services\AuthService;
+use hcmgis\user\models\Auth;
 use yii\helpers\Url;
 use yii\helpers\Html;
 
@@ -159,7 +160,7 @@ return [
         'header' => 'Thao tác',
         'vAlign'=>'middle',
         'width' => '180px',
-        'template' => (AuthService::isAdmin() || AuthService::isSoxaydung()) ? '{view} {update} {delete}' : '{view}',
+        'template' => (AuthService::isAdmin() || AuthService::isSoxaydung() || AuthService::isDonviquanly())? '{view} {update} {delete}' : '{view}',
         'urlCreator' => function($action, $model, $key, $index) {
                 return Url::to([$action,'id'=>$key]);
         },
