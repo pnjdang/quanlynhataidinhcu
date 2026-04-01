@@ -10,29 +10,27 @@ class menulist
     {
         $menu = [];
 
-        if (AuthService::isChudautu()) {
-            $menu[] = [
-                'name' => 'Chủ đầu tư',
-                'icon' => 'fa fa-list',
-                'url' => '/quanly/duan-dtc/index',
-            ];
-        }
+        
+        $menu[] = [
+            'name' => 'Chủ đầu tư',
+            'icon' => 'fa fa-list',
+            'url' => '/quanly/duan-dtc/index',
+        ];
 
-        if (AuthService::isPhuongxa()) {
-            $menu[] = [
-                'name' => 'Phường xã',
-                'icon' => 'fa fa-list',
-                'url' => '/phuongxa/duan-dtc/index',
-            ];
-        }
 
-        if (AuthService::isDonviquanly()) {
-            $menu[] = [
-                'name' => 'ĐV QL Vận hành',
-                'icon' => 'fa fa-list',
-                'url' => '/quanlynha/hop-dong/index',
-            ];
-        }
+        $menu[] = [
+            'name' => 'Phường xã',
+            'icon' => 'fa fa-list',
+            'url' => '/phuongxa/duan-dtc/index',
+        ];
+
+        
+        $menu[] = [
+            'name' => 'ĐV QL Vận hành',
+            'icon' => 'fa fa-list',
+            'url' => '/quanlynha/hop-dong/index',
+        ];
+
 
         $menu[] = [
             'name' => 'Người dân',
@@ -40,51 +38,49 @@ class menulist
             'url' => '/bando',
         ];
 
-        // Menu "Quỹ" chung cho các nhóm quyền (Tránh lặp lại)
-        if (AuthService::isPhuongxa() || AuthService::isDonviquanly() || AuthService::isSoxaydung() || AuthService::isAdmin()) {
-            $menu[] = [
-                'name' => 'Quản lý',
-                'icon' => 'fa fa-list',
-                'items' =>
+        
+        $menu[] = [
+            'name' => 'Quản lý',
+            'icon' => 'fa fa-list',
+            'items' =>
+            [
                 [
-                    [
-                    'name' => 'Dự án Đầu tư công',
-                    'icon' => 'fa fa-list',
-                    'url' => '/quanly/duan-dtc/index',
-                    ],
-                    [
-                        'name' => 'Dự án tái định cư',
-                        'icon' => 'fa fa-list',
-                        'url' => '/quanly/du-an',
-                    ],
-                    [
-                        'name' => 'Chung cư',
-                        'icon' => 'fa fa-building',
-                        'url' => '/quanly/chung-cu',
-                    ],
-                    [
-                        'name' => 'Căn hộ',
-                        'icon' => 'fa fa-home',
-                        'url' => '/quanly/can-ho',
-                    ],
-                    [
-                        'name' => 'Khu TĐC',
-                        'icon' => 'fa fa-square',
-                        'url' => '/quanly/khu-tdc/index',
-                    ],
-                    [
-                        'name' => 'Nền đất',
-                        'icon' => 'fa fa-square',
-                        'url' => '/quanly/nen-dat/index',
-                    ],
-                    [
-                        'name' => 'Hộ dân',
-                        'icon' => 'fa fa-users',
-                        'url' => '/quanly/ho-dan/index',
-                    ],
+                'name' => 'Dự án Đầu tư công',
+                'icon' => 'fa fa-list',
+                'url' => '/quanly/duan-dtc/index',
                 ],
-            ];
-        }
+                [
+                    'name' => 'Dự án tái định cư',
+                    'icon' => 'fa fa-list',
+                    'url' => '/quanly/du-an',
+                ],
+                [
+                    'name' => 'Chung cư',
+                    'icon' => 'fa fa-building',
+                    'url' => '/quanly/chung-cu',
+                ],
+                [
+                    'name' => 'Căn hộ',
+                    'icon' => 'fa fa-home',
+                    'url' => '/quanly/can-ho',
+                ],
+                [
+                    'name' => 'Khu TĐC',
+                    'icon' => 'fa fa-square',
+                    'url' => '/quanly/khu-tdc/index',
+                ],
+                [
+                    'name' => 'Nền đất',
+                    'icon' => 'fa fa-square',
+                    'url' => '/quanly/nen-dat/index',
+                ],
+                [
+                    'name' => 'Hộ dân',
+                    'icon' => 'fa fa-users',
+                    'url' => '/quanly/ho-dan/index',
+                ],
+            ],
+        ];
 
         if (AuthService::isAdmin()) {
 
