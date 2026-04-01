@@ -34,6 +34,7 @@ class DuanDtcController extends BaseController
                 'rules' => [
                     [
                         'actions' => ['index', 'view', 'hodan', 'pheduyet', 'download-file'],
+                        'allow' => true,
                         'roles' => ['@'], // Yêu cầu người dùng phải đăng nhập
                         'matchCallback' => function ($rule, $action) {
                             // Cho phép nếu là Admin hoặc tài khoản Phường/Xã
