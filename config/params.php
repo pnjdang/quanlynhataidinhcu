@@ -27,4 +27,5 @@ return [
         'expire' => 3600 * 24, // Expiration time in seconds
     ],
     'require_login' => true, // Thêm cấu hình bắt buộc đăng nhập
+    'filter_distance_step3' => 15000, // Khoảng cách lọc mặc định tại bước 3 (mét)
 ];

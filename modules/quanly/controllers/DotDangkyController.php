@@ -42,7 +42,7 @@ class DotDangkyController extends BaseController
                 'class' => \yii\filters\AccessControl::class,
                 'rules' => [
                     [
-                        'actions' => ['index', 'view', 'download-file', 'get-hodan-list'], // Chỉ các action xem, tải
+                        'actions' => ['index', 'view', 'create', 'step2', 'preview-import', 'save-step2', 'step3', 'filter-algorithm', 'save-step3', 'step4', 'update', 'delete', 'download-file', 'delete-file', 'import-ho-dan', 'save-import-direct', 'delete-hodan-from-dot', 'get-hodan-list', 'cap-ma-dinh-danh'], // Thêm 'download-file' và các action khác
                         'allow' => true,
                         'roles' => ['@'], // Yêu cầu người dùng phải đăng nhập
                         'matchCallback' => function ($rule, $action) {
@@ -381,48 +381,50 @@ class DotDangkyController extends BaseController
     {
         $model = $this->findModel($id);
 
-        // Lấy danh sách Chung cư có căn hộ trống
-        $subQueryCanHo = CanHo::find()
-            ->where('chungcu_id = chung_cu.id')
-            ->andWhere(['tiendo_id' => 1, 'status' => 1,])
+        // Lấy danh sách Chung cư có căn hộ trống (tối ưu hóa INNER JOIN Group By)
+        $subQueryCanHo = (new \yii\db\Query())
+            ->select(['chungcu_id', 'COUNT(*) as count_trong'])
+            ->from('can_ho')
+            ->where(['tiendo_id' => 1, 'status' => 1])
             ->andWhere('trangthai_dacbiet IS NOT TRUE')
-            ->select('COUNT(*)');
+            ->groupBy('chungcu_id');
 
         $chungCus = ChungCu::find()
             ->select([
-                'id',
-                'ten' => 'ten_chungcu',
-                'diachi',
-                'lat',
-                'long',
+                'id' => 'chung_cu.id',
+                'ten' => 'chung_cu.ten_chungcu',
+                'diachi' => 'chung_cu.diachi',
+                'lat' => 'chung_cu.lat',
+                'long' => 'chung_cu.long',
                 'type' => new \yii\db\Expression("'Chung cư'"),
                 'prefix' => new \yii\db\Expression("'cc_'"),
-                'count_trong' => $subQueryCanHo
+                'count_trong' => 'sq_count.count_trong'
             ])
-            ->where(['status' => 1])
-            ->andWhere(['>', $subQueryCanHo, 0])
+            ->innerJoin(['sq_count' => $subQueryCanHo], 'sq_count.chungcu_id = chung_cu.id')
+            ->where(['chung_cu.status' => 1])
             ->asArray()
             ->all();
 
-        // Lấy danh sách Khu TĐC có nền đất trống
-        $subQueryNenDat = NenDat::find()
-            ->where('khu_tdc_id = khu_tdc.id')
-            ->andWhere(['tiendo_id' => 1, 'status' => 1,])
-            ->select('COUNT(*)');
+        // Lấy danh sách Khu TĐC có nền đất trống (tối ưu hóa INNER JOIN Group By)
+        $subQueryNenDat = (new \yii\db\Query())
+            ->select(['khu_tdc_id', 'COUNT(*) as count_trong'])
+            ->from('nen_dat')
+            ->where(['tiendo_id' => 1, 'status' => 1])
+            ->groupBy('khu_tdc_id');
 
         $khuTdcs = KhuTdc::find()
             ->select([
-                'id',
-                'ten' => 'ten_khu',
-                'diachi',
-                'lat',
-                'long',
+                'id' => 'khu_tdc.id',
+                'ten' => 'khu_tdc.ten_khu',
+                'diachi' => 'khu_tdc.diachi',
+                'lat' => 'khu_tdc.lat',
+                'long' => 'khu_tdc.long',
                 'type' => new \yii\db\Expression("'Khu TĐC'"),
                 'prefix' => new \yii\db\Expression("'kt_'"),
-                'count_trong' => $subQueryNenDat
+                'count_trong' => 'sq_count.count_trong'
             ])
-            ->where(['status' => 1])
-            ->andWhere(['>', $subQueryNenDat, 0])
+            ->innerJoin(['sq_count' => $subQueryNenDat], 'sq_count.khu_tdc_id = khu_tdc.id')
+            ->where(['khu_tdc.status' => 1])
             ->asArray()
             ->all();
 
@@ -447,72 +449,168 @@ class DotDangkyController extends BaseController
             ],
         ]);
 
+        $duan = $model->duanDtc;
+        $theotuyen = $duan ? (bool)$duan->theotuyen : false;
+        $duanLat = $duan ? $duan->lat : null;
+        $duanLng = $duan ? $duan->long : null;
+
+        if ($duan && (!$duanLat || !$duanLng)) {
+            $centroid = (new \yii\db\Query())
+                ->select(['ST_Y(ST_Centroid(geom)) as lat', 'ST_X(ST_Centroid(geom)) as lng'])
+                ->from('duan_dtc')
+                ->where(['id' => $duan->id])
+                ->one();
+            if ($centroid && $centroid['lat'] && $centroid['lng']) {
+                $duanLat = $centroid['lat'];
+                $duanLng = $centroid['lng'];
+            }
+        }
+
         return $this->render('step3', [
             'model' => $model,
             'dataProvider' => $dataProvider,
             'selectedIds' => $selectedIds,
             'allData' => $allData,
+            'theotuyen' => $theotuyen,
+            'duanLat' => $duanLat,
+            'duanLng' => $duanLng,
         ]);
     }
 
-    public function actionFilterByCircle()
+    public function actionFilterAlgorithm()
     {
         Yii::$app->response->format = Response::FORMAT_JSON;
         $request = Yii::$app->request;
         $lat = $request->post('lat');
         $lng = $request->post('lng');
-        $radius = $request->post('radius');
+        $dotId = $request->post('dot_id');
 
-        if (!$lat || !$lng || !$radius) {
-            return ['success' => false, 'message' => 'Thiếu dữ liệu'];
+        if (!$lat || !$lng || !$dotId) {
+            return ['success' => false, 'message' => 'Thiếu dữ liệu: lat, lng hoặc dot_id'];
+        }
+
+        $dot = \app\modules\quanly\models\DotDangky::findOne($dotId);
+        if (!$dot) {
+            return ['success' => false, 'message' => 'Đợt đăng ký không tồn tại'];
+        }
+
+        $nhucauCanHo = (int)$dot->nhucau_canho;
+        $nhucauNenDat = (int)$dot->nhucau_nendat;
+
+        if ($nhucauCanHo <= 0 && $nhucauNenDat <= 0) {
+            return ['success' => true, 'ids' => [], 'message' => 'Không có nhu cầu căn hộ và nền đất'];
         }
 
         try {
-            // Filter Chung cư (chỉ lấy các cc có quỹ trống như actionStep3)
-            $subQueryCanHo = (new \yii\db\Query())
-                ->from('can_ho')
-                ->where('chungcu_id = chung_cu.id')
-                ->andWhere(['tiendo_id' => 1, 'status' => 1])
-                ->andWhere('trangthai_dacbiet IS NOT TRUE')
-                ->select('COUNT(*)');
+            // Lấy Chung cư có quỹ trống  (cần count_trong và distance)
+            $sqlCanHo = "
+                SELECT cc.id, 'Chung cư' as type, 'cc_' as prefix,
+                       sq.count_trong,
+                       ST_DistanceSphere(cc.geom, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)) as distance
+                FROM chung_cu cc
+                INNER JOIN (
+                    SELECT chungcu_id, COUNT(*) as count_trong 
+                    FROM can_ho 
+                    WHERE tiendo_id = 1 AND status = 1 AND trangthai_dacbiet IS NOT TRUE 
+                    GROUP BY chungcu_id
+                ) sq ON sq.chungcu_id = cc.id
+                WHERE cc.status = 1
+                ORDER BY distance
+            ";
 
-            $ccIds = (new \yii\db\Query())
-                ->select(['id'])
-                ->from('chung_cu')
-                ->where('ST_DWithin(geom, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography, :radius)', [
-                    ':lng' => (float)$lng,
-                    ':lat' => (float)$lat,
-                    ':radius' => (float)$radius
-                ])
-                ->andWhere(['status' => 1])
-                ->andWhere(['>', $subQueryCanHo, 0])
-                ->column();
+            $chungCus = Yii::$app->db->createCommand($sqlCanHo, [
+                ':lng' => (float)$lng,
+                ':lat' => (float)$lat,
+            ])->queryAll();
 
-            // Filter Khu TĐC (chỉ lấy các khu có quỹ trống như actionStep3)
-            $subQueryNenDat = (new \yii\db\Query())
-                ->from('nen_dat')
-                ->where('khu_tdc_id = khu_tdc.id')
-                ->andWhere(['tiendo_id' => 1, 'status' => 1])
-                ->select('COUNT(*)');
+            // Lấy Khu TĐC có quỹ trống
+            $sqlNenDat = "
+                SELECT kt.id, 'Khu TĐC' as type, 'kt_' as prefix,
+                       sq.count_trong,
+                       ST_DistanceSphere(kt.geom, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)) as distance
+                FROM khu_tdc kt
+                INNER JOIN (
+                    SELECT khu_tdc_id, COUNT(*) as count_trong 
+                    FROM nen_dat 
+                    WHERE tiendo_id = 1 AND status = 1 
+                    GROUP BY khu_tdc_id
+                ) sq ON sq.khu_tdc_id = kt.id
+                WHERE kt.status = 1
+                ORDER BY distance
+            ";
 
-            $ktIds = (new \yii\db\Query())
-                ->select(['id'])
-                ->from('khu_tdc')
-                ->where('ST_DWithin(geom, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography, :radius)', [
-                    ':lng' => (float)$lng,
-                    ':lat' => (float)$lat,
-                    ':radius' => (float)$radius
-                ])
-                ->andWhere(['status' => 1])
-                ->andWhere(['>', $subQueryNenDat, 0])
-                ->column();
+            $khuTdcs = Yii::$app->db->createCommand($sqlNenDat, [
+                ':lng' => (float)$lng,
+                ':lat' => (float)$lat,
+            ])->queryAll();
 
-            $result = array_merge(
-                array_map(fn($v) => 'cc_' . $v, $ccIds),
-                array_map(fn($v) => 'kt_' . $v, $ktIds)
-            );
+            $resultIds = [];
+            $fulfilledCanHo = 0;
+            $fulfilledNenDat = 0;
+            $itemsOver15k = []; // Dùng cho giai đoạn 2 (bật chế độ bù thiếu)
 
-            return ['success' => true, 'ids' => $result];
+            $distanceLimit = Yii::$app->params['filter_distance_step3'] ?? 15000;
+
+            // Giai đoạn 1: Trong phạm vi khoảng cách thiết lập, thỏa nhu cầu theo đúng loại hình
+            foreach ($chungCus as $cc) {
+                if ($cc['distance'] <= $distanceLimit) {
+                    if ($fulfilledCanHo < $nhucauCanHo) {
+                        $resultIds[] = $cc['prefix'] . $cc['id'];
+                        $fulfilledCanHo += (int)$cc['count_trong'];
+                    }
+                } else {
+                    $itemsOver15k[] = $cc;
+                }
+            }
+
+            foreach ($khuTdcs as $kt) {
+                if ($kt['distance'] <= $distanceLimit) {
+                    if ($fulfilledNenDat < $nhucauNenDat) {
+                        $resultIds[] = $kt['prefix'] . $kt['id'];
+                        $fulfilledNenDat += (int)$kt['count_trong'];
+                    }
+                } else {
+                    $itemsOver15k[] = $kt;
+                }
+            }
+
+            // Tính xem xét tổng nhu cầu đã được đáp ứng chưa (nếu sau phase 1 chưa đủ, sang phase 2)
+            $totalDemand = $nhucauCanHo + $nhucauNenDat;
+            $totalFulfilled = $fulfilledCanHo + $fulfilledNenDat;
+
+            if ($totalFulfilled < $totalDemand) {
+                // Giai đoạn 2: Lấy bù - Bất cứ loại nào, bất cứ khoảng cách nào chưa được pick -> gộp lại sort by distance
+                // Gom những thằng chưa được chọn ở vòng 1 (kể cả trong 15km nhưng bị skip vì loại hình đó đã đủ nhưng tổng thì chưa, và cả trên 15km)
+                $allItemsRemaining = [];
+                $alreadySelected = array_flip($resultIds);
+
+                foreach ($chungCus as $cc) {
+                    if (!isset($alreadySelected[$cc['prefix'] . $cc['id']])) {
+                        $allItemsRemaining[] = $cc;
+                    }
+                }
+                foreach ($khuTdcs as $kt) {
+                    if (!isset($alreadySelected[$kt['prefix'] . $kt['id']])) {
+                        $allItemsRemaining[] = $kt;
+                    }
+                }
+
+                // Sort the remaining items purely by distance
+                usort($allItemsRemaining, function ($a, $b) {
+                    return $a['distance'] <=> $b['distance'];
+                });
+
+                foreach ($allItemsRemaining as $item) {
+                    if ($totalFulfilled < $totalDemand) {
+                        $resultIds[] = $item['prefix'] . $item['id'];
+                        $totalFulfilled += (int)$item['count_trong'];
+                    } else {
+                        break;
+                    }
+                }
+            }
+
+            return ['success' => true, 'ids' => array_unique($resultIds)];
         } catch (\Exception $e) {
             return ['success' => false, 'message' => $e->getMessage()];
         }
@@ -525,12 +623,11 @@ class DotDangkyController extends BaseController
             $selection = $request->post('selection', []);
             $lat = $request->post('lat');
             $lng = $request->post('lng');
-            $radius = $request->post('radius');
 
             $model = $this->findModel($id);
-            $model->filter_lat = $lat ? (float)$lat : null;
-            $model->filter_lng = $lng ? (float)$lng : null;
-            $model->filter_radius = $radius ? (float)$radius : null;
+            $model->filter_lat = $lat !== '' ? (float)$lat : null;
+            $model->filter_lng = $lng !== '' ? (float)$lng : null;
+            $model->filter_radius = null; // Bán kính động nên không còn cần lưu nữa
             $model->save(false);
 
             if (empty($selection)) {

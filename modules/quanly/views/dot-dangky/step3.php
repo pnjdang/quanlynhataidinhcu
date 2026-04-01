@@ -32,18 +32,14 @@ $checkStep3 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
     </div>
 
     <!-- Map Section -->
+    <?php if ($theotuyen): ?>
+        <div class="alert alert-info">
+            <i class="fa fa-exclamation-circle"></i> <strong>Lưu ý:</strong> Vui lòng sử dụng công cụ đánh dấu điểm (Marker) trên bản đồ để chọn tâm tìm kiếm chung cư/khu TĐC.
+        </div>
+    <?php endif; ?>
     <div class="block block-themed mb-4">
         <div class="block-header bg-primary-dark">
             <h3 class="block-title"><i class="fa fa-map-marked-alt text-white-75 me-2"></i>Bản đồ lọc vị trí</h3>
-            <div class="block-options">
-                <div class="input-group input-group-sm" style="width: 250px;">
-                    <span class="input-group-text bg-light">Bán kính (m):</span>
-                    <input type="number" id="radius-input" class="form-control" placeholder="Bán kính..." value="1000">
-                    <button class="btn btn-alt-secondary" type="button" id="btn-clear-filter" title="Xóa lọc">
-                        <i class="fa fa-times text-danger"></i>
-                    </button>
-                </div>
-            </div>
         </div>
         <div class="block-content p-0">
             <div id="map-step3" style="width: 100%; height: 450px; border-bottom: 2px solid #ddd;"></div>
@@ -66,7 +62,6 @@ $checkStep3 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
         <?= Html::beginForm(['save-step3', 'id' => $model->id], 'post', ['id' => 'form-step3']) ?>
         <?= Html::hiddenInput('lat', $model->filter_lat, ['id' => 'save-lat']) ?>
         <?= Html::hiddenInput('lng', $model->filter_lng, ['id' => 'save-lng']) ?>
-        <?= Html::hiddenInput('radius', $model->filter_radius, ['id' => 'save-radius']) ?>
         <div class="block-content p-0">
             <?= GridView::widget([
                 'dataProvider' => $dataProvider,
@@ -133,13 +128,17 @@ $checkStep3 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
 
 <?php
 $projectsJson = json_encode($allData);
-$filterUrl = Url::to(['filter-by-circle']);
+$filterUrl = Url::to(['filter-algorithm']);
+$theotuyenJs = $theotuyen ? 'true' : 'false';
+$duanLatJs = $duanLat ? (float)$duanLat : 'null';
+$duanLngJs = $duanLng ? (float)$duanLng : 'null';
+$dotIdJs = $model->id;
 
 $js = <<<JS
 $(document).ready(function() {
     var projects = $projectsJson;
-    var map = L.map('map-step3').setView([10.7769, 106.7009], 12);
-    var currentCircle = null;
+    var map = L.map('map-step3').setView([10.7769, 106.7009], 10);
+    var currentMarker = null;
     var markers = [];
 
     L.tileLayer('https://bando.tphcm.gov.vn/service/gisp/tile/HCMGIS/{z}/{x}/{y}', {
@@ -162,12 +161,12 @@ $(document).ready(function() {
             }).addTo(map);
 
             marker.bindPopup('<b>' + p.type + ': ' + p.ten + '</b><br>' + p.diachi + '<br><b>Trống: ' + p.count_trong + '</b>');
-            markers.push({id: p.grid_id, marker: marker});
+            markers.push({id: p.grid_id, marker: marker, originalColor: color});
             bounds.extend([p.lat, p.long]);
         }
     });
 
-    if (markers.length > 0) map.fitBounds(bounds, {padding: [50, 50]});
+    // if (markers.length > 0) map.fitBounds(bounds, {padding: [50, 50]});
 
     // Cấu hình drawing
     var drawnItems = new L.FeatureGroup();
@@ -178,48 +177,42 @@ $(document).ready(function() {
             polyline: false,
             polygon: false,
             rectangle: false,
-            marker: false,
+            marker: $theotuyenJs ? true : false,
             circlemarker: false,
-            circle: {
-                metric: true,
-                feet: false
-            }
+            circle: false
         },
         edit: {
             featureGroup: drawnItems,
             remove: true
         }
     });
-    map.addControl(drawControl);
+    
+    if ($theotuyenJs) {
+        map.addControl(drawControl);
+    }
 
     // Xử lý khi vẽ xong
     map.on('draw:created', function (e) {
         drawnItems.clearLayers();
         var layer = e.layer;
         drawnItems.addLayer(layer);
-        currentCircle = layer;
+        currentMarker = layer;
         
         var center = layer.getLatLng();
-        var radius = layer.getRadius();
         
-        $('#radius-input').val(Math.round(radius));
         $('#save-lat').val(center.lat);
         $('#save-lng').val(center.lng);
-        $('#save-radius').val(radius);
-        filterData(center.lat, center.lng, radius);
+        filterData(center.lat, center.lng);
     });
 
     map.on('draw:edited', function (e) {
         var layers = e.layers;
         layers.eachLayer(function (layer) {
-            currentCircle = layer;
+            currentMarker = layer;
             var center = layer.getLatLng();
-            var radius = layer.getRadius();
-            $('#radius-input').val(Math.round(radius));
             $('#save-lat').val(center.lat);
             $('#save-lng').val(center.lng);
-            $('#save-radius').val(radius);
-            filterData(center.lat, center.lng, radius);
+            filterData(center.lat, center.lng);
         });
     });
 
@@ -227,29 +220,14 @@ $(document).ready(function() {
         resetFilter();
     });
 
-    // Thay đổi input bán kính
-    $('#radius-input').on('change', function() {
-        if (currentCircle) {
-            var r = parseFloat($(this).val());
-            currentCircle.setRadius(r);
-            var center = currentCircle.getLatLng();
-            $('#save-radius').val(r);
-            filterData(center.lat, center.lng, r);
-        }
-    });
-
-    $('#btn-clear-filter').on('click', function() {
-        resetFilter();
-    });
-
-    function filterData(lat, lng, radius) {
+    function filterData(lat, lng) {
         $.ajax({
             url: '$filterUrl',
             type: 'POST',
             data: {
                 lat: lat,
                 lng: lng,
-                radius: radius,
+                dot_id: $dotIdJs,
                 _csrf: yii.getCsrfToken()
             },
             success: function(response) {
@@ -260,6 +238,26 @@ $(document).ready(function() {
                         $('.building-row[data-id="' + id + '"]').removeClass('d-none');
                     });
                     
+                    // Highlight marker trên bản đồ
+                    var fitBounds = L.latLngBounds();
+                    var hasFiltered = false;
+
+                    markers.forEach(function(m) {
+                        if (ids.includes(m.id)) {
+                            m.marker.setStyle({opacity: 1, fillOpacity: 0.9, weight: 3, color: '#dc3545', fillColor: m.originalColor});
+                            m.marker.setRadius(10);
+                            m.marker.bringToFront();
+                            fitBounds.extend(m.marker.getLatLng());
+                            hasFiltered = true;
+                        } else {
+                            m.marker.setStyle({opacity: 1, fillOpacity: 0.8, weight: 2, color: '#fff', fillColor: m.originalColor});
+                            m.marker.setRadius(8);
+                        }
+                    });
+
+                    if (currentMarker) fitBounds.extend(currentMarker.getLatLng());
+                    if (hasFiltered || currentMarker) map.fitBounds(fitBounds, {padding: [50, 50]});
+
                     $('#filter-status').removeClass('d-none');
                     $('#filtered-count').text(ids.length);
                     updateTotalTrong();
@@ -272,11 +270,17 @@ $(document).ready(function() {
 
     function resetFilter() {
         drawnItems.clearLayers();
-        currentCircle = null;
+        currentMarker = null;
         $('.building-row').removeClass('d-none');
         $('#filter-status').addClass('d-none');
-        $('#radius-input').val(1000);
-        $('#save-lat, #save-lng, #save-radius').val('');
+        $('#save-lat, #save-lng').val('');
+        
+        // Khôi phục marker trên bản đồ
+        markers.forEach(function(m) {
+            m.marker.setStyle({opacity: 1, fillOpacity: 0.8, weight: 2, color: '#fff', fillColor: m.originalColor});
+            m.marker.setRadius(8);
+        });
+
         updateTotalTrong();
     }
 
@@ -305,21 +309,19 @@ $(document).ready(function() {
         updateTotalTrong();
     });
 
-    // Khôi phục hình tròn nếu đã lưu
+    // Khôi phục marker nếu đã lưu
     var savedLat = parseFloat($('#save-lat').val());
     var savedLng = parseFloat($('#save-lng').val());
-    var savedRad = parseFloat($('#save-radius').val());
 
-    if (!isNaN(savedLat) && !isNaN(savedLng) && !isNaN(savedRad)) {
-        currentCircle = L.circle([savedLat, savedLng], {radius: savedRad}).addTo(drawnItems);
-        $('#radius-input').val(Math.round(savedRad));
-        // Đã có logic GridView từ server side? 
-        // Không, server side trả về allData, nhưng chưa lọc hàng.
-        // Ta trigger lọc client side ban đầu.
-        filterData(savedLat, savedLng, savedRad);
-        
-        // Zoom vào vòng tròn
-        map.fitBounds(currentCircle.getBounds(), {padding: [50, 50]});
+    if (!isNaN(savedLat) && !isNaN(savedLng)) {
+        currentMarker = L.marker([savedLat, savedLng]).addTo(drawnItems);
+        filterData(savedLat, savedLng);
+    } else if (!$theotuyenJs && $duanLatJs !== null && $duanLngJs !== null) {
+        // Tự động sử dụng tâm của dự án để lọc
+        currentMarker = L.marker([$duanLatJs, $duanLngJs]).addTo(drawnItems);
+        $('#save-lat').val($duanLatJs);
+        $('#save-lng').val($duanLngJs);
+        filterData($duanLatJs, $duanLngJs);
     }
 
     // Khởi tạo ban đầu
