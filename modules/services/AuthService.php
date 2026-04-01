@@ -15,6 +15,9 @@ class AuthService
     // Nhóm quyền riêng biệt liên quan Quản lý nền đất
     const ROLE_PHUONGXA_NENDAT = 'PHUONGXA_NENDAT';
     const ROLE_QUANLY_NENDAT   = 'QUANLY_NENDAT';
+    
+    // Nhóm Khách
+    const ROLE_KHACH   = 'KHACH';
 
     /**
      * Biến static dùng để gán user giả lập khi test.
@@ -127,5 +130,17 @@ class AuthService
         $user = self::getUser();
         if (!$user || !$user->loaitaikhoan) return false;
         return $user->loaitaikhoan->code === self::ROLE_QUANLY_NENDAT;
+    }
+
+    /**
+     * Nhóm quyền: Khách (KHACH)
+     * Tài khoản dùng để xem (Guest) với các quyền bị giới hạn (sẽ setup sau)
+     */
+    public static function isKhach()
+    {
+        if (self::isAdmin()) return true;
+        $user = self::getUser();
+        if (!$user || !$user->loaitaikhoan) return false;
+        return $user->loaitaikhoan->code === self::ROLE_KHACH;
     }
 }
