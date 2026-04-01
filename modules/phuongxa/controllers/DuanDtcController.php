@@ -33,11 +33,18 @@ class DuanDtcController extends BaseController
                 'class' => \yii\filters\AccessControl::class,
                 'rules' => [
                     [
-                        'actions' => ['index', 'view', 'hodan', 'test', 'pheduyet', 'approve-process', 'upload-process', 'download-file', 'delete-file'], // Thêm 'download-file' và các action khác
-                        'allow' => true,
+                        'actions' => ['index', 'view', 'hodan', 'pheduyet', 'download-file'],
                         'roles' => ['@'], // Yêu cầu người dùng phải đăng nhập
                         'matchCallback' => function ($rule, $action) {
                             // Cho phép nếu là Admin hoặc tài khoản Phường/Xã
+                            return AuthService::isAdmin() || AuthService::isPhuongxa() || AuthService::isKhach();
+                        }
+                    ],
+                    [
+                        'actions' => ['test', 'approve-process', 'upload-process', 'delete-file'], // Các action thao tác
+                        'allow' => true,
+                        'roles' => ['@'],
+                        'matchCallback' => function ($rule, $action) {
                             return AuthService::isAdmin() || AuthService::isPhuongxa();
                         }
                     ],

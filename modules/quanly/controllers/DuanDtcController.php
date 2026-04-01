@@ -42,8 +42,8 @@ class DuanDtcController extends BaseController
                             AuthService::isPhuongxa() || 
                             AuthService::isDonviquanly() || 
                             AuthService::isChudautu() || 
-                            AuthService::isPhuongxaNendat() || AuthService::isQuanlyNendat();
-                            
+                            AuthService::isPhuongxaNendat() || 
+                            AuthService::isQuanlyNendat() || AuthService::isKhach();
                         }
                     ],
                     [

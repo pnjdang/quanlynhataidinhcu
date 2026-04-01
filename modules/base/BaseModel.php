@@ -49,9 +49,9 @@ class BaseModel extends ActiveRecord
 
     public function afterSave($insert, $changedAttributes)
     {
-        if ($this->hasAttribute('geom') && !empty($this->geo_x)  && !empty($this->geo_y)) {
+        if ($this->hasAttribute('geom') && !empty($this->long)  && !empty($this->lat)) {
             $tableName = $this->tableName();
-            \Yii::$app->db->createCommand("UPDATE $tableName SET geom = ST_GeomFromText('POINT($this->geo_x $this->geo_y)',4326) WHERE id=:id")
+            \Yii::$app->db->createCommand("UPDATE $tableName SET geom = ST_GeomFromText('POINT($this->long $this->lat)',4326) WHERE id=:id")
                 ->bindValue(':id', $this->id)
                 ->execute();
             parent::afterSave($insert, $changedAttributes);

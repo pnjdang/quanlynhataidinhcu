@@ -54,7 +54,8 @@ class DuAnController extends BaseController
                             AuthService::isSoxaydung() || 
                             AuthService::isDonviquanly() || 
                             AuthService::isPhuongxa() ||
-                            AuthService::isPhuongxaNendat() || AuthService::isQuanlyNendat();
+                            AuthService::isPhuongxaNendat() || 
+                            AuthService::isQuanlyNendat() || AuthService::isKhach();
                         }
                     ],
                 ],

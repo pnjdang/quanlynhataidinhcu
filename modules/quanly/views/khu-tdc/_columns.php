@@ -63,7 +63,7 @@ return [
         'header' => 'Thao tác',
         'vAlign'=>'middle',
         'width' => '180px',
-         'template' => (AuthService::isAdmin() || AuthService::isSoxaydung() || AuthService::isDonviquanly() || AuthService::isPhuongxaNendat() || AuthService::isQuanlyNendat()) ? '{view} {update} {delete}' : '{view}',
+         'template' => '{view} {update} {delete}',
         'urlCreator' => function($action, $model, $key, $index) {
                 return Url::to([$action,'id'=>$key]);
         },

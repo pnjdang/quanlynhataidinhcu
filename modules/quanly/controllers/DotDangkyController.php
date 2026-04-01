@@ -42,11 +42,19 @@ class DotDangkyController extends BaseController
                 'class' => \yii\filters\AccessControl::class,
                 'rules' => [
                     [
-                        'actions' => ['index', 'view', 'create', 'step2', 'preview-import', 'save-step2', 'step3', 'filter-by-circle', 'save-step3', 'step4', 'update', 'delete', 'download-file', 'delete-file', 'import-ho-dan', 'save-import-direct', 'delete-hodan-from-dot', 'get-hodan-list', 'cap-ma-dinh-danh'], // Thêm 'download-file' và các action khác
+                        'actions' => ['index', 'view', 'download-file', 'get-hodan-list'], // Chỉ các action xem, tải
                         'allow' => true,
                         'roles' => ['@'], // Yêu cầu người dùng phải đăng nhập
                         'matchCallback' => function ($rule, $action) {
                             // Cho phép nếu là Admin hoặc tài khoản Phường/Xã (hàm này đã bao gồm check admin)
+                            return AuthService::isAdmin() || AuthService::isPhuongxa() || AuthService::isKhach();
+                        }
+                    ],
+                    [
+                        'actions' => ['create', 'step2', 'preview-import', 'save-step2', 'step3', 'filter-by-circle', 'save-step3', 'step4', 'update', 'delete', 'delete-file', 'import-ho-dan', 'save-import-direct', 'delete-hodan-from-dot', 'cap-ma-dinh-danh'],
+                        'allow' => true,
+                        'roles' => ['@'],
+                        'matchCallback' => function ($rule, $action) {
                             return AuthService::isAdmin() || AuthService::isPhuongxa();
                         }
                     ],

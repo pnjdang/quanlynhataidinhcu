@@ -189,12 +189,8 @@ $images = SysFiles::find()->where([
                 <div class="row mb-3 mt-3">
                     <div class="col-lg-12">
                         <?php if (!Yii::$app->request->isAjax){ ?>
-                            <?php if (AuthService::isAdmin() || 
-                            AuthService::isSoxaydung() ||
-                            AuthService::isDonviquanly() ||  
-                            AuthService::isPhuongxaNendat() || AuthService::isQuanlyNendat()): ?>
-                                <?= Html::a('<i class="fa fa-pen"></i> Cập nhật', ['update', 'id' => $model->id], ['class' => 'btn btn-primary float-start']) ?>
-                            <?php endif; ?>
+                            
+                            <?= Html::a('<i class="fa fa-pen"></i> Cập nhật', ['update', 'id' => $model->id], ['class' => 'btn btn-primary float-start']) ?>
                             <?= Html::a('<i class="fa fa-angle-left"></i> Quay lại', ['index'], ['class' => 'btn btn-outline-secondary float-end']) ?>
                         <?php } ?>
                     </div>

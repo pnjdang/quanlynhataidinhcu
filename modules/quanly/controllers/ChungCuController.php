@@ -42,7 +42,8 @@ class ChungCuController extends BaseController
                             AuthService::isSoxaydung() || 
                             AuthService::isPhuongxa() || 
                             AuthService::isDonviquanly() ||
-                            AuthService::isPhuongxaNendat() || AuthService::isQuanlyNendat();
+                            AuthService::isPhuongxaNendat() || 
+                            AuthService::isQuanlyNendat() || AuthService::isKhach();
                         }
                     ],
                     [

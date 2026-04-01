@@ -59,8 +59,7 @@ CrudAsset::register($this);
            'toolbar'=> [
                 $fullExportMenu,
                 ['content'=>
-                    (AuthService::isAdmin() || AuthService::isSoxaydung()) ?
-                    Html::a('Thêm mới', ['create'], ['data-pjax'=>0,'title'=> 'Thêm mới','class'=>'btn btn-success']) : ''
+                    Html::a('Thêm mới', ['create'], ['data-pjax'=>0,'title'=> 'Thêm mới','class'=>'btn btn-success'])
                 ],
             ],        
             'striped' => true,

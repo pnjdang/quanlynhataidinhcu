@@ -27,10 +27,19 @@ class HopDongController extends BaseController
                 'class' => \yii\filters\AccessControl::class,
                 'rules' => [
                     [
+                        'actions' => ['index', 'download-file'],
                         'allow' => true,
                         'roles' => ['@'], // Yêu cầu người dùng phải đăng nhập
                         'matchCallback' => function ($rule, $action) {
                             // Cho phép nếu là Admin hoặc tài khoản có donvi_quanly_id
+                            return AuthService::isAdmin() || AuthService::getDonviQuanlyId() || AuthService::isKhach();
+                        }
+                    ],
+                    [
+                        'actions' => ['update', 'allocate', 'upload', 'delete-file'],
+                        'allow' => true,
+                        'roles' => ['@'],
+                        'matchCallback' => function ($rule, $action) {
                             return AuthService::isAdmin() || AuthService::getDonviQuanlyId();
                         }
                     ],

@@ -20,7 +20,7 @@ class DuanDtcSearch extends DuanDtc
         return [
             [['id', 'phuongxa_id', 'soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by'], 'integer'],
             [['ten', 'ma', 'chudautu', 'diachi', 'tien_do', 'so_qd_phaply', 'ngay_khoicong', 'ngay_hoanthanh', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'geom_geojson', 'diachi_full', 'geom'], 'safe'],
-            [['trong_diem'], 'boolean'],
+            [['trong_diem','theotuyen'], 'boolean'],
             [['lat', 'long'], 'number'],
         ];
     }
@@ -64,6 +64,7 @@ class DuanDtcSearch extends DuanDtc
             'nhucau_canho' => $this->nhucau_canho,
             'nhucau_nendat' => $this->nhucau_nendat,
             'trong_diem' => $this->trong_diem,
+            'theotuyen' => $this->theotuyen,
             'ngay_khoicong' => $this->ngay_khoicong,
             'ngay_hoanthanh' => $this->ngay_hoanthanh,
             'tyle_hoanthanh' => $this->tyle_hoanthanh,
@@ -106,6 +107,7 @@ class DuanDtcSearch extends DuanDtc
             'nhucau_canho',
             'nhucau_nendat',
             'trong_diem',
+            'theotuyen',
             'tien_do',
             'so_qd_phaply',
             'ngay_khoicong',

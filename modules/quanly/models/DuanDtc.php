@@ -66,13 +66,13 @@ class DuanDtc extends \app\modules\base\BaseModel
     public function rules()
     {
         return [
-            [['ten', 'ma', 'chudautu', 'diachi', 'soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'trong_diem', 'tien_do', 'so_qd_phaply', 'ngay_khoicong', 'ngay_hoanthanh', 'tyle_hoanthanh', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom'], 'default', 'value' => null],
+            [['ten', 'ma', 'chudautu', 'diachi', 'soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'trong_diem','theotuyen', 'tien_do', 'so_qd_phaply', 'ngay_khoicong', 'ngay_hoanthanh', 'tyle_hoanthanh', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom'], 'default', 'value' => null],
             [['ten', 'ma', 'chudautu', 'diachi', 'tien_do', 'so_qd_phaply', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full', 'geom'], 'string'],
             [['soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by', 'chudautu_id'], 'default', 'value' => null],
             [['soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by', 'chudautu_id'], 'integer'],
-            [['trong_diem'], 'boolean'],
+            [['trong_diem','theotuyen'], 'boolean'],
             [['ngay_khoicong', 'ngay_hoanthanh', 'created_at', 'updated_at', 'phuongxa_ids', 'tiendo_ids'], 'safe'],
-            [['ten', 'ma', 'phuongxa_ids', 'tiendo_ids', 'soho_anhhuong'], 'required'],
+            [['ten', 'ma', 'phuongxa_ids', 'tiendo_ids', 'soho_anhhuong', 'lat', 'long'], 'required'],
             [['lat', 'long'], 'number'],
             [['file_tailieu'], 'file', 'skipOnEmpty' => true, 'maxFiles' => 20],
         ];
@@ -95,6 +95,7 @@ class DuanDtc extends \app\modules\base\BaseModel
             'nhucau_canho' => 'Số căn hộ TĐC dự kiến cần',
             'nhucau_nendat' => 'Số nền đất TĐC dự kiến cần',
             'trong_diem' => 'Dự án trọng điểm/ cấp bách',
+            'theotuyen' => 'Dự án theo tuyến',
             'tiendo_ids' => 'Tiến độ dự án',
             'tien_do' => 'Mô tả tiến độ',
             'so_qd_phaply' => 'Số QĐ phê duyệt dự án',

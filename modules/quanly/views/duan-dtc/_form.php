@@ -54,12 +54,21 @@ $this->params['breadcrumbs'][] = $this->title;
                 <div id="map" style="width: 100%; height: 300px; margin-bottom: 20px; border: 1px solid #ccc;"></div>
 
                 <div class="row mb-3">
-                    <div class="col-md-6">
+                    <div class="col-md-5">
                         <?= $form->field($model, 'lat')->textInput(['id' => 'input-lat', 'placeholder' => 'Nhập vĩ độ'])->label('Vĩ độ') ?>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-5">
                         <?= $form->field($model, 'long')->textInput(['id' => 'input-long', 'placeholder' => 'Nhập kinh độ'])->label('Kinh độ') ?>
                     </div>
+                    <div class="col-md-2 d-flex justify-content-center align-items-center">
+                        <?= $form->field($model, 'theotuyen')->widget(SwitchInput::class, [
+                            'pluginOptions' => [
+                                'onText' => 'Theo tuyến',
+                                'offText' => 'Không',
+                                'onColor' => 'success',
+                                'offColor' => 'danger',
+                            ]
+                        ]) ?>
                 </div>
                 
                 <hr>
