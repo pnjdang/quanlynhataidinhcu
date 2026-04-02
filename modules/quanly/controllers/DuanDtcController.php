@@ -53,6 +53,7 @@ class DuanDtcController extends BaseController
                         'matchCallback' => function ($rule, $action) {
                             // Chỉ Admin và Sở Xây Dựng có quyền ghi dữ liệu
                             return AuthService::isAdmin() || 
+                            AuthService::isDonviquanly() ||
                             AuthService::isSoxaydung();
                         }
                     ],

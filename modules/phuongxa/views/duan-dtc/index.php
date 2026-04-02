@@ -93,8 +93,18 @@ if ($phuongId && ($modelPhuong = Phuongxa::findOne($phuongId))) {
                 <div class="row mb-4">
                     <div class="col-lg-12">
                         <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
-                            <h5 style="margin: 0 0 15px 0;">Biểu đồ 4 số liệu tổng hợp</h5>
+                            <h5 style="margin: 0 0 15px 0;">Biểu đồ so sánh Nhu cầu dự kiến và Khả năng phục vụ TĐC</h5>
                             <div id="duan-dtc-chart-4metrics" class="chart-container" style="min-height: 320px;"></div>
+                            <div class="mt-3 text-center text-muted" style="font-size: 13px;">
+                                <span class="me-4">
+                                    <span style="display: inline-block; width: 12px; height: 12px; background-color: #4CAF50; margin-right: 4px; vertical-align: middle;"></span>
+                                    Nhu cầu phục vụ đang đủ
+                                </span>
+                                <span>
+                                    <span style="display: inline-block; width: 12px; height: 12px; background-color: #d9534f; margin-right: 4px; vertical-align: middle;"></span>
+                                    Nhu cầu phục vụ đang thiếu
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -160,37 +170,56 @@ if ($phuongId && ($modelPhuong = Phuongxa::findOne($phuongId))) {
 <?php Modal::end(); ?>
 
 <?php
-$chartData = [
-    ['name' => 'Tổng nhu cầu căn hộ', 'value' => (float)$totalNhucauCanho, 'color' => '#2a5298'],
-    ['name' => 'Căn hộ phục vụ TĐC', 'value' => (float)$totalCanhoPhucvu, 'color' => '#4CAF50'],
-    ['name' => 'Tổng nhu cầu nền đất', 'value' => (float)$totalNhucauNendat, 'color' => '#f0ad4e'],
-    ['name' => 'Nền đất phục vụ TĐC', 'value' => (float)$totalNendatPhucvu, 'color' => '#d9534f'],
-];
-?>
-<script>
-    (function () {
-        const el = document.getElementById('duan-dtc-chart-4metrics');
-        if (!el || typeof echarts === 'undefined') return;
+$nhucauCanho = (float)$totalNhucauCanho;
+$phucvuCanho = (float)$totalCanhoPhucvu;
+$nhucauNendat = (float)$totalNhucauNendat;
+$phucvuNendat = (float)$totalNendatPhucvu;
 
-        const chartData = <?= json_encode($chartData, JSON_UNESCAPED_UNICODE) ?>;
+$js = <<<JS
+    const el = document.getElementById('duan-dtc-chart-4metrics');
+    if (el && typeof echarts !== 'undefined') {
         const option = {
             tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-            grid: { left: '3%', right: '4%', bottom: '10%', containLabel: true },
+            legend: {
+                data: ['Nhu cầu dự kiến', 'Phục vụ TĐC'],
+                bottom: 0
+            },
+            grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },
             xAxis: {
                 type: 'category',
-                data: chartData.map(d => d.name),
-                axisLabel: { interval: 0, rotate: 15 }
+                data: ['Căn hộ', 'Nền đất'],
+                axisLabel: { fontSize: 14, fontWeight: 'bold' }
             },
             yAxis: { type: 'value' },
-            series: [{
-                name: 'Giá trị',
-                type: 'bar',
-                data: chartData.map(d => ({ value: d.value, itemStyle: { color: d.color } }))
-            }]
+            series: [
+                {
+                    name: 'Nhu cầu dự kiến',
+                    type: 'bar',
+                    barGap: '10%',
+                    itemStyle: { color: '#2a5298' }, // Xanh dương
+                    label: { show: true, position: 'top' },
+                    data: [$nhucauCanho, $nhucauNendat]
+                },
+                {
+                    name: 'Phục vụ TĐC',
+                    type: 'bar',
+                    itemStyle: { color: '#4CAF50' }, // Xanh lá
+                    label: { show: true, position: 'top' },
+                    data: [
+                        { value: $phucvuCanho, itemStyle: { color: $phucvuCanho < $nhucauCanho ? '#d9534f' : '#4CAF50' } }, // Đỏ báo động nếu thiếu, Xanh lá nếu đủ
+                        { value: $phucvuNendat, itemStyle: { color: $phucvuNendat < $nhucauNendat ? '#d9534f' : '#4CAF50' } }
+                    ]
+                }
+            ]
         };
 
         const myChart = echarts.getInstanceByDom(el) || echarts.init(el);
         myChart.setOption(option);
-        myChart.resize();
-    })();
-</script>
+        
+        window.addEventListener('resize', function() {
+            myChart.resize();
+        });
+    }
+JS;
+$this->registerJs($js);
+?>
