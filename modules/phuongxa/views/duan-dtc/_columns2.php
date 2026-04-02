@@ -17,7 +17,7 @@ return [
     [
         'class'=>'\kartik\grid\DataColumn',
         'attribute'=>'created_at',
-        'label'=>'Ngày tạo dự án',
+        'label'=>'Ngày tạo',
         'format' => ['date', 'php:d/m/Y' ],
         'headerOptions'=>['class' => 'text-center'],
     ],

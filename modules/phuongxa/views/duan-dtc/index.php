@@ -1,6 +1,7 @@
 <?php
 
 use app\widgets\crud\CrudAsset;
+use app\widgets\echarts\EChartAsset;
 use yii\bootstrap5\Modal;
 use kartik\grid\GridView;
 use yii\helpers\Url;
@@ -19,6 +20,7 @@ $this->title = (isset($const['title'])) ? $const['title'] : 'Phường xã';
 $this->params['breadcrumbs'][] = $this->title;
 
 CrudAsset::register($this);
+EChartAsset::register($this);
 
 $phuongId = AuthService::getPhuongxaId();
 $tenPhuong = 'Tổng hợp'; // Giá trị mặc định cho Admin hoặc khi không có ID
@@ -87,7 +89,16 @@ if ($phuongId && ($modelPhuong = Phuongxa::findOne($phuongId))) {
                     </div>
                 </div>
 
-                
+                <!-- Chart Summary -->
+                <div class="row mb-4">
+                    <div class="col-lg-12">
+                        <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                            <h5 style="margin: 0 0 15px 0;">Biểu đồ 4 số liệu tổng hợp</h5>
+                            <div id="duan-dtc-chart-4metrics" class="chart-container" style="min-height: 320px;"></div>
+                        </div>
+                    </div>
+                </div>
+
         <div class="duan-list-index">
             <?= GridView::widget([
                 'dataProvider' => $dataProvider,
@@ -147,3 +158,39 @@ if ($phuongId && ($modelPhuong = Phuongxa::findOne($phuongId))) {
     "footer" => "", // always need it for jquery plugin
 ]) ?>
 <?php Modal::end(); ?>
+
+<?php
+$chartData = [
+    ['name' => 'Tổng nhu cầu căn hộ', 'value' => (float)$totalNhucauCanho, 'color' => '#2a5298'],
+    ['name' => 'Căn hộ phục vụ TĐC', 'value' => (float)$totalCanhoPhucvu, 'color' => '#4CAF50'],
+    ['name' => 'Tổng nhu cầu nền đất', 'value' => (float)$totalNhucauNendat, 'color' => '#f0ad4e'],
+    ['name' => 'Nền đất phục vụ TĐC', 'value' => (float)$totalNendatPhucvu, 'color' => '#d9534f'],
+];
+?>
+<script>
+    (function () {
+        const el = document.getElementById('duan-dtc-chart-4metrics');
+        if (!el || typeof echarts === 'undefined') return;
+
+        const chartData = <?= json_encode($chartData, JSON_UNESCAPED_UNICODE) ?>;
+        const option = {
+            tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+            grid: { left: '3%', right: '4%', bottom: '10%', containLabel: true },
+            xAxis: {
+                type: 'category',
+                data: chartData.map(d => d.name),
+                axisLabel: { interval: 0, rotate: 15 }
+            },
+            yAxis: { type: 'value' },
+            series: [{
+                name: 'Giá trị',
+                type: 'bar',
+                data: chartData.map(d => ({ value: d.value, itemStyle: { color: d.color } }))
+            }]
+        };
+
+        const myChart = echarts.getInstanceByDom(el) || echarts.init(el);
+        myChart.setOption(option);
+        myChart.resize();
+    })();
+</script>
