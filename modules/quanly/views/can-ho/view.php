@@ -52,7 +52,7 @@ $images = SysFiles::find()->where([
                         <div class="view-label"><?= $model->getAttributeLabel('chungcu_id') ?></div>
                         <div class="view-value"><?= Html::encode($model->chungcu ? $model->chungcu->ten_chungcu : '') ?></div>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-2">
                         <div class="view-label"><?= $model->getAttributeLabel('trangthai_loai') ?></div>
                         <div class="view-value">
                             <?php 
@@ -60,6 +60,10 @@ $images = SysFiles::find()->where([
                                 elseif ($model->trangthai_loai === false || $model->trangthai_loai === 0) echo 'Đấu giá';
                             ?>
                         </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="view-label"><?= $model->getAttributeLabel('trangthai_dacbiet') ?></div>
+                        <div class="view-value"><?= $model->trangthai_dacbiet ? 'Có' : 'Không' ?></div>
                     </div>
                 </div>
 
@@ -168,17 +172,6 @@ $images = SysFiles::find()->where([
                                 elseif ($model->trangthai_capgiay === false || $model->trangthai_capgiay === 0) echo 'Chưa cấp';
                             ?>
                         </div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-4">
-                        <div class="view-label"><?= $model->getAttributeLabel('trangthai_dacbiet') ?></div>
-                        <div class="view-value"><?= $model->trangthai_dacbiet ? 'Có' : 'Không' ?></div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="view-label"><?= $model->getAttributeLabel('dacbiet_id') ?></div>
-                        <div class="view-value"><?= $model->duanDacbiet ? Html::encode($model->duanDacbiet->ten) : '' ?></div>
                     </div>
                 </div>
 

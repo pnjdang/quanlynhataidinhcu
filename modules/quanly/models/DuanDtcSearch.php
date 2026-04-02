@@ -19,9 +19,9 @@ class DuanDtcSearch extends DuanDtc
     {
         return [
             [['id', 'phuongxa_id', 'soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by'], 'integer'],
-            [['ten', 'ma', 'chudautu', 'diachi', 'tien_do', 'so_qd_phaply', 'ngay_khoicong', 'ngay_hoanthanh', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'geom_geojson', 'diachi_full', 'geom'], 'safe'],
+            [['ten', 'ma', 'chudautu', 'diachi', 'tien_do', 'so_qd_phaply', 'ngay_khoicong', 'ngay_hoanthanh', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'geom_geojson', 'diachi_full', 'diadiem_phanbo', 'geom'], 'safe'],
             [['trong_diem','theotuyen'], 'boolean'],
-            [['lat', 'long'], 'number'],
+            [['lat', 'long','nguonvon_dautu'], 'number'],
         ];
     }
 
@@ -74,12 +74,14 @@ class DuanDtcSearch extends DuanDtc
             'updated_by' => $this->updated_by,
             'lat' => $this->lat,
             'long' => $this->long,
+            'nguonvon_dautu' => $this->nguonvon_dautu,
         ]);
 
         $query->andFilterWhere(['ilike', 'ten', mb_strtoupper($this->ten)])
             ->andFilterWhere(['ilike', 'ma', mb_strtoupper($this->ma)])
             ->andFilterWhere(['ilike', 'chudautu', mb_strtoupper($this->chudautu)])
             ->andFilterWhere(['ilike', 'diachi', mb_strtoupper($this->diachi)])
+            ->andFilterWhere(['ilike', 'diadiem_phanbo', mb_strtoupper($this->diadiem_phanbo)])
             ->andFilterWhere(['ilike', 'tien_do', mb_strtoupper($this->tien_do)])
             ->andFilterWhere(['ilike', 'so_qd_phaply', mb_strtoupper($this->so_qd_phaply)])
             ->andFilterWhere(['ilike', 'hinhanh', mb_strtoupper($this->hinhanh)])
@@ -122,6 +124,8 @@ class DuanDtcSearch extends DuanDtc
             'updated_by',
             'lat',
             'long',
+            'nguonvon_dautu',
+            'diadiem_phanbo',
             'geom_geojson',
             'diachi_full',
             'geom',        

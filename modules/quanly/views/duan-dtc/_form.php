@@ -153,6 +153,12 @@ $this->params['breadcrumbs'][] = $this->title;
                 </div>
 <hr>
                 <div class="row">
+                    <div class="col-lg-9">
+                        <?= $form->field($model, 'diadiem_phanbo')->textInput() ?>
+                    </div>
+                    <div class="col-lg-3">
+                        <?= $form->field($model, 'nguonvon_dautu')->textInput(['type' => 'number']) ?>
+                    </div>
 
                     <div class="col-lg-6">
                         <?= $form->field($model, 'tiendo_ids')->widget(Select2::class, [

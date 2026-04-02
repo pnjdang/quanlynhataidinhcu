@@ -66,14 +66,14 @@ class DuanDtc extends \app\modules\base\BaseModel
     public function rules()
     {
         return [
-            [['ten', 'ma', 'chudautu', 'diachi', 'soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'trong_diem','theotuyen', 'tien_do', 'so_qd_phaply', 'ngay_khoicong', 'ngay_hoanthanh', 'tyle_hoanthanh', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom'], 'default', 'value' => null],
-            [['ten', 'ma', 'chudautu', 'diachi', 'tien_do', 'so_qd_phaply', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full', 'geom'], 'string'],
+            [['ten', 'ma', 'chudautu', 'diachi', 'soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'trong_diem','theotuyen', 'tien_do', 'so_qd_phaply', 'ngay_khoicong', 'ngay_hoanthanh', 'tyle_hoanthanh', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long','nguonvon_dautu', 'geom_geojson', 'diachi_full', 'diadiem_phanbo', 'geom'], 'default', 'value' => null],
+            [['ten', 'ma', 'chudautu', 'diachi', 'tien_do', 'so_qd_phaply', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full','diadiem_phanbo', 'geom'], 'string'],
             [['soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by', 'chudautu_id'], 'default', 'value' => null],
             [['soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by', 'chudautu_id'], 'integer'],
             [['trong_diem','theotuyen'], 'boolean'],
             [['ngay_khoicong', 'ngay_hoanthanh', 'created_at', 'updated_at', 'phuongxa_ids', 'tiendo_ids'], 'safe'],
             [['ten', 'ma', 'phuongxa_ids', 'tiendo_ids', 'soho_anhhuong', 'lat', 'long'], 'required'],
-            [['lat', 'long'], 'number'],
+            [['lat', 'long','nguonvon_dautu'], 'number'],
             [['file_tailieu'], 'file', 'skipOnEmpty' => true, 'maxFiles' => 20],
         ];
     }
@@ -116,6 +116,9 @@ class DuanDtc extends \app\modules\base\BaseModel
             'geom' => 'Geom',
             'phuongxa_id' => 'Các Phường/Xã',
             'file_tailieu' => 'Đính kèm pháp lý',
+            'diadiem_phanbo' => 'Địa điểm phân bổ',
+            'nguonvon_dautu' => 'Nguồn vốn đầu tư',
+
         ];
     }
 
