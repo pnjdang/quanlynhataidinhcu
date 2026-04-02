@@ -21,12 +21,12 @@ return [
         'buttons' => [
             'tao-dot-dang-ky' => function ($url, $model, $key) {
                 return Html::a(
-                    'Tạo đợt đăng ký ĐTC',
+                    'Tạo đợt đăng ký TĐC',
                     ['/quanly/dot-dangky/create', 'duan_id' => $model->id],
                     [
                         'class' => 'btn btn-primary btn-sm',
                         'data-pjax' => 0,
-                        'title' => 'Tạo đợt đăng ký ĐTC'
+                        'title' => 'Tạo đợt đăng ký tái định cư'
                     ]
                 );
             },

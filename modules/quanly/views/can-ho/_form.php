@@ -177,12 +177,15 @@ $this->params['breadcrumbs'][] = $this->title;
                     ]) ?>
                 </div>
                 <div class="col-md-4">
+                    <?php 
+                    $tiendoData = ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten');
+                    if (!$model->tiendo_id && !empty($tiendoData)) {
+                        $model->tiendo_id = key($tiendoData);
+                    }
+                    ?>
                     <?= $form->field($model, 'tiendo_id')->widget(Select2::class, [
-                        'data' => ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten'),
+                        'data' => $tiendoData,
                         'options' => ['placeholder' => 'Chọn tiến độ...'],
-                        'pluginOptions' => [
-                            'allowClear' => true
-                        ],
                     ]) ?>
                 </div>
    

@@ -22,10 +22,15 @@ if ($phuongId && ($modelPhuong = Phuongxa::findOne($phuongId))) {
     $tenPhuong = $modelPhuong->ten;
 }
 ?>
-<div class="row">
-    <div class="col-lg-12">
 
-        <h2 class="mb-4"><?= Html::encode($tenPhuong) ?></h2>
+<div class="block block-themed">
+    <div class="block-header bg-info">
+        <h3 class="block-title"><?= Html::encode($this->title) ?></h3>
+    </div>
+    <div class="block-content">
+        <div class="row">
+            <div class="col-lg-12">
+                <h2 class="mb-4"><?= Html::encode($tenPhuong) ?></h2>
 
         <div class="duan-list-index">
             <?= GridView::widget([
