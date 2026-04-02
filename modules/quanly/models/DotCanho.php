@@ -15,6 +15,9 @@ use Yii;
  * @property string|null $created_at
  * @property string|null $updated_at
  * @property int|null $updated_by
+ *
+ * @property CanHo $canho
+ * @property DotDangky $dot
  */
 class DotCanho extends \app\modules\base\BaseModel
 {
@@ -38,6 +41,8 @@ class DotCanho extends \app\modules\base\BaseModel
             [['dot_id', 'canho_id', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
             [['dot_id', 'canho_id', 'status', 'created_by', 'updated_by'], 'integer'],
             [['created_at', 'updated_at'], 'safe'],
+            [['canho_id'], 'exist', 'skipOnError' => true, 'targetClass' => CanHo::class, 'targetAttribute' => ['canho_id' => 'id']],
+            [['dot_id'], 'exist', 'skipOnError' => true, 'targetClass' => DotDangky::class, 'targetAttribute' => ['dot_id' => 'id']],
         ];
     }
 
@@ -56,6 +61,26 @@ class DotCanho extends \app\modules\base\BaseModel
             'updated_at' => 'Updated At',
             'updated_by' => 'Updated By',
         ];
+    }
+
+    /**
+     * Gets query for [[Canho]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getCanho()
+    {
+        return $this->hasOne(CanHo::class, ['id' => 'canho_id']);
+    }
+
+    /**
+     * Gets query for [[Dot]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDot()
+    {
+        return $this->hasOne(DotDangky::class, ['id' => 'dot_id']);
     }
 
 }

@@ -10,6 +10,10 @@ use app\modules\commons\models\Phuongxa;
 
 /* @var $this yii\web\View */
 /* @var $dataProvider yii\data\ActiveDataProvider */
+/* @var $totalNhucauCanho float */
+/* @var $totalNhucauNendat float */
+/* @var $totalCanhoPhucvu int */
+/* @var $totalNendatPhucvu int */
 
 $this->title = (isset($const['title'])) ? $const['title'] : 'Phường xã';
 $this->params['breadcrumbs'][] = $this->title;
@@ -32,6 +36,58 @@ if ($phuongId && ($modelPhuong = Phuongxa::findOne($phuongId))) {
             <div class="col-lg-12">
                 <h2 class="mb-4"><?= Html::encode($tenPhuong) ?></h2>
 
+                <!-- General Info Row -->
+                <div class="row mb-3">
+                    <div class="col">
+                    <a href="/quanly/duan-dtc/index" target="_blank" class="text-decoration-none h-100">
+                        <div class="stat-card-modern stat-green">
+                        <div class="stat-content">
+                            <div class="stat-label">Tổng Nhu cầu căn hộ dự kiến</div>
+                            <div class="stat-value"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalNhucauCanho, 0)) ?></div>
+                        </div>
+                    </div>
+                    </a>
+                    </div>
+
+                    <div class="col">
+                        <a href="#?" class="text-decoration-none h-100">
+
+                            <div class="stat-card-modern stat-green">
+                            <div class="stat-content">
+                                <div class="stat-label">Tổng Căn hộ phục vụ TĐC</div>
+                                <div class="stat-value"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalCanhoPhucvu, 0)) ?></div>
+                            </div>
+                        </div>
+                        </a>
+                    </div>
+
+                    <div class="col">
+                        <a href="#?" class="text-decoration-none h-100">
+
+                            <div class="stat-card-modern stat-green">
+                            
+                            <div class="stat-content">
+                                <div class="stat-label">Tổng nhu cầu nền đất dự kiến</div>
+                                <div class="stat-value"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalNhucauNendat, 0)) ?></div>
+                            </div>
+                        </div>
+                        </a>
+                    </div>
+
+                    <div class="col">
+                        <a href="#?" class="text-decoration-none h-100">
+
+                            <div class="stat-card-modern stat-green">
+                            <div class="stat-content">
+                                <div class="stat-label">Tổng Nền đất phục vụ TĐC</div>
+                                <div class="stat-value"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalNendatPhucvu, 0)) ?></div>
+                            </div>
+                        </div>
+                        </a>
+                    </div>
+                </div>
+
+                
         <div class="duan-list-index">
             <?= GridView::widget([
                 'dataProvider' => $dataProvider,

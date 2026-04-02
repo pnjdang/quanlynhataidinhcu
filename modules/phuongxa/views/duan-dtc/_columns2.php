@@ -42,6 +42,42 @@ return [
             return $model->duanDtc ? $model->duanDtc->ten : null;
         }        
     ],
+    [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'nhucau_canho',
+        'format' => ['decimal', 0],
+    ],
+    [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'canho_phucvu',
+        'label' => 'Căn hộ phục vụ TĐC',
+        'format' => ['decimal', 0],
+    ],
+    [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'nhucau_nendat',
+        'format' => ['decimal', 0],
+    ],
+    [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'nendat_phucvu',
+        'label' => 'Nền đất phục vụ TĐC',
+        'format' => ['decimal', 0],
+    ],
+    // [
+    //     'class'=>'\kartik\grid\DataColumn',
+    //     'headerOptions'=>['class' => 'text-center'],
+    //     'attribute'=>'tong_nhucau',
+    //     'label' => 'Tổng nhu cầu TĐC',
+    //     'value' => function($model) {
+    //         return $model->nhucau_canho + $model->nhucau_nendat;
+    //     },
+    //     'format' => ['decimal', 0],
+    // ],
      [
         'class' => 'kartik\grid\ActionColumn',
         'dropdown' => false,

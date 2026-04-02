@@ -19,6 +19,8 @@ use Yii;
  * @property int|null $updated_by
  *
  * @property DuanDtc $duanDtc
+ * @property-read int $canho_phucvu Số căn hộ trong đợt (dot_canho) có tiendo_id = 1 trên can_ho
+ * @property-read int $nendat_phucvu Số nền đất trong đợt (dot_nendat) có tiendo_id = 1 trên nen_dat
  */
 class DotDangky extends \app\modules\base\BaseModel
 {
@@ -133,6 +135,36 @@ class DotDangky extends \app\modules\base\BaseModel
     public function getDuanDtc()
     {
         return $this->hasOne(DuanDtc::class, ['id' => 'duan_id']);
+    }
+
+    /**
+     * Đếm căn hộ phục vụ TĐC: các bản ghi dot_canho của đợt này mà căn hộ có tiendo_id = 1.
+     */
+    public function getCanho_phucvu()
+    {
+        return (int) (new \yii\db\Query())
+            ->from('dot_canho')
+            ->innerJoin('can_ho', 'can_ho.id = dot_canho.canho_id')
+            ->where([
+                'dot_canho.dot_id' => $this->id,
+                'can_ho.tiendo_id' => 1,
+            ])
+            ->count();
+    }
+
+    /**
+     * Đếm nền đất phục vụ TĐC: các bản ghi dot_nendat của đợt này mà nền có tiendo_id = 1.
+     */
+    public function getNendat_phucvu()
+    {
+        return (int) (new \yii\db\Query())
+            ->from('dot_nendat')
+            ->innerJoin('nen_dat', 'nen_dat.id = dot_nendat.nendat_id')
+            ->where([
+                'dot_nendat.dot_id' => $this->id,
+                'nen_dat.tiendo_id' => 1,
+            ])
+            ->count();
     }
 
 }

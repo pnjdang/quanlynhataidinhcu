@@ -19,6 +19,7 @@ use app\modules\quanly\models\DotCanho;
 use yii\web\Response;
 use app\modules\commons\models\SysFiles;
 use app\modules\services\AuthService;
+use yii\db\Query;
 
 /**
  * DuanDtcController implements the CRUD actions for DuanDtc model.
@@ -133,12 +134,52 @@ class DuanDtcController extends BaseController
             'sort' => ['defaultOrder' => ['id' => SORT_DESC]],
         ]);
 
+        $dotStatsQuery = function () use ($phuongId) {
+            $q = DotDangky::find()->where(['dot_dangky.status' => 1]);
+            if ($phuongId && $phuongId > 0) {
+                $q->innerJoin('duantdc_px', 'duantdc_px.duan_id = dot_dangky.duan_id')
+                    ->andWhere(['duantdc_px.phuongxa_id' => $phuongId])
+                    ->andWhere(['duantdc_px.status' => 1]);
+            }
+            return $q;
+        };
+        $totalNhucauCanho = (float) ($dotStatsQuery()->sum('dot_dangky.nhucau_canho') ?: 0);
+        $totalNhucauNendat = (float) ($dotStatsQuery()->sum('dot_dangky.nhucau_nendat') ?: 0);
+
+        $canhoPhucvuQuery = (new Query())
+            ->from('dot_canho')
+            ->innerJoin('can_ho', 'can_ho.id = dot_canho.canho_id')
+            ->innerJoin('dot_dangky', 'dot_dangky.id = dot_canho.dot_id')
+            ->where(['can_ho.tiendo_id' => 1, 'dot_dangky.status' => 1]);
+        if ($phuongId && $phuongId > 0) {
+            $canhoPhucvuQuery->innerJoin('duantdc_px', 'duantdc_px.duan_id = dot_dangky.duan_id')
+                ->andWhere(['duantdc_px.phuongxa_id' => $phuongId])
+                ->andWhere(['duantdc_px.status' => 1]);
+        }
+        $totalCanhoPhucvu = (int) $canhoPhucvuQuery->count();
+
+        $nendatPhucvuQuery = (new Query())
+            ->from('dot_nendat')
+            ->innerJoin('nen_dat', 'nen_dat.id = dot_nendat.nendat_id')
+            ->innerJoin('dot_dangky', 'dot_dangky.id = dot_nendat.dot_id')
+            ->where(['nen_dat.tiendo_id' => 1, 'dot_dangky.status' => 1]);
+        if ($phuongId && $phuongId > 0) {
+            $nendatPhucvuQuery->innerJoin('duantdc_px', 'duantdc_px.duan_id = dot_dangky.duan_id')
+                ->andWhere(['duantdc_px.phuongxa_id' => $phuongId])
+                ->andWhere(['duantdc_px.status' => 1]);
+        }
+        $totalNendatPhucvu = (int) $nendatPhucvuQuery->count();
+
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
             'dataProvider2' => $dataProvider2,
             'dataProviderApproval' => $dataProviderApproval,
             'const' => $this->const,
+            'totalNhucauCanho' => $totalNhucauCanho,
+            'totalNhucauNendat' => $totalNhucauNendat,
+            'totalCanhoPhucvu' => $totalCanhoPhucvu,
+            'totalNendatPhucvu' => $totalNendatPhucvu,
         ]);
     }
 
