@@ -136,6 +136,23 @@ class DotDangkyController extends BaseController
                 throw new NotFoundHttpException('Dự án không tồn tại.');
             }
             $model->duan_id = $duan->id;
+
+            // Kiểm tra ràng buộc ngay nếu truy cập qua link có truyền sẵn dự án
+            $model->validateDuanHopLe('duan_id', []);
+            if ($model->hasErrors('duan_id')) {
+                Yii::$app->session->setFlash('danger', $model->getFirstError('duan_id'));
+                if (!Yii::$app->request->isAjax) {
+                    return $this->redirect(Yii::$app->request->referrer ?: ['/quanly/dot-dangky/index']);
+                } else {
+                    Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+                    return [
+                        'forceReload' => false,
+                        'title' => 'Lỗi',
+                        'content' => '<div class="alert alert-danger">' . $model->getFirstError('duan_id') . '</div>',
+                        'footer' => Html::button('Đóng', ['class' => 'btn btn-light float-end', 'data-bs-dismiss' => "modal"])
+                    ];
+                }
+            }
         }
 
         if ($request->isPost && $model->load($request->post()) && $model->save()) {

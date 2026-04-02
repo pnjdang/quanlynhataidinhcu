@@ -52,7 +52,52 @@ class DotDangky extends \app\modules\base\BaseModel
             [['filter_lat', 'filter_lng', 'filter_radius'], 'number'],
             [['ten'], 'string', 'max' => 255],
             [['duan_id'], 'exist', 'skipOnError' => true, 'targetClass' => DuanDtc::class, 'targetAttribute' => ['duan_id' => 'id']],
+            [['duan_id'], 'validateDuanHopLe'],
         ];
+    }
+
+    public function validateDuanHopLe($attribute, $params)
+    {
+        if (!$this->hasErrors() && $this->isNewRecord) {
+            $latestDot = self::find()
+                ->where(['duan_id' => $this->$attribute, 'status' => 1])
+                ->orderBy(['id' => SORT_DESC])
+                ->one();
+            
+            if ($latestDot) {
+                $totalCanHo = (new \yii\db\Query())->from('dot_canho')->where(['dot_id' => $latestDot->id])->count();
+                $totalNenDat = (new \yii\db\Query())->from('dot_nendat')->where(['dot_id' => $latestDot->id])->count();
+
+                if ($totalCanHo == 0 && $totalNenDat == 0) {
+                    $this->addError($attribute, 'Không thể tạo đợt mới. Đợt trước chưa có căn hộ hoặc nền đất nào được chọn.');
+                    return;
+                }
+
+                $countCanHoTrong = (new \yii\db\Query())
+                    ->from('dot_canho')
+                    ->innerJoin('can_ho', 'can_ho.id = dot_canho.canho_id')
+                    ->where([
+                        'dot_canho.dot_id' => $latestDot->id,
+                        'can_ho.tiendo_id' => 1,
+                        'can_ho.status' => 1
+                    ])
+                    ->count();
+
+                $countNenDatTrong = (new \yii\db\Query())
+                    ->from('dot_nendat')
+                    ->innerJoin('nen_dat', 'nen_dat.id = dot_nendat.nendat_id')
+                    ->where([
+                        'dot_nendat.dot_id' => $latestDot->id,
+                        'nen_dat.tiendo_id' => 1,
+                        'nen_dat.status' => 1
+                    ])
+                    ->count();
+
+                if ($countCanHoTrong > 0 || $countNenDatTrong > 0) {
+                    $this->addError($attribute, 'Không thể tạo đợt mới. Đợt trước vẫn còn căn hộ hoặc nền đất trống chưa được bố trí.');
+                }
+            }
+        }
     }
 
     /**
