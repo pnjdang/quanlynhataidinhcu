@@ -19,6 +19,7 @@ use app\modules\quanly\models\DotCanho;
 use yii\web\Response;
 use app\modules\commons\models\SysFiles;
 use app\modules\services\AuthService;
+use hcmgis\user\models\Auth;
 use yii\db\Query;
 
 /**
@@ -39,7 +40,10 @@ class DuanDtcController extends BaseController
                         'roles' => ['@'], // Yêu cầu người dùng phải đăng nhập
                         'matchCallback' => function ($rule, $action) {
                             // Cho phép nếu là Admin hoặc tài khoản Phường/Xã
-                            return AuthService::isAdmin() || AuthService::isPhuongxa() || AuthService::isKhach();
+                            return AuthService::isAdmin() || 
+                            AuthService::isPhuongxa() || 
+                            AuthService::isDonviquanly() ||
+                            AuthService::isKhach();
                         }
                     ],
                     [
@@ -47,7 +51,7 @@ class DuanDtcController extends BaseController
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
-                            return AuthService::isAdmin() || AuthService::isPhuongxa();
+                            return AuthService::isAdmin() || AuthService::isPhuongxa() || AuthService::isDonviquanly();
                         }
                     ],
                 ],

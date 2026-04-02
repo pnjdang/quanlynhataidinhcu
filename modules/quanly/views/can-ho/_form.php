@@ -10,7 +10,6 @@ use app\modules\danhmuc\models\DmTrangthaisudung;
 use app\modules\danhmuc\models\DmPhaply;
 use app\modules\danhmuc\models\DmTinhtrangVatly;
 use app\modules\danhmuc\models\DmTiendobotri;
-use app\modules\danhmuc\models\DmDuanDacbiet;
 use app\modules\quanly\models\HoDan;
 use kartik\number\NumberControl;
 use kartik\date\DatePicker;
@@ -61,7 +60,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         'initValueText' => $model->chungcu ? str_replace(["\r", "\n", "'", '"'], [' ', ' ', '’', '”'], $model->chungcu->ten_chungcu . ($model->chungcu->phuongxa ? ' (' . $model->chungcu->phuongxa->ten . ')' : '')) : ''
                     ]) ?>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-2">
                     <?php 
                         if ($model->trangthai_loai === true || $model->trangthai_loai === 't' || $model->trangthai_loai == 1) {
                             $model->trangthai_loai = 1;
@@ -70,6 +69,22 @@ $this->params['breadcrumbs'][] = $this->title;
                         }
                     ?>
                     <?= $form->field($model, 'trangthai_loai')->radioList([0 => 'Đấu giá', 1 => 'Nhà ở xã hội'], ['inline' => true]) ?>
+                </div>
+                <div class="col-md-2">
+                    <?php
+                    if ($model->trangthai_dacbiet === true || $model->trangthai_dacbiet === 't' || $model->trangthai_dacbiet == 1) {
+                        $model->trangthai_dacbiet = 1;
+                    } elseif ($model->trangthai_dacbiet === false || $model->trangthai_dacbiet === 'f' || $model->trangthai_dacbiet === 0 || $model->trangthai_dacbiet === '0') {
+                        $model->trangthai_dacbiet = 0;
+                    }
+                    ?>
+                    <?= $form->field($model, 'trangthai_dacbiet')->widget(SwitchInput::class, [
+                        'options' => ['uncheck' => '0'],
+                        'pluginOptions' => [
+                            'onText' => 'Có',
+                            'offText' => 'Không',
+                        ],
+                    ]) ?>
                 </div>
             </div>
 
@@ -220,41 +235,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 </div>
 
             </div>
-            <div class="row">
-
-                <div class="col-md-4">
-                    <?php
-                    if ($model->trangthai_dacbiet === true || $model->trangthai_dacbiet === 't' || $model->trangthai_dacbiet == 1) {
-                        $model->trangthai_dacbiet = 1;
-                    } elseif ($model->trangthai_dacbiet === false || $model->trangthai_dacbiet === 'f' || $model->trangthai_dacbiet === 0 || $model->trangthai_dacbiet === '0') {
-                        $model->trangthai_dacbiet = 0;
-                    }
-                    $dacbietSelectEnabled = (int) $model->trangthai_dacbiet === 1;
-                    ?>
-                    <?= $form->field($model, 'trangthai_dacbiet')->widget(SwitchInput::class, [
-                        'options' => ['uncheck' => '0'],
-                        'pluginOptions' => [
-                            'onText' => 'Có',
-                            'offText' => 'Không',
-                        ],
-                    ]) ?>
-                </div>
-                <div class="col-md-4">
-                    <?= $form->field($model, 'dacbiet_id')->widget(Select2::class, [
-                        'data' => ArrayHelper::map(DmDuanDacbiet::find()->all(), 'id', 'ten'),
-                        'options' => array_merge(
-                            ['placeholder' => 'Chọn dự án đặc thù...'],
-                            $dacbietSelectEnabled ? [] : ['disabled' => true]
-                        ),
-                        'pluginOptions' => [
-                            'allowClear' => true,
-                        ],
-                    ]) ?>
-                </div>
-                
-                
-            </div>
-
+            
             <?= $form->field($model, 'ghichu')->textarea(['rows' => 3]) ?>
 
             <hr>
@@ -340,27 +321,6 @@ $js = <<<JS
 
     $('#canho-giatri_hd-disp, #canho-d_sotien_thu-disp').on('change keyup input', function() {
         calculateSoTienConLai();
-    });
-
-    var \$cbDacbiet = $('#canho-trangthai_dacbiet');
-    var \$selDacbiet = $('#canho-dacbiet_id');
-
-    function syncDacbietSelect2() {
-        var on = \$cbDacbiet.is(':checked');
-        \$selDacbiet.prop('disabled', !on);
-        if (!on) {
-            \$selDacbiet.val(null).trigger('change');
-        }
-        \$selDacbiet.trigger('change.select2');
-    }
-
-    \$cbDacbiet.on('switchChange.bootstrapSwitch change', syncDacbietSelect2);
-
-    $('#dynamic-form').on('beforeSubmit submit', function () {
-        if (!\$cbDacbiet.is(':checked')) {
-            \$selDacbiet.prop('disabled', false).val('').trigger('change');
-        }
-        return true;
     });
 
     document.querySelectorAll('.delete-file-btn').forEach(button => {
