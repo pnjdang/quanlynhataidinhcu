@@ -37,6 +37,62 @@ return [
         },
     ],
     [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'canho_phanbo',
+        'label' => 'Căn hộ đã phân bổ',
+        'value' => function ($model, $key, $index, $column) {
+            static $counts = null; // Khởi tạo biến lưu tạm
+            if ($counts === null) {
+                // Lấy tất cả ID dự án trên trang hiện tại của GridView
+                $models = $column->grid->dataProvider->getModels();
+                $ids = \yii\helpers\ArrayHelper::getColumn($models, 'id');
+                
+                // Gom thành 1 câu truy vấn nhóm theo duan_id
+                $counts = empty($ids) ? [] : (new \yii\db\Query())
+                    ->select(['total' => 'COUNT(*)', 'duan_id' => 'dot_dangky.duan_id'])
+                    ->from('dot_canho')
+                    ->innerJoin('dot_dangky', 'dot_dangky.id = dot_canho.dot_id')
+                    ->where([
+                        'dot_dangky.duan_id' => $ids, 
+                        'dot_dangky.status' => '1',
+                        'dot_canho.status' => '1'
+                    ])
+                    ->groupBy('dot_dangky.duan_id')
+                    ->indexBy('duan_id')
+                    ->column();
+            }
+            return isset($counts[$model->id]) ? $counts[$model->id] : 0;
+        },
+    ],
+     [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'nendat_phanbo',
+        'label' => 'Nền đất đã phân bổ',
+        'value' => function ($model, $key, $index, $column) {
+            static $counts = null;
+            if ($counts === null) {
+                $models = $column->grid->dataProvider->getModels();
+                $ids = \yii\helpers\ArrayHelper::getColumn($models, 'id');
+                
+                $counts = empty($ids) ? [] : (new \yii\db\Query())
+                    ->select(['total' => 'COUNT(*)', 'duan_id' => 'dot_dangky.duan_id'])
+                    ->from('dot_nendat')
+                    ->innerJoin('dot_dangky', 'dot_dangky.id = dot_nendat.dot_id')
+                    ->where([
+                        'dot_dangky.duan_id' => $ids, 
+                        'dot_dangky.status' => '1',
+                        'dot_nendat.status' => '1'
+                    ])
+                    ->groupBy('dot_dangky.duan_id')
+                    ->indexBy('duan_id')
+                    ->column();
+            }
+            return isset($counts[$model->id]) ? $counts[$model->id] : 0;
+        },
+    ],
+    [
         'class' => 'kartik\grid\ActionColumn',
         'dropdown' => false,
         'header' => 'Thao tác',

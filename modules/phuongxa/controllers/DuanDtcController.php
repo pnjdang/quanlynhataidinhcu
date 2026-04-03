@@ -112,7 +112,38 @@ class DuanDtcController extends BaseController
                 ->andWhere(['duantdc_px.status' => 1]);
         }
 
-        $data2 = $query2->all();
+        $models2 = $query2->with('duanDtc')->all();
+        $dotIds = \yii\helpers\ArrayHelper::getColumn($models2, 'id');
+
+        $statsCanhoRaw = empty($dotIds) ? [] : (new \yii\db\Query())
+            ->select(['dot_id', 'COUNT(ho_dan_id) as cnt'])
+            ->from('resettlement_process')
+            ->where(['dot_id' => $dotIds, 'status' => 'awaitingApproval'])
+            ->andWhere(['is not', 'canho_id', null])
+            ->groupBy('dot_id')
+            ->all();
+        $statsCanho = \yii\helpers\ArrayHelper::map($statsCanhoRaw, 'dot_id', 'cnt');
+
+        $statsNendatRaw = empty($dotIds) ? [] : (new \yii\db\Query())
+            ->select(['dot_id', 'COUNT(ho_dan_id) as cnt'])
+            ->from('resettlement_process')
+            ->where(['dot_id' => $dotIds, 'status' => 'awaitingApproval'])
+            ->andWhere(['is not', 'nendat_id', null])
+            ->groupBy('dot_id')
+            ->all();
+        $statsNendat = \yii\helpers\ArrayHelper::map($statsNendatRaw, 'dot_id', 'cnt');
+
+        $data2 = [];
+        foreach ($models2 as $m) {
+            $item = $m->attributes; // Convert sang array chứa các db column
+            $item['ten_du_an'] = $m->duanDtc ? $m->duanDtc->ten : null;
+            $item['canho_dachon'] = (int)($statsCanho[$m->id] ?? 0);
+            $item['nendat_dachon'] = (int)($statsNendat[$m->id] ?? 0);
+            $item['canho_phucvu'] = $m->canho_phucvu ?? 0;
+            $item['nendat_phucvu'] = $m->nendat_phucvu ?? 0;
+            $data2[] = $item;
+        }
+
         $dataProvider2 = new ArrayDataProvider([
             'allModels' => $data2,
             'pagination' => [
@@ -174,6 +205,9 @@ class DuanDtcController extends BaseController
         }
         $totalNendatPhucvu = (int) $nendatPhucvuQuery->count();
 
+        $totalCanhoDachon = array_sum($statsCanho);
+        $totalNendatDachon = array_sum($statsNendat);
+
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
@@ -184,6 +218,8 @@ class DuanDtcController extends BaseController
             'totalNhucauNendat' => $totalNhucauNendat,
             'totalCanhoPhucvu' => $totalCanhoPhucvu,
             'totalNendatPhucvu' => $totalNendatPhucvu,
+            'totalCanhoDachon' => $totalCanhoDachon,
+            'totalNendatDachon' => $totalNendatDachon,
         ]);
     }
 

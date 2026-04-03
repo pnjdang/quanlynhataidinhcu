@@ -42,31 +42,81 @@ return [
             return $model->duanDtc ? $model->duanDtc->ten : null;
         }        
     ],
-    [
-        'class'=>'\kartik\grid\DataColumn',
-        'headerOptions'=>['class' => 'text-center'],
-        'attribute'=>'nhucau_canho',
-        'format' => ['decimal', 0],
-    ],
+    // [
+    //     'class'=>'\kartik\grid\DataColumn',
+    //     'headerOptions'=>['class' => 'text-center'],
+    //     'attribute'=>'nhucau_canho',
+    //     'format' => ['decimal', 0],
+    // ],
     [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'canho_phucvu',
-        'label' => 'Căn hộ phục vụ TĐC',
+        'label' => 'SL căn hộ đã phân bổ',
         'format' => ['decimal', 0],
+        'value' => function ($model) {
+            return is_array($model) ? ($model['canho_phucvu'] ?? 0) : ($model->canho_phucvu ?? 0);
+        },
     ],
     [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
-        'attribute'=>'nhucau_nendat',
+        'attribute'=>'canho_dachon',
+        'label' => 'SL căn hộ đã chọn',
         'format' => ['decimal', 0],
+        'value' => function ($model) {
+            return is_array($model) ? ($model['canho_dachon'] ?? 0) : ($model->canho_dachon ?? 0);
+        },
     ],
+    [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'canho_chuachon',
+        'label' => 'SL căn hộ chưa chọn',
+        'format' => ['decimal', 0],
+        'value' => function ($model) {
+            $canho_phucvu = (int) (is_array($model) ? ($model['canho_phucvu'] ?? 0) : ($model->canho_phucvu ?? 0));
+            $canho_dachon = (int) (is_array($model) ? ($model['canho_dachon'] ?? 0) : ($model->canho_dachon ?? 0));
+            return max(0, $canho_phucvu - $canho_dachon);
+        },
+    ],
+    // [
+    //     'class'=>'\kartik\grid\DataColumn',
+    //     'headerOptions'=>['class' => 'text-center'],
+    //     'attribute'=>'nhucau_nendat',
+    //     'format' => ['decimal', 0],
+    // ],
     [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'nendat_phucvu',
-        'label' => 'Nền đất phục vụ TĐC',
+        'label' => 'SL nền đất đã phân bổ',
         'format' => ['decimal', 0],
+        'value' => function ($model) {
+            return is_array($model) ? ($model['nendat_phucvu'] ?? 0) : ($model->nendat_phucvu ?? 0);
+        },
+    ],
+     [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'nendat_dachon',
+        'label' => 'SL nền đất đã chọn',
+        'format' => ['decimal', 0],
+        'value' => function ($model) {
+            return is_array($model) ? ($model['nendat_dachon'] ?? 0) : ($model->nendat_dachon ?? 0);
+        },
+    ],
+    [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'nendat_chuachon',
+        'label' => 'SL nền đất chưa chọn',
+        'format' => ['decimal', 0],
+        'value' => function ($model) {
+            $nendat_phucvu = (int) (is_array($model) ? ($model['nendat_phucvu'] ?? 0) : ($model->nendat_phucvu ?? 0));
+            $nendat_dachon = (int) (is_array($model) ? ($model['nendat_dachon'] ?? 0) : ($model->nendat_dachon ?? 0));
+            return max(0, $nendat_phucvu - $nendat_dachon);
+        },
     ],
     // [
     //     'class'=>'\kartik\grid\DataColumn',
