@@ -8,6 +8,10 @@ use yii\helpers\Url;
 use yii\helpers\Html;
 use app\modules\services\AuthService;
 use app\modules\commons\models\Phuongxa;
+use app\modules\quanly\models\CanHo;
+use app\modules\quanly\models\ChungCu;
+use app\modules\quanly\models\KhuTdc;
+use app\modules\quanly\models\NenDat;
 
 /* @var $this yii\web\View */
 /* @var $dataProvider yii\data\ActiveDataProvider */
@@ -32,6 +36,33 @@ if ($phuongId && ($modelPhuong = Phuongxa::findOne($phuongId))) {
 
 $totalCanhoChuachon = max(0, $totalCanhoPhucvu - $totalCanhoDachon);
 $totalNendatChuachon = max(0, $totalNendatPhucvu - $totalNendatDachon);
+
+$queryDuanDtc = \app\modules\quanly\models\DuanDtc::find()->where(['status' => 1]);
+$queryChungCu = ChungCu::find()->where(['status' => 1]);
+$queryCanHo = CanHo::find()->alias('t')->where(['t.status' => 1]);
+$queryKhuTdc = KhuTdc::find()->where(['status' => 1]);
+$queryNenDat = NenDat::find()->alias('t')->where(['t.status' => 1]);
+
+if ($phuongId) {
+    $queryDuanDtc->andWhere(['phuongxa_id' => $phuongId]);
+    $queryChungCu->andWhere(['phuongxa_id' => $phuongId]);
+    $queryCanHo->innerJoin('chung_cu', 'chung_cu.id = t.chungcu_id')->andWhere(['chung_cu.phuongxa_id' => $phuongId]);
+    $queryKhuTdc->andWhere(['phuongxa_id' => $phuongId]);
+    $queryNenDat->innerJoin('khu_tdc', 'khu_tdc.id = t.khu_tdc_id')->andWhere(['khu_tdc.phuongxa_id' => $phuongId]);
+}
+
+$countDuanDtc = $queryDuanDtc->count();
+$countChungCu = $queryChungCu->count();
+$countCanHo = (clone $queryCanHo)->count();
+$countCanHoDaBanGiao = (clone $queryCanHo)->andWhere(['t.tiendo_id' => 2])->count();
+$countCanHoChuaBoTri = (clone $queryCanHo)->andWhere(['t.tiendo_id' => 1])->count();
+$countCanHoDaBoTri = (clone $queryCanHo)->andWhere(['t.tiendo_id' => 3])->count();
+
+$countKhuTdc = $queryKhuTdc->count();
+$countNenDat = (clone $queryNenDat)->count();
+$countNenDatDaBanGiao = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 2])->count();
+$countNenDatChuaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 1])->count();
+$countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->count();
 ?>
 
 <div class="block block-themed">
@@ -39,30 +70,179 @@ $totalNendatChuachon = max(0, $totalNendatPhucvu - $totalNendatDachon);
         <h3 class="block-title"><?= Html::encode($this->title) ?></h3>
     </div>
     <div class="block-content">
-        <div class="row">
+        <div class="row mb-4">
             <div class="col-lg-12">
                 <h2 class="mb-4"><?= Html::encode($tenPhuong) ?></h2>
+            </div>
+        </div>
+        
+        <div class="row g-3 mt-3 mb-4">
 
-                <!-- General Info Row -->
+                <div class="col-md-3">
+                    <a href="<?= Url::to(['/quanly/chung-cu/index']) ?>" target="_blank" class="text-decoration-none h-100">
+                        <div class="stat-card-modern stat-blue">
+                            <div class="stat-icon">
+                                <i class="fa fa-city"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-label">Tổng số Chung cư</div>
+                                <div class="stat-value"><?= number_format($countChungCu) ?></div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-md-3">
+                    <a href="<?= Url::to(['/quanly/can-ho/index']) ?>" target="_blank" class="text-decoration-none h-100">
+
+                        <div class="stat-card-modern stat-indigo">
+                        <div class="stat-icon">
+                            <i class="fa fa-home"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Tổng số Căn hộ</div>
+                            <div class="stat-value"><?= number_format($countCanHo) ?></div>
+                        </div>
+                    </div>
+                    </a>
+                </div>
+
+                <div class="col-md-3">
+                    <a href="#?" class="text-decoration-none h-100">
+
+                        <div class="stat-card-modern stat-orange">
+                        <div class="stat-icon">
+                            <i class="fa fa-square"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Tổng căn hộ Trống</div>
+                            <div class="stat-value"><?= number_format($countCanHoDaBoTri + $countCanHoChuaBoTri) ?></div>
+                        </div>
+                    </div>
+                    </a>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="d-flex flex-column gap-3 h-100">
+                        <a href="<?= Url::to(['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => 3]) ?>" target="_blank" class="text-decoration-none flex-fill">
+                            <div class="stat-card-modern stat-green flex-fill">
+                                <div class="stat-icon" style="font-size: 1.2rem;">
+                                    <i class="fa fa-file-signature"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-label" style="font-size: 0.85rem;">Đã ban hành QĐ bố trí</div>
+                                    <div class="stat-value" style="font-size: 1.2rem;"><?= number_format($countCanHoDaBoTri) ?></div>
+                                </div>
+                            </div>
+                        </a>
+                        <a href="<?= Url::to(['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => 1]) ?>" target="_blank" class="text-decoration-none flex-fill">
+                            <div class="stat-card-modern stat-red flex-fill">
+                                <div class="stat-icon" style="font-size: 1.2rem;">
+                                    <i class="fa fa-exclamation-triangle"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-label" style="font-size: 0.85rem;">Chưa ban hành QĐ bố trí</div>
+                                    <div class="stat-value" style="font-size: 1.2rem;"><?= number_format($countCanHoChuaBoTri) ?></div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+        </div>
+
+        <div class="row g-3 mt-3 mb-4">
+
+                <div class="col-md-3">
+                    <a href="<?= Url::to(['/quanly/khu-tdc/index']) ?>" target="_blank" class="text-decoration-none h-100">
+                        <div class="stat-card-modern stat-blue">
+                            <div class="stat-icon">
+                                <i class="fa fa-map-marked-alt"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-label">Tổng số Khu TĐC</div>
+                                <div class="stat-value"><?= number_format($countKhuTdc) ?></div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-md-3">
+                    <a href="<?= Url::to(['/quanly/nen-dat/index']) ?>" target="_blank" class="text-decoration-none h-100">
+
+                        <div class="stat-card-modern stat-indigo">
+                        <div class="stat-icon">
+                            <i class="fa fa-vector-square"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Tổng nền đất</div>
+                            <div class="stat-value"><?= number_format($countNenDat) ?></div>
+                        </div>
+                    </div>
+                    </a>
+                </div>
+
+                <div class="col-md-3">
+                    <a href="#?" class="text-decoration-none h-100">
+
+                        <div class="stat-card-modern stat-orange">
+                        <div class="stat-icon">
+                            <i class="fa fa-square"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Tổng nền đất trống</div>
+                            <div class="stat-value"><?= number_format($countNenDatDaBoTri + $countNenDatChuaBoTri) ?></div>
+                        </div>
+                    </div>
+                    </a>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="d-flex flex-column gap-3 h-100">
+                        <a href="<?= Url::to(['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => 3]) ?>" target="_blank" class="text-decoration-none flex-fill">
+                            <div class="stat-card-modern stat-green flex-fill">
+                                <div class="stat-icon" style="font-size: 1.2rem;">
+                                    <i class="fa fa-file-signature"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-label" style="font-size: 0.85rem;">Đã ban hành QĐ bố trí</div>
+                                    <div class="stat-value" style="font-size: 1.2rem;"><?= number_format($countNenDatDaBoTri) ?></div>
+                                </div>
+                            </div>
+                        </a>
+                        <a href="<?= Url::to(['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => 1]) ?>" target="_blank" class="text-decoration-none flex-fill">
+                            <div class="stat-card-modern stat-red flex-fill">
+                                <div class="stat-icon" style="font-size: 1.2rem;">
+                                    <i class="fa fa-exclamation-triangle"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-label" style="font-size: 0.85rem;">Chưa ban hành QĐ bố trí</div>
+                                    <div class="stat-value" style="font-size: 1.2rem;"><?= number_format($countNenDatChuaBoTri) ?></div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+        </div>
+
+        
+        <div class="row mb-4">
+            <!-- General Info Row -->
+            <div class="col-lg-6">
                 <div class="row mb-3">
-                    
-
-                    <div class="col">
-                        <a href="#?" class="text-decoration-none h-100">
-
-                            <div class="stat-card-modern stat-green">
+                    <div class="col-md-6">
+                        <div class="stat-card-modern stat-green h-100 d-flex flex-column justify-content-center">
+                            <div class="stat-icon" style="font-size: 1.2rem;">
+                                <i class="fa fa-map-marked-alt"></i>
+                            </div>
                             <div class="stat-content">
                                 <div class="stat-label">Tổng Căn hộ đã phân bổ</div>
                                 <div class="stat-value"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalCanhoPhucvu, 0)) ?></div>
                             </div>
                         </div>
-                        </a>
                     </div>
-
-                    <div class="col-md-3">
+                    <div class="col-md-6">
                         <div class="d-flex flex-column gap-3 h-100">
-                            <a href="/quanly/can-ho/index?CanHoSearch%5Btiendo_id%5D=3" target="_blank" class="text-decoration-none flex-fill">
-                                <div class="stat-card-modern stat-green flex-fill">
+                            <div class="stat-card-modern stat-green flex-fill">
                                 <div class="stat-icon" style="font-size: 1.2rem;">
                                     <i class="fa fa-check-circle"></i>
                                 </div>
@@ -71,37 +251,35 @@ $totalNendatChuachon = max(0, $totalNendatPhucvu - $totalNendatDachon);
                                     <div class="stat-value" style="font-size: 1.2rem;"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalCanhoDachon, 0)) ?></div>
                                 </div>
                             </div>
-                            </a>
-                            <a href="/quanly/can-ho/index?CanHoSearch%5Btiendo_id%5D=1" target="_blank" class="text-decoration-none flex-fill">
-                                <div class="stat-card-modern stat-red flex-fill">
-                                    <div class="stat-icon" style="font-size: 1.2rem;">
-                                        <i class="fa fa-clock"></i>
-                                    </div>
-                                    <div class="stat-content">
-                                        <div class="stat-label" style="font-size: 0.85rem;">Tổng căn hộ chưa chọn</div>
-                                        <div class="stat-value" style="font-size: 1.2rem;"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalCanhoChuachon, 0)) ?></div>
-                                    </div>
+                            
+                            <div class="stat-card-modern stat-red flex-fill">
+                                <div class="stat-icon" style="font-size: 1.2rem;">
+                                    <i class="fa fa-clock"></i>
                                 </div>
-                            </a>
+                                <div class="stat-content">
+                                    <div class="stat-label" style="font-size: 0.85rem;">Tổng căn hộ chưa chọn</div>
+                                    <div class="stat-value" style="font-size: 1.2rem;"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalCanhoChuachon, 0)) ?></div>
+                                </div>
+                            </div>
                         </div>
                     </div>
+                </div>
 
-                    <div class="col">
-                        <a href="#?" class="text-decoration-none h-100">
-
-                            <div class="stat-card-modern stat-green">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="stat-card-modern stat-green h-100 d-flex flex-column justify-content-center">
+                            <div class="stat-icon" style="font-size: 1.2rem;">
+                                <i class="fa fa-map-marked-alt"></i>
+                            </div>
                             <div class="stat-content">
                                 <div class="stat-label">Tổng Nền đất đã phân bổ</div>
                                 <div class="stat-value"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalNendatPhucvu, 0)) ?></div>
                             </div>
                         </div>
-                        </a>
                     </div>
-
-                    <div class="col-md-3">
+                    <div class="col-md-6">
                         <div class="d-flex flex-column gap-3 h-100">
-                            <a href="/quanly/nen-dat/index?NenDatSearch%5Btiendo_id%5D=3" target="_blank" class="text-decoration-none flex-fill">
-                                <div class="stat-card-modern stat-green flex-fill">
+                            <div class="stat-card-modern stat-green flex-fill">
                                 <div class="stat-icon" style="font-size: 1.2rem;">
                                     <i class="fa fa-check-circle"></i>
                                 </div>
@@ -110,32 +288,30 @@ $totalNendatChuachon = max(0, $totalNendatPhucvu - $totalNendatDachon);
                                     <div class="stat-value" style="font-size: 1.2rem;"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalNendatDachon, 0)) ?></div>
                                 </div>
                             </div>
-                            </a>
-                            <a href="/quanly/nen-dat/index?NenDatSearch%5Btiendo_id%5D=1" target="_blank" class="text-decoration-none flex-fill">
-                                <div class="stat-card-modern stat-red flex-fill">
-                                    <div class="stat-icon" style="font-size: 1.2rem;">
-                                        <i class="fa fa-clock"></i>
-                                    </div>
-                                    <div class="stat-content">
-                                        <div class="stat-label" style="font-size: 0.85rem;">Tổng nền đất chưa chọn</div>
-                                        <div class="stat-value" style="font-size: 1.2rem;"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalNendatChuachon, 0)) ?></div>
-                                    </div>
-                                </div>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Chart Summary -->
-                <div class="row mb-4">
-                    <div class="col-lg-12">
-                        <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
-                            <h5 style="margin: 0 0 15px 0;">Biểu đồ so sánh Nhu cầu dự kiến và Khả năng phân bổ TĐC</h5>
-                            <div id="duan-dtc-chart-4metrics" class="chart-container" style="min-height: 320px;"></div>
                             
+                            <div class="stat-card-modern stat-red flex-fill">
+                                <div class="stat-icon" style="font-size: 1.2rem;">
+                                    <i class="fa fa-clock"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-label" style="font-size: 0.85rem;">Tổng nền đất chưa chọn</div>
+                                    <div class="stat-value" style="font-size: 1.2rem;"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalNendatChuachon, 0)) ?></div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Chart Summary -->
+            <div class="col-lg-6">
+                <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                    <h5 style="margin: 0 0 15px 0;">Biểu đồ so sánh Nhu cầu dự kiến và Khả năng phân bổ TĐC</h5>
+                    <div id="duan-dtc-chart-4metrics" class="chart-container" style="min-height: 320px;"></div>
+                    
+                </div>
+            </div>
+        </div>
 
         <div class="duan-list-index">
             <?= GridView::widget([

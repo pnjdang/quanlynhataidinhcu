@@ -48,6 +48,7 @@ class HoDanController extends BaseController
                             // Chỉ Admin và Sở Xây Dựng có quyền ghi dữ liệu
                             return AuthService::isAdmin() || 
                             AuthService::isDonviquanly() || 
+                            AuthService::isPhuongxa() || 
                             AuthService::isSoxaydung();
                         }
                     ],

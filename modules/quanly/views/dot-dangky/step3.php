@@ -52,11 +52,18 @@ $checkStep3 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
     <div class="block block-themed">
         <div class="block-header">
             <h3 class="block-title">Danh sách Chung cư/Khu TĐC có quỹ trống</h3>
-             <div class="block-options">
-                 <span class="badge bg-primary">Tổng số trống: <span id="total-trong">0</span></span>
-                 <span class="badge bg-info ms-2">Căn hộ: <span id="total-canho">0</span></span>
-                 <span class="badge bg-warning ms-2">Nền đất: <span id="total-nendat">0</span></span>
-             </div>
+            <div class="block-options d-flex align-items-center">
+                <div class="me-3 border-end pe-3">
+                    <span><i class="fa fa-bullseye me-1"></i> Nhu cầu dự kiến:</span>
+                    <span class="fw-bold text-info ms-1"><?= number_format($model->nhucau_canho ?: 0) ?></span> Căn hộ
+                    <span class="fw-bold text-warning ms-2"><?= number_format($model->nhucau_nendat ?: 0) ?></span> Nền đất
+                </div>
+                <div>
+                    <span class="badge bg-primary">Đã chọn: <span id="total-trong">0</span>/<?= number_format($model->nhucau_canho + $model->nhucau_nendat ?: 0) ?></span>
+                    <span class="badge bg-info ms-2">Căn hộ: <span id="total-canho">0</span>/<?= number_format($model->nhucau_canho ?: 0) ?></span>
+                    <span class="badge bg-warning ms-2 text-dark">Nền đất: <span id="total-nendat">0</span>/<?= number_format($model->nhucau_nendat ?: 0) ?></span>
+                </div>
+            </div>
         </div>
         
         <?= Html::beginForm(['save-step3', 'id' => $model->id], 'post', ['id' => 'form-step3']) ?>

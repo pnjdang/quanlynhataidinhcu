@@ -8,8 +8,13 @@ use yii\web\Controller;
 use yii\web\Response;
 use yii\filters\VerbFilter;
 use app\models\LoginForm;
-use app\models\ContactForm;
-use app\modules\base\BaseController;
+use app\modules\quanly\models\CanHo;
+use app\modules\quanly\models\ChungCu;
+use app\modules\quanly\models\DotDangky;
+use app\modules\quanly\models\DuAn;
+use app\modules\quanly\models\DuanDtc;
+use app\modules\quanly\models\KhuTdc;
+use app\modules\quanly\models\NenDat;
 
 class SiteController extends Controller
 {
@@ -65,24 +70,24 @@ class SiteController extends Controller
      */
     public function actionIndex()
     {
-        $countChungCu = \app\modules\quanly\models\ChungCu::find()->where(['status' => 1])->count();
-        $countCanHo = \app\modules\quanly\models\CanHo::find()->where(['status' => 1])->count();
-        $countCanHoDaBanGiao = \app\modules\quanly\models\CanHo::find()->where(['status' => 1, 'tiendo_id' => 2])->count();
-        $countCanHoChuaBoTri = \app\modules\quanly\models\CanHo::find()->where(['status' => 1, 'tiendo_id' => 1])->count();
-        $countCanHoDaBoTri = \app\modules\quanly\models\CanHo::find()->where(['status' => 1, 'tiendo_id' => 3])->count();
+        $countChungCu = ChungCu::find()->where(['status' => 1])->count();
+        $countCanHo = CanHo::find()->where(['status' => 1])->count();
+        $countCanHoDaBanGiao = CanHo::find()->where(['status' => 1, 'tiendo_id' => 2])->count();
+        $countCanHoChuaBoTri = CanHo::find()->where(['status' => 1, 'tiendo_id' => 1])->count();
+        $countCanHoDaBoTri = CanHo::find()->where(['status' => 1, 'tiendo_id' => 3])->count();
 
-        $countKhuTdc = \app\modules\quanly\models\KhuTdc::find()->where(['status' => 1])->count();
-        $countNenDat = \app\modules\quanly\models\NenDat::find()->where(['status' => 1])->count();
-        $countNenDatDaBanGiao = \app\modules\quanly\models\NenDat::find()->where(['status' => 1, 'tiendo_id' => 2])->count();
-        $countNenDatChuaBoTri = \app\modules\quanly\models\NenDat::find()->where(['status' => 1, 'tiendo_id' => 1])->count();
-        $countNenDatDaBoTri = \app\modules\quanly\models\NenDat::find()->where(['status' => 1, 'tiendo_id' => 3])->count();
+        $countKhuTdc = KhuTdc::find()->where(['status' => 1])->count();
+        $countNenDat = NenDat::find()->where(['status' => 1])->count();
+        $countNenDatDaBanGiao = NenDat::find()->where(['status' => 1, 'tiendo_id' => 2])->count();
+        $countNenDatChuaBoTri = NenDat::find()->where(['status' => 1, 'tiendo_id' => 1])->count();
+        $countNenDatDaBoTri = NenDat::find()->where(['status' => 1, 'tiendo_id' => 3])->count();
 
-        $countDuanDtc = \app\modules\quanly\models\DuanDtc::find()->where(['status' => 1])->count();
-        $countDuAn = \app\modules\quanly\models\DuAn::find()->where(['status' => 1])->count();
+        $countDuanDtc = DuanDtc::find()->where(['status' => 1])->count();
+        $countDuAn = DuAn::find()->where(['status' => 1])->count();
 
-        $sumSoHoAnhHuong = \app\modules\quanly\models\DuanDtc::find()->where(['status' => 1])->sum('soho_anhhuong');
-        $sumNhuCauCanHo = \app\modules\quanly\models\DotDangky::find()->where(['status' => 1])->sum('nhucau_canho');
-        $sumNhuCauNenDat = \app\modules\quanly\models\DotDangky::find()->where(['status' => 1])->sum('nhucau_nendat');
+        $sumSoHoAnhHuong = DuanDtc::find()->where(['status' => 1])->sum('soho_anhhuong');
+        $sumNhuCauCanHo = DotDangky::find()->where(['status' => 1])->sum('nhucau_canho');
+        $sumNhuCauNenDat = DotDangky::find()->where(['status' => 1])->sum('nhucau_nendat');
 
         $countHoSoDangKy = (new \yii\db\Query())
             ->from('resettlement_process')

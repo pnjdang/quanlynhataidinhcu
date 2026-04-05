@@ -492,19 +492,19 @@ JS
             <h4 class="section-title-modern">Quản lý Khu TĐC / Nền đất</h4>
             <div class="row g-3 mt-3">
 
-            <div class="col-md-12">
-                <a href="<?= Url::to(['/quanly/khu-tdc/index']) ?>" target="_blank" class="text-decoration-none h-100">
-                    <div class="stat-card-modern stat-blue">
-                        <div class="stat-icon">
-                            <i class="fa fa-map-marked-alt"></i>
+                <div class="col-md-12">
+                    <a href="<?= Url::to(['/quanly/khu-tdc/index']) ?>" target="_blank" class="text-decoration-none h-100">
+                        <div class="stat-card-modern stat-blue">
+                            <div class="stat-icon">
+                                <i class="fa fa-map-marked-alt"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-label">Tổng số Khu TĐC</div>
+                                <div class="stat-value"><?= number_format($countKhuTdc) ?></div>
+                            </div>
                         </div>
-                        <div class="stat-content">
-                            <div class="stat-label">Tổng số Khu TĐC</div>
-                            <div class="stat-value"><?= number_format($countKhuTdc) ?></div>
-                        </div>
-                    </div>
-                </a>
-            </div>
+                    </a>
+                </div>
 
 
                 <div class="col-md-3">

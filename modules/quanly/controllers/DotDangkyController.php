@@ -676,6 +676,8 @@ class DotDangkyController extends BaseController
                 Yii::$app->db->createCommand()->delete('dot_canho', ['dot_id' => $id])->execute();
                 Yii::$app->db->createCommand()->delete('dot_nendat', ['dot_id' => $id])->execute();
 
+                
+
                 // 1. Lưu Căn hộ
                 if (!empty($ccIds)) {
                     $sqlCanHo = "INSERT INTO dot_canho (dot_id, canho_id, status, created_at) 
