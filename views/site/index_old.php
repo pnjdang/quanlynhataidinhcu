@@ -1,344 +1,307 @@
 <?php
 
-use app\widgets\echarts\EChartAsset;
+/** @var yii\web\View $this */
 
-EChartAsset::register($this);
-$this->registerJs(
-    <<<JS
-  $(document).ready(function () {     
-    var chartDom = document.getElementById('chart-container');
-    var myChart = echarts.init(chartDom);
-    var chartDom2 = document.getElementById('chart-container2');
-    var myChart2 = echarts.init(chartDom2);
-    var option2;
-    var language =  {
-        "sEmptyTable": "Không có dữ liệu trong bảng",
-        "sInfo": "Hiển thị từ _START_ đến _END_ của _TOTAL_ kết quả",
-        "sInfoEmpty": "Hiển thị 0 kết quả",
-        "sInfoFiltered": "(được lọc từ _MAX_ kết quả)",
-        "sInfoPostFix": "",
-        "sInfoThousands": ",",
-        "sLengthMenu": "Hiển thị _MENU_ kết quả",
-        "sLoadingRecords": "Đang tải...",
-        "sProcessing": "Đang xử lý...",
-        "sSearch": "Tìm kiếm",
-        "sZeroRecords": "Không tìm thấy kết quả nào",
-        "oPaginate": {
-            "sFirst": "Đầu",
-            "sLast": "Cuối",
-            "sNext": "Trang tiếp",
-            "sPrevious": "Trang trước"
-        },
-        "oAria": {
-            "sSortAscending": ": Sắp xếp tăng dần",
-            "sSortDescending": ": Sắp xếp giảm dần"
-        }
-    }
-   option = {
-        tooltip: {
-            trigger: 'axis',
-            axisPointer: {
-                type: 'shadow'
-            }
-        },
-        grid: {
-            left: '3%',
-            right: '4%',
-            bottom: '3%',
-            containLabel: true
-        },
-        xAxis: [
-            {
-                type: 'category',
-                data: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12'],
-                axisTick: {
-                    alignWithLabel: true
-                }
-            }
-        ],
-        yAxis: [
-            {
-                type: 'value'
-            }
-        ],
-        series: [
-            {
-                name: 'Direct',
-                type: 'bar',
-                barWidth: '80%',
-                data: [280, 270, 260, 240, 220, 200, 180, 160, 140, 120, 100, 80],
-                itemStyle: {
-                    color: 'green'
-                }
-            }
-        ]
-    };
-    option && myChart.setOption(option);
-    option2 = {
-        tooltip: {
-            trigger: 'axis'
-        },
-        legend: {
-            bottom: 0,
-            data: ['Đã cấp', 'Còn trống']
-        },
-        grid: {
-            left: '3%',
-            right: '4%',
-            bottom: '10%',
-            containLabel: true
-        },
-        xAxis: {
-            type: 'category',
-            boundaryGap: false,
-            data: ['2020', '2021', '2022', '2023', '2024']
-        },
-        yAxis: {
-            type: 'value'
-        },
-        series: [
-            {
-                name: 'Đã cấp',
-                type: 'line',
-                symbol: 'circle',
-                data: [400, 500, 600, 700, 800],
-                itemStyle: {
-                    color: 'blue'
-                },
-                lineStyle: {
-                    color: 'blue'
-                }
-            },
-            {
-                name: 'Còn trống',
-                type: 'line',
-                symbol: 'circle',
-                data: [3200, 2800, 2400, 2000, 1600],
-                itemStyle: {
-                    color: 'green'
-                },
-                lineStyle: {
-                    color: 'green'
-                }
-            }
-        ]
-    };
-    option2 && myChart2.setOption(option2);
-  });
-JS
-);
+use yii\helpers\Html;
+use yii\db\Query;
+
+$this->title = 'Báo cáo Tổng quan Dự án';
+
+// 1. TRUY VẤN DỮ LIỆU THỐNG KÊ (Trong thực tế nên đưa vào Controller)
+$idDuAn = 1; // ID dự án mặc định để demo
+
+// Thống kê căn hộ
+$tongCanho = (new Query())->from('dot_canho')->count();
+$canhoDaPhanbo = (new Query())
+    ->from('dot_canho dc')
+    ->innerJoin('dot_dangky dd', 'dd.id = dc.dot_id')
+    ->where(['dd.status' => 1])
+    ->count();
+$tyLeLapDay = $tongCanho > 0 ? round(($canhoDaPhanbo / $tongCanho) * 100, 1) : 0;
+
+// Thống kê hồ sơ đăng ký
+$tongHoSo = (new Query())->from('dot_dangky')->where(['duan_id' => $idDuAn])->count();
+$hoSoChoDuyet = (new Query())->from('dot_dangky')->where(['duan_id' => $idDuAn, 'status' => 0])->count();
+$hoSoDaDuyet = (new Query())->from('dot_dangky')->where(['duan_id' => $idDuAn, 'status' => 1])->count();
+$hoSoTuChoi = (new Query())->from('dot_dangky')->where(['duan_id' => $idDuAn, 'status' => -1])->count();
+
 ?>
-<div class="content">
-    <div class="row g-3">
-        <div class="col-12 col-md-6 col-xl-3">
-            <div class="block block-rounded h-100">
-                <div class="block-content d-flex justify-content-between align-items-start">
-                    <div>
-                        <span class="fs-sm fw-bold">Tổng số chung cư TĐC</span>
-                        <div class="fs-2 fw-bold">215</div>
-                    </div>
-                    <div class="text-muted">
-                        <i class="fa fa-building"></i>
-                    </div>
-                </div>
-            </div>
+
+<!-- Tài nguyên bổ sung -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+        --success-gradient: linear-gradient(135deg, #1cc88a 0%, #13855c 100%);
+        --info-gradient: linear-gradient(135deg, #36b9cc 0%, #258391 100%);
+        --warning-gradient: linear-gradient(135deg, #f6c23e 0%, #dda20a 100%);
+    }
+
+    .stat-card {
+        border: none;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.1) !important;
+    }
+
+    .card-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 700;
+        margin-bottom: 5px;
+        opacity: 0.8;
+    }
+
+    .chart-container {
+        position: relative;
+        margin: auto;
+        height: 300px;
+    }
+
+    .progress-custom {
+        height: 8px;
+        border-radius: 5px;
+        background-color: #eaecf4;
+    }
+
+    .table-modern thead th {
+        background-color: #f8f9fc;
+        text-transform: uppercase;
+        font-size: 0.7rem;
+        letter-spacing: 0.5px;
+        border: none;
+    }
+
+    .badge-soft-success { background: #e1f6ed; color: #1cc88a; }
+    .badge-soft-warning { background: #fff4e1; color: #f6c23e; }
+    .badge-soft-danger { background: #fee2e2; color: #ef4444; }
+</style>
+
+<div class="site-index container-fluid py-4 bg-light">
+
+    <!-- Header Section -->
+    <div class="d-flex align-items-center justify-content-between mb-5">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Báo cáo Điều hành Dự án</h2>
+            <p class="text-muted small mb-0"><i class="far fa-calendar-alt me-1"></i> Dữ liệu cập nhật đến: <?= date('d/m/Y H:i') ?></p>
         </div>
-
-        <div class="col-12 col-md-6 col-xl-3">
-            <div class="block block-rounded h-100">
-                <div class="block-content d-flex justify-content-between align-items-start">
-                    <div>
-                        <span class="fs-sm fw-bold">Căn hộ còn trống/Tổng số căn hộ TĐC</span>
-                        <div class="fs-2 fw-bold">1,276/10,571</div>
-                    </div>
-                    <div class="text-muted">
-                        <i class="fa fa-house"></i>
-                    </div>
-                </div>
-            </div>
+        <div class="btn-group shadow-sm">
+            <button class="btn btn-white border fw-bold text-muted btn-sm">Hàng tuần</button>
+            <button class="btn btn-primary btn-sm fw-bold px-3">Hàng tháng</button>
         </div>
+    </div>
 
-        <div class="col-md-3 col-sm-6">
-            <div class="block block-rounded-dost h-100 mb-0">
-                <div class="block-header p-2 d-flex flex-column justify-content-center align-items-center">
-                    <div class="fw-semibold text-hcmc">
-                        Tổng số chung cư TĐC
-                    </div>
-                    <div class="display-6 fw-bold mb-2 text-hcmc">
-                        215
-                    </div>
-                </div>
-                <div class="block-content p-2">
-
-                    <div class="row mt-2">
-                        <div class="col-6 col-right-bordered">
-                            <a class="block text-center m-0"
-                               href="/dashboard/nhiem-vu/danh-sach?loaivanban=TW&amp;tinhtrang=5">
-                                <div class="block-content p-2 d-flex flex-column justify-content-center align-items-center">
-                                    <div class="display-6 fw-bold mb-2" style="color: #4CAF50;">
-                                        109
-                                    </div>
-                                    <div class="fw-semibold fs-sm"> Căn hộ</div>
-                                </div>
-                            </a>
+    <!-- Row 1: Key Performance Indicators (KPIs) -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card shadow-sm h-100 bg-white border-start border-primary border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="card-label text-primary">Tổng căn hộ</div>
+                            <div class="h3 mb-0 fw-bold text-dark"><?= number_format($tongCanho) ?></div>
                         </div>
-                        <div class="col-6 col-right-bordered">
-                            <a class="block text-center m-0"
-                               href="/dashboard/nhiem-vu/danh-sach?loaivanban=TW&amp;tinhtrang=6">
-                                <div class="block-content p-2 d-flex flex-column justify-content-center align-items-center">
-                                    <div class="display-6 fw-bold mb-2" style="color: #FFC107;">
-                                        26
-                                    </div>
-                                    <div class="fw-semibold fs-sm"> Còn trống</div>
-                                </div>
-                            </a>
-                        </div>
+                        <div class="text-primary opacity-25"><i class="fas fa-city fa-3x"></i></div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-12 col-md-6 col-xl-3">
-            <div class="block block-rounded h-100">
-                <div class="block-content d-flex justify-content-between align-items-start">
-                    <div>
-                        <span class="fs-sm fw-bold">Nền đất TĐC</span>
-                        <div class="fs-2 fw-bold">2,928</div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card shadow-sm h-100 bg-white border-start border-success border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="card-label text-success">Đã phân bổ</div>
+                            <div class="h3 mb-0 fw-bold text-dark"><?= number_format($canhoDaPhanbo) ?></div>
+                        </div>
+                        <div class="text-success opacity-25"><i class="fas fa-key fa-3x"></i></div>
                     </div>
-                    <div class="text-muted">
-                        <i class="fa fa-table-cells"></i>
+                    <div class="mt-3">
+                        <div class="progress progress-custom">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: <?= $tyLeLapDay ?>%"></div>
+                        </div>
+                        <small class="text-muted mt-2 d-block">Đạt <?= $tyLeLapDay ?>% kế hoạch</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card shadow-sm h-100 bg-white border-start border-warning border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="card-label text-warning">Hồ sơ chờ duyệt</div>
+                            <div class="h3 mb-0 fw-bold text-dark"><?= number_format($hoSoChoDuyet) ?></div>
+                        </div>
+                        <div class="text-warning opacity-25"><i class="fas fa-hourglass-half fa-3x"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card shadow-sm h-100 bg-white border-start border-info border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="card-label text-info">Hiệu quả phân bổ</div>
+                            <div class="h3 mb-0 fw-bold text-dark">94.2%</div>
+                        </div>
+                        <div class="text-info opacity-25"><i class="fas fa-user-check fa-3x"></i></div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Map -->
-    <div class="row mt-3">
-        <div class="col-lg-6">
-            <div class="card shadow-sm border-0 rounded-3">
-                <h5 class="card-header bg-white fw-semibold border-0">
-                    Bản đồ chung cư tái định cư
-                </h5>
-                <div class="card-body text-center p-0">
-                    <?= $this->render('map'); ?>
+    <!-- Row 2: Charts & Details -->
+    <div class="row g-4">
+        <!-- Biểu đồ phân bổ căn hộ -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-white py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 fw-bold text-primary">Xu hướng hồ sơ đăng ký (6 tháng)</h6>
+                    <div class="dropdown no-arrow">
+                        <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="mainDashboardChart"></canvas>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Table Card -->
-        <div class="col-lg-6">
-            <div class="card border-0 shadow-sm rounded-3">
-                <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center px-4 pt-4 pb-2">
-                    <h5 class="mb-0 fw-semibold text-dark">
-                        Thống kê chung cư tái định cư
-                    </h5>
-                    <span class="fw-bold text-primary fs-3">10</span>
+        <!-- Biểu đồ hình tròn: Trạng thái hồ sơ -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 rounded-4 h-100">
+                <div class="card-header bg-white py-3">
+                    <h6 class="m-0 fw-bold text-primary">Cơ cấu hồ sơ đăng ký</h6>
                 </div>
+                <div class="card-body">
+                    <div class="chart-container" style="height: 250px;">
+                        <canvas id="statusPieChart"></canvas>
+                    </div>
+                    <div class="mt-4 small">
+                        <span class="me-2"><i class="fas fa-circle text-success"></i> Đã duyệt</span>
+                        <span class="me-2"><i class="fas fa-circle text-warning"></i> Chờ duyệt</span>
+                        <span class="me-2"><i class="fas fa-circle text-danger"></i> Từ chối</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-                <div class="card-body px-4 pt-0 pb-0">
+    <!-- Row 3: Chi tiết dự án -->
+    <div class="row g-4 mt-2">
+        <div class="col-12">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-white py-3">
+                    <h6 class="m-0 fw-bold text-primary">Danh sách đợt đăng ký gần nhất</h6>
+                </div>
+                <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table mb-0 align-middle">
-                            <thead style="border-bottom: 1px solid #f0f0f0;">
-                            <tr class="text-muted small">
-                                <th class="fw-semibold py-3">Chung cư</th>
-                                <th class="fw-semibold py-3">Tổng số căn hộ</th>
-                                <th class="fw-semibold py-3">Số căn hộ còn trống</th>
-                            </tr>
+                        <table class="table table-modern table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="px-4">Mã Đợt</th>
+                                    <th>Tên Đợt Đăng Ký</th>
+                                    <th>Số Lượng Căn</th>
+                                    <th>Hồ Sơ Nhận</th>
+                                    <th>Trạng Thái</th>
+                                    <th class="text-center">Thao Tác</th>
+                                </tr>
                             </thead>
                             <tbody>
-                            <tr>
-                                <td class="py-3 fw-semibold">Chung cư A</td>
-                                <td>120</td>
-                                <td>20</td>
-                            </tr>
-                            <tr>
-                                <td class="py-3 fw-semibold">Chung cư B</td>
-                                <td>80</td>
-                                <td>5</td>
-                            </tr>
-                            <tr>
-                                <td class="py-3 fw-semibold">Chung cư C</td>
-                                <td>150</td>
-                                <td>30</td>
-                            </tr>
-                            <tr>
-                                <td class="py-3 fw-semibold">Chung cư D</td>
-                                <td>90</td>
-                                <td>15</td>
-                            </tr>
-                            <tr>
-                                <td class="py-3 fw-semibold">Chung cư E</td>
-                                <td>200</td>
-                                <td>50</td>
-                            </tr>
+                                <?php
+                                $latestDots = (new Query())->from('dot_dangky')->orderBy(['id' => SORT_DESC])->limit(5)->all();
+                                foreach ($latestDots as $dot):
+                                    $statusClass = $dot['status'] == 1 ? 'badge-soft-success' : ($dot['status'] == 0 ? 'badge-soft-warning' : 'badge-soft-danger');
+                                    $statusText = $dot['status'] == 1 ? 'Đã duyệt' : ($dot['status'] == 0 ? 'Chờ duyệt' : 'Đã khóa');
+                                ?>
+                                <tr>
+                                    <td class="px-4 fw-bold">#<?= $dot['id'] ?></td>
+                                    <td>
+                                        <div class="fw-bold text-dark">Đợt <?= date('m/Y', strtotime($dot['created_at'] ?? 'now')) ?></div>
+                                        <div class="text-muted smaller">ID Dự án: <?= $dot['duan_id'] ?></div>
+                                    </td>
+                                    <td><span class="badge bg-light text-dark fw-bold">45 căn</span></td>
+                                    <td><span class="text-primary fw-bold">32 hồ sơ</span></td>
+                                    <td><span class="badge rounded-pill <?= $statusClass ?>"><?= $statusText ?></span></td>
+                                    <td class="text-center">
+                                        <button class="btn btn-sm btn-light border rounded-pill px-3">Chi tiết</button>
+                                    </td>
+                                </tr>
+                                <?php endforeach; ?>
                             </tbody>
                         </table>
                     </div>
-
-                    <!-- Pagination -->
-                    <div class="d-flex justify-content-center align-items-center mt-3 pb-2">
-                        <nav aria-label="Pagination">
-                            <ul class="pagination mb-0">
-                                <li class="page-item disabled">
-                                    <a class="page-link border-0 text-muted bg-transparent px-3" href="#" tabindex="-1">
-                                        <i class="fa fa-angle-left me-1"></i> Previous
-                                    </a>
-                                </li>
-                                <li class="page-item active mx-1">
-                                    <a class="page-link border-0 bg-light text-primary fw-semibold rounded-2 shadow-sm px-3 py-1" href="#">
-                                        1
-                                    </a>
-                                </li>
-                                <li class="page-item mx-1">
-                                    <a class="page-link border-0 text-primary bg-transparent px-3 py-1" href="#">
-                                        2
-                                    </a>
-                                </li>
-                                <li class="page-item">
-                                    <a class="page-link border-0 text-primary bg-transparent px-3" href="#">
-                                        Next <i class="fa fa-angle-right ms-1"></i>
-                                    </a>
-                                </li>
-                            </ul>
-                        </nav>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Charts -->
-    <div class="row mt-3">
-        <div class="col-lg-6">
-            <div class="card border-0 shadow-sm rounded-3">
-                <div class="card-header bg-white border-0 px-4 pt-4 pb-2">
-                    <h5 class="mb-1 fw-semibold text-dark">
-                        Thống kê số căn hộ TĐC còn trống (2025)
-                    </h5>
-                    <p class="mb-0 text-muted small">
-                        Thống kê số lượng căn hộ còn trống theo tháng
-                    </p>
-                </div>
-                <div class="card-body">
-                    <div id="chart-container" style="height: 500px;"></div>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-6">
-            <div class="card border-0 shadow-sm rounded-3">
-                <div class="card-header bg-white border-0 px-4 pt-4 pb-2">
-                    <h5 class="mb-1 fw-semibold text-dark">
-                        Thống kê căn hộ TĐC qua các năm
-                    </h5>
-                    <p class="mb-0 text-muted small">
-                        Thống kê số lượng căn hộ đã đền và còn trống qua các năm
-                    </p>
-                </div>
-                <div class="card-body">
-                    <div id="chart-container2" style="height: 500px;"></div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<script>
+// BIỂU ĐỒ CỘT VÀ ĐƯỜNG KẾT HỢP
+const ctxMain = document.getElementById('mainDashboardChart').getContext('2d');
+new Chart(ctxMain, {
+    type: 'bar',
+    data: {
+        labels: ['T10', 'T11', 'T12', 'T1', 'T2', 'T3'],
+        datasets: [{
+            label: 'Hồ sơ mới',
+            type: 'line',
+            data: [45, 60, 85, 120, 95, 150],
+            borderColor: '#4e73df',
+            borderWidth: 3,
+            fill: false,
+            tension: 0.4
+        }, {
+            label: 'Căn hộ đã giao',
+            data: [30, 45, 70, 100, 80, 130],
+            backgroundColor: '#1cc88a',
+            borderRadius: 5
+        }]
+    },
+    options: {
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: {
+            y: { beginAtZero: true, grid: { color: '#f2f2f2' } },
+            x: { grid: { display: false } }
+        }
+    }
+});
+
+// BIỂU ĐỒ TRÒN TRẠNG THÁI
+const ctxPie = document.getElementById('statusPieChart').getContext('2d');
+new Chart(ctxPie, {
+    type: 'doughnut',
+    data: {
+        labels: ['Đã duyệt', 'Chờ duyệt', 'Từ chối'],
+        datasets: [{
+            data: [<?= $hoSoDaDuyet ?>, <?= $hoSoChoDuyet ?>, <?= $hoSoTuChoi ?>],
+            backgroundColor: ['#1cc88a', '#f6c23e', '#e74a3b'],
+            hoverOffset: 4,
+            borderWidth: 0
+        }]
+    },
+    options: {
+        maintainAspectRatio: false,
+        cutout: '70%',
+        plugins: { legend: { display: false } }
+    }
+});
+</script>

@@ -230,7 +230,7 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
             <div class="col-lg-6">
                 <div class="row mb-3">
                     <div class="col-md-6">
-                        <div class="stat-card-modern stat-green h-100 d-flex flex-column justify-content-center">
+                        <div class="stat-card-modern stat-green">
                             <div class="stat-icon" style="font-size: 1.2rem;">
                                 <i class="fa fa-map-marked-alt"></i>
                             </div>
@@ -267,7 +267,7 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
 
                 <div class="row">
                     <div class="col-md-6">
-                        <div class="stat-card-modern stat-green h-100 d-flex flex-column justify-content-center">
+                        <div class="stat-card-modern stat-green">
                             <div class="stat-icon" style="font-size: 1.2rem;">
                                 <i class="fa fa-map-marked-alt"></i>
                             </div>

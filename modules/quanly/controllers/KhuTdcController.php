@@ -121,19 +121,35 @@ class KhuTdcController extends BaseController
     public function actionView($id)
     {
         $request = Yii::$app->request;
-        if($request->isAjax){
+        $model = $this->findModel($id);
+
+        $searchModel = new \app\modules\quanly\models\NenDatSearch();
+        $queryParams = $request->queryParams;
+        // Xóa tham số 'id' trên URL để NenDatSearch không hiểu nhầm là id của nền đất
+        if (isset($queryParams['id'])) {
+            unset($queryParams['id']);
+        }
+        $dataProvider = $searchModel->search($queryParams);
+        $dataProvider->query->andWhere(['nen_dat.khu_tdc_id' => $model->id]);
+        $dataProvider->pagination->pageSize = 10;
+
+        if($request->isAjax && !$request->isPjax){
             Yii::$app->response->format = Response::FORMAT_JSON;
             return [
                     'title'=> "Khu TĐC #".$id,
                     'content'=>$this->renderAjax('view', [
-                        'model' => $this->findModel($id),
+                        'model' => $model,
+                        'searchModel' => $searchModel,
+                        'dataProvider' => $dataProvider,
                     ]),
                     'footer'=> Html::a('Cập nhật',['update','id'=>$id],['class'=>'btn btn-primary float-start','role'=>'modal-remote']).
                             Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
                 ];
         }else{
             return $this->render('view', [
-                'model' => $this->findModel($id),
+                'model' => $model,
+                'searchModel' => $searchModel,
+                'dataProvider' => $dataProvider,
             ]);
         }
     }

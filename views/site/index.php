@@ -19,6 +19,31 @@ $phuongXaList = ArrayHelper::map($danhmuc['phuongxa'], 'id', 'ten');
 
 // Variables are passed from SiteController
 
+$chartData = \yii\helpers\Json::encode([
+    'canHoData' => [
+        'daBanGiao' => $countCanHoDaBanGiao ?? 0,
+        'daBoTri' => $countCanHoDaBoTri ?? 0,
+        'chuaBoTri' => $countCanHoChuaBoTri ?? 0,
+    ],
+    'nenDatData' => [
+        'daBanGiao' => $countNenDatDaBanGiao ?? 0,
+        'daBoTri' => $countNenDatDaBoTri ?? 0,
+        'chuaBoTri' => $countNenDatChuaBoTri ?? 0,
+    ],
+    'hoSoData' => [
+        'choDuyet' => $countHoSoDangKy ?? 0,
+        'daDuyet' => $countHoSoDaPheDuyet ?? 0,
+        'dangXuLy' => $countHoSoDangXuLy ?? 0,
+        'tuChoi' => $countHoSoTuChoi ?? 0,
+    ],
+    'nhuCauData' => [
+        'nhuCauCanHo' => $sumNhuCauCanHo ?? 0,
+        'nhuCauNenDat' => $sumNhuCauNenDat ?? 0,
+        'tongCanHo' => $countCanHo ?? 0,
+        'tongNenDat' => $countNenDat ?? 0,
+    ]
+]);
+
 $this->registerJs(<<<JS
 $(document).ready(function () {
     // Tab functionality for Dashboard/Statistics
@@ -40,9 +65,10 @@ $(document).ready(function () {
 
         // Special case for statistics tab to initialize/resize charts
         if (targetId === 'thongke-data') {
-            // A small delay might be needed for the container to be visible before initializing/resizing
             setTimeout(function() {
-                initializeAllCharts();
+                if (typeof initDashboardCharts === 'function') {
+                    initDashboardCharts();
+                }
             }, 10);
         }
 
@@ -56,15 +82,10 @@ $(document).ready(function () {
         }
     });
 
-    // Initialize map
-    initializeGISMap();
-
-    // Initialize charts when tab is shown
-    $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-        if ($(e.target).attr('data-bs-target') === '#tab-reports') {
-            initializeAllCharts();
-        }
-    });
+    // Load charts on document ready
+    setTimeout(function() {
+        initDashboardCharts();
+    }, 200);
 
     // Resize map when fullscreen is toggled
     $(document).on('click', '[data-action="fullscreen_toggle"]', function() {
@@ -99,291 +120,84 @@ function initOrResizeChart(elementId, options) {
     }
 }
 
-function initializeAllCharts() {
-    const option1 = {
-        tooltip: {
-            trigger: 'axis',
-            axisPointer: { type: 'shadow' }
-        },
-        grid: {
-            left: '3%',
-            right: '4%',
-            bottom: '3%',
-            containLabel: true
-        },
-        xAxis: {
-            type: 'category',
-            data: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12']
-        },
-        yAxis: { type: 'value' },
-        series: [{
-            name: 'Căn hộ còn trống',
-            type: 'bar',
-            data: [280, 270, 260, 240, 220, 200, 180, 160, 140, 120, 100, 80],
-            itemStyle: { color: '#4CAF50' }
-        }]
-    };
+function initDashboardCharts() {
+    // Lấy dữ liệu từ PHP variables
+    const chartData = {$chartData};
+    const canHoData = chartData.canHoData;
+    const nenDatData = chartData.nenDatData;
+    const hoSoData = chartData.hoSoData;
+    const nhuCauData = chartData.nhuCauData;
 
-    const option2 = {
-        tooltip: { trigger: 'axis' },
-        legend: { bottom: 0, data: ['Đã cấp', 'Còn trống'] },
-        grid: {
-            left: '3%',
-            right: '4%',
-            bottom: '10%',
-            containLabel: true
-        },
-        xAxis: {
-            type: 'category',
-            boundaryGap: false,
-            data: ['2020', '2021', '2022', '2023', '2024', '2025']
-        },
+    // 1. Biểu đồ Tình trạng phân bổ Quỹ (Stacked Bar)
+    const optionPhanBo = {
+        title: { text: 'Tình trạng Quỹ nhà/đất', left: 'center', textStyle: { fontSize: 15, fontWeight: 'bold', color: '#1e293b' } },
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+        legend: { bottom: 0 },
+        grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },
+        xAxis: { type: 'category', data: ['Căn hộ', 'Nền đất'] },
         yAxis: { type: 'value' },
         series: [
-            {
-                name: 'Đã cấp',
-                type: 'line',
-                symbol: 'circle',
-                data: [400, 500, 600, 700, 800, 900],
-                itemStyle: { color: '#2a5298' },
-                lineStyle: { color: '#2a5298' }
-            },
-            {
-                name: 'Còn trống',
-                type: 'line',
-                symbol: 'circle',
-                data: [3200, 2800, 2400, 2000, 1600, 1276],
-                itemStyle: { color: '#4CAF50' },
-                lineStyle: { color: '#4CAF50' }
-            }
+            { name: 'Đã bàn giao', type: 'bar', stack: 'total', barWidth: '40%', itemStyle: { color: '#3b82f6' }, data: [canHoData.daBanGiao, nenDatData.daBanGiao] },
+            { name: 'Đã có QĐ bố trí', type: 'bar', stack: 'total', barWidth: '40%', itemStyle: { color: '#10b981' }, data: [canHoData.daBoTri, nenDatData.daBoTri] },
+            { name: 'Trống/Chưa bố trí', type: 'bar', stack: 'total', barWidth: '40%', itemStyle: { color: '#f59e0b' }, data: [canHoData.chuaBoTri, nenDatData.chuaBoTri] }
         ]
     };
 
-    const option3 = {
-        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-        grid: {
-            left: '3%',
-            right: '4%',
-            bottom: '3%',
-            containLabel: true
-        },
-        xAxis: {
-            type: 'category',
-            data: ['P. Gò Vấp', 'P. Tam Thắng', 'P. Tân Khánh', 'X. Dầu Tiếng', 'X. Long Hải', 'P. Phú An', 'X. Long Hòa', 'X. Vĩnh Lộc']
-        },
-        yAxis: { type: 'value' },
-        series: [{
-            name: 'Số căn hộ',
-            type: 'bar',
-            data: [1500, 1200, 950, 800, 700, 1100, 1050, 900],
-            itemStyle: { color: '#2a5298' }
-        }]
-    };
-
-    const option4 = {
-        tooltip: { trigger: 'item' },
+    // 2. Biểu đồ Trạng thái Hồ sơ (Donut Pie)
+    const optionHoSo = {
+        title: { text: 'Tiến độ xử lý Hồ sơ TĐC', left: 'center', textStyle: { fontSize: 15, fontWeight: 'bold', color: '#1e293b' } },
+        tooltip: { trigger: 'item', formatter: '{a} <br/>{b}: {c} ({d}%)' },
         legend: { bottom: 0 },
         series: [{
             name: 'Hồ sơ',
             type: 'pie',
-            radius: '50%',
+            radius: ['45%', '70%'],
+            avoidLabelOverlap: false,
+            itemStyle: { borderRadius: 10, borderColor: '#fff', borderWidth: 2 },
+            label: { show: false, position: 'center' },
+            emphasis: { 
+                label: { show: true, fontSize: 16, fontWeight: 'bold' } 
+            },
+            labelLine: { show: false },
             data: [
-                { value: 1200, name: 'Đã phê duyệt', itemStyle: { color: '#4CAF50' } },
-                { value: 182, name: 'Đang xử lý', itemStyle: { color: '#FFC107' } },
-                { value: 85, name: 'Thiếu giấy tờ', itemStyle: { color: '#f44336' } },
-                { value: 45, name: 'Từ chối', itemStyle: { color: '#9c27b0' } }
-            ],
-            emphasis: {
-                itemStyle: {
-                    shadowBlur: 10,
-                    shadowOffsetX: 0,
-                    shadowColor: 'rgba(0, 0, 0, 0.5)'
-                }
-            }
+                { value: hoSoData.daDuyet, name: 'Đã duyệt', itemStyle: { color: '#10b981' } },
+                { value: hoSoData.dangXuLy, name: 'Đang xử lý', itemStyle: { color: '#f59e0b' } },
+                { value: hoSoData.choDuyet, name: 'Chờ duyệt', itemStyle: { color: '#4f46e5' } },
+                { value: hoSoData.tuChoi, name: 'Từ chối/Khác', itemStyle: { color: '#ef4444' } }
+            ]
         }]
     };
 
-    // Initialize/resize charts in the dashboard tab
-    initOrResizeChart('chart-container-1', option1);
-    initOrResizeChart('chart-container-2', option2);
-    initOrResizeChart('chart-container-3', option3);
-    initOrResizeChart('chart-container-4', option4);
+    // 3. Biểu đồ Nhu cầu vs Khả năng đáp ứng (Grouped Bar)
+    const optionNhuCau = {
+        title: { text: 'Nhu cầu dự kiến vs Quỹ hiện có', left: 'center', textStyle: { fontSize: 15, fontWeight: 'bold', color: '#1e293b' } },
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+        legend: { bottom: 0 },
+        grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },
+        xAxis: { type: 'category', data: ['Căn hộ', 'Nền đất'] },
+        yAxis: { type: 'value' },
+        series: [
+            { 
+                name: 'Nhu cầu dự kiến', 
+                type: 'bar', 
+                barGap: 0,
+                itemStyle: { color: '#ef4444', borderRadius: [4, 4, 0, 0] }, 
+                data: [nhuCauData.nhuCauCanHo, nhuCauData.nhuCauNenDat] 
+            },
+            { 
+                name: 'Quỹ hiện có', 
+                type: 'bar', 
+                itemStyle: { color: '#8b5cf6', borderRadius: [4, 4, 0, 0] }, 
+                data: [nhuCauData.tongCanHo, nhuCauData.tongNenDat] 
+                }
+        ]
+    };
 
-    // Initialize/resize charts in the statistics tab
-    initOrResizeChart('thongke-chart-1', option1);
-    initOrResizeChart('thongke-chart-2', option2);
-    initOrResizeChart('thongke-chart-3', option3);
-    initOrResizeChart('thongke-chart-4', option4);
+    // Render charts
+    initOrResizeChart('chart-phanbo', optionPhanBo);
+    initOrResizeChart('chart-hoso', optionHoSo);
+    initOrResizeChart('chart-nhucau', optionNhuCau);
 }
-
-function initializeCharts_legacy() {
-    // Chart 1: Căn hộ còn trống theo tháng
-    const chartDom1 = document.getElementById('chart-container-1');
-    if (chartDom1) {
-        let myChart1 = echarts.getInstanceByDom(chartDom1);
-        if (!myChart1) {
-            myChart1 = echarts.init(chartDom1);
-            const option1 = {
-                tooltip: {
-                    trigger: 'axis',
-                    axisPointer: { type: 'shadow' }
-                },
-                grid: {
-                    left: '3%',
-                    right: '4%',
-                    bottom: '3%',
-                    containLabel: true
-                },
-                xAxis: {
-                    type: 'category',
-                    data: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12']
-                },
-                yAxis: { type: 'value' },
-                series: [{
-                    name: 'Căn hộ còn trống',
-                    type: 'bar',
-                    data: [280, 270, 260, 240, 220, 200, 180, 160, 140, 120, 100, 80],
-                    itemStyle: { color: '#4CAF50' }
-                }]
-            };
-            myChart1.setOption(option1);
-        } else {
-            myChart1.resize();
-        }
-    }
-
-    // Chart 2: Tỷ lệ bố trí qua các năm
-    const chartDom2 = document.getElementById('chart-container-2');
-    if (chartDom2) {
-        let myChart2 = echarts.getInstanceByDom(chartDom2);
-        if (!myChart2) {
-            myChart2 = echarts.init(chartDom2);
-            const option2 = {
-                tooltip: { trigger: 'axis' },
-                legend: { bottom: 0, data: ['Đã cấp', 'Còn trống'] },
-                grid: {
-                    left: '3%',
-                    right: '4%',
-                    bottom: '10%',
-                    containLabel: true
-                },
-                xAxis: {
-                    type: 'category',
-                    boundaryGap: false,
-                    data: ['2020', '2021', '2022', '2023', '2024', '2025']
-                },
-                yAxis: { type: 'value' },
-                series: [
-                    {
-                        name: 'Đã cấp',
-                        type: 'line',
-                        symbol: 'circle',
-                        data: [400, 500, 600, 700, 800, 900],
-                        itemStyle: { color: '#2a5298' },
-                        lineStyle: { color: '#2a5298' }
-                    },
-                    {
-                        name: 'Còn trống',
-                        type: 'line',
-                        symbol: 'circle',
-                        data: [3200, 2800, 2400, 2000, 1600, 1276],
-                        itemStyle: { color: '#4CAF50' },
-                        lineStyle: { color: '#4CAF50' }
-                    }
-                ]
-            };
-            myChart2.setOption(option2);
-        } else {
-            myChart2.resize();
-        }
-    }
-
-    // Chart 3: Căn hộ theo phường
-    const chartDom3 = document.getElementById('chart-container-3');
-    if (chartDom3) {
-        let myChart3 = echarts.getInstanceByDom(chartDom3);
-        if (!myChart3) {
-            myChart3 = echarts.init(chartDom3);
-            const option3 = {
-                tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-                grid: {
-                    left: '3%',
-                    right: '4%',
-                    bottom: '3%',
-                    containLabel: true
-                },
-                xAxis: {
-                    type: 'category',
-                    data: ['P. Gò Vấp', 'P. Tam Thắng', 'P. Tân Khánh', 'X. Dầu Tiếng', 'X. Long Hải', 'P. Phú An', 'X. Long Hòa', 'X. Vĩnh Lộc']
-                },
-                yAxis: { type: 'value' },
-                series: [{
-                    name: 'Số căn hộ',
-                    type: 'bar',
-                    data: [1500, 1200, 950, 800, 700, 1100, 1050, 900],
-                    itemStyle: { color: '#2a5298' }
-                }]
-            };
-            myChart3.setOption(option3);
-        } else {
-            myChart3.resize();
-        }
-    }
-
-    // Chart 4: Tiến độ xử lý hồ sơ
-    const chartDom4 = document.getElementById('chart-container-4');
-    if (chartDom4) {
-        let myChart4 = echarts.getInstanceByDom(chartDom4);
-        if (!myChart4) {
-            myChart4 = echarts.init(chartDom4);
-            const option4 = {
-                tooltip: { trigger: 'item' },
-                legend: { bottom: 0 },
-                series: [{
-                    name: 'Hồ sơ',
-                    type: 'pie',
-                    radius: '50%',
-                    data: [
-                        { value: 1200, name: 'Đã phê duyệt', itemStyle: { color: '#4CAF50' } },
-                        { value: 182, name: 'Đang xử lý', itemStyle: { color: '#FFC107' } },
-                        { value: 85, name: 'Thiếu giấy tờ', itemStyle: { color: '#f44336' } },
-                        { value: 45, name: 'Từ chối', itemStyle: { color: '#9c27b0' } }
-                    ],
-                    emphasis: {
-                        itemStyle: {
-                            shadowBlur: 10,
-                            shadowOffsetX: 0,
-                            shadowColor: 'rgba(0, 0, 0, 0.5)'
-                        }
-                    }
-                }]
-            };
-            myChart4.setOption(option4);
-        } else {
-            myChart4.resize();
-        }
-    }
-}
-
-
-function initializeGISMap() {
-    // Placeholder for GIS map initialization
-    // In production, integrate with Leaflet or similar library
-    const mapContainer = document.getElementById('map-container');
-    if (mapContainer) {
-        // This is a placeholder - implement actual GIS map here
-        console.log('GIS Map initialized');
-    }
-}
-
-// Dynamic metrics update
-function updateMetrics() {
-    // Simulate real-time data updates
-    console.log('Metrics updated');
-}
-
-// Periodic update every 5 minutes
-setInterval(updateMetrics, 300000);
 JS
 );
 ?>
@@ -766,6 +580,32 @@ JS
                         </div>
                     </div>
                     </a>
+                </div>
+            </div>
+
+            <!-- Biểu đồ thống kê trực quan -->
+            <h4 class="section-title-modern mt-5">Phân tích Số liệu trực quan</h4>
+            <div class="row g-4 mt-2">
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 rounded-4 h-100">
+                        <div class="card-body">
+                            <div id="chart-phanbo" style="height: 350px;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 rounded-4 h-100">
+                        <div class="card-body">
+                            <div id="chart-hoso" style="height: 350px;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 rounded-4 h-100">
+                        <div class="card-body">
+                            <div id="chart-nhucau" style="height: 350px;"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
 

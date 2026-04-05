@@ -5,6 +5,12 @@ use app\assets\LeafletAsset;
 use app\modules\services\AuthService;
 use yii\helpers\Url;
 use app\modules\commons\models\SysFiles;
+use app\modules\danhmuc\models\DmTiendobotri;
+use app\widgets\export\ExportMenu;
+use app\widgets\gridview\GridView;
+use kartik\select2\Select2;
+use yii\helpers\ArrayHelper;
+use yii\widgets\ActiveForm;
 
 LeafletAsset::register($this);
 
@@ -26,32 +32,15 @@ $images = SysFiles::find()->where([
 ])->all();
 ?>
 <style>
-    .view-label {
+    .table-detail th {
+        background-color: #f8f9fa;
+        width: 35%;
+        color: #495057;
         font-weight: 600;
-        margin-bottom: 5px;
-        color: #555;
+        vertical-align: middle;
     }
-    .view-value {
-        margin-bottom: 15px;
-        padding: 8px 12px;
-        background: #f9f9f9;
-        border: 1px solid #eee;
-        border-radius: 4px;
-        min-height: 38px;
-    }
-    .file-upload-group {
-        border: 2px dashed #ddd;
-        padding: 15px;
-        background: #fafafa;
-        border-radius: 4px;
-    }
-    .file-item {
-        margin-bottom: 10px;
-        padding-bottom: 10px;
-        border-bottom: 1px solid #eee;
-    }
-    .file-item:last-child {
-        border-bottom: none;
+    .table-detail td {
+        vertical-align: middle;
     }
 </style>
 
@@ -62,174 +51,251 @@ $images = SysFiles::find()->where([
                 <h3 class="block-title">Thông tin chi tiết: <?= Html::encode($model->ten_khu) ?></h3>
             </div>
             <div class="block-content">
-                <div id="map" style="width: 100%; height: 300px; margin-bottom: 20px; border: 1px solid #ccc;"></div>
-
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <div class="view-label"><?= $model->getAttributeLabel('lat') ?></div>
-                        <div class="view-value" id="view-lat"><?= Html::encode($model->lat) ?></div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="view-label"><?= $model->getAttributeLabel('long') ?></div>
-                        <div class="view-value" id="view-long"><?= Html::encode($model->long) ?></div>
-                    </div>
-                </div>
-                
-                <hr>
-
                 <div class="row">
-                    <div class="col-lg-12 mb-2">
-                        <h6 class="fw-bold text-primary">Thông tin chung</h6>
-                    </div>
-                    <div class="col-md-12">
-                        <div class="view-label"><?= $model->getAttributeLabel('duan_id') ?></div>
-                        <div class="view-value"><?= Html::encode($model->duan ? $model->duan->ten : '') ?></div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="view-label"><?= $model->getAttributeLabel('ma_dinhdanh') ?></div>
-                        <div class="view-value"><?= Html::encode($model->ma_dinhdanh) ?></div>
-                    </div>
-                    <div class="col-md-8">
-                        <div class="view-label"><?= $model->getAttributeLabel('ten_khu') ?></div>
-                        <div class="view-value"><?= Html::encode($model->ten_khu) ?></div>
-                    </div>
-                </div>
+                    <!-- Cột trái: Thông tin chung & Số liệu -->
+                    <div class="col-md-7">
+                        <h5 class="fw-bold text-primary mb-3"><i class="fa fa-info-circle me-1"></i> Thông tin chung</h5>
+                        <table class="table table-bordered table-sm table-detail mb-4">
+                            <tbody>
+                                <tr><th>Tên khu TĐC</th><td class="fw-bold text-primary"><?= Html::encode($model->ten_khu) ?></td></tr>
+                                <tr><th>Dự án TĐC</th><td><?= Html::encode($model->duan ? $model->duan->ten : '') ?></td></tr>
+                                <tr><th>Mã định danh</th><td><?= Html::encode($model->ma_dinhdanh) ?></td></tr>
+                                <tr><th>Nguồn vốn</th><td><?= Html::encode($model->nguonvon_id ? $model->nguonvon->ten : '') ?></td></tr>
+                            </tbody>
+                        </table>
 
-                <div class="row">
-                    <div class="col-lg-12 mb-2">
-                        <h6 class="fw-bold text-primary">Thông tin địa chỉ</h6>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('so_nha') ?></div>
-                        <div class="view-value"><?= Html::encode($model->so_nha) ?></div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="view-label"><?= $model->getAttributeLabel('ten_duong') ?></div>
-                        <div class="view-value"><?= Html::encode($model->ten_duong) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('phuongxa_id') ?></div>
-                        <div class="view-value"><?= Html::encode($model->phuongxa ? $model->phuongxa->ten : '') ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('ten_px_cu') ?></div>
-                        <div class="view-value"><?= Html::encode($model->ten_px_cu) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('ten_qh_cu') ?></div>
-                        <div class="view-value"><?= Html::encode($model->ten_qh_cu) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('ten_tp_cu') ?></div>
-                        <div class="view-value"><?= Html::encode($model->ten_tp_cu) ?></div>
-                    </div>
-                </div>
+                        <h5 class="fw-bold text-primary mb-3"><i class="fa fa-map-marker-alt me-1"></i> Thông tin địa chỉ</h5>
+                        <table class="table table-bordered table-sm table-detail mb-4">
+                            <tbody>
+                                <tr><th>Địa chỉ hiện tại</th>
+                                    <td>
+                                        <?php 
+                                            $address = array_filter([$model->so_nha, $model->ten_duong, $model->phuongxa ? $model->phuongxa->ten : '']);
+                                            echo Html::encode(implode(', ', $address));
+                                        ?>
+                                    </td>
+                                </tr>
+                                <tr><th>Địa chỉ cũ</th>
+                                    <td>
+                                        <?php 
+                                            $oldAddress = array_filter([$model->ten_px_cu, $model->ten_qh_cu, $model->ten_tp_cu]);
+                                            echo Html::encode(implode(', ', $oldAddress));
+                                        ?>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
 
-                <hr>
-                <div class="row">
-                    <div class="col-lg-12 mb-2">
-                        <h6 class="fw-bold text-primary">Quy mô - Số lượng</h6>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('tong_qm') ?></div>
-                        <div class="view-value"><?= Html::encode($model->tong_qm) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('tong_tdc') ?></div>
-                        <div class="view-value"><?= Html::encode($model->tong_tdc) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('botri') ?></div>
-                        <div class="view-value"><?= Html::encode($model->botri) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('sl_trong') ?></div>
-                        <div class="view-value"><?= Html::encode($model->sl_trong) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('sl_qd') ?></div>
-                        <div class="view-value"><?= Html::encode($model->sl_qd) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('sl_chua_qd') ?></div>
-                        <div class="view-value"><?= Html::encode($model->sl_chua_qd) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('nguonvon_id') ?></div>
-                        <div class="view-value"><?= Html::encode($model->nguonvon_id ? $model->nguonvon->ten : '') ?></div>
-                    </div>
-                </div>
-
-                <?php if (!empty($images)): ?>
-                <hr>
-                <h5 class="fw-bold mb-3"><i class="fa fa-images me-1"></i> Hình ảnh thực tế</h5>
-                <div class="row mb-4">
-                    <?php foreach ($images as $img): ?>
-                        <div class="col-md-2 mb-3">
-                            <a href="javascript:void(0)" class="image-lightbox" data-bs-toggle="modal" data-bs-target="#lightboxModal" data-src="<?= Url::to('@web/' . $img->file_path) ?>">
-                                <?= Html::img(Url::to('@web/' . $img->file_path), ['class' => 'img-thumbnail w-100', 'style' => 'height: 120px; object-fit: cover; cursor: pointer;']) ?>
-                            </a>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
-
-                <!-- Lightbox Modal -->
-                <div class="modal fade" id="lightboxModal" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered modal-xl">
-                        <div class="modal-content bg-transparent border-0 shadow-none">
-                            <div class="modal-header border-0 pb-0">
-                                <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(1) grayscale(100%) brightness(200%);"></button>
+                        <h5 class="fw-bold text-primary mb-3"><i class="fa fa-chart-pie me-1"></i> Quy mô & Số lượng</h5>
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <table class="table table-bordered table-sm table-detail">
+                                    <tbody>
+                                        <tr><th style="width: 50%;">Tổng quy mô</th><td class="text-end"><?= Html::encode($model->tong_qm) ?></td></tr>
+                                        <tr><th>Tổng số nền TĐC</th><td class="text-end fw-bold"><?= Html::encode($model->tong_tdc) ?></td></tr>
+                                    </tbody>
+                                </table>
                             </div>
-                            <div class="modal-body text-center pt-0 position-relative">
-                                <button id="lightboxPrev" class="btn btn-outline-light position-absolute top-50 start-0 translate-middle-y border-0" style="margin-left: 10px; font-size: 2rem; display: none;"><i class="fa fa-angle-left"></i></button>
-                                <img id="lightboxImage" src="" class="img-fluid rounded shadow" style="max-height: 85vh;">
-                                <button id="lightboxNext" class="btn btn-outline-light position-absolute top-50 end-0 translate-middle-y border-0" style="margin-right: 10px; font-size: 2rem; display: none;"><i class="fa fa-angle-right"></i></button>
+                            <div class="col-md-6">
+                                <table class="table table-bordered table-sm table-detail">
+                                    <tbody>
+                                        <tr><th style="width: 60%;">Đã bố trí</th><td class="text-end fw-bold text-primary"><?= Html::encode($model->botri) ?></td></tr>
+                                        <tr><th>Còn trống</th><td class="text-end fw-bold text-success"><?= Html::encode($model->sl_trong) ?></td></tr>
+                                        <tr><th>Đã có quyết định</th><td class="text-end"><?= Html::encode($model->sl_qd) ?></td></tr>
+                                        <tr><th>Chưa có quyết định</th><td class="text-end"><?= Html::encode($model->sl_chua_qd) ?></td></tr>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
-                </div>
-                <?php endif; ?>
 
-                <hr>
-                <h5 class="fw-bold mb-3"><i class="fa fa-map me-1"></i> Danh sách Nền đất (<?= count($model->nenDats) ?>)</h5>
-                <div class="table-responsive mb-4" style="max-height: 400px;">
-                    <table class="table table-bordered table-striped table-vcenter table-sm">
-                        <thead class="table-light" style="position: sticky; top: 0; z-index: 1;">
-                            <tr>
-                                <th class="text-center" style="width: 50px;">#</th>
-                                <th>Số hiệu/Mã nền</th>
-                                <th class="text-center">Số tờ/Thửa</th>
-                                <th class="text-end">Diện tích (m²)</th>
-                                <th class="text-center">Trạng thái</th>
-                                <th class="text-center" style="width: 80px;">Thao tác</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($model->nenDats as $index => $nenDat): ?>
-                            <tr>
-                                <td class="text-center"><?= $index + 1 ?></td>
-                                <td class="fw-bold text-primary"><?= Html::encode($nenDat->sohieu_can ?: $nenDat->ma_dinhdanh) ?></td>
-                                <td class="text-center"><?= Html::encode($nenDat->soto_bando) ?> / <?= Html::encode($nenDat->sothua) ?></td>
-                                <td class="text-end"><?= Html::encode($nenDat->dientich) ?></td>
-                                <td class="text-center">
-                                    <?php if ($nenDat->trangthaisudung_id == 1): ?>
-                                        <span class="badge bg-success">Còn trống</span>
-                                    <?php elseif ($nenDat->trangthaisudung_id == 2): ?>
-                                        <span class="badge bg-warning">Đã phân bổ</span>
-                                    <?php else: ?>
-                                        <span class="badge bg-secondary">Khác</span>
-                                    <?php endif; ?>
-                                </td>
-                                <td class="text-center">
-                                    <?= Html::a('<i class="fa fa-eye"></i>', ['/quanly/nen-dat/view', 'id' => $nenDat->id], ['class' => 'btn btn-sm btn-info', 'target' => '_blank', 'data-pjax' => 0, 'title' => 'Xem chi tiết']) ?>
-                                </td>
-                            </tr>
+                    <!-- Cột phải: Bản đồ và Hình ảnh -->
+                    <div class="col-md-5">
+                        <h5 class="fw-bold text-primary mb-3"><i class="fa fa-map me-1"></i> Vị trí trên bản đồ</h5>
+                        <div id="map" style="width: 100%; height: 350px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 4px;"></div>
+                        <div class="p-3 bg-light text-center mb-3">
+                            <div class="row mb-0">
+                                <div class="col-6 border-end">
+                                    <small class="text-muted fw-bold d-block text-uppercase mb-1">Vĩ độ</small>
+                                    <span id="view-lat" class="fw-semibold text-dark"><?= Html::encode($model->lat) ?></span>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted fw-bold d-block text-uppercase mb-1">Kinh độ</small>
+                                    <span id="view-long" class="fw-semibold text-dark"><?= Html::encode($model->long) ?></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <?php if (!empty($images)): ?>
+                        <h5 class="fw-bold text-primary mb-3"><i class="fa fa-images me-1"></i> Hình ảnh thực tế</h5>
+                        <div class="row">
+                            <?php foreach ($images as $img): ?>
+                                <div class="col-4 mb-3">
+                                    <a href="javascript:void(0)" class="image-lightbox" data-bs-toggle="modal" data-bs-target="#lightboxModal" data-src="<?= Url::to('@web/' . $img->file_path) ?>">
+                                        <?= Html::img(Url::to('@web/' . $img->file_path), ['class' => 'img-thumbnail w-100 shadow-sm', 'style' => 'height: 100px; object-fit: cover; cursor: pointer;']) ?>
+                                    </a>
+                                </div>
                             <?php endforeach; ?>
-                            <?php if (empty($model->nenDats)): ?>
-                                <tr><td colspan="6" class="text-center text-muted">Chưa có nền đất nào được khai báo trong khu TĐC này</td></tr>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
+                        </div>
+
+                        <!-- Lightbox Modal -->
+                        <div class="modal fade" id="lightboxModal" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered modal-xl">
+                                <div class="modal-content bg-transparent border-0 shadow-none">
+                                    <div class="modal-header border-0 pb-0">
+                                        <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(1) grayscale(100%) brightness(200%);"></button>
+                                    </div>
+                                    <div class="modal-body text-center pt-0 position-relative">
+                                        <button id="lightboxPrev" class="btn btn-outline-light position-absolute top-50 start-0 translate-middle-y border-0" style="margin-left: 10px; font-size: 2rem; display: none;"><i class="fa fa-angle-left"></i></button>
+                                        <img id="lightboxImage" src="" class="img-fluid rounded shadow" style="max-height: 85vh;">
+                                        <button id="lightboxNext" class="btn btn-outline-light position-absolute top-50 end-0 translate-middle-y border-0" style="margin-right: 10px; font-size: 2rem; display: none;"><i class="fa fa-angle-right"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <?php else: ?>
+                        <div class="alert alert-light border border-light text-center">
+                            <i class="fa fa-image text-muted d-block mb-2" style="font-size: 2rem;"></i>
+                            <span class="text-muted">Chưa có hình ảnh thực tế</span>
+                        </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <hr>
+
+                <?php 
+                $tiendoList = ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten');
+                $form = ActiveForm::begin([
+                'action' => ['view', 'id' => $model->id],
+                'method' => 'get',
+                'options' => [
+                    'data-pjax' => 1,
+                    'data-pjax-container' => 'nen-dat-pjax-container'
+                ],
+            ]); ?>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <?= $form->field($searchModel, 'sohieu_can')->textInput(['placeholder' => 'Mã nền đất...'])->label('Mã nền') ?>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <?= $form->field($searchModel, 'ma_dinhdanh')->textInput(['placeholder' => 'Mã định danh'])->label('Mã định danh') ?>
+                </div>
+                <div class="col-md-3 mb-3">
+                     <label class="control-label">Diện tích (m²)</label>
+                    <div class="input-group">
+                        <?= Html::activeTextInput($searchModel, 'dientich_from', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Từ']) ?>
+                        <span class="input-group-text">-</span>
+                        <?= Html::activeTextInput($searchModel, 'dientich_to', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Đến']) ?>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <?= $form->field($searchModel, 'tiendo_id')->widget(Select2::class, [
+                        'data' => $tiendoList,
+                        'options' => ['placeholder' => '-- Chọn tiến độ --'],
+                        'pluginOptions' => [
+                            'allowClear' => true,
+                        ],
+                    ])->label('Tiến độ bố trí') ?>
+                </div>
+                <div class="col-md-12 pb-3">
+                    <?= Html::submitButton('<i class="fa fa-search"></i> Tìm kiếm', ['class' => 'btn btn-primary btn-sm']) ?>
+                    <?= Html::a('<i class="fa fa-sync"></i> Làm mới', ['view', 'id' => $model->id], ['class' => 'btn btn-secondary btn-sm']) ?>
+                </div>
+            </div>
+            <?php ActiveForm::end(); ?>
+
+
+                <?php
+                $gridColumns = [
+                    ['class' => 'kartik\grid\SerialColumn', 'width' => '50px'],
+                    [
+                        'attribute' => 'sohieu_can',
+                        'label' => 'Mã nền',
+                        'format' => 'raw',
+                        'value' => function($model) {
+                            return Html::tag('span', Html::encode($model->sohieu_can), ['class' => 'fw-bold text-primary']);
+                        }
+                    ],
+                    [
+                        'attribute' => 'ma_dinhdanh',
+                        'label' => 'Mã định danh',
+                    ],
+                    [
+                        'attribute' => 'dientich',
+                        'label' => 'Diện tích (m²)',
+                        'hAlign' => 'right',
+                    ],
+                    [
+                        'attribute' => 'tiendo_id',
+                        'label' => 'Tiến độ',
+                        'headerOptions' => ['class' => 'text-center'],
+                        'contentOptions' => ['class' => 'text-center'],
+                        'filter' => $tiendoList,
+                        'value' => function($model) use ($tiendoList) {
+                            return $model->tiendo_id ? ($tiendoList[$model->tiendo_id] ?? 'N/A') : '';
+                        },
+                    ],
+                    [
+                        'class' => 'kartik\grid\ActionColumn',
+                        'header' => 'Thao tác',
+                        'template' => '{view}',
+                        'width' => '80px',
+                        'buttons' => [
+                            'view' => function ($url, $model, $key) {
+                                return Html::a('<i class="fa fa-eye"></i>', ['/quanly/nen-dat/view', 'id' => $model->id], [
+                                    'class' => 'btn btn-sm btn-info',
+                                    'target' => '_blank',
+                                    'data-pjax' => 0,
+                                    'title' => 'Xem chi tiết'
+                                ]);
+                            },
+                        ],
+                    ],
+                ];
+                ?>
+
+                <h5 class="fw-bold mb-3"><i class="fa fa-building me-1"></i> Danh sách Nền đất (<?= $dataProvider->getTotalCount() ?>)</h5>
+                <div class="mb-4">
+                    <?= GridView::widget([
+                        'id' => 'nendat-grid',
+                        'dataProvider' => $dataProvider,
+                        'columns' => $gridColumns,
+                        'pjax' => true,
+                        'pjaxSettings' => [
+                            'options' => [
+                                'id' => 'nendat-pjax-container',
+                                'timeout' => 5000, // Tăng thời gian chờ lên 5 giây để tránh lỗi full load
+                                'enablePushState' => false, // Giữ nguyên URL sạch (view?id=...) khi phân trang/lọc
+                            ],
+                        ],
+                        'striped' => true,
+                        'hover' => true,
+                        'responsive' => true,
+                        'panel' => [
+                            'type' => 'light',
+                            'heading' => false,
+                            'before' => false,
+                            'after' => false,
+                        ],
+                        'toolbar' => [
+                            ExportMenu::widget([
+                                'dataProvider' => $dataProvider,
+                                'columns' => $gridColumns,
+                                'target' => ExportMenu::TARGET_BLANK,
+                                'exportConfig' => [
+                                    ExportMenu::FORMAT_TEXT => false,
+                                    ExportMenu::FORMAT_HTML => false,
+                                    ExportMenu::FORMAT_PDF => false,
+                                ],
+                                'dropdownOptions' => [
+                                    'label' => 'Xuất file',
+                                    'class' => 'btn btn-outline-secondary btn-sm',
+                                ],
+                                'pjaxContainerId' => 'canho-pjax-container', // Ràng buộc ExportMenu với Pjax để không lỗi JS
+                            ]),
+                        ],
+                    ]); ?>
                 </div>
 
                 <div class="row mb-3 mt-3">
