@@ -209,9 +209,37 @@ JS
 
     <div class="block-content tab-content pb-3 bg-light">
 
-        <!-- Tab 1: Quản lý Chung cư / Căn hộ -->
+        
         <div class="tab-pane fade show active" id="tab-apartments" role="tabpanel" aria-labelledby="tab-apartments-tab" tabindex="0">
 
+
+        <!-- Biểu đồ thống kê trực quan -->
+            <h4 class="section-title-modern">Phân tích Số liệu trực quan</h4>
+            <div class="row g-4 mt-2">
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 rounded-4 h-100">
+                        <div class="card-body">
+                            <div id="chart-phanbo" style="height: 350px;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 rounded-4 h-100">
+                        <div class="card-body">
+                            <div id="chart-hoso" style="height: 350px;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 rounded-4 h-100">
+                        <div class="card-body">
+                            <div id="chart-nhucau" style="height: 350px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 1: Quản lý Chung cư / Căn hộ -->
         <h4 class="section-title-modern">Quản lý Chung cư / Căn hộ</h4>
 <div class="row g-3 mt-3">
 
@@ -580,32 +608,6 @@ JS
                         </div>
                     </div>
                     </a>
-                </div>
-            </div>
-
-            <!-- Biểu đồ thống kê trực quan -->
-            <h4 class="section-title-modern mt-5">Phân tích Số liệu trực quan</h4>
-            <div class="row g-4 mt-2">
-                <div class="col-md-4">
-                    <div class="card shadow-sm border-0 rounded-4 h-100">
-                        <div class="card-body">
-                            <div id="chart-phanbo" style="height: 350px;"></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="card shadow-sm border-0 rounded-4 h-100">
-                        <div class="card-body">
-                            <div id="chart-hoso" style="height: 350px;"></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="card shadow-sm border-0 rounded-4 h-100">
-                        <div class="card-body">
-                            <div id="chart-nhucau" style="height: 350px;"></div>
-                        </div>
-                    </div>
                 </div>
             </div>
 

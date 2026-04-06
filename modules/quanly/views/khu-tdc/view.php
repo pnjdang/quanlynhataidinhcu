@@ -205,7 +205,6 @@ $images = SysFiles::find()->where([
             </div>
             <?php ActiveForm::end(); ?>
 
-
                 <?php
                 $gridColumns = [
                     ['class' => 'kartik\grid\SerialColumn', 'width' => '50px'],
