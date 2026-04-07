@@ -518,8 +518,16 @@ class DotDangkyController extends BaseController
             return ['success' => true, 'ids' => [], 'message' => 'Không có nhu cầu căn hộ và nền đất'];
         }
 
+        // Hệ số nhân: tìm gấp N lần nhu cầu để đảm bảo đủ lựa chọn
+        $supplyMultiplier = (int)(Yii::$app->params['filter_supply_multiplier'] ?? 2);
+        $supplyMultiplier = max(1, $supplyMultiplier); // Tối thiểu 1 lần
+
+        // Mục tiêu quỹ cần tìm = nhu cầu × hệ số nhân
+        $targetCanHo = $nhucauCanHo * $supplyMultiplier;
+        $targetNenDat = $nhucauNenDat * $supplyMultiplier;
+
         try {
-            // Lấy Chung cư có quỹ trống  (cần count_trong và distance)
+            // Lấy Chung cư có quỹ trống (cần count_trong và distance)
             $sqlCanHo = "
                 SELECT cc.id, 'Chung cư' as type, 'cc_' as prefix,
                        sq.count_trong,
@@ -566,51 +574,50 @@ class DotDangkyController extends BaseController
             $fulfilledNenDat = 0;
             $distanceLimit = Yii::$app->params['filter_distance_step3'] ?? 15000;
 
-            // Phân loại dự án theo khoảng cách
-            $itemsWithin15km = [];
-            $itemsBeyond15km = [];
+            // Phân loại theo khoảng cách
+            $itemsWithin = [];
+            $itemsBeyond = [];
 
             foreach ($chungCus as $cc) {
                 if ($cc['distance'] <= $distanceLimit) {
-                    $itemsWithin15km[] = $cc;
+                    $itemsWithin[] = $cc;
                 } else {
-                    $itemsBeyond15km[] = $cc;
+                    $itemsBeyond[] = $cc;
                 }
             }
             foreach ($khuTdcs as $kt) {
                 if ($kt['distance'] <= $distanceLimit) {
-                    $itemsWithin15km[] = $kt;
+                    $itemsWithin[] = $kt;
                 } else {
-                    $itemsBeyond15km[] = $kt;
+                    $itemsBeyond[] = $kt;
                 }
             }
 
-            // Giai đoạn 1: Trong vòng 15km - Ưu tiên đúng loại hình
             $alreadySelected = [];
 
-            // 1.1. Ưu tiên đúng loại hình trong 15km
-            foreach ($itemsWithin15km as $item) {
-                if ($item['type'] === 'Chung cư' && $fulfilledCanHo < $nhucauCanHo) {
+            // Giai đoạn 1: Trong vòng giới hạn km - Ưu tiên đúng loại hình (tìm đến mục tiêu gấp N lần)
+            foreach ($itemsWithin as $item) {
+                if ($item['type'] === 'Chung cư' && $fulfilledCanHo < $targetCanHo) {
                     $resultIds[] = $item['prefix'] . $item['id'];
                     $alreadySelected[$item['prefix'] . $item['id']] = true;
                     $fulfilledCanHo += (int)$item['count_trong'];
-                } elseif ($item['type'] === 'Khu TĐC' && $fulfilledNenDat < $nhucauNenDat) {
+                } elseif ($item['type'] === 'Khu TĐC' && $fulfilledNenDat < $targetNenDat) {
                     $resultIds[] = $item['prefix'] . $item['id'];
                     $alreadySelected[$item['prefix'] . $item['id']] = true;
                     $fulfilledNenDat += (int)$item['count_trong'];
                 }
             }
 
-            $totalDemand = $nhucauCanHo + $nhucauNenDat;
+            $totalTarget = $targetCanHo + $targetNenDat;
             $totalFulfilled = $fulfilledCanHo + $fulfilledNenDat;
 
-            // 1.2. Nếu chưa đủ tổng số lượng, lấy bù 2 chiều trong vòng 15km (sorted by distance)
-            if ($totalFulfilled < $totalDemand) {
-                $remainingWithin15km = array_filter($itemsWithin15km, fn($item) => !isset($alreadySelected[$item['prefix'] . $item['id']]));
-                usort($remainingWithin15km, fn($a, $b) => $a['distance'] <=> $b['distance']);
+            // Giai đoạn 1.2: Nếu chưa đủ mục tiêu, lấy bù 2 chiều trong khoảng cách (sắp xếp theo khoảng cách)
+            if ($totalFulfilled < $totalTarget) {
+                $remainingWithin = array_filter($itemsWithin, fn($item) => !isset($alreadySelected[$item['prefix'] . $item['id']]));
+                usort($remainingWithin, fn($a, $b) => $a['distance'] <=> $b['distance']);
 
-                foreach ($remainingWithin15km as $item) {
-                    if ($totalFulfilled < $totalDemand) {
+                foreach ($remainingWithin as $item) {
+                    if ($totalFulfilled < $totalTarget) {
                         $resultIds[] = $item['prefix'] . $item['id'];
                         $alreadySelected[$item['prefix'] . $item['id']] = true;
                         $totalFulfilled += (int)$item['count_trong'];
@@ -620,12 +627,12 @@ class DotDangkyController extends BaseController
                 }
             }
 
-            // Giai đoạn 2: Ngoài 15km - Lấy bất kỳ loại nào (sorted by distance)
-            if ($totalFulfilled < $totalDemand) {
-                usort($itemsBeyond15km, fn($a, $b) => $a['distance'] <=> $b['distance']);
+            // Giai đoạn 2: Ngoài khoảng cách giới hạn - Lấy bất kỳ loại nào (sắp xếp theo khoảng cách)
+            if ($totalFulfilled < $totalTarget) {
+                usort($itemsBeyond, fn($a, $b) => $a['distance'] <=> $b['distance']);
 
-                foreach ($itemsBeyond15km as $item) {
-                    if ($totalFulfilled < $totalDemand) {
+                foreach ($itemsBeyond as $item) {
+                    if ($totalFulfilled < $totalTarget) {
                         $resultIds[] = $item['prefix'] . $item['id'];
                         $alreadySelected[$item['prefix'] . $item['id']] = true;
                         $totalFulfilled += (int)$item['count_trong'];

@@ -28,4 +28,5 @@ return [
     ],
     'require_login' => true, // Thêm cấu hình bắt buộc đăng nhập
     'filter_distance_step3' => 15000, // Khoảng cách lọc mặc định tại bước 3 (mét)
+    'filter_supply_multiplier' => 2,   // Hệ số nhân nhu cầu khi tìm quỹ căn hộ/nền đất (tìm gấp N lần nhu cầu)
 ];
