@@ -14,7 +14,7 @@ use app\modules\quanly\models\NenDat;
 use app\modules\commons\models\Phuongxa;
 
 /**
- * Controller for importing data from Excel to resettlement models.
+ * Controller for importing data from Excel to resettlement models with optimized batch processing.
  */
 class ImportController extends Controller
 {
@@ -38,20 +38,28 @@ class ImportController extends Controller
             return ExitCode::UNSPECIFIED_ERROR;
         }
 
-        $transaction = Yii::$app->db->beginTransaction();
+        $transactionTotal = Yii::$app->db->beginTransaction();
         try {
             echo "Processing 'total' sheet...\n";
             $this->processTotalSheet($spreadsheet->getSheetByName('total'));
+            $transactionTotal->commit();
+            echo "Total sheet committed.\n";
+        } catch (\Exception $e) {
+            $transactionTotal->rollBack();
+            echo "Error during total sheet import: " . $e->getMessage() . "\n";
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
 
-            echo "Processing 'detail' sheet...\n";
-            $this->processDetailSheet($spreadsheet->getSheetByName('detail'));
-
-            $transaction->commit();
+        $transactionDetail = Yii::$app->db->beginTransaction();
+        try {
+            echo "Processing 'detail' sheet (Optimized phase)...\n";
+            $this->processDetailSheetOptimized($spreadsheet->getSheetByName('detail'));
+            $transactionDetail->commit();
             echo "Import completed successfully!\n";
             return ExitCode::OK;
         } catch (\Exception $e) {
-            $transaction->rollBack();
-            echo "Error during import: " . $e->getMessage() . "\n";
+            $transactionDetail->rollBack();
+            echo "Error during detail sheet import: " . $e->getMessage() . "\n";
             echo $e->getTraceAsString() . "\n";
             return ExitCode::UNSPECIFIED_ERROR;
         }
@@ -59,6 +67,7 @@ class ImportController extends Controller
 
     /**
      * Process the 'total' sheet to populate DuAn, ChungCu, and KhuTdc.
+     * This remains relatively efficient given 250+ projects.
      */
     protected function processTotalSheet($sheet)
     {
@@ -68,7 +77,7 @@ class ImportController extends Controller
         }
 
         $data = $sheet->toArray(null, true, true, true);
-        $headers = array_shift($data); // First row is header
+        $headers = array_shift($data);
 
         foreach ($data as $rowIndex => $row) {
             $maDuan = $row['B'] ?? null;
@@ -76,43 +85,52 @@ class ImportController extends Controller
 
             echo "  Processing row " . $rowIndex . ": " . ($row['C'] ?? 'Unknown Project') . "\n";
 
-            // Find or Create DuAn
-            $duAn = DuAn::findOne(['ma' => $maDuan]) ?: new DuAn();
+            $duAn = new DuAn();
             $duAn->ma = (string)$maDuan;
             $duAn->ten = $row['C'] ?? null;
-            $duAn->chudautu = $row['D'] ?? null; // Based on common field order
+            $duAn->chudautu = $row['D'] ?? null;
             
-            // Map PhuongXa
             if (!empty($row['H'])) {
                 $px = Phuongxa::find()->where(['ilike', 'ten', trim($row['H'])])->one();
                 if ($px) $duAn->phuongxa_id = $px->id;
             }
             
-            $duAn->diachi = $row['I'] ?? null; // Adjusted based on research sample
+            $duAn->diachi = $row['I'] ?? null;
             $duAn->loai = $row['L'] ?? null;
             $duAn->tong = floatval($row['M'] ?? 0);
             $duAn->botri = floatval($row['N'] ?? 0);
             $duAn->sl_trong = floatval($row['O'] ?? 0);
             $duAn->status = 1;
 
-            if (!$duAn->save()) {
+            // Coordinates from Column Q: "lat, long"
+            $coords = explode(',', $row['Q'] ?? '');
+            if (count($coords) == 2) {
+                $lat = trim($coords[0]);
+                $long = trim($coords[1]);
+                if (is_numeric($lat) && is_numeric($long)) {
+                    $duAn->lat = $lat;
+                    $duAn->long = $long;
+                    $duAn->geom = new \yii\db\Expression("ST_GeomFromText('POINT($long $lat)', 4326)");
+                }
+            }
+
+            if (!$duAn->save(false)) {
                 throw new \Exception("Failed to save DuAn at row $rowIndex: " . json_encode($duAn->errors));
             }
 
-            // Create ChungCu or KhuTdc based on 'Loại'
             $loai = strtolower($row['L'] ?? '');
-            if (strpos($loai, 'căn hộ') !== false || strpos($loai, 'chung cư') !== false) {
-                $this->upsertChungCu($duAn, $row);
-            } else if (strpos($loai, 'nền đất') !== false || strpos($loai, 'nền') !== false) {
+             if (strpos($loai, 'nền đất') !== false || strpos($loai, 'nền') !== false || $loai == 'nd') {
                 $this->upsertKhuTdc($duAn, $row);
+            } else {
+                 $this->upsertChungCu($duAn, $row);
             }
         }
     }
 
     protected function upsertChungCu($duAn, $row)
     {
-        $tenChungCu = $row['D'] ?? $duAn->ten; // Sometimes column D is specific name
-        $chungCu = ChungCu::findOne(['duan_id' => $duAn->id, 'ten_chungcu' => $tenChungCu]) ?: new ChungCu();
+        $tenChungCu = $row['D'] ?? $duAn->ten;
+        $chungCu = new ChungCu();
         $chungCu->duan_id = $duAn->id;
         $chungCu->ten_chungcu = $tenChungCu;
         $chungCu->sotang = (int)($row['E'] ?? 0);
@@ -122,10 +140,21 @@ class ImportController extends Controller
         $chungCu->diachi = $duAn->diachi;
         $chungCu->botri = floatval($row['N'] ?? 0);
         $chungCu->sl_trong = floatval($row['O'] ?? 0);
-        $chungCu->ma_dinhdanh = (string)($row['B'] ?? ''); // Use project code as identifier for now
+        $chungCu->ma_dinhdanh = (string)($row['B'] ?? '');
         $chungCu->status = 1;
 
-        if (!$chungCu->save()) {
+        $coords = explode(',', $row['Q'] ?? '');
+        if (count($coords) == 2) {
+            $lat = trim($coords[0]);
+            $long = trim($coords[1]);
+            if (is_numeric($lat) && is_numeric($long)) {
+                $chungCu->lat = $lat;
+                $chungCu->long = $long;
+                $chungCu->geom = new \yii\db\Expression("ST_GeomFromText('POINT($long $lat)', 4326)");
+            }
+        }
+
+        if (!$chungCu->save(false)) {
             throw new \Exception("Failed to save ChungCu for DuAn " . $duAn->ma . ": " . json_encode($chungCu->errors));
         }
     }
@@ -133,10 +162,10 @@ class ImportController extends Controller
     protected function upsertKhuTdc($duAn, $row)
     {
         $tenKhu = $row['D'] ?? $duAn->ten;
-        $khu = KhuTdc::findOne(['duan_id' => $duAn->id, 'ten_khu' => $tenKhu]) ?: new KhuTdc();
+        $khu = new KhuTdc();
         $khu->duan_id = $duAn->id;
         $khu->ten_khu = $tenKhu;
-        $khu->tongso_can = (int)($row['G'] ?? 0); // For KhuTdc this is total plots
+        $khu->tongso_can = (int)($row['G'] ?? 0);
         $khu->phuongxa_id = $duAn->phuongxa_id;
         $khu->diachi = $duAn->diachi;
         $khu->botri = floatval($row['N'] ?? 0);
@@ -144,15 +173,26 @@ class ImportController extends Controller
         $khu->ma_dinhdanh = (string)($row['B'] ?? '');
         $khu->status = 1;
 
-        if (!$khu->save()) {
+        $coords = explode(',', $row['Q'] ?? '');
+        if (count($coords) == 2) {
+            $lat = trim($coords[0]);
+            $long = trim($coords[1]);
+            if (is_numeric($lat) && is_numeric($long)) {
+                $khu->lat = $lat;
+                $khu->long = $long;
+                $khu->geom = new \yii\db\Expression("ST_GeomFromText('POINT($long $lat)', 4326)");
+            }
+        }
+
+        if (!$khu->save(false)) {
             throw new \Exception("Failed to save KhuTdc for DuAn " . $duAn->ma . ": " . json_encode($khu->errors));
         }
     }
 
     /**
-     * Process the 'detail' sheet to populate CanHo and NenDat.
+     * Optimized process for 'detail' sheet using pre-fetching and batch inserts.
      */
-    protected function processDetailSheet($sheet)
+    protected function processDetailSheetOptimized($sheet)
     {
         if (!$sheet) {
             echo "Warning: 'detail' sheet not found.\n";
@@ -162,109 +202,194 @@ class ImportController extends Controller
         $data = $sheet->toArray(null, true, true, true);
         $headers = array_shift($data);
 
-        foreach ($data as $rowIndex => $row) {
-            $maParent = $row['A'] ?? null; // mã định danh
-            $maUnit = $row['C'] ?? null;   // Mã căn/lô
-            if (empty($maParent) || empty($maUnit)) continue;
+        echo "  Pre-fetching lookup tables...\n";
+        
+        // Lookup for Parents
+        $chungCuLookup = [];
+        $cms = ChungCu::find()->select(['id', 'ma_dinhdanh'])->asArray()->all();
+        foreach ($cms as $cm) $chungCuLookup[(string)$cm['ma_dinhdanh']] = $cm['id'];
 
-            $loai = strtolower($row['N'] ?? ''); // Column N is 'Loại' (CH vs ND)
-            
-            if ($loai == 'ch' || strpos($loai, 'căn') !== false) {
-                $this->upsertCanHo($row);
+        $khuLookup = [];
+        $ks = KhuTdc::find()->select(['id', 'ma_dinhdanh'])->asArray()->all();
+        foreach ($ks as $k) $khuLookup[(string)$k['ma_dinhdanh']] = $k['id'];
+
+        $existingCanHo = [];
+        $existingNenDat = [];
+
+        // Backup mapping by Project Code if needed
+        $duAnLookup = [];
+        $das = DuAn::find()->select(['id', 'ma'])->asArray()->all();
+        foreach ($das as $da) $duAnLookup[(string)$da['ma']] = $da['id'];
+
+        // Determine parent ID helper
+        $getParentId = function($maParent, $isCh) use (&$chungCuLookup, &$khuLookup, &$duAnLookup) {
+            $maParent = (string)$maParent;
+            if ($isCh) {
+                if (isset($chungCuLookup[$maParent])) return $chungCuLookup[$maParent];
+                if (isset($duAnLookup[$maParent])) {
+                    $cmId = ChungCu::find()->select(['id'])->where(['duan_id' => $duAnLookup[$maParent]])->scalar();
+                    if ($cmId) {
+                        $chungCuLookup[$maParent] = $cmId;
+                        return $cmId;
+                    }
+                }
             } else {
-                $this->upsertNenDat($row);
+                if (isset($khuLookup[$maParent])) return $khuLookup[$maParent];
+                if (isset($duAnLookup[$maParent])) {
+                    $kId = KhuTdc::find()->select(['id'])->where(['duan_id' => $duAnLookup[$maParent]])->scalar();
+                    if ($kId) {
+                        $khuLookup[$maParent] = $kId;
+                        return $kId;
+                    }
+                }
             }
+            return null;
+        };
+
+        echo "  Processing " . count($data) . " rows...\n";
+        
+        $canHoToInsert = [];
+        $nenDatToInsert = [];
+
+        $now = date('Y-m-d H:i:s');
+        $counts = ['total' => count($data), 'skipped_no_parent' => 0, 'skipped_duplicate' => 0, 'ch' => 0, 'nd' => 0];
+
+        foreach ($data as $rowIndex => $row) {
+            $maParent = $row['A'] ?? null;
+            $maUnit = $row['C'] ?? null;
+            if (empty($maParent) || empty($maUnit)) {
+                $counts['skipped_no_parent']++;
+                continue;
+            }
+
+            $loai = strtolower($row['N'] ?? '');
+            $isCh = ($loai == 'ch' || $loai == 'CH' || strpos($loai, 'căn') !== false);
+            
+            $parentId = $getParentId($maParent, $isCh);
+            if (!$parentId) {
+                // Try the other type just in case 'Loại' is misleading in 'detail'
+                $parentId = $getParentId($maParent, !$isCh);
+                if ($parentId) {
+                    $isCh = !$isCh; // Switch type if found in the other table
+                } else {
+                    $counts['skipped_no_parent']++;
+                    if ($rowIndex % 1000 == 0) echo "    Warning: Row $rowIndex - Parent not found for identifier: $maParent\n";
+                    continue;
+                }
+            }
+
+            if ($rowIndex % 1000 == 0) {
+                echo "    Reading row $rowIndex...\n";
+            }
+
+            // Status mapping
+            $statusStr = strtolower($row['M'] ?? '');
+            $tiendoId = (strpos($statusStr, 'đã bố trí') !== false) ? 2 : 1;
+
+            $dataRow = [
+                'sohieu_can' => (string)$maUnit,
+                'dientich' => floatval($row['F'] ?? 0),
+                'dv_bangiao' => (string)($row['K'] ?? ''),
+                'quyetdinh' => (string)($row['L'] ?? ''),
+                'tiendo_id' => $tiendoId,
+                'status' => 1,
+                'updated_at' => $now,
+                'updated_by' => 0,
+                'created_at' => $now,
+                'created_by' => 0,
+            ];
+
+            // Add date fields safely
+            $ntn = $this->formatDate($row['I'] ?? null);
+            if ($ntn !== false) $dataRow['ngay_tiepnhan'] = $ntn;
+            $nbg = $this->formatDate($row['J'] ?? null);
+            if ($nbg !== false) $dataRow['ngay_bangiao'] = $nbg;
+
+            if ($isCh) {
+                $dataRow['chungcu_id'] = $parentId;
+                $dataRow['tang'] = (string)($row['D'] ?? '');
+                $dataRow['khoi'] = (string)($row['E'] ?? '');
+                $canHoToInsert[] = array_values($this->orderedColumns($dataRow, 'can_ho'));
+                $counts['ch']++;
+                
+                if (count($canHoToInsert) >= 100) {
+                    Yii::$app->db->createCommand()->batchInsert('can_ho', array_keys($this->orderedColumns([], 'can_ho')), $canHoToInsert)->execute();
+                    $canHoToInsert = [];
+                    echo "    ... Inserted 100 apartments\n";
+                }
+            } else {
+                $dataRow['khu_tdc_id'] = $parentId;
+                $nenDatToInsert[] = array_values($this->orderedColumns($dataRow, 'nen_dat'));
+                $counts['nd']++;
+
+                if (count($nenDatToInsert) >= 100) {
+                    Yii::$app->db->createCommand()->batchInsert('nen_dat', array_keys($this->orderedColumns([], 'nen_dat')), $nenDatToInsert)->execute();
+                    $nenDatToInsert = [];
+                    echo "    ... Inserted 100 land plots\n";
+                }
+            }
+        }
+
+        echo "  Summary: CH: " . $counts['ch'] . ", ND: " . $counts['nd'] . ", Skipped (No Parent): " . $counts['skipped_no_parent'] . "\n";
+
+        // Final Flush for remaining records
+        if (!empty($canHoToInsert)) {
+            echo "  Inserting remaining " . count($canHoToInsert) . " apartments...\n";
+            Yii::$app->db->createCommand()->batchInsert('can_ho', array_keys($this->orderedColumns([], 'can_ho')), $canHoToInsert)->execute();
+        }
+        if (!empty($nenDatToInsert)) {
+            echo "  Inserting remaining " . count($nenDatToInsert) . " land plots...\n";
+            Yii::$app->db->createCommand()->batchInsert('nen_dat', array_keys($this->orderedColumns([], 'nen_dat')), $nenDatToInsert)->execute();
         }
     }
 
-    protected function upsertCanHo($row)
+    /**
+     * Ensures columns are in fixed order for batchInsert.
+     */
+    protected function orderedColumns($data, $table)
     {
-        $maParent = $row['A'];
-        $maUnit = $row['C'];
+        $cols = [];
+        if ($table == 'can_ho') {
+            $cols = [
+                'chungcu_id' => 0, 'sohieu_can' => '', 'tang' => '', 'khoi' => '',
+                'dientich' => 0, 'ngay_tiepnhan' => null, 'ngay_bangiao' => null,
+                'dv_bangiao' => '', 'quyetdinh' => '', 'tiendo_id' => 1,
+                'status' => 1, 'created_at' => null, 'created_by' => 0,
+                'updated_at' => null, 'updated_by' => 0
+            ];
+        } else {
+            $cols = [
+                'khu_tdc_id' => 0, 'sohieu_can' => '', 'dientich' => 0,
+                'ngay_tiepnhan' => null, 'ngay_bangiao' => null, 'dv_bangiao' => '',
+                'quyetdinh' => '', 'tiendo_id' => 1, 'status' => 1,
+                'created_at' => null, 'created_by' => 0, 'updated_at' => null,
+                'updated_by' => 0
+            ];
+        }
         
-        $parent = ChungCu::findOne(['ma_dinhdanh' => (string)$maParent]);
-        if (!$parent) {
-            // Find by project code if identifier doesn't match perfectly
-            $duan = DuAn::findOne(['ma' => (string)$maParent]);
-            if ($duan) {
-                $parent = ChungCu::findOne(['duan_id' => $duan->id]);
+        foreach ($cols as $key => $default) {
+            if (array_key_exists($key, $data)) {
+                $cols[$key] = $data[$key];
             }
         }
-
-        if (!$parent) return; // Skip if no parent found
-
-        $unit = CanHo::findOne(['chungcu_id' => $parent->id, 'sohieu_can' => (string)$maUnit]) ?: new CanHo();
-        $unit->chungcu_id = $parent->id;
-        $unit->sohieu_can = (string)$maUnit;
-        $unit->tang = (string)($row['D'] ?? '');
-        $unit->khoi = (string)($row['E'] ?? '');
-        $unit->dientich = floatval($row['F'] ?? 0);
-        $unit->ngay_tiepnhan = $this->formatDate($row['I'] ?? null);
-        $unit->ngay_bangiao = $this->formatDate($row['J'] ?? null);
-        $unit->dv_bangiao = (string)($row['K'] ?? '');
-        $unit->quyetdinh = (string)($row['L'] ?? '');
-        
-        // Status mapping (tiendo_id)
-        $statusStr = strtolower($row['M'] ?? '');
-        if (strpos($statusStr, 'đã bố trí') !== false) {
-             $unit->tiendo_id = 2; // ID for 'Đã hoàn thành bố trí'
-        } else {
-             $unit->tiendo_id = 1;
-        }
-        $unit->status = 1;
-
-        if (!$unit->save()) {
-            echo "    Warning: Could not save CanHo " . $maUnit . ": " . json_encode($unit->errors) . "\n";
-        }
-    }
-
-    protected function upsertNenDat($row)
-    {
-        $maParent = $row['A'];
-        $maUnit = $row['C'];
-
-        $parent = KhuTdc::findOne(['ma_dinhdanh' => (string)$maParent]);
-        if (!$parent) {
-            $duan = DuAn::findOne(['ma' => (string)$maParent]);
-            if ($duan) {
-                $parent = KhuTdc::findOne(['duan_id' => $duan->id]);
-            }
-        }
-
-        if (!$parent) return;
-
-        $unit = NenDat::findOne(['khu_tdc_id' => $parent->id, 'sohieu_can' => (string)$maUnit]) ?: new NenDat();
-        $unit->khu_tdc_id = $parent->id;
-        $unit->sohieu_can = (string)$maUnit; // For NenDat, sohieu_can is used as identifier too
-        $unit->dientich = floatval($row['F'] ?? 0);
-        $unit->ngay_tiepnhan = $this->formatDate($row['I'] ?? null);
-        $unit->ngay_bangiao = $this->formatDate($row['J'] ?? null);
-        $unit->dv_bangiao = (string)($row['K'] ?? '');
-        $unit->quyetdinh = (string)($row['L'] ?? '');
-
-        $statusStr = strtolower($row['M'] ?? '');
-        if (strpos($statusStr, 'đã bố trí') !== false) {
-             $unit->tiendo_id = 2;
-        } else {
-             $unit->tiendo_id = 1;
-        }
-        $unit->status = 1;
-
-        if (!$unit->save()) {
-            echo "    Warning: Could not save NenDat " . $maUnit . ": " . json_encode($unit->errors) . "\n";
-        }
+        return $cols;
     }
 
     protected function formatDate($date)
     {
         if (empty($date)) return null;
         if (is_numeric($date)) {
-            // Excel serial date to YYYY-MM-DD
-            return date('Y-m-d', ($date - 25569) * 86400);
+            $ts = ($date - 25569) * 86400;
+            return date('Y-m-d', $ts);
         }
-        if (preg_match('/(\d{1,2})\/(\d{1,2})\/(\d{4})/', $date, $matches)) {
-            return "{$matches[3]}-{$matches[2]}-{$matches[1]}";
+        if (preg_match('/(\d{1,2})\/(\d{1,2})\/(\d{4})/', (string)$date, $matches)) {
+            $d = (int)$matches[1];
+            $m = (int)$matches[2];
+            $y = (int)$matches[3];
+            if ($m >= 1 && $m <= 12 && $d >= 1 && $d <= 31 && checkdate($m, $d, $y)) {
+                return sprintf('%04d-%02d-%02d', $y, $m, $d);
+            }
         }
-        return $date;
+        return false;
     }
 }
