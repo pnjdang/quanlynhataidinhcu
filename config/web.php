@@ -181,15 +181,7 @@ $config = [
             'class' => 'app\modules\nguoidan\Module'
         ],
     ],
-    'layout' => '@app/views/layouts/topmenu/main',
-    'on beforeRequest' => function () {
-        if (Yii::$app->user->isGuest) {
-            $user = \app\modules\auth\models\AuthUser::findOne(1);
-            if ($user) {
-                Yii::$app->user->login($user);
-            }
-        }
-    }
+    'layout' => '@app/views/layouts/topmenu/main'
 ];
 
 if (YII_ENV_DEV) {

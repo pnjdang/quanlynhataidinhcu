@@ -35,23 +35,15 @@ class AuthService
         // Đặt ở đây để chạy trên mọi Controller (kể cả SiteController)
         // ============================================================
         
-        // CÁCH 1: Bật user giả lập (Mock User) để bypass phân quyền bên trong AuthService
-        // if (self::$overrideUser === null) self::$overrideUser = TestMockDataService::createMockUser('ADMIN');
+        //  if (self::$overrideUser === null) self::$overrideUser = TestMockDataService::createMockUser('ADMIN');
+        //if (self::$overrideUser === null) self::$overrideUser = MockDataService::createMockUser(self::ROLE_PHUONGXA);
         
         // ============================================================
 
-        // Nếu có user giả lập được set, trả về ngay
-        if (self::$overrideUser !== null) {
-            return self::$overrideUser;
-        }
-
-        // CÁCH 2: Tự động đăng nhập thực sự vào session của Yii2 bằng tài khoản admin
-        if (Yii::$app->user->isGuest) {
-            $adminUser = AuthUser::findOne(['username' => 'admin']); // Sửa 'admin' thành tên đăng nhập thật của tài khoản admin nếu khác
-            if ($adminUser) {
-                Yii::$app->user->login($adminUser, 3600 * 24 * 30); // Tự động ghi nhớ đăng nhập trong 30 ngày
-            }
-        }
+        //Nếu có user giả lập được set, trả về ngay
+        // if (self::$overrideUser !== null) {
+        //     return self::$overrideUser;
+        // }
 
         if (Yii::$app->user->isGuest) {
             return null;
