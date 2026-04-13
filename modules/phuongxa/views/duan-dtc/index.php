@@ -12,6 +12,8 @@ use app\modules\quanly\models\CanHo;
 use app\modules\quanly\models\ChungCu;
 use app\modules\quanly\models\KhuTdc;
 use app\modules\quanly\models\NenDat;
+use app\modules\services\DanhmucServices;
+use yii\helpers\ArrayHelper;
 
 /* @var $this yii\web\View */
 /* @var $dataProvider yii\data\ActiveDataProvider */
@@ -21,6 +23,7 @@ use app\modules\quanly\models\NenDat;
 /* @var $totalNendatPhucvu int */
 /* @var $totalCanhoDachon int */
 /* @var $totalNendatDachon int */
+/* @var $chartDataByWard array */
 
 $this->title = (isset($const['title'])) ? $const['title'] : 'Phường xã';
 $this->params['breadcrumbs'][] = $this->title;
@@ -28,7 +31,9 @@ $this->params['breadcrumbs'][] = $this->title;
 CrudAsset::register($this);
 EChartAsset::register($this);
 
-$phuongId = AuthService::getPhuongxaId();
+$userPhuongId = AuthService::getPhuongxaId();
+$phuongId = $userPhuongId ? $userPhuongId : Yii::$app->request->get('phuongxa_id');
+
 $tenPhuong = 'Tổng hợp'; // Giá trị mặc định cho Admin hoặc khi không có ID
 if ($phuongId && ($modelPhuong = Phuongxa::findOne($phuongId))) {
     $tenPhuong = $modelPhuong->ten;
@@ -37,14 +42,14 @@ if ($phuongId && ($modelPhuong = Phuongxa::findOne($phuongId))) {
 $totalCanhoChuachon = max(0, $totalCanhoPhucvu - $totalCanhoDachon);
 $totalNendatChuachon = max(0, $totalNendatPhucvu - $totalNendatDachon);
 
-$queryDuanDtc = \app\modules\quanly\models\DuanDtc::find()->where(['status' => 1]);
+$queryDuanDtc = \app\modules\quanly\models\DuanDtc::find()->alias('duan_dtc')->where(['duan_dtc.status' => 1]);
 $queryChungCu = ChungCu::find()->where(['status' => 1]);
 $queryCanHo = CanHo::find()->alias('t')->where(['t.status' => 1]);
 $queryKhuTdc = KhuTdc::find()->where(['status' => 1]);
 $queryNenDat = NenDat::find()->alias('t')->where(['t.status' => 1]);
 
 if ($phuongId) {
-    $queryDuanDtc->andWhere(['phuongxa_id' => $phuongId]);
+    $queryDuanDtc->innerJoin('duantdc_px', 'duantdc_px.duan_id = duan_dtc.id')->andWhere(['duantdc_px.phuongxa_id' => $phuongId, 'duantdc_px.status' => 1]);
     $queryChungCu->andWhere(['phuongxa_id' => $phuongId]);
     $queryCanHo->innerJoin('chung_cu', 'chung_cu.id = t.chungcu_id')->andWhere(['chung_cu.phuongxa_id' => $phuongId]);
     $queryKhuTdc->andWhere(['phuongxa_id' => $phuongId]);
@@ -72,7 +77,31 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
     <div class="block-content">
         <div class="row mb-4">
             <div class="col-lg-12">
-                <h2 class="mb-4"><?= Html::encode($tenPhuong) ?></h2>
+                <?php if ($userPhuongId): ?>
+                    <h2 class="mb-4"><?= Html::encode($tenPhuong) ?></h2>
+                <?php else: ?>
+                    <form method="get" action="<?= Url::to(['index']) ?>" class="d-flex align-items-center mb-4" style="max-width: 500px;">
+                        <h2 class="mb-0 me-3 text-nowrap">Địa bàn:</h2>
+                        <?php
+                            $danhmuc = DanhmucServices::getDanhmuc();
+                            $phuongxaList = ArrayHelper::map($danhmuc['phuongxa'] ?? [], 'id', 'ten');
+                        ?>
+                        <div class="flex-grow-1">
+                            <?= \kartik\select2\Select2::widget([
+                                'name' => 'phuongxa_id',
+                                'value' => $phuongId,
+                                'data' => $phuongxaList,
+                                'options' => [
+                                    'placeholder' => '--- Tổng hợp (Tất cả phường/xã) ---',
+                                    'onchange' => 'this.form.submit()'
+                                ],
+                                'pluginOptions' => [
+                                    'allowClear' => true,
+                                ],
+                            ]) ?>
+                        </div>
+                    </form>
+                <?php endif; ?>
             </div>
         </div>
         
@@ -227,90 +256,186 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
         
         <div class="row mb-4">
             <!-- General Info Row -->
-            <div class="col-lg-6">
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <div class="stat-card-modern stat-green">
-                            <div class="stat-icon" style="font-size: 1.2rem;">
-                                <i class="fa fa-map-marked-alt"></i>
-                            </div>
-                            <div class="stat-content">
-                                <div class="stat-label">Tổng Căn hộ đã phân bổ</div>
-                                <div class="stat-value"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalCanhoPhucvu, 0)) ?></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="d-flex flex-column gap-3 h-100">
-                            <div class="stat-card-modern stat-green flex-fill">
-                                <div class="stat-icon" style="font-size: 1.2rem;">
-                                    <i class="fa fa-check-circle"></i>
-                                </div>
-                                <div class="stat-content">
-                                    <div class="stat-label" style="font-size: 0.85rem;">Tổng căn hộ đã chọn</div>
-                                    <div class="stat-value" style="font-size: 1.2rem;"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalCanhoDachon, 0)) ?></div>
-                                </div>
-                            </div>
-                            
-                            <div class="stat-card-modern stat-red flex-fill">
-                                <div class="stat-icon" style="font-size: 1.2rem;">
-                                    <i class="fa fa-clock"></i>
-                                </div>
-                                <div class="stat-content">
-                                    <div class="stat-label" style="font-size: 0.85rem;">Tổng căn hộ chưa chọn</div>
-                                    <div class="stat-value" style="font-size: 1.2rem;"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalCanhoChuachon, 0)) ?></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="stat-card-modern stat-green">
-                            <div class="stat-icon" style="font-size: 1.2rem;">
-                                <i class="fa fa-map-marked-alt"></i>
-                            </div>
-                            <div class="stat-content">
-                                <div class="stat-label">Tổng Nền đất đã phân bổ</div>
-                                <div class="stat-value"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalNendatPhucvu, 0)) ?></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="d-flex flex-column gap-3 h-100">
-                            <div class="stat-card-modern stat-green flex-fill">
-                                <div class="stat-icon" style="font-size: 1.2rem;">
-                                    <i class="fa fa-check-circle"></i>
-                                </div>
-                                <div class="stat-content">
-                                    <div class="stat-label" style="font-size: 0.85rem;">Tổng nền đất đã chọn</div>
-                                    <div class="stat-value" style="font-size: 1.2rem;"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalNendatDachon, 0)) ?></div>
-                                </div>
-                            </div>
-                            
-                            <div class="stat-card-modern stat-red flex-fill">
-                                <div class="stat-icon" style="font-size: 1.2rem;">
-                                    <i class="fa fa-clock"></i>
-                                </div>
-                                <div class="stat-content">
-                                    <div class="stat-label" style="font-size: 0.85rem;">Tổng nền đất chưa chọn</div>
-                                    <div class="stat-value" style="font-size: 1.2rem;"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalNendatChuachon, 0)) ?></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            
 
             <!-- Chart Summary -->
-            <div class="col-lg-6">
-                <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
-                    <h5 style="margin: 0 0 15px 0;">Biểu đồ so sánh Nhu cầu dự kiến và Khả năng phân bổ TĐC</h5>
-                    <div id="duan-dtc-chart-4metrics" class="chart-container" style="min-height: 320px;"></div>
+
+                <?php if (empty($phuongId) && !empty($chartDataByWard)): ?>
+                    <div class="col-lg-3">
+                        <div class="row mb-3">
+                            
+                            <div class="col-md-12">
+                                <div class="d-flex flex-column gap-3 h-100">
+                                    <div class="stat-card-modern stat-green">
+                                        <div class="stat-icon" style="font-size: 1.2rem;">
+                                            <i class="fa fa-map-marked-alt"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <div class="stat-label">Tổng Căn hộ đã phân bổ</div>
+                                            <div class="stat-value"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalCanhoPhucvu, 0)) ?></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="stat-card-modern stat-green flex-fill">
+                                        <div class="stat-icon" style="font-size: 1.2rem;">
+                                            <i class="fa fa-check-circle"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <div class="stat-label" style="font-size: 0.85rem;">Tổng căn hộ đã chọn</div>
+                                            <div class="stat-value" style="font-size: 1.2rem;"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalCanhoDachon, 0)) ?></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="stat-card-modern stat-red flex-fill">
+                                        <div class="stat-icon" style="font-size: 1.2rem;">
+                                            <i class="fa fa-clock"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <div class="stat-label" style="font-size: 0.85rem;">Tổng căn hộ chưa chọn</div>
+                                            <div class="stat-value" style="font-size: 1.2rem;"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalCanhoChuachon, 0)) ?></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-9">
+                        <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 15px;">
+                            <h5 style="margin: 0 0 15px 0;">Căn hộ TĐC theo Phường/Xã</h5>
+                            <div id="chart-canho-ward" class="chart-container" style="min-height: 250px;"></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3">
+                        <div class="row mb-3">
+                            
+                            <div class="col-md-12">
+                                <div class="d-flex flex-column gap-3 h-100">
+                                    <div class="stat-card-modern stat-green">
+                                        <div class="stat-icon" style="font-size: 1.2rem;">
+                                            <i class="fa fa-map-marked-alt"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <div class="stat-label">Tổng Nền đất đã phân bổ</div>
+                                            <div class="stat-value"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalNendatPhucvu, 0)) ?></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="stat-card-modern stat-green flex-fill">
+                                        <div class="stat-icon" style="font-size: 1.2rem;">
+                                            <i class="fa fa-check-circle"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <div class="stat-label" style="font-size: 0.85rem;">Tổng nền đất đã chọn</div>
+                                            <div class="stat-value" style="font-size: 1.2rem;"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalNendatDachon, 0)) ?></div>
+                                        </div>
+                                    </div>
+                                
+                                    <div class="stat-card-modern stat-red flex-fill">
+                                        <div class="stat-icon" style="font-size: 1.2rem;">
+                                            <i class="fa fa-clock"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <div class="stat-label" style="font-size: 0.85rem;">Tổng nền đất chưa chọn</div>
+                                            <div class="stat-value" style="font-size: 1.2rem;"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalNendatChuachon, 0)) ?></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-9">
+                        <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                            <h5 style="margin: 0 0 15px 0;">Nền đất TĐC theo Phường/Xã</h5>
+                            <div id="chart-nendat-ward" class="chart-container" style="min-height: 250px;"></div>
+                        </div>
+                    </div>
+                <?php else: ?>
+                    <div class="col-lg-6">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="stat-card-modern stat-green">
+                                    <div class="stat-icon" style="font-size: 1.2rem;">
+                                        <i class="fa fa-map-marked-alt"></i>
+                                    </div>
+                                    <div class="stat-content">
+                                        <div class="stat-label">Tổng Căn hộ đã phân bổ</div>
+                                        <div class="stat-value"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalCanhoPhucvu, 0)) ?></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex flex-column gap-3 h-100">
+                                    <div class="stat-card-modern stat-green flex-fill">
+                                        <div class="stat-icon" style="font-size: 1.2rem;">
+                                            <i class="fa fa-check-circle"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <div class="stat-label" style="font-size: 0.85rem;">Tổng căn hộ đã chọn</div>
+                                            <div class="stat-value" style="font-size: 1.2rem;"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalCanhoDachon, 0)) ?></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="stat-card-modern stat-red flex-fill">
+                                        <div class="stat-icon" style="font-size: 1.2rem;">
+                                            <i class="fa fa-clock"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <div class="stat-label" style="font-size: 0.85rem;">Tổng căn hộ chưa chọn</div>
+                                            <div class="stat-value" style="font-size: 1.2rem;"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalCanhoChuachon, 0)) ?></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="stat-card-modern stat-green">
+                                    <div class="stat-icon" style="font-size: 1.2rem;">
+                                        <i class="fa fa-map-marked-alt"></i>
+                                    </div>
+                                    <div class="stat-content">
+                                        <div class="stat-label">Tổng Nền đất đã phân bổ</div>
+                                        <div class="stat-value"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalNendatPhucvu, 0)) ?></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex flex-column gap-3 h-100">
+                                    <div class="stat-card-modern stat-green flex-fill">
+                                        <div class="stat-icon" style="font-size: 1.2rem;">
+                                            <i class="fa fa-check-circle"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <div class="stat-label" style="font-size: 0.85rem;">Tổng nền đất đã chọn</div>
+                                            <div class="stat-value" style="font-size: 1.2rem;"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalNendatDachon, 0)) ?></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="stat-card-modern stat-red flex-fill">
+                                        <div class="stat-icon" style="font-size: 1.2rem;">
+                                            <i class="fa fa-clock"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <div class="stat-label" style="font-size: 0.85rem;">Tổng nền đất chưa chọn</div>
+                                            <div class="stat-value" style="font-size: 1.2rem;"><?= Html::encode(\Yii::$app->formatter->asDecimal($totalNendatChuachon, 0)) ?></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </div>
+
                     
-                </div>
-            </div>
+                    <div class="col-lg-6">
+                        <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                            <h5 style="margin: 0 0 15px 0;">Biểu đồ so sánh Nhu cầu dự kiến và Khả năng phân bổ TĐC</h5>
+                            <div id="duan-dtc-chart-4metrics" class="chart-container" style="min-height: 320px;"></div>
+                        </div>
+                    </div>
+                <?php endif; ?>
         </div>
 
         <div class="duan-list-index">
@@ -383,7 +508,95 @@ $dachonNendat = (float)$totalNendatDachon;
 $chuachonCanho = (float)$totalCanhoChuachon;
 $chuachonNendat = (float)$totalNendatChuachon;
 
+$chartDataByWardJson = \yii\helpers\Json::encode($chartDataByWard ?? []);
+
 $js = <<<JS
+    const chartDataByWard = $chartDataByWardJson;
+    
+    if (chartDataByWard && chartDataByWard.length > 0 && !document.getElementById('duan-dtc-chart-4metrics')) {
+        const wards = chartDataByWard.map(item => item.ten_phuong);
+        
+        const nhucauCanho = chartDataByWard.map(item => item.nhucau_canho);
+        const dachonCanho = chartDataByWard.map(item => item.canho_dachon);
+        const chuachonCanho = chartDataByWard.map(item => Math.max(0, item.canho_phucvu - item.canho_dachon));
+
+        const nhucauNendat = chartDataByWard.map(item => item.nhucau_nendat);
+        const dachonNendat = chartDataByWard.map(item => item.nendat_dachon);
+        const chuachonNendat = chartDataByWard.map(item => Math.max(0, item.nendat_phucvu - item.nendat_dachon));
+
+        const optionCanho = {
+            tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+            legend: { data: ['Nhu cầu', 'Đã chọn', 'Chưa chọn'], bottom: 0 },
+            grid: { left: '3%', right: '4%', bottom: '25%', containLabel: true },
+            dataZoom: [
+                {
+                    type: 'slider',
+                    show: true,
+                    xAxisIndex: [0],
+                    bottom: 30,
+                    start: 0,
+                    end: 15
+                },
+                {
+                    type: 'inside',
+                    xAxisIndex: [0],
+                    start: 0,
+                    end: 15
+                }
+            ],
+            xAxis: { type: 'category', data: wards, axisLabel: { interval: 0, rotate: 15, fontSize: 11 } },
+            yAxis: { type: 'value' },
+            series: [
+                { name: 'Nhu cầu', type: 'bar', barGap: '10%', itemStyle: { color: '#2a5298' }, data: nhucauCanho },
+                { name: 'Đã chọn', type: 'bar', stack: 'PhanBo', itemStyle: { color: '#d9534f' }, data: dachonCanho },
+                { name: 'Chưa chọn', type: 'bar', stack: 'PhanBo', itemStyle: { color: '#4CAF50' }, data: chuachonCanho }
+            ]
+        };
+
+        const optionNendat = {
+            tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+            legend: { data: ['Nhu cầu', 'Đã chọn', 'Chưa chọn'], bottom: 0 },
+            grid: { left: '3%', right: '4%', bottom: '25%', containLabel: true },
+            dataZoom: [
+                {
+                    type: 'slider',
+                    show: true,
+                    xAxisIndex: [0],
+                    bottom: 30,
+                    start: 0,
+                    end: 15
+                },
+                {
+                    type: 'inside',
+                    xAxisIndex: [0],
+                    start: 0,
+                    end: 15
+                }
+            ],
+            xAxis: { type: 'category', data: wards, axisLabel: { interval: 0, rotate: 15, fontSize: 11 } },
+            yAxis: { type: 'value' },
+            series: [
+                { name: 'Nhu cầu', type: 'bar', barGap: '10%', itemStyle: { color: '#2a5298' }, data: nhucauNendat },
+                { name: 'Đã chọn', type: 'bar', stack: 'PhanBo', itemStyle: { color: '#d9534f' }, data: dachonNendat },
+                { name: 'Chưa chọn', type: 'bar', stack: 'PhanBo', itemStyle: { color: '#4CAF50' }, data: chuachonNendat }
+            ]
+        };
+
+        const elCanho = document.getElementById('chart-canho-ward');
+        if (elCanho && typeof echarts !== 'undefined') {
+            const chartCanho = echarts.getInstanceByDom(elCanho) || echarts.init(elCanho);
+            chartCanho.setOption(optionCanho);
+            window.addEventListener('resize', function() { chartCanho.resize(); });
+        }
+        
+        const elNendat = document.getElementById('chart-nendat-ward');
+        if (elNendat && typeof echarts !== 'undefined') {
+            const chartNendat = echarts.getInstanceByDom(elNendat) || echarts.init(elNendat);
+            chartNendat.setOption(optionNendat);
+            window.addEventListener('resize', function() { chartNendat.resize(); });
+        }
+    }
+
     const el = document.getElementById('duan-dtc-chart-4metrics');
     if (el && typeof echarts !== 'undefined') {
         const option = {
