@@ -1,4 +1,4 @@
-<header id="page-header" class="bg-primary-darker">
+<header id="page-header" class="bg-hcmc">
     <div class="content-header d-flex justify-content-between align-items-center">
         <div class="d-flex align-items-center">
             <a class="flex-shrink-0" href="<?= Yii::$app->homeUrl ?>">

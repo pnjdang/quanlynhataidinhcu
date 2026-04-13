@@ -423,7 +423,7 @@ JS
             </div>
 
             <!-- Tab 3: Quản lý Dự án Đầu tư công -->
-            <h4 class="section-title-modern">Quản lý Dự án Đầu tư công</h4>
+            <h4 class="section-title-modern">Nhu cầu Dự án đầu tư công</h4>
             <div class="row row-cols-1 row-cols-md-3 row-cols-xl-5 g-3 mt-3">
 
                 <!-- General Info Row -->
@@ -434,7 +434,7 @@ JS
                             <i class="fa fa-building"></i>
                         </div>
                         <div class="stat-content">
-                            <div class="stat-label">Tổng số dự án đầu tư công</div>
+                            <div class="stat-label">Tổng số dự án đầu tư công có nhu cầu</div>
                             <div class="stat-value"><?= number_format($countDuanDtc) ?></div>
                         </div>
                     </div>
