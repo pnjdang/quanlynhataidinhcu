@@ -72,15 +72,15 @@ class SiteController extends Controller
     {
         $countChungCu = ChungCu::find()->where(['status' => 1])->count();
         $countCanHo = CanHo::find()->where(['status' => 1])->count();
-        $countCanHoDaBanGiao = CanHo::find()->where(['status' => 1, 'tiendo_id' => 4])->count();
-        $countCanHoChuaBoTri = CanHo::find()->where(['status' => 1, 'tiendo_id' => 1])->count();
-        $countCanHoDaBoTri = CanHo::find()->where(['status' => 1, 'tiendo_id' => 3, 'tiendo_id' => 2])->count();
+        $countCanHoDaBanGiao = CanHo::find()->where(['status' => 1, 'tiendo_id' => 2])->count();
+        $countCanHoChuaBoTri = CanHo::find()->where(['status' => 1, 'tiendo_id' => [1,4]])->count();
+        $countCanHoDaBoTri = CanHo::find()->where(['status' => 1, 'tiendo_id' => 3])->count();
 
         $countKhuTdc = KhuTdc::find()->where(['status' => 1])->count();
         $countNenDat = NenDat::find()->where(['status' => 1])->count();
-        $countNenDatDaBanGiao = NenDat::find()->where(['status' => 1, 'tiendo_id' => 4])->count();
-        $countNenDatChuaBoTri = NenDat::find()->where(['status' => 1, 'tiendo_id' => 1])->count();
-        $countNenDatDaBoTri = NenDat::find()->where(['status' => 1, 'tiendo_id' => 3, 'tiendo_id' => 2])->count();
+        $countNenDatDaBanGiao = NenDat::find()->where(['status' => 1, 'tiendo_id' => 2])->count();
+        $countNenDatChuaBoTri = NenDat::find()->where(['status' => 1, 'tiendo_id' => [1,4]])->count();
+        $countNenDatDaBoTri = NenDat::find()->where(['status' => 1, 'tiendo_id' => 3])->count();
 
         $countDuanDtc = DuanDtc::find()->where(['status' => 1])->count();
         $countDuAn = DuAn::find()->where(['status' => 1])->count();
