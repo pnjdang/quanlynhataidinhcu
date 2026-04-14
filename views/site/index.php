@@ -288,7 +288,7 @@ JS
                 </div>
 
                 <div class="col-md-3">
-                    <a href="<?= Url::to(['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => 1]) ?>" target="_blank" class="text-decoration-none h-100">
+                    <a href="<?= Url::to(['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => [1,3,4]]) ?>" target="_blank" class="text-decoration-none h-100">
                         <div class="stat-card-modern stat-orange h-100">
                         <div class="stat-icon">
                             <i class="fa fa-square"></i>
@@ -314,7 +314,7 @@ JS
                             </div>
                         </div>
                         </a>
-                        <a href="<?= Url::to(['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => 1]) ?>" target="_blank" class="text-decoration-none flex-fill">
+                        <a href="<?= Url::to(['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => [1,4]]) ?>" target="_blank" class="text-decoration-none flex-fill">
                             <div class="stat-card-modern stat-red flex-fill">
                             <div class="stat-icon" style="font-size: 1.2rem;">
                                 <i class="fa fa-clock"></i>
@@ -380,7 +380,7 @@ JS
                 </div>
 
                 <div class="col-md-3">
-                    <a href="<?= Url::to(['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => 1]) ?>" target="_blank" class="text-decoration-none h-100">
+                    <a href="<?= Url::to(['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => [1,3,4]]) ?>" target="_blank" class="text-decoration-none h-100">
 
                         <div class="stat-card-modern stat-orange">
                         <div class="stat-icon">
@@ -407,7 +407,7 @@ JS
                                 </div>
                             </div>
                         </a>
-                        <a href="<?= Url::to(['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => 1]) ?>" target="_blank" class="text-decoration-none flex-fill">
+                        <a href="<?= Url::to(['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => [1,4]]) ?>" target="_blank" class="text-decoration-none flex-fill">
                             <div class="stat-card-modern stat-red flex-fill">
                                 <div class="stat-icon" style="font-size: 1.2rem;">
                                     <i class="fa fa-exclamation-triangle"></i>
