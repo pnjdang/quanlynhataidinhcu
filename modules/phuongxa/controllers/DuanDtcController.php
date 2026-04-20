@@ -98,6 +98,9 @@ class DuanDtcController extends BaseController
 
         // Nếu là tài khoản Phường/Xã, chỉ hiển thị dữ liệu thuộc phường xã đó. Admin thấy tất cả.
         $phuongId = AuthService::getPhuongxaId();
+        if (!$phuongId) {
+            $phuongId = Yii::$app->request->get('phuongxa_id');
+        }
         if ($phuongId && $phuongId > 0) {
             $dataProvider->query->innerJoin('duantdc_px', 'duantdc_px.duan_id = duan_dtc.id')
                 ->andWhere(['duantdc_px.phuongxa_id' => $phuongId])
@@ -208,6 +211,69 @@ class DuanDtcController extends BaseController
         $totalCanhoDachon = array_sum($statsCanho);
         $totalNendatDachon = array_sum($statsNendat);
 
+        $chartDataByWard = [];
+        if (!$phuongId) {
+            $nhucauRaw = (new Query())
+                ->select(['px.phuongxa_id', 'SUM(dot.nhucau_canho) as nhucau_canho', 'SUM(dot.nhucau_nendat) as nhucau_nendat'])
+                ->from(['dot' => 'dot_dangky'])
+                ->innerJoin('duantdc_px px', 'px.duan_id = dot.duan_id')
+                ->where(['dot.status' => 1, 'px.status' => 1])
+                ->groupBy('px.phuongxa_id')
+                ->all();
+
+            $canhoPhucvuRaw = (new Query())
+                ->select(['px.phuongxa_id', 'COUNT(can_ho.id) as canho_phucvu'])
+                ->from('dot_canho')
+                ->innerJoin('can_ho', 'can_ho.id = dot_canho.canho_id')
+                ->innerJoin('dot_dangky', 'dot_dangky.id = dot_canho.dot_id')
+                ->innerJoin('duantdc_px px', 'px.duan_id = dot_dangky.duan_id')
+                ->where(['can_ho.tiendo_id' => 1, 'dot_dangky.status' => 1, 'px.status' => 1])
+                ->groupBy('px.phuongxa_id')
+                ->all();
+
+            $nendatPhucvuRaw = (new Query())
+                ->select(['px.phuongxa_id', 'COUNT(nen_dat.id) as nendat_phucvu'])
+                ->from('dot_nendat')
+                ->innerJoin('nen_dat', 'nen_dat.id = dot_nendat.nendat_id')
+                ->innerJoin('dot_dangky', 'dot_dangky.id = dot_nendat.dot_id')
+                ->innerJoin('duantdc_px px', 'px.duan_id = dot_dangky.duan_id')
+                ->where(['nen_dat.tiendo_id' => 1, 'dot_dangky.status' => 1, 'px.status' => 1])
+                ->groupBy('px.phuongxa_id')
+                ->all();
+
+            $canhoDachonRaw = (new Query())
+                ->select(['px.phuongxa_id', 'COUNT(rp.ho_dan_id) as canho_dachon'])
+                ->from(['rp' => 'resettlement_process'])
+                ->innerJoin('dot_dangky dot', 'dot.id = rp.dot_id')
+                ->innerJoin('duantdc_px px', 'px.duan_id = dot.duan_id')
+                ->where(['rp.status' => 'awaitingApproval', 'px.status' => 1])
+                ->andWhere(['is not', 'rp.canho_id', null])
+                ->groupBy('px.phuongxa_id')
+                ->all();
+
+            $nendatDachonRaw = (new Query())
+                ->select(['px.phuongxa_id', 'COUNT(rp.ho_dan_id) as nendat_dachon'])
+                ->from(['rp' => 'resettlement_process'])
+                ->innerJoin('dot_dangky dot', 'dot.id = rp.dot_id')
+                ->innerJoin('duantdc_px px', 'px.duan_id = dot.duan_id')
+                ->where(['rp.status' => 'awaitingApproval', 'px.status' => 1])
+                ->andWhere(['is not', 'rp.nendat_id', null])
+                ->groupBy('px.phuongxa_id')
+                ->all();
+
+            $combined = [];
+            foreach ($nhucauRaw as $r) { $combined[$r['phuongxa_id']] = ['nhucau_canho' => (int)$r['nhucau_canho'], 'nhucau_nendat' => (int)$r['nhucau_nendat'], 'canho_phucvu' => 0, 'nendat_phucvu' => 0, 'canho_dachon' => 0, 'nendat_dachon' => 0]; }
+            foreach ($canhoPhucvuRaw as $r) { if (!isset($combined[$r['phuongxa_id']])) $combined[$r['phuongxa_id']] = ['nhucau_canho'=>0,'nhucau_nendat'=>0,'canho_phucvu'=>0,'nendat_phucvu'=>0,'canho_dachon'=>0,'nendat_dachon'=>0]; $combined[$r['phuongxa_id']]['canho_phucvu'] = (int)$r['canho_phucvu']; }
+            foreach ($nendatPhucvuRaw as $r) { if (!isset($combined[$r['phuongxa_id']])) $combined[$r['phuongxa_id']] = ['nhucau_canho'=>0,'nhucau_nendat'=>0,'canho_phucvu'=>0,'nendat_phucvu'=>0,'canho_dachon'=>0,'nendat_dachon'=>0]; $combined[$r['phuongxa_id']]['nendat_phucvu'] = (int)$r['nendat_phucvu']; }
+            foreach ($canhoDachonRaw as $r) { if (!isset($combined[$r['phuongxa_id']])) $combined[$r['phuongxa_id']] = ['nhucau_canho'=>0,'nhucau_nendat'=>0,'canho_phucvu'=>0,'nendat_phucvu'=>0,'canho_dachon'=>0,'nendat_dachon'=>0]; $combined[$r['phuongxa_id']]['canho_dachon'] = (int)$r['canho_dachon']; }
+            foreach ($nendatDachonRaw as $r) { if (!isset($combined[$r['phuongxa_id']])) $combined[$r['phuongxa_id']] = ['nhucau_canho'=>0,'nhucau_nendat'=>0,'canho_phucvu'=>0,'nendat_phucvu'=>0,'canho_dachon'=>0,'nendat_dachon'=>0]; $combined[$r['phuongxa_id']]['nendat_dachon'] = (int)$r['nendat_dachon']; }
+
+            $danhmuc = \app\modules\services\DanhmucServices::getDanhmuc();
+            $pxMap = \yii\helpers\ArrayHelper::map($danhmuc['phuongxa'] ?? [], 'id', 'ten');
+            foreach ($combined as $pxId => $data) { if (isset($pxMap[$pxId])) { $data['ten_phuong'] = $pxMap[$pxId]; $chartDataByWard[] = $data; } }
+            usort($chartDataByWard, function($a, $b) { return strcmp($a['ten_phuong'], $b['ten_phuong']); });
+        }
+
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
@@ -220,6 +286,7 @@ class DuanDtcController extends BaseController
             'totalNendatPhucvu' => $totalNendatPhucvu,
             'totalCanhoDachon' => $totalCanhoDachon,
             'totalNendatDachon' => $totalNendatDachon,
+            'chartDataByWard' => $chartDataByWard,
         ]);
     }
 

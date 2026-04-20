@@ -23,8 +23,8 @@ class NenDatSearch extends NenDat
     public function rules()
     {
         return [
-            [['id', 'khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'is_selected','tiendo_id'], 'integer'],
-           [['sohieu_can', 'hinhanh', 'ghichu', 'created_at', 'updated_at','ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly','tiendo_id'], 'safe'],
+            [['id', 'khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'is_selected'], 'integer'],
+            [['sohieu_can', 'hinhanh', 'ghichu', 'created_at', 'updated_at','ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly','tiendo_id'], 'safe'],
             [['dientich', 'giatri_hd', 'dientich_from', 'dientich_to', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
             [[ 'trangthai_capgiay', 'trangthai_noptien'], 'boolean'],
             [['khu_tdc_name'], 'string'],
@@ -71,7 +71,6 @@ class NenDatSearch extends NenDat
             'nen_dat.dientich' => $this->dientich,
             'nen_dat.trangthaisudung_id' => $this->trangthaisudung_id,
             'nen_dat.trangthaiphaply_id' => $this->trangthaiphaply_id,
-            'nen_dat.tiendo_id' => $this->tiendo_id,
             'nen_dat.giatri_hd' => $this->giatri_hd,
             'nen_dat.created_by' => $this->created_by,
             'nen_dat.created_at' => $this->created_at,
@@ -84,6 +83,13 @@ class NenDatSearch extends NenDat
             'nen_dat.trangthai_capgiay' => $this->trangthai_capgiay,
             'nen_dat.trangthai_noptien' => $this->trangthai_noptien,
         ]);
+
+        if (is_string($this->tiendo_id) && strpos($this->tiendo_id, ',') !== false) {
+            $query->andFilterWhere(['nen_dat.tiendo_id' => explode(',', $this->tiendo_id)]);
+        } else {
+            $query->andFilterWhere(['nen_dat.tiendo_id' => $this->tiendo_id]);
+        }
+
         // range filter for diện tích
         $query->andFilterWhere(['>=', 'dientich', $this->dientich_from])
               ->andFilterWhere(['<=', 'dientich', $this->dientich_to]);

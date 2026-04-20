@@ -288,7 +288,7 @@ JS
                 </div>
 
                 <div class="col-md-3">
-                    <a href="<?= Url::to(['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => 1]) ?>" target="_blank" class="text-decoration-none h-100">
+                    <a href="<?= Url::to(['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => [1,3,4]]) ?>" target="_blank" class="text-decoration-none h-100">
                         <div class="stat-card-modern stat-orange h-100">
                         <div class="stat-icon">
                             <i class="fa fa-square"></i>
@@ -314,7 +314,7 @@ JS
                             </div>
                         </div>
                         </a>
-                        <a href="<?= Url::to(['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => 1]) ?>" target="_blank" class="text-decoration-none flex-fill">
+                        <a href="<?= Url::to(['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => [1,4]]) ?>" target="_blank" class="text-decoration-none flex-fill">
                             <div class="stat-card-modern stat-red flex-fill">
                             <div class="stat-icon" style="font-size: 1.2rem;">
                                 <i class="fa fa-clock"></i>
@@ -380,7 +380,7 @@ JS
                 </div>
 
                 <div class="col-md-3">
-                    <a href="<?= Url::to(['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => 1]) ?>" target="_blank" class="text-decoration-none h-100">
+                    <a href="<?= Url::to(['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => [1,3,4]]) ?>" target="_blank" class="text-decoration-none h-100">
 
                         <div class="stat-card-modern stat-orange">
                         <div class="stat-icon">
@@ -407,7 +407,7 @@ JS
                                 </div>
                             </div>
                         </a>
-                        <a href="<?= Url::to(['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => 1]) ?>" target="_blank" class="text-decoration-none flex-fill">
+                        <a href="<?= Url::to(['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => [1,4]]) ?>" target="_blank" class="text-decoration-none flex-fill">
                             <div class="stat-card-modern stat-red flex-fill">
                                 <div class="stat-icon" style="font-size: 1.2rem;">
                                     <i class="fa fa-exclamation-triangle"></i>
@@ -423,7 +423,7 @@ JS
             </div>
 
             <!-- Tab 3: Quản lý Dự án Đầu tư công -->
-            <h4 class="section-title-modern">Quản lý Dự án Đầu tư công</h4>
+            <h4 class="section-title-modern">Nhu cầu Dự án đầu tư công</h4>
             <div class="row row-cols-1 row-cols-md-3 row-cols-xl-5 g-3 mt-3">
 
                 <!-- General Info Row -->
@@ -434,7 +434,7 @@ JS
                             <i class="fa fa-building"></i>
                         </div>
                         <div class="stat-content">
-                            <div class="stat-label">Tổng số dự án đầu tư công</div>
+                            <div class="stat-label">Tổng số dự án đầu tư công có nhu cầu</div>
                             <div class="stat-value"><?= number_format($countDuanDtc) ?></div>
                         </div>
                     </div>
