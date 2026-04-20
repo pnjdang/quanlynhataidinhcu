@@ -23,6 +23,7 @@ $this->registerJsVar("APP", "{}");
     <?php $this->registerCsrfMetaTags() ?>
     <title><?= $this->title ?></title>
     <?php $this->head() ?>
+    <script defer src="https://analytics.hcmgis.vn/script.js" data-website-id="37bf70b0-482a-4f4d-9562-83d7456fe28d"></script>
 </head>
 
 <body>
