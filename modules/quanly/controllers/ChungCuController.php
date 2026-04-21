@@ -139,10 +139,14 @@ class ChungCuController extends BaseController
      * and for non-ajax request if creation is successful, the browser will be redirected to the 'view' page.
      * @return mixed
      */
-    public function actionCreate()
+    public function actionCreate($duan_id = null)
     {
         $request = Yii::$app->request;
         $model = new ChungCu();
+
+        if ($duan_id) {
+            $model->duan_id = $duan_id;
+        }
 
         if ($model->load($request->post()) && $model->save()) {
             $this->handleUpload($model);

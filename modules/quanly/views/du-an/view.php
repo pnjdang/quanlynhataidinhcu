@@ -130,7 +130,136 @@ $files = SysFiles::find()->where([
                 </div>
             </div>
 
-            <!-- Block Đính kèm pháp lý -->
+            <div class="row">
+        <div class="col-12">
+            <!-- Bảng Chung cư -->
+            <div class="block block-themed mb-4">
+                <div class="block-header bg-primary-dark">
+                    <h3 class="block-title"><i class="fa fa-building me-1"></i> Danh sách Chung cư thuộc dự án</h3>
+                    <div class="block-options">
+                        <?= Html::a('<i class="fa fa-plus me-1"></i> Thêm mới Chung cư', ['/quanly/chung-cu/create', 'duan_id' => $model->id], ['class' => 'btn btn-sm btn-success', 'target' => '_blank']) ?>
+                    </div>
+                </div>
+                <div class="block-content p-0">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped table-vcenter mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center" style="width: 50px;">STT</th>
+                                    <th>Tên Chung cư</th>
+                                    <th>Địa chỉ</th>
+                                    <th class="text-center">Tổng số căn</th>
+                                    <th class="text-center">Còn trống</th>
+                                    <th class="text-center" style="width: 100px;">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php if (!empty($model->chungCus)): ?>
+                                    <?php foreach ($model->chungCus as $index => $chungCu): ?>
+                                        <tr>
+                                            <td class="text-center"><?= $index + 1 ?></td>
+                                            <td class="fw-semibold"><?= Html::encode($chungCu->ten_chungcu) ?></td>
+                                            <td><?= Html::encode($chungCu->diachi) ?></td>
+                                            <td class="text-center"><?= Html::encode($chungCu->tongso_can) ?></td>
+                                            <td class="text-center"><?= Html::encode($chungCu->sl_trong) ?></td>
+                                            <td class="text-center">
+                                                <?= Html::a('<i class="fa fa-eye"></i>', ['/quanly/chung-cu/view', 'id' => $chungCu->id], ['class' => 'btn btn-sm btn-info', 'title' => 'Xem chi tiết', 'target' => '_blank']) ?>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted py-3">Chưa có chung cư nào thuộc dự án này.</td>
+                                    </tr>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bảng Khu TĐC -->
+            <div class="block block-themed mb-4">
+                <div class="block-header bg-warning">
+                    <h3 class="block-title"><i class="fa fa-map me-1"></i> Danh sách Khu TĐC thuộc dự án</h3>
+                    <div class="block-options">
+                        <?= Html::a('<i class="fa fa-plus me-1"></i> Thêm mới Khu TĐC', ['/quanly/khu-tdc/create', 'duan_id' => $model->id], ['class' => 'btn btn-sm btn-success', 'target' => '_blank']) ?>
+                    </div>
+                </div>
+                <div class="block-content p-0">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped table-vcenter mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center" style="width: 50px;">STT</th>
+                                    <th>Tên Khu TĐC</th>
+                                    <th>Địa chỉ</th>
+                                    <th class="text-center">Tổng số nền</th>
+                                    <th class="text-center">Còn trống</th>
+                                    <th class="text-center" style="width: 100px;">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php if (!empty($model->khuTdcs)): ?>
+                                    <?php foreach ($model->khuTdcs as $index => $khuTdc): ?>
+                                        <tr>
+                                            <td class="text-center"><?= $index + 1 ?></td>
+                                            <td class="fw-semibold"><?= Html::encode($khuTdc->ten_khu ?? '') ?></td>
+                                            <td><?= Html::encode($khuTdc->diachi ?? '') ?></td>
+                                            <td class="text-center"><?= Html::encode($khuTdc->tongso_nen ?? 0) ?></td>
+                                            <td class="text-center"><?= Html::encode($khuTdc->sl_trong ?? 0) ?></td>
+                                            <td class="text-center">
+                                                <?= Html::a('<i class="fa fa-eye"></i>', ['/quanly/khu-tdc/view', 'id' => $khuTdc->id], ['class' => 'btn btn-sm btn-info', 'title' => 'Xem chi tiết', 'target' => '_blank']) ?>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted py-3">Chưa có khu TĐC nào thuộc dự án này.</td>
+                                    </tr>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+           
+            
+            <!-- Nút thao tác -->
+            <?php if (!Yii::$app->request->isAjax): ?>
+                <div class="mb-4">
+                    <?= Html::a('<i class="fa fa-angle-left me-1"></i> Quay lại', ['index'], ['class' => 'btn btn-secondary']) ?>
+                    <?= Html::a('<i class="fa fa-pen me-1"></i> Cập nhật', ['update', 'id' => $model->id], ['class' => 'btn btn-warning float-end']) ?>
+                </div>
+            <?php endif; ?>
+        </div>
+
+        <!-- Bản đồ bên phải (col-lg-4) -->
+        <div class="col-lg-4">
+            <div class="block block-themed mb-4">
+                <div class="block-header bg-success">
+                    <h3 class="block-title"><i class="fa fa-map-marker-alt"></i> Bản đồ vị trí dự án</h3>
+                </div>
+                <div class="block-content p-0">
+                    <div id="map" style="width: 100%; height: 350px; border-bottom: 1px solid #ccc;"></div>
+                    <div class="p-3 bg-light text-center">
+                        <div class="row mb-0">
+                            <div class="col-6 border-end">
+                                <small class="text-muted fw-bold d-block text-uppercase mb-1">Vĩ độ</small>
+                                <span id="view-lat" class="fw-semibold text-dark"><?= Html::encode($model->lat) ?></span>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted fw-bold d-block text-uppercase mb-1">Kinh độ</small>
+                                <span id="view-long" class="fw-semibold text-dark"><?= Html::encode($model->long) ?></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+             <!-- Block Đính kèm pháp lý -->
             <div class="block block-themed mb-4">
                 <div class="block-header bg-success">
                     <h3 class="block-title"><i class="fa fa-file-contract me-1"></i> Đính kèm pháp lý</h3>
@@ -151,40 +280,9 @@ $files = SysFiles::find()->where([
                     <?php endif; ?>
                 </div>
             </div>
-            
-            <!-- Nút thao tác -->
-            <?php if (!Yii::$app->request->isAjax): ?>
-                <div class="mb-4">
-                    <?= Html::a('<i class="fa fa-angle-left me-1"></i> Quay lại', ['index'], ['class' => 'btn btn-secondary']) ?>
-                    <?= Html::a('<i class="fa fa-pen me-1"></i> Cập nhật', ['update', 'id' => $model->id], ['class' => 'btn btn-warning float-end']) ?>
-                </div>
-            <?php endif; ?>
-        </div>
-
-        <!-- Bản đồ bên phải (col-lg-4) -->
-        <div class="col-lg-4">
-            <div class="block block-themed">
-            <div class="block-header bg-success">
-                <h3 class="block-title"><i class="fa fa-map-marker-alt"></i> Bản đồ vị trí dự án</h3>
-            </div>
-            <div class="block-content p-0">
-                <div id="map" style="width: 100%; height: 350px; border-bottom: 1px solid #ccc;"></div>
-                <div class="p-3 bg-light text-center">
-                    <div class="row mb-0">
-                        <div class="col-6 border-end">
-                            <small class="text-muted fw-bold d-block text-uppercase mb-1">Vĩ độ</small>
-                            <span id="view-lat" class="fw-semibold text-dark"><?= Html::encode($model->lat) ?></span>
-                        </div>
-                        <div class="col-6">
-                            <small class="text-muted fw-bold d-block text-uppercase mb-1">Kinh độ</small>
-                            <span id="view-long" class="fw-semibold text-dark"><?= Html::encode($model->long) ?></span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
         </div>
     </div>
+
 </div>
 
 <script>

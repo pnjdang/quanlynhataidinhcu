@@ -53,15 +53,13 @@ $this->params['breadcrumbs'][] = $this->title;
                         <h6 class="fw-bold text-primary">Thông tin chung</h6>
                     </div>
                     <div class="col-lg-12">
-                        <?= $form->field($model, 'duan_id', [
-                            'options' => ['class' => $model->isNewRecord ? 'mb-3 required' : 'mb-3']
-                        ])->widget(Select2::class, [
+                        <?= $form->field($model, 'duan_id')->widget(Select2::class, [
                             'options' => array_merge(
-                                ['placeholder' => 'Gõ từ khoá tìm dự án...'],
-                                !$model->isNewRecord ? ['disabled' => true] : []
+                                ['placeholder' => 'Chọn dự án...'],
+                                $model->duan_id ? ['disabled' => true] : []
                             ),
                             'pluginOptions' => [
-                                'allowClear' => $model->isNewRecord,
+                                'allowClear' => !$model->duan_id,
                                 'minimumInputLength' => 2,
                                 'ajax' => [
                                     'url' => Url::to(['du-an/list']),
@@ -207,6 +205,13 @@ $this->params['breadcrumbs'][] = $this->title;
                             Url::to(['index']),
                             ['class' => 'btn btn-outline-secondary float-end']
                         ) ?>
+                        <?php if ($model->duan_id): ?>
+                            <?= Html::a(
+                                "<i class='fa fa-building'></i> Quay lại dự án",
+                                Url::to(['/quanly/du-an/view', 'id' => $model->duan_id]),
+                                ['class' => 'btn btn-info text-white float-end me-2']
+                            ) ?>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
