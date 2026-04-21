@@ -54,26 +54,24 @@ $this->params['breadcrumbs'][] = $this->title;
                         <h6 class="fw-bold text-primary">Thông tin chung</h6>
                     </div>
                     <div class="col-lg-12">
-                        <?= $form->field($model, 'duan_id', [
-                            'options' => ['class' => $model->isNewRecord ? 'mb-3 required' : 'mb-3']
-                        ])->widget(Select2::class, [
-                            'options' => array_merge(
-                                ['placeholder' => 'Gõ từ khoá tìm dự án...'],
-                                !$model->isNewRecord ? ['disabled' => true] : []
-                            ),
-                            'pluginOptions' => [
-                                'allowClear' => $model->isNewRecord,
-                                'minimumInputLength' => 2,
-                                'ajax' => [
-                                    'url' => Url::to(['du-an/list']),
-                                    'dataType' => 'json',
-                                    'data' => new \yii\web\JsExpression('function(params){return {q:params.term};}')
-                                ],
-                                'escapeMarkup' => new \yii\web\JsExpression('function(markup){return markup;}'),
-                                'templateResult' => new \yii\web\JsExpression('function(data){return data.text;}'),
-                                'templateSelection' => new \yii\web\JsExpression('function(data){return data.text;}'),
+                       <?= $form->field($model, 'duan_id')->widget(Select2::class, [
+                        'options' => array_merge(
+                            ['placeholder' => 'Chọn dự án...'],
+                            $model->duan_id ? ['disabled' => true] : []
+                        ),
+                        'pluginOptions' => [
+                            'allowClear' => !$model->duan_id,
+                            'minimumInputLength' => 2,
+                            'ajax' => [
+                                'url' => Url::to(['du-an/list']),
+                                'dataType' => 'json',
+                                'data' => new \yii\web\JsExpression('function(params){return {q:params.term};}')
                             ],
-                            'initValueText' => $model->duan ? str_replace(["\r", "\n", "'", '"'], [' ', ' ', '’', '”'], $model->duan->ten) : ''
+                            'escapeMarkup' => new \yii\web\JsExpression('function(markup){return markup;}'),
+                            'templateResult' => new \yii\web\JsExpression('function(data){return data.text;}'),
+                            'templateSelection' => new \yii\web\JsExpression('function(data){return data.text;}'),
+                        ],
+                        'initValueText' => $model->duan ? str_replace(["\r", "\n", "'", '"'], [' ', ' ', '’', '”'], $model->duan->ten) : ''
                         ]) ?>
                     </div>
                     <div class="col-lg-4">
