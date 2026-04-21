@@ -119,6 +119,25 @@ if (!empty($flashes)) {
         });
     ", \yii\web\View::POS_READY);
 }
+
+// Gửi thông tin user đến umami
+if (!Yii::$app->user->isGuest && Yii::$app->controller->route === 'site/index') {
+    $user = Yii::$app->user->identity;
+    $userData = json_encode([
+        'id' => $user->id,
+        'username' => $user->username,
+        'fullname' => $user->fullname,
+    ]);
+    $this->registerJs("
+        var checkUmami = setInterval(function() {
+            if (typeof umami !== 'undefined') {
+                umami.identify($userData);
+                clearInterval(checkUmami);
+            }
+        }, 500);
+        setTimeout(function() { clearInterval(checkUmami); }, 10000);
+    ", \yii\web\View::POS_READY);
+}
 ?>
 
     <?php $this->endBody() ?>
