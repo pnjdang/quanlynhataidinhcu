@@ -65,24 +65,22 @@ $images = SysFiles::find()->where([
                 <hr>
 
                 <div class="row mb-3">
-                    <div class="col-lg-12">
+                    <div class="col-lg-9">
                         <div class="view-label"><?= $model->getAttributeLabel('khu_tdc_id') ?></div>
                         <div class="view-value"><?= Html::encode($model->khuTdc ? ($model->khuTdc->ten_khu . ($model->khuTdc->phuongxa ? ' (' . $model->khuTdc->phuongxa->ten . ')' : '')) : '') ?></div>
                     </div>
-                </div>
-
-                <div class="row">
                     <div class="col-md-3">
                         <div class="view-label"><?= $model->getAttributeLabel('sohieu_can') ?></div>
                         <div class="view-value"><?= Html::encode($model->sohieu_can) ?></div>
                     </div>
-                    <div class="col-lg-9">
-                        <div class="view-label"><?= $model->getAttributeLabel('diachi') ?></div>
-                        <div class="view-value"><?= Html::encode($model->diachi) ?></div>
-                    </div>
                 </div>
 
                 <div class="row">
+                    
+                    <div class="col-lg-6">
+                        <div class="view-label"><?= $model->getAttributeLabel('diachi') ?></div>
+                        <div class="view-value"><?= Html::encode($model->diachi) ?></div>
+                    </div>
                     <div class="col-md-3">
                         <div class="view-label"><?= $model->getAttributeLabel('trangthaiphaply_id') ?></div>
                         <div class="view-value"><?= Html::encode($model->trangthaiphaply ? $model->trangthaiphaply->ten : '') ?></div>
@@ -91,15 +89,24 @@ $images = SysFiles::find()->where([
                         <div class="view-label"><?= $model->getAttributeLabel('tiendo_id') ?></div>
                         <div class="view-value"><?= Html::encode(isset($model->tiendo) ? $model->tiendo->ten : '') ?></div>
                     </div>
+                </div>
+
+                <div class="row">                   
                     <div class="col-md-3">
                         <div class="view-label"><?= $model->getAttributeLabel('dientich') ?></div>
                         <div class="view-value"><?= Html::encode($model->dientich) ? Html::encode($model->dientich) . ' m²' : '' ?></div>
                     </div>
                     <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('dv_quanly') ?></div>
-                        <div class="view-value"><?= Html::encode($model->dv_quanly) ?></div>
+                        <div class="view-label"><?= $model->getAttributeLabel('dai') ?></div>
+                        <div class="view-value"><?= Html::encode($model->dai) ? Html::encode($model->dai) . ' m' : '' ?></div>
                     </div>
+                    <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('rong') ?></div>
+                        <div class="view-value"><?= Html::encode($model->rong) ? Html::encode($model->rong) . ' m' : '' ?></div>
+                    </div>
+                </div>
 
+                <div class="row">
                     <div class="col-md-3">
                         <div class="view-label"><?= $model->getAttributeLabel('ngay_tiepnhan') ?></div>
                         <div class="view-value"><?= $model->ngay_tiepnhan ? Yii::$app->formatter->asDate($model->ngay_tiepnhan, 'php:d/m/Y') : '' ?></div>
@@ -115,24 +122,24 @@ $images = SysFiles::find()->where([
                 </div>
 
                 <div class="row">
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <div class="view-label"><?= $model->getAttributeLabel('giatri_hd') ?></div>
                         <div class="view-value"><?= is_numeric($model->giatri_hd) ? number_format($model->giatri_hd, 0, ',', '.') . ' đ' : Html::encode($model->giatri_hd) ?></div>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <div class="view-label"><?= $model->getAttributeLabel('d_sotien_thu') ?></div>
                         <div class="view-value"><?= is_numeric($model->d_sotien_thu) ? number_format($model->d_sotien_thu, 0, ',', '.') . ' đ' : Html::encode($model->d_sotien_thu) ?></div>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <div class="view-label"><?= $model->getAttributeLabel('d_sotien_conlai') ?></div>
                         <div class="view-value"><?= is_numeric($model->d_sotien_conlai) ? number_format($model->d_sotien_conlai, 0, ',', '.') . ' đ' : Html::encode($model->d_sotien_conlai) ?></div>
                     </div>
                 </div>
 
                 <div class="row">
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('ma_dinhdanh') ?></div>
-                        <div class="view-value"><?= Html::encode($model->ma_dinhdanh) ?></div>
+                   <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('dv_quanly') ?></div>
+                        <div class="view-value"><?= Html::encode($model->dv_quanly) ?></div>
                     </div>
                     <div class="col-md-3">
                         <div class="view-label"><?= $model->getAttributeLabel('dv_bangiao') ?></div>

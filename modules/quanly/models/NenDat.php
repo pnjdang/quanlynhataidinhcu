@@ -36,6 +36,8 @@ use Yii;
  * @property string|null $diachi_full Địa chỉ
  * @property string|null $geom
  * @property string|null $ma_dinhdanh Mã định danh
+ * @property string|null $dai Chiều dài
+ * @property string|null $rong Chiều rộng
  * @property string|null $sohieu_can Mã căn
  * @property string|null $tang Tầng
  * @property string|null $khoi Khối
@@ -78,14 +80,14 @@ class NenDat extends \app\modules\base\BaseModel
     public function rules()
     {
         return [
-            [['khu_tdc_id', 'diachi', 'phuongxa_id', 'soto_bando', 'sothua', 'dientich', 'hientrang', 'trangthaisudung_id', 'trangthaiphaply_id', 'giatri_hd', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'sohieu_can', 'tang', 'khoi', 'ngay_bangiao', 'd_hinhthuc_hd', 'ngay_tiepnhan', 'dv_quanly', 'quyetdinh', 'dv_bangiao', 'd_sotien_thu', 'd_sotien_conlai', 'trangthai_capgiay', 'trangthai_noptien', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'tiendo_id'], 'default', 'value' => null],
+            [['khu_tdc_id', 'diachi', 'phuongxa_id', 'soto_bando', 'sothua', 'dientich', 'hientrang', 'trangthaisudung_id', 'trangthaiphaply_id', 'giatri_hd', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'dai', 'rong', 'sohieu_can', 'tang', 'khoi', 'ngay_bangiao', 'd_hinhthuc_hd', 'ngay_tiepnhan', 'dv_quanly', 'quyetdinh', 'dv_bangiao', 'd_sotien_thu', 'd_sotien_conlai', 'trangthai_capgiay', 'trangthai_noptien', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'tiendo_id'], 'default', 'value' => null],
             [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'tiendo_id'], 'default', 'value' => null],
             [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'tiendo_id'], 'integer'],
             [['dientich', 'giatri_hd', 'lat', 'long', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
             [['hientrang', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'd_hinhthuc_hd', 'dv_quanly', 'quyetdinh', 'dv_bangiao', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly'], 'string'],
             [['created_at', 'updated_at', 'ngay_bangiao', 'ngay_tiepnhan'], 'safe'],
             [['trangthai_capgiay', 'trangthai_noptien'], 'boolean'],
-            [['diachi', 'soto_bando', 'sothua', 'sohieu_can', 'tang', 'khoi'], 'string', 'max' => 255],
+            [['diachi', 'soto_bando', 'sothua', 'sohieu_can', 'tang', 'khoi', 'dai', 'rong'], 'string', 'max' => 255],
             [['trangthaiphaply_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmPhaply::class, 'targetAttribute' => ['trangthaiphaply_id' => 'id']],
             [['tiendo_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmTiendobotri::class, 'targetAttribute' => ['tiendo_id' => 'id']],
             [['trangthaisudung_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmTrangthaisudung::class, 'targetAttribute' => ['trangthaisudung_id' => 'id']],
@@ -124,6 +126,8 @@ class NenDat extends \app\modules\base\BaseModel
             'diachi_full' => 'Địa chỉ',
             'geom' => 'Geom',
             'ma_dinhdanh' => 'Mã định danh',
+            'dai' => 'Chiều dài',
+            'rong' => 'Chiều rộng',
             'sohieu_can' => 'Mã nền',
             'tang' => 'Tầng',
             'khoi' => 'Khối',

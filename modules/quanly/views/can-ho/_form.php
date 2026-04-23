@@ -39,7 +39,7 @@ $this->params['breadcrumbs'][] = $this->title;
             <div class="block-content">
                 
             <div class="row">
-                <div class="col-md-8">
+                <div class="col-md-6">
                     <?= $form->field($model, 'chungcu_id')->widget(Select2::class, [
                         'options' => array_merge(
                             ['placeholder' => 'Chọn chung cư...'],
@@ -60,7 +60,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         'initValueText' => $model->chungcu ? str_replace(["\r", "\n", "'", '"'], [' ', ' ', '’', '”'], $model->chungcu->ten_chungcu . ($model->chungcu->phuongxa ? ' (' . $model->chungcu->phuongxa->ten . ')' : '')) : ''
                     ]) ?>
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-3">
                     <?php 
                         if ($model->trangthai_loai === true || $model->trangthai_loai === 't' || $model->trangthai_loai == 1) {
                             $model->trangthai_loai = 1;
@@ -70,7 +70,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     ?>
                     <?= $form->field($model, 'trangthai_loai')->radioList([0 => 'Đấu giá', 1 => 'Nhà ở xã hội'], ['inline' => true]) ?>
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-3">
                     <?php
                     if ($model->trangthai_dacbiet === true || $model->trangthai_dacbiet === 't' || $model->trangthai_dacbiet == 1) {
                         $model->trangthai_dacbiet = 1;
@@ -89,20 +89,20 @@ $this->params['breadcrumbs'][] = $this->title;
             </div>
 
             <div class="row">
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?= $form->field($model, 'khoi')->textInput(['maxlength' => true]) ?>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?= $form->field($model, 'tang')->textInput(['maxlength' => true]) ?>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?= $form->field($model, 'sohieu_can')->textInput(['maxlength' => true]) ?>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?= $form->field($model, 'sophong_ngu')->textInput(['type' => 'number']) ?>
                 </div>
             
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?= $form->field($model, 'dientich')->widget(NumberControl::class, [
                         'maskedInputOptions' => [
                             'suffix' => ' m²',
@@ -111,34 +111,51 @@ $this->params['breadcrumbs'][] = $this->title;
                         ],
                     ]) ?>
                 </div>
-                
-                
 
-                <div class="col-md-4">
+                <div class="col-md-3">
+                    <?= $form->field($model, 'dai')->widget(NumberControl::class, [
+                        'maskedInputOptions' => [
+                            'suffix' => ' m',
+                            'allowMinus' => false,
+                            'rightAlign' => false,
+                        ],
+                    ]) ?>
+                </div>
+                <div class="col-md-3">
+                    <?= $form->field($model, 'rong')->widget(NumberControl::class, [
+                        'maskedInputOptions' => [
+                            'suffix' => ' m',
+                            'allowMinus' => false,
+                            'rightAlign' => false,
+                        ],
+                    ]) ?>
+                </div>
+
+                <div class="col-md-3">
                     <?= $form->field($model, 'dv_quanly')->textInput(['maxlength' => true]) ?>
                 </div>
 
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?= $form->field($model, 'ngay_tiepnhan')->widget(DatePicker::class, [
                         'options' => ['placeholder' => 'Chọn ngày...'],
                         'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                     ]); ?>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?= $form->field($model, 'ngay_bangiao')->widget(DatePicker::class, [
                         'options' => ['placeholder' => 'Chọn ngày...'],
                         'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                     ]); ?>
                 </div>
 
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?= $form->field($model, 'thoi_han_su_dung')->textInput(['maxlength' => true]) ?>
                 </div>
                 
             </div>
 
             <div class="row">
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?= $form->field($model, 'giatri_hd')->widget(NumberControl::class, [
                         'maskedInputOptions' => [
                             'prefix' => 'đ ',
@@ -150,12 +167,12 @@ $this->params['breadcrumbs'][] = $this->title;
                     ]) ?>
                 </div>
 
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?= $form->field($model, 'd_sotien_thu')->widget(NumberControl::class, [
                         'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
                     ]) ?>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?= $form->field($model, 'd_sotien_conlai')->widget(NumberControl::class, [
                         'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
                         'displayOptions' => ['readonly' => true],
@@ -164,7 +181,7 @@ $this->params['breadcrumbs'][] = $this->title;
             </div>
 
             <div class="row">
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?= $form->field($model, 'hinhthucbotri_id')->widget(Select2::class, [
                         'data' => ArrayHelper::map(DmHinhthucbotri::find()->all(), 'id', 'ten'),
                         'options' => ['placeholder' => 'Chọn hình thức bố trí...'],
@@ -173,7 +190,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         ],
                     ]) ?>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?= $form->field($model, 'tinhtrangvatly_id')->widget(Select2::class, [
                         'data' => ArrayHelper::map(DmTinhtrangVatly::find()->all(), 'id', 'ten'),
                         'options' => ['placeholder' => 'Chọn tình trạng...'],
@@ -182,7 +199,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         ],
                     ]) ?>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?= $form->field($model, 'trangthaiphaply_id')->widget(Select2::class, [
                         'data' => ArrayHelper::map(DmPhaply::find()->all(), 'id', 'ten'),
                         'options' => ['placeholder' => 'Chọn pháp lý...'],
@@ -191,7 +208,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         ],
                     ]) ?>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?php 
                     $tiendoData = ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten');
                     if (!$model->tiendo_id && !empty($tiendoData)) {
@@ -204,20 +221,17 @@ $this->params['breadcrumbs'][] = $this->title;
                     ]) ?>
                 </div>
    
-                <div class="col-md-4">
-                    <?= $form->field($model, 'ma_dinhdanh')->textInput(['maxlength' => true]) ?>
-                </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?= $form->field($model, 'dv_bangiao')->textInput(['maxlength' => true]) ?>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?= $form->field($model, 'phap_ly_giao_quan_ly')->textInput(['maxlength' => true]) ?>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?= $form->field($model, 'don_vi_duoc_giao_quan_ly')->textInput(['maxlength' => true]) ?>
                 </div>
                 
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?php 
                         if ($model->trangthai_capgiay === true || $model->trangthai_capgiay === 't' || $model->trangthai_capgiay == 1) {
                             $model->trangthai_capgiay = 1;
