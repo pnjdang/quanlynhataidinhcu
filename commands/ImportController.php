@@ -38,28 +38,21 @@ class ImportController extends Controller
             return ExitCode::UNSPECIFIED_ERROR;
         }
 
-        $transactionTotal = Yii::$app->db->beginTransaction();
+        $transaction = Yii::$app->db->beginTransaction();
         try {
             echo "Processing 'total' sheet...\n";
             $this->processTotalSheet($spreadsheet->getSheetByName('total'));
-            $transactionTotal->commit();
-            echo "Total sheet committed.\n";
-        } catch (\Exception $e) {
-            $transactionTotal->rollBack();
-            echo "Error during total sheet import: " . $e->getMessage() . "\n";
-            return ExitCode::UNSPECIFIED_ERROR;
-        }
+            echo "Total sheet processed.\n";
 
-        $transactionDetail = Yii::$app->db->beginTransaction();
-        try {
             echo "Processing 'detail' sheet (Optimized phase)...\n";
             $this->processDetailSheetOptimized($spreadsheet->getSheetByName('detail'));
-            $transactionDetail->commit();
+            
+            $transaction->commit();
             echo "Import completed successfully!\n";
             return ExitCode::OK;
         } catch (\Exception $e) {
-            $transactionDetail->rollBack();
-            echo "Error during detail sheet import: " . $e->getMessage() . "\n";
+            $transaction->rollBack();
+            echo "Error during import: " . $e->getMessage() . "\n";
             echo $e->getTraceAsString() . "\n";
             return ExitCode::UNSPECIFIED_ERROR;
         }
@@ -80,46 +73,55 @@ class ImportController extends Controller
         $headers = array_shift($data);
 
         foreach ($data as $rowIndex => $row) {
-            $maDuan = $row['B'] ?? null;
-            if (empty($maDuan)) continue;
+            $maDinhDanh = $row['B'] ?? null;
+            if (empty($maDinhDanh)) continue;
 
-            echo "  Processing row " . $rowIndex . ": " . ($row['C'] ?? 'Unknown Project') . "\n";
+            $tenDuAn = trim($row['C'] ?? 'Unknown Project');
+            echo "  Processing row " . $rowIndex . ": " . $tenDuAn . "\n";
 
-            $duAn = new DuAn();
-            $duAn->ma = (string)$maDuan;
-            $duAn->ten = $row['C'] ?? null;
-            $duAn->chudautu = $row['D'] ?? null;
-            
-            if (!empty($row['H'])) {
-                $px = Phuongxa::find()->where(['ilike', 'ten', trim($row['H'])])->one();
+            $duAn = DuAn::find()->where(['ten' => $tenDuAn])->one();
+            if (!$duAn) {
+                $duAn = new DuAn();
+                $duAn->ma = (string)$maDinhDanh;
+                $duAn->ten = $tenDuAn;
+                $duAn->chudautu = null;
+                
+                $px = Phuongxa::find()->where(['ilike', 'ten', trim($row['K'] ?? '')])->one();
+                if (!$px && !empty($row['H'])) {
+                    $px = Phuongxa::find()->where(['ilike', 'ten', trim($row['H'])])->one();
+                }
                 if ($px) $duAn->phuongxa_id = $px->id;
-            }
-            
-            $duAn->diachi = $row['I'] ?? null;
-            $duAn->loai = $row['L'] ?? null;
-            $duAn->tong = floatval($row['M'] ?? 0);
-            $duAn->botri = floatval($row['N'] ?? 0);
-            $duAn->sl_trong = floatval($row['O'] ?? 0);
-            $duAn->status = 1;
+                
+                $diachiParts = [];
+                if (!empty($row['G'])) $diachiParts[] = trim($row['G']);
+                if (!empty($row['K'])) $diachiParts[] = trim($row['K']);
+                $duAn->diachi = implode(', ', $diachiParts);
+                
+                $duAn->loai = $row['L'] ?? null;
+                $duAn->tong = 0;
+                $duAn->botri = 0;
+                $duAn->sl_trong = 0;
+                $duAn->status = 1;
 
-            // Coordinates from Column Q: "lat, long"
-            $coords = explode(',', $row['Q'] ?? '');
-            if (count($coords) == 2) {
-                $lat = trim($coords[0]);
-                $long = trim($coords[1]);
-                if (is_numeric($lat) && is_numeric($long)) {
-                    $duAn->lat = $lat;
-                    $duAn->long = $long;
-                    $duAn->geom = new \yii\db\Expression("ST_GeomFromText('POINT($long $lat)', 4326)");
+                // Coordinates from Column Q: "lat, long"
+                $coords = explode(',', $row['Q'] ?? '');
+                if (count($coords) == 2) {
+                    $lat = trim($coords[0]);
+                    $long = trim($coords[1]);
+                    if (is_numeric($lat) && is_numeric($long)) {
+                        $duAn->lat = $lat;
+                        $duAn->long = $long;
+                        $duAn->geom = new \yii\db\Expression("ST_GeomFromText('POINT($long $lat)', 4326)");
+                    }
+                }
+
+                if (!$duAn->save(false)) {
+                    throw new \Exception("Failed to save DuAn at row $rowIndex: " . json_encode($duAn->errors));
                 }
             }
 
-            if (!$duAn->save(false)) {
-                throw new \Exception("Failed to save DuAn at row $rowIndex: " . json_encode($duAn->errors));
-            }
-
-            $loai = strtolower($row['L'] ?? '');
-             if (strpos($loai, 'nền đất') !== false || strpos($loai, 'nền') !== false || $loai == 'nd') {
+            $loai = mb_strtolower($row['L'] ?? '');
+            if (strpos($loai, 'nền đất') !== false || strpos($loai, 'nền') !== false || $loai == 'nd') {
                 $this->upsertKhuTdc($duAn, $row);
             } else {
                  $this->upsertChungCu($duAn, $row);
@@ -129,18 +131,23 @@ class ImportController extends Controller
 
     protected function upsertChungCu($duAn, $row)
     {
+        $maDinhDanh = (string)($row['B'] ?? '');
+        $chungCu = ChungCu::findOne(['ma_dinhdanh' => $maDinhDanh]);
+        if (!$chungCu) {
+            $chungCu = new ChungCu();
+        }
+
         $tenChungCu = $row['D'] ?? $duAn->ten;
-        $chungCu = new ChungCu();
         $chungCu->duan_id = $duAn->id;
         $chungCu->ten_chungcu = $tenChungCu;
-        $chungCu->sotang = (int)($row['E'] ?? 0);
-        $chungCu->block = (string)($row['F'] ?? '');
-        $chungCu->tongso_can = (int)($row['G'] ?? 0);
+        $chungCu->sotang = 0;
+        $chungCu->block = (string)($row['E'] ?? '');
+        $chungCu->tongso_can = 0;
         $chungCu->phuongxa_id = $duAn->phuongxa_id;
         $chungCu->diachi = $duAn->diachi;
-        $chungCu->botri = floatval($row['N'] ?? 0);
-        $chungCu->sl_trong = floatval($row['O'] ?? 0);
-        $chungCu->ma_dinhdanh = (string)($row['B'] ?? '');
+        $chungCu->botri = 0;
+        $chungCu->sl_trong = 0;
+        $chungCu->ma_dinhdanh = $maDinhDanh;
         $chungCu->status = 1;
 
         $coords = explode(',', $row['Q'] ?? '');
@@ -161,16 +168,21 @@ class ImportController extends Controller
 
     protected function upsertKhuTdc($duAn, $row)
     {
+        $maDinhDanh = (string)($row['B'] ?? '');
+        $khu = KhuTdc::findOne(['ma_dinhdanh' => $maDinhDanh]);
+        if (!$khu) {
+            $khu = new KhuTdc();
+        }
+
         $tenKhu = $row['D'] ?? $duAn->ten;
-        $khu = new KhuTdc();
         $khu->duan_id = $duAn->id;
         $khu->ten_khu = $tenKhu;
-        $khu->tongso_can = (int)($row['G'] ?? 0);
+        $khu->tongso_can = 0;
         $khu->phuongxa_id = $duAn->phuongxa_id;
         $khu->diachi = $duAn->diachi;
-        $khu->botri = floatval($row['N'] ?? 0);
-        $khu->sl_trong = floatval($row['O'] ?? 0);
-        $khu->ma_dinhdanh = (string)($row['B'] ?? '');
+        $khu->botri = 0;
+        $khu->sl_trong = 0;
+        $khu->ma_dinhdanh = $maDinhDanh;
         $khu->status = 1;
 
         $coords = explode(',', $row['Q'] ?? '');
@@ -262,8 +274,8 @@ class ImportController extends Controller
                 continue;
             }
 
-            $loai = strtolower($row['N'] ?? '');
-            $isCh = ($loai == 'ch' || $loai == 'CH' || strpos($loai, 'căn') !== false);
+            $loai = mb_strtolower($row['N'] ?? '');
+            $isCh = ($loai == 'ch' || strpos($loai, 'căn') !== false);
             
             $parentId = $getParentId($maParent, $isCh);
             if (!$parentId) {
@@ -283,12 +295,14 @@ class ImportController extends Controller
             }
 
             // Status mapping
-            $statusStr = strtolower($row['M'] ?? '');
+            $statusStr = mb_strtolower($row['M'] ?? '');
             $tiendoId = (strpos($statusStr, 'đã bố trí') !== false) ? 2 : 1;
 
             $dataRow = [
                 'sohieu_can' => (string)$maUnit,
                 'dientich' => floatval($row['F'] ?? 0),
+                'dai' => (string)($row['G'] ?? ''),
+                'rong' => (string)($row['H'] ?? ''),
                 'dv_bangiao' => (string)($row['K'] ?? ''),
                 'quyetdinh' => (string)($row['L'] ?? ''),
                 'tiendo_id' => $tiendoId,
@@ -352,14 +366,14 @@ class ImportController extends Controller
         if ($table == 'can_ho') {
             $cols = [
                 'chungcu_id' => 0, 'sohieu_can' => '', 'tang' => '', 'khoi' => '',
-                'dientich' => 0, 'ngay_tiepnhan' => null, 'ngay_bangiao' => null,
+                'dientich' => 0, 'dai' => '', 'rong' => '', 'ngay_tiepnhan' => null, 'ngay_bangiao' => null,
                 'dv_bangiao' => '', 'quyetdinh' => '', 'tiendo_id' => 1,
                 'status' => 1, 'created_at' => null, 'created_by' => 0,
                 'updated_at' => null, 'updated_by' => 0
             ];
         } else {
             $cols = [
-                'khu_tdc_id' => 0, 'sohieu_can' => '', 'dientich' => 0,
+                'khu_tdc_id' => 0, 'sohieu_can' => '', 'dientich' => 0, 'dai' => '', 'rong' => '',
                 'ngay_tiepnhan' => null, 'ngay_bangiao' => null, 'dv_bangiao' => '',
                 'quyetdinh' => '', 'tiendo_id' => 1, 'status' => 1,
                 'created_at' => null, 'created_by' => 0, 'updated_at' => null,
