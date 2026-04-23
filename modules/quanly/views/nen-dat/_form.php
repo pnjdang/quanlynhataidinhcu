@@ -53,7 +53,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 <hr>
 
                 <div class="row mb-3">
-                    <div class="col-lg-12">
+                    <div class="col-lg-9">
                         <?= $form->field($model, 'khu_tdc_id')->widget(Select2::class, [
                             'options' => array_merge(
                                 ['placeholder' => 'Chọn khu TĐC...'],
@@ -74,82 +74,100 @@ $this->params['breadcrumbs'][] = $this->title;
                             'initValueText' => $model->khuTdc ? ($model->khuTdc->ten_khu . ($model->khuTdc->phuongxa ? ' (' . $model->khuTdc->phuongxa->ten . ')' : '')) : ''
                         ]) ?>
                     </div>
+                    <div class="col-md-3">
+                        <?= $form->field($model, 'sohieu_can')->textInput(['maxlength' => true]) ?>
+                    </div>
                 </div>
 
                 <div class="row">
-                    <div class="col-md-3">
-                    <?= $form->field($model, 'sohieu_can')->textInput(['maxlength' => true]) ?>
-                </div>
-                    <div class="col-lg-9">
+                    
+                    <div class="col-lg-6">
                         <?= $form->field($model, 'diachi')->input('text') ?>
                     </div>
+
+                    <div class="col-md-3">
+                        <?= $form->field($model, 'trangthaiphaply_id')->widget(Select2::class, [
+                            'data' => ArrayHelper::map(DmPhaply::find()->all(), 'id', 'ten'),
+                            'options' => ['placeholder' => 'Chọn pháp lý...'],
+                            'pluginOptions' => [
+                                'allowClear' => true
+                            ],
+                        ]) ?>
+                    </div>
+                    <div class="col-md-3">
+                        <?= $form->field($model, 'tiendo_id')->widget(Select2::class, [
+                            'data' => ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten'),
+                            'options' => ['placeholder' => 'Chọn tiến độ...'],
+                            'pluginOptions' => [
+                                'allowClear' => true
+                            ],
+                        ]) ?>
+                    </div>
+
                 </div>
 
                  <div class="row">
 
-                  <div class="col-md-3">
-                    <?= $form->field($model, 'trangthaiphaply_id')->widget(Select2::class, [
-                        'data' => ArrayHelper::map(DmPhaply::find()->all(), 'id', 'ten'),
-                        'options' => ['placeholder' => 'Chọn pháp lý...'],
-                        'pluginOptions' => [
-                            'allowClear' => true
-                        ],
-                    ]) ?>
+                    <div class="col-md-3">
+                        <?= $form->field($model, 'dientich')->widget(NumberControl::class, [
+                            'maskedInputOptions' => [
+                                'suffix' => ' m²',
+                                'allowMinus' => false,
+                                'rightAlign' => false,
+                            ],
+                        ]) ?>
+                    </div>
+                    
+                     <div class="col-md-3">
+                        <?= $form->field($model, 'dai')->widget(NumberControl::class, [
+                            'maskedInputOptions' => [
+                                'suffix' => ' m',
+                                'allowMinus' => false,
+                                'rightAlign' => false,
+                            ],
+                        ]) ?>
+                    </div>
+                    <div class="col-md-3">
+                        <?= $form->field($model, 'rong')->widget(NumberControl::class, [
+                            'maskedInputOptions' => [
+                                'suffix' => ' m',
+                                'allowMinus' => false,
+                                'rightAlign' => false,
+                            ],
+                        ]) ?>
+                    </div>
                 </div>
-                <div class="col-md-3">
-                    <?= $form->field($model, 'tiendo_id')->widget(Select2::class, [
-                        'data' => ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten'),
-                        'options' => ['placeholder' => 'Chọn tiến độ...'],
-                        'pluginOptions' => [
-                            'allowClear' => true
-                        ],
-                    ]) ?>
-                </div>
-            
-                <div class="col-md-3">
-                    <?= $form->field($model, 'dientich')->widget(NumberControl::class, [
-                        'maskedInputOptions' => [
-                            'suffix' => ' m²',
-                            'allowMinus' => false,
-                            'rightAlign' => false,
-                        ],
-                    ]) ?>
-                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <?= $form->field($model, 'ngay_tiepnhan')->widget(DatePicker::class, [
+                            'options' => [
+                                'placeholder' => 'Chọn ngày...',
+                                'value' => $model->ngay_tiepnhan ? Yii::$app->formatter->asDate($model->ngay_tiepnhan, 'php:d/m/Y') : ''
+                            ],
+                            'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
+                        ]); ?>
+                    </div>
+                    <div class="col-md-3">
+                        <?= $form->field($model, 'ngay_bangiao')->widget(DatePicker::class, [
+                            'options' => [
+                                'placeholder' => 'Chọn ngày...',
+                                'value' => $model->ngay_bangiao ? Yii::$app->formatter->asDate($model->ngay_bangiao, 'php:d/m/Y') : ''
+                            ],
+                            'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
+                        ]); ?>
+                    </div>
                 
-                <div class="col-md-3">
-                    <?= $form->field($model, 'dv_quanly')->textInput(['maxlength' => true]) ?>
-                </div>
-
-                <div class="col-md-3">
-                    <?= $form->field($model, 'ngay_tiepnhan')->widget(DatePicker::class, [
-                        'options' => [
-                            'placeholder' => 'Chọn ngày...',
-                            'value' => $model->ngay_tiepnhan ? Yii::$app->formatter->asDate($model->ngay_tiepnhan, 'php:d/m/Y') : ''
-                        ],
-                        'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
-                    ]); ?>
-                </div>
-                <div class="col-md-3">
-                    <?= $form->field($model, 'ngay_bangiao')->widget(DatePicker::class, [
-                        'options' => [
-                            'placeholder' => 'Chọn ngày...',
-                            'value' => $model->ngay_bangiao ? Yii::$app->formatter->asDate($model->ngay_bangiao, 'php:d/m/Y') : ''
-                        ],
-                        'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
-                    ]); ?>
-                </div>
-                
-                <div class="col-md-3">
-                    <?php
-                        $model->trangthai_capgiay = in_array($model->trangthai_capgiay, [true, 't', 1, '1'], true) ? 1 : 0;
-                    ?>
-                    <?= $form->field($model, 'trangthai_capgiay')->radioList([0 => 'Chưa cấp', 1 => 'Đã cấp'], ['inline' => true]) ?>
-                </div>
+                    <div class="col-md-3">
+                        <?php
+                            $model->trangthai_capgiay = in_array($model->trangthai_capgiay, [true, 't', 1, '1'], true) ? 1 : 0;
+                        ?>
+                        <?= $form->field($model, 'trangthai_capgiay')->radioList([0 => 'Chưa cấp', 1 => 'Đã cấp'], ['inline' => true]) ?>
+                    </div>
                
-            </div>
+                </div>
 
             <div class="row">
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?= $form->field($model, 'giatri_hd')->widget(NumberControl::class, [
                         'maskedInputOptions' => [
                             'prefix' => 'đ ',
@@ -161,12 +179,12 @@ $this->params['breadcrumbs'][] = $this->title;
                     ]) ?>
                 </div>
 
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?= $form->field($model, 'd_sotien_thu')->widget(NumberControl::class, [
                         'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
                     ]) ?>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <?= $form->field($model, 'd_sotien_conlai')->widget(NumberControl::class, [
                         'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
                         'displayOptions' => ['readonly' => true],
@@ -176,7 +194,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
             <div class="row">
                 <div class="col-md-3">
-                    <?= $form->field($model, 'ma_dinhdanh')->textInput(['maxlength' => true]) ?>
+                    <?= $form->field($model, 'dv_quanly')->textInput(['maxlength' => true]) ?>
                 </div>
                 <div class="col-md-3">
                     <?= $form->field($model, 'dv_bangiao')->textInput(['maxlength' => true]) ?>
