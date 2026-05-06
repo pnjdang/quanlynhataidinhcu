@@ -7,6 +7,10 @@ use app\modules\quanly\models\DuAn;
 use app\modules\quanly\models\DuAnSearch;
 use app\modules\base\BaseController;
 use app\modules\commons\models\SysFiles;
+use app\modules\quanly\models\CanHo;
+use app\modules\quanly\models\ChungCu;
+use app\modules\quanly\models\KhuTdc;
+use app\modules\quanly\models\NenDat;
 use app\modules\services\DanhmucServices;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
@@ -92,21 +96,43 @@ class DuAnController extends BaseController
     public function actionView($id)
     {
         $request = Yii::$app->request;
-        if($request->isAjax){
-            Yii::$app->response->format = Response::FORMAT_JSON;
-            return [
-                    'title'=> "Dự án #".$id,
-                    'content'=>$this->renderAjax('view', [
-                        'model' => $this->findModel($id),
-                    ]),
-                    'footer'=> Html::a('Cập nhật',['update','id'=>$id],['class'=>'btn btn-primary float-start','role'=>'modal-remote']).
-                            Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
-                ];
-        }else{
-            return $this->render('view', [
-                'model' => $this->findModel($id),
-            ]);
-        }
+
+        $countChungCu = ChungCu::find()->where(['status' => 1, 'duan_id' => $id])->count();
+        
+        $canHoQuery = CanHo::find()
+            ->innerJoin('chung_cu', 'chung_cu.id = can_ho.chungcu_id')
+            ->where(['can_ho.status' => 1, 'chung_cu.duan_id' => $id]);
+        $countCanHo = (clone $canHoQuery)->count();
+        $countCanHoDaBanGiao = (clone $canHoQuery)->andWhere(['can_ho.tiendo_id' => 2])->count();
+        $countCanHoChuaBoTri = (clone $canHoQuery)->andWhere(['can_ho.tiendo_id' => [1,4]])->count();
+        $countCanHoDaBoTri = (clone $canHoQuery)->andWhere(['can_ho.tiendo_id' => 3])->count();
+
+        $countKhuTdc = KhuTdc::find()->where(['status' => 1, 'duan_id' => $id])->count();
+        
+        $nenDatQuery = NenDat::find()
+            ->innerJoin('khu_tdc', 'khu_tdc.id = nen_dat.khu_tdc_id')
+            ->where(['nen_dat.status' => 1, 'khu_tdc.duan_id' => $id]);
+        $countNenDat = (clone $nenDatQuery)->count();
+        $countNenDatDaBanGiao = (clone $nenDatQuery)->andWhere(['nen_dat.tiendo_id' => 2])->count();
+        $countNenDatChuaBoTri = (clone $nenDatQuery)->andWhere(['nen_dat.tiendo_id' => [1,4]])->count();
+        $countNenDatDaBoTri = (clone $nenDatQuery)->andWhere(['nen_dat.tiendo_id' => 3])->count();
+
+         $existingFiles = SysFiles::find()->where(['object_id' => $id, 'object_type' => DuAn::class, 'group_code' => 'DU_AN_PHAP_LY'])->all();
+
+         return $this->render('view', [
+            'model' => $this->findModel($id),
+            'countChungCu' => $countChungCu,
+            'countCanHo' => $countCanHo,
+            'countCanHoDaBanGiao' => $countCanHoDaBanGiao,
+            'countCanHoChuaBoTri' => $countCanHoChuaBoTri,
+            'countCanHoDaBoTri' => $countCanHoDaBoTri,
+            'countKhuTdc' => $countKhuTdc,
+            'countNenDat' => $countNenDat,
+            'countNenDatDaBanGiao' => $countNenDatDaBanGiao,
+            'countNenDatChuaBoTri' => $countNenDatChuaBoTri,
+            'countNenDatDaBoTri' => $countNenDatDaBoTri,
+            'existingFiles' => $existingFiles,
+        ]);
     }
 
     /**

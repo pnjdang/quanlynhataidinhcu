@@ -59,19 +59,6 @@ if (!$model->isNewRecord) {
                 <h3 class="block-title"><?= Html::encode($this->title) ?></h3>
             </div>
             <div class="block-content">
-                
-                <div id="map" style="width: 100%; height: 300px; margin-bottom: 20px; border: 1px solid #ccc;"></div>
-
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <?= $form->field($model, 'lat')->textInput(['id' => 'input-lat', 'placeholder' => 'Nhập vĩ độ'])->label('Vĩ độ') ?>
-                    </div>
-                    <div class="col-md-6">
-                        <?= $form->field($model, 'long')->textInput(['id' => 'input-long', 'placeholder' => 'Nhập kinh độ'])->label('Kinh độ') ?>
-                    </div>
-                </div>
-                
-                <hr>
 
                 <div class="row">
                     <div class="col-md-2">
@@ -90,57 +77,6 @@ if (!$model->isNewRecord) {
                             'Nền đất' => 'Nền đất',
                             'Hỗn hợp' => 'Hỗn hợp'
                         ], ['prompt' => 'Chọn loại']) ?>
-                    </div>
-                </div>
-
-                <div class="row mt-2">
-                    <div class="col-md-12"><h6 class="fw-bold text-primary mb-3">Thông tin địa chỉ</h6></div>
-                    
-                    <div class="col-md-2">
-                        <?= $form->field($model, 'so_nha')->textInput(['maxlength' => true]) ?>
-                    </div>
-                    <div class="col-md-4">
-                        <?= $form->field($model, 'ten_duong')->textInput(['maxlength' => true]) ?>
-                    </div>
-                    <div class="col-md-3">
-                        <?= $form->field($model, 'phuongxa_id')->widget(Select2::class, [
-                            'data' => ArrayHelper::map($danhmuc['phuongxa'] ?? [], 'id', 'ten'),
-                            'options' => [
-                                'placeholder' => 'Chọn phường',
-                            ],
-                            'pluginOptions' => [
-                                'allowClear' => true,
-                            ]
-                        ]) ?>
-                    </div>
-                </div>
-
-                <div class="row mt-2">
-                    <div class="col-md-12"><h6 class="fw-bold text-primary">Quy mô - Số lượng (Tổng hợp)</h6></div>
-                    
-                    <div class="col-md-6">
-                        <div class="p-3 border rounded mb-3 bg-light">
-                            <h6 class="fw-bold text-success mb-3">Quỹ Căn hộ</h6>
-                            <div class="row">
-                                <div class="col-md-12"><?= $form->field($model, 'tong_qm_canho')->textInput(['type' => 'number', 'step' => 'any']) ?></div>
-                                <div class="col-md-12"><?= $form->field($model, 'tong_sl_canho')->textInput(['type' => 'number', 'step' => 'any']) ?></div>
-                                <div class="col-md-12"><?= $form->field($model, 'sl_canho_trong')->textInput(['type' => 'number', 'step' => 'any']) ?></div>
-                                <div class="col-md-12"><?= $form->field($model, 'sl_canho_qd')->textInput(['type' => 'number', 'step' => 'any']) ?></div>
-                                <div class="col-md-12"><?= $form->field($model, 'sl_canho_chua_qd')->textInput(['type' => 'number', 'step' => 'any']) ?></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="p-3 border rounded mb-3 bg-light">
-                            <h6 class="fw-bold text-warning mb-3">Quỹ Nền đất</h6>
-                            <div class="row">
-                                <div class="col-md-12"><?= $form->field($model, 'tong_qm_nendat')->textInput(['type' => 'number', 'step' => 'any']) ?></div>
-                                <div class="col-md-12"><?= $form->field($model, 'tong_sl_nendat')->textInput(['type' => 'number', 'step' => 'any']) ?></div>
-                                <div class="col-md-12"><?= $form->field($model, 'sl_nendat_trong')->textInput(['type' => 'number', 'step' => 'any']) ?></div>
-                                <div class="col-md-12"><?= $form->field($model, 'sl_nendat_qd')->textInput(['type' => 'number', 'step' => 'any']) ?></div>
-                                <div class="col-md-12"><?= $form->field($model, 'sl_nendat_chua_qd')->textInput(['type' => 'number', 'step' => 'any']) ?></div>
-                            </div>
-                        </div>
                     </div>
                 </div>
 
@@ -198,50 +134,3 @@ if (!$model->isNewRecord) {
         <?php ActiveForm::end(); ?>
     </div>
 </div>
-
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        var defaultPos = [10.7769, 106.7009];
-        var latInput = document.getElementById('input-lat');
-        var longInput = document.getElementById('input-long');
-        
-        if(latInput.value && longInput.value) {
-            defaultPos = [parseFloat(latInput.value), parseFloat(longInput.value)];
-        }
-        
-        var map = L.map('map').setView(defaultPos, 13);
-
-        L.tileLayer('https://bando.tphcm.gov.vn/service/gisp/tile/HCMGIS/{z}/{x}/{y}', {
-            attribution: 'Bản đồ TP.HCM',
-            maxZoom: 20
-        }).addTo(map);
-
-        var marker = L.marker(defaultPos, {draggable: true}).addTo(map);
-        
-        if(!latInput.value || !longInput.value) {
-             marker.bindPopup("Kéo thả để chọn vị trí").openPopup();
-        }
-
-        marker.on('dragend', function(e) {
-            var latlng = marker.getLatLng();
-            latInput.value = latlng.lat.toFixed(6);
-            longInput.value = latlng.lng.toFixed(6);
-        });
-
-        function updateMarker() {
-            var lat = parseFloat(latInput.value);
-            var lng = parseFloat(longInput.value);
-            
-            if (!isNaN(lat) && !isNaN(lng)) {
-                var newLatLng = [lat, lng];
-                marker.setLatLng(newLatLng);
-                map.panTo(newLatLng);
-            }
-        }
-
-        latInput.addEventListener('change', updateMarker);
-        longInput.addEventListener('change', updateMarker);
-        
-        setTimeout(function(){ map.invalidateSize(); }, 500);
-    });
-</script>

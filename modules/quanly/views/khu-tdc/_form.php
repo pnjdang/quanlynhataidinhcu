@@ -53,7 +53,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     <div class="col-lg-12 mb-2">
                         <h6 class="fw-bold text-primary">Thông tin chung</h6>
                     </div>
-                    <div class="col-lg-12">
+                    <div class="col-lg-9">
                        <?= $form->field($model, 'duan_id')->widget(Select2::class, [
                         'options' => array_merge(
                             ['placeholder' => 'Chọn dự án...'],
@@ -74,11 +74,21 @@ $this->params['breadcrumbs'][] = $this->title;
                         'initValueText' => $model->duan ? str_replace(["\r", "\n", "'", '"'], [' ', ' ', '’', '”'], $model->duan->ten) : ''
                         ]) ?>
                     </div>
-                    <div class="col-lg-4">
+
+                    <div class="col-lg-3">
                         <?= $form->field($model, 'ma_dinhdanh')->textInput(['maxlength' => true]) ?>
                     </div>
-                    <div class="col-lg-8">
+                    
+                    <div class="col-lg-9">
                         <?= $form->field($model, 'ten_khu')->textInput(['maxlength' => true]) ?>
+                    </div>
+
+                    <div class="col-lg-3">
+                        <?= $form->field($model, 'nguonvon_id')->widget(Select2::class, [
+                            'data' => isset($danhmuc['nguonvon']) ? ArrayHelper::map($danhmuc['nguonvon'], 'id', 'ten') : [],
+                            'options' => ['placeholder' => 'Chọn nguồn vốn'],
+                            'pluginOptions' => ['allowClear' => true]
+                        ]) ?>
                     </div>
                 </div>
 
@@ -109,41 +119,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     <div class="col-lg-3">
                         <?= $form->field($model, 'ten_tp_cu')->textInput(['maxlength' => true]) ?>
                     </div>
-                </div>
-
-                <hr>
-                <div class="row">
-                    <div class="col-lg-12 mb-2">
-                        <h6 class="fw-bold text-primary">Quy mô - Số lượng</h6>
-                    </div>
-                    
-                    <div class="col-lg-3">
-                        <?= $form->field($model, 'tong_qm')->input('number', ['step' => 'any']) ?>
-                    </div>
-        
-                    <div class="col-lg-3">
-                        <?= $form->field($model, 'tong_tdc')->input('number', ['step' => 'any']) ?>
-                    </div>
-                    <div class="col-lg-3">
-                        <?= $form->field($model, 'botri')->input('number', ['step' => 'any']) ?>
-                    </div>
-                    <div class="col-lg-3">
-                        <?= $form->field($model, 'sl_trong')->input('number', ['step' => 'any']) ?>
-                    </div>
-                    <div class="col-lg-3">
-                        <?= $form->field($model, 'sl_qd')->input('number', ['step' => 'any']) ?>
-                    </div>
-                    <div class="col-lg-3">
-                        <?= $form->field($model, 'sl_chua_qd')->input('number', ['step' => 'any']) ?>
-                    </div>
-                    <div class="col-lg-3">
-                        <?= $form->field($model, 'nguonvon_id')->widget(Select2::class, [
-                            'data' => isset($danhmuc['nguonvon']) ? ArrayHelper::map($danhmuc['nguonvon'], 'id', 'ten') : [],
-                            'options' => ['placeholder' => 'Chọn nguồn vốn'],
-                            'pluginOptions' => ['allowClear' => true]
-                        ]) ?>
-                    </div>
-                </div>
+</div>
 
                 <hr>
                 <div class="row mb-3">

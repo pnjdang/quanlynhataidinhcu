@@ -7,6 +7,7 @@ use app\modules\quanly\models\KhuTdc;
 use app\modules\quanly\models\KhuTdcSearch;
 use app\modules\base\BaseController;
 use app\modules\commons\models\SysFiles;
+use app\modules\quanly\models\NenDat;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use \yii\web\Response;
@@ -123,6 +124,12 @@ class KhuTdcController extends BaseController
         $request = Yii::$app->request;
         $model = $this->findModel($id);
 
+        $nenDatQuery = NenDat::find()->where(['status' => 1, 'khu_tdc_id' => $id]);
+        $countNenDat = (clone $nenDatQuery)->count();
+        $countNenDatDaBanGiao = (clone $nenDatQuery)->andWhere(['tiendo_id' => 2])->count();
+        $countNenDatChuaBoTri = (clone $nenDatQuery)->andWhere(['tiendo_id' => [1,4]])->count();
+        $countNenDatDaBoTri = (clone $nenDatQuery)->andWhere(['tiendo_id' => 3])->count();
+
         $searchModel = new \app\modules\quanly\models\NenDatSearch();
         $queryParams = $request->queryParams;
         // Xóa tham số 'id' trên URL để NenDatSearch không hiểu nhầm là id của nền đất
@@ -141,6 +148,10 @@ class KhuTdcController extends BaseController
                         'model' => $model,
                         'searchModel' => $searchModel,
                         'dataProvider' => $dataProvider,
+                        'countNenDat' => $countNenDat,
+                        'countNenDatDaBanGiao' => $countNenDatDaBanGiao,
+                        'countNenDatChuaBoTri' => $countNenDatChuaBoTri,
+                        'countNenDatDaBoTri' => $countNenDatDaBoTri,
                     ]),
                     'footer'=> Html::a('Cập nhật',['update','id'=>$id],['class'=>'btn btn-primary float-start','role'=>'modal-remote']).
                             Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
@@ -150,6 +161,10 @@ class KhuTdcController extends BaseController
                 'model' => $model,
                 'searchModel' => $searchModel,
                 'dataProvider' => $dataProvider,
+                'countNenDat' => $countNenDat,
+                'countNenDatDaBanGiao' => $countNenDatDaBanGiao,
+                'countNenDatChuaBoTri' => $countNenDatChuaBoTri,
+                'countNenDatDaBoTri' => $countNenDatDaBoTri,
             ]);
         }
     }

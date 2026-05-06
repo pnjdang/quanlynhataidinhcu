@@ -57,10 +57,6 @@ $files = SysFiles::find()->where([
                                 <td><?= Html::encode($model->loai) ?></td>
                             </tr>
                             <tr>
-                                <th class="ps-4">Địa chỉ</th>
-                                <td><?= Html::encode(implode(', ', array_filter([$model->so_nha, $model->ten_duong, $model->phuongxa ? $model->phuongxa->ten : '']))) ?></td>
-                            </tr>
-                            <tr>
                                 <th class="ps-4"><?= $model->getAttributeLabel('ghichu') ?></th>
                                 <td><?= nl2br(Html::encode($model->ghichu)) ?></td>
                             </tr>
@@ -79,25 +75,22 @@ $files = SysFiles::find()->where([
                         <div class="col-md-6 border-end">
                             <h5 class="mb-3 text-success"><i class="fa fa-building me-1"></i> QUỸ CĂN HỘ</h5>
                             <div class="row">
-                                <div class="col-6 mb-3">
-                                    <div class="fs-sm fw-bold text-muted text-uppercase mb-1">Quy mô</div>
-                                    <div class="fs-4 text-dark"><?= Yii::$app->formatter->asDecimal($model->tong_qm_canho, 0) ?: '0' ?></div>
-                                </div>
+                                
                                 <div class="col-6 mb-3">
                                     <div class="fs-sm fw-bold text-muted text-uppercase mb-1">Số lượng</div>
-                                    <div class="fs-4 text-info"><?= Yii::$app->formatter->asDecimal($model->tong_sl_canho, 0) ?: '0' ?></div>
+                                    <div class="fs-4 text-info"><?= number_format($countCanHo) ?></div>
                                 </div>
-                                <div class="col-4 mb-3">
+                                <div class="col-6 mb-3">
                                     <div class="fs-sm fw-bold text-muted text-uppercase mb-1">Trống</div>
-                                    <div class="fs-5 text-success"><?= Yii::$app->formatter->asDecimal($model->sl_canho_trong, 0) ?: '0' ?></div>
+                                    <div class="fs-5 text-success"><?= number_format($countCanHoDaBoTri + $countCanHoChuaBoTri) ?></div>
                                 </div>
-                                <div class="col-4 mb-3">
+                                <div class="col-6 mb-3">
                                     <div class="fs-sm fw-bold text-muted text-uppercase mb-1">Có QĐ</div>
-                                    <div class="fs-5 text-warning"><?= Yii::$app->formatter->asDecimal($model->sl_canho_qd, 0) ?: '0' ?></div>
+                                    <div class="fs-5 text-warning"><?= number_format($countCanHoDaBoTri) ?></div>
                                 </div>
-                                <div class="col-4 mb-3">
+                                <div class="col-6 mb-3">
                                     <div class="fs-sm fw-bold text-muted text-uppercase mb-1">Chưa QĐ</div>
-                                    <div class="fs-5 text-danger"><?= Yii::$app->formatter->asDecimal($model->sl_canho_chua_qd, 0) ?: '0' ?></div>
+                                    <div class="fs-5 text-danger"><?= number_format($countCanHoChuaBoTri) ?></div>
                                 </div>
                             </div>
                         </div>
@@ -105,24 +98,20 @@ $files = SysFiles::find()->where([
                             <h5 class="mb-3 text-warning"><i class="fa fa-map me-1"></i> QUỸ NỀN ĐẤT</h5>
                             <div class="row">
                                 <div class="col-6 mb-3">
-                                    <div class="fs-sm fw-bold text-muted text-uppercase mb-1">Quy mô</div>
-                                    <div class="fs-4 text-dark"><?= Yii::$app->formatter->asDecimal($model->tong_qm_nendat, 0) ?: '0' ?></div>
+                                    <div class="fs-sm fw-bold text-muted text-uppercase mb-1">Số lượng</div>
+                                    <div class="fs-4 text-info"><?= number_format($countNenDat) ?></div>
                                 </div>
                                 <div class="col-6 mb-3">
-                                    <div class="fs-sm fw-bold text-muted text-uppercase mb-1">Số lượng</div>
-                                    <div class="fs-4 text-info"><?= Yii::$app->formatter->asDecimal($model->tong_sl_nendat, 0) ?: '0' ?></div>
-                                </div>
-                                <div class="col-4 mb-3">
                                     <div class="fs-sm fw-bold text-muted text-uppercase mb-1">Trống</div>
-                                    <div class="fs-5 text-success"><?= Yii::$app->formatter->asDecimal($model->sl_nendat_trong, 0) ?: '0' ?></div>
+                                    <div class="fs-5 text-success"><?= number_format($countNenDatDaBoTri + $countNenDatChuaBoTri) ?></div>
                                 </div>
-                                <div class="col-4 mb-3">
+                                <div class="col-6 mb-3">
                                     <div class="fs-sm fw-bold text-muted text-uppercase mb-1">Có QĐ</div>
-                                    <div class="fs-5 text-warning"><?= Yii::$app->formatter->asDecimal($model->sl_nendat_qd, 0) ?: '0' ?></div>
+                                    <div class="fs-5 text-warning"><?= number_format($countNenDatDaBoTri) ?></div>
                                 </div>
-                                <div class="col-4 mb-3">
+                                <div class="col-6 mb-3">
                                     <div class="fs-sm fw-bold text-muted text-uppercase mb-1">Chưa QĐ</div>
-                                    <div class="fs-5 text-danger"><?= Yii::$app->formatter->asDecimal($model->sl_nendat_chua_qd, 0) ?: '0' ?></div>
+                                    <div class="fs-5 text-danger"><?= number_format($countNenDatChuaBoTri) ?></div>
                                 </div>
                             </div>
                         </div>
@@ -135,7 +124,7 @@ $files = SysFiles::find()->where([
             <!-- Bảng Chung cư -->
             <div class="block block-themed mb-4">
                 <div class="block-header bg-primary-dark">
-                    <h3 class="block-title"><i class="fa fa-building me-1"></i> Danh sách Chung cư thuộc dự án</h3>
+                    <h3 class="block-title"><i class="fa fa-building me-1"></i> Danh sách Chung cư thuộc dự án (<?= number_format($countChungCu) ?>)</h3>
                     <div class="block-options">
                         <?= Html::a('<i class="fa fa-plus me-1"></i> Thêm mới Chung cư', ['/quanly/chung-cu/create', 'duan_id' => $model->id], ['class' => 'btn btn-sm btn-success', 'target' => '_blank']) ?>
                     </div>
@@ -156,12 +145,18 @@ $files = SysFiles::find()->where([
                             <tbody>
                                 <?php if (!empty($model->chungCus)): ?>
                                     <?php foreach ($model->chungCus as $index => $chungCu): ?>
+                                        <?php
+                                            $tongSoCanho = $chungCu->getCanHos()->where(['status' => 1])->count();
+                                            $canHoDaBoTri = $chungCu->getCanHos()->where(['status' => 1, 'tiendo_id' => 3])->count();
+                                            $canHoChuaBoTri = $chungCu->getCanHos()->where(['status' => 1, 'tiendo_id' => [1, 4]])->count();
+                                            $slTrong = $canHoDaBoTri + $canHoChuaBoTri;
+                                        ?>
                                         <tr>
                                             <td class="text-center"><?= $index + 1 ?></td>
                                             <td class="fw-semibold"><?= Html::encode($chungCu->ten_chungcu) ?></td>
                                             <td><?= Html::encode($chungCu->diachi) ?></td>
-                                            <td class="text-center"><?= Html::encode($chungCu->tongso_can) ?></td>
-                                            <td class="text-center"><?= Html::encode($chungCu->sl_trong) ?></td>
+                                            <td class="text-center"><?= Html::encode($tongSoCanho) ?></td>
+                                            <td class="text-center"><?= Html::encode($slTrong) ?></td>
                                             <td class="text-center">
                                                 <?= Html::a('<i class="fa fa-eye"></i>', ['/quanly/chung-cu/view', 'id' => $chungCu->id], ['class' => 'btn btn-sm btn-info', 'title' => 'Xem chi tiết', 'target' => '_blank']) ?>
                                             </td>
@@ -181,7 +176,7 @@ $files = SysFiles::find()->where([
             <!-- Bảng Khu TĐC -->
             <div class="block block-themed mb-4">
                 <div class="block-header bg-warning">
-                    <h3 class="block-title"><i class="fa fa-map me-1"></i> Danh sách Khu TĐC thuộc dự án</h3>
+                    <h3 class="block-title"><i class="fa fa-map me-1"></i> Danh sách Khu TĐC thuộc dự án (<?= number_format($countKhuTdc) ?>)</h3>
                     <div class="block-options">
                         <?= Html::a('<i class="fa fa-plus me-1"></i> Thêm mới Khu TĐC', ['/quanly/khu-tdc/create', 'duan_id' => $model->id], ['class' => 'btn btn-sm btn-success', 'target' => '_blank']) ?>
                     </div>
@@ -202,12 +197,18 @@ $files = SysFiles::find()->where([
                             <tbody>
                                 <?php if (!empty($model->khuTdcs)): ?>
                                     <?php foreach ($model->khuTdcs as $index => $khuTdc): ?>
+                                        <?php
+                                            $tongSoNen = $khuTdc->getNenDats()->where(['status' => 1])->count();
+                                            $nenDatDaBoTri = $khuTdc->getNenDats()->where(['status' => 1, 'tiendo_id' => 3])->count();
+                                            $nenDatChuaBoTri = $khuTdc->getNenDats()->where(['status' => 1, 'tiendo_id' => [1, 4]])->count();
+                                            $slTrong = $nenDatDaBoTri + $nenDatChuaBoTri;
+                                        ?>
                                         <tr>
                                             <td class="text-center"><?= $index + 1 ?></td>
                                             <td class="fw-semibold"><?= Html::encode($khuTdc->ten_khu ?? '') ?></td>
                                             <td><?= Html::encode($khuTdc->diachi ?? '') ?></td>
-                                            <td class="text-center"><?= Html::encode($khuTdc->tongso_nen ?? 0) ?></td>
-                                            <td class="text-center"><?= Html::encode($khuTdc->sl_trong ?? 0) ?></td>
+                                            <td class="text-center"><?= Html::encode($tongSoNen) ?></td>
+                                            <td class="text-center"><?= Html::encode($slTrong) ?></td>
                                             <td class="text-center">
                                                 <?= Html::a('<i class="fa fa-eye"></i>', ['/quanly/khu-tdc/view', 'id' => $khuTdc->id], ['class' => 'btn btn-sm btn-info', 'title' => 'Xem chi tiết', 'target' => '_blank']) ?>
                                             </td>

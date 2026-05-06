@@ -16,6 +16,7 @@ use app\modules\services\AuthService;
 use app\modules\commons\models\SysFiles;
 use app\modules\Constant;
 use app\modules\danhmuc\models\DmNguonvon;
+use app\modules\quanly\models\CanHo;
 use yii\web\UploadedFile;
 
 /**
@@ -101,6 +102,12 @@ class ChungCuController extends BaseController
         $request = Yii::$app->request;
         $model = $this->findModel($id);
 
+        $canHoQuery = CanHo::find()->where(['status' => 1, 'chungcu_id' => $id]);
+        $countCanHo = (clone $canHoQuery)->count();
+        $countCanHoDaBanGiao = (clone $canHoQuery)->andWhere(['tiendo_id' => 2])->count();
+        $countCanHoChuaBoTri = (clone $canHoQuery)->andWhere(['tiendo_id' => [1,4]])->count();
+        $countCanHoDaBoTri = (clone $canHoQuery)->andWhere(['tiendo_id' => 3])->count();
+
         $searchModel = new \app\modules\quanly\models\CanHoSearch();
         $queryParams = $request->queryParams;
         // Xóa tham số 'id' trên URL để CanHoSearch không hiểu nhầm là id của căn hộ
@@ -120,6 +127,10 @@ class ChungCuController extends BaseController
                         'model' => $model,
                         'searchModel' => $searchModel,
                         'dataProvider' => $dataProvider,
+                        'countCanHo' => $countCanHo,
+                        'countCanHoDaBanGiao' => $countCanHoDaBanGiao,
+                        'countCanHoChuaBoTri' => $countCanHoChuaBoTri,
+                        'countCanHoDaBoTri' => $countCanHoDaBoTri,
                     ]),
                     'footer'=> Html::a('Cập nhật',['update','id'=>$id],['class'=>'btn btn-primary float-start','role'=>'modal-remote']).
                             Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
@@ -129,6 +140,10 @@ class ChungCuController extends BaseController
                 'model' => $model,
                 'searchModel' => $searchModel,
                 'dataProvider' => $dataProvider,
+                'countCanHo' => $countCanHo,
+                'countCanHoDaBanGiao' => $countCanHoDaBanGiao,
+                'countCanHoChuaBoTri' => $countCanHoChuaBoTri,
+                'countCanHoDaBoTri' => $countCanHoDaBoTri,
             ]);
         }
     }

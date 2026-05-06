@@ -88,21 +88,16 @@ $images = SysFiles::find()->where([
 
                         <h5 class="fw-bold text-primary mb-3"><i class="fa fa-chart-pie me-1"></i> Quy mô & Số lượng</h5>
                         <div class="row mb-4">
-                            <div class="col-md-6">
+                            <div class="col-md-12">
                                 <table class="table table-bordered table-sm table-detail">
                                     <tbody>
-                                        <tr><th style="width: 50%;">Tổng quy mô</th><td class="text-end"><?= Html::encode($model->tong_qm) ?></td></tr>
-                                        <tr><th>Tổng số nền TĐC</th><td class="text-end fw-bold"><?= Html::encode($model->tong_tdc) ?></td></tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                            <div class="col-md-6">
-                                <table class="table table-bordered table-sm table-detail">
-                                    <tbody>
-                                        <tr><th style="width: 60%;">Đã bố trí</th><td class="text-end fw-bold text-primary"><?= Html::encode($model->botri) ?></td></tr>
-                                        <tr><th>Còn trống</th><td class="text-end fw-bold text-success"><?= Html::encode($model->sl_trong) ?></td></tr>
-                                        <tr><th>Đã có quyết định</th><td class="text-end"><?= Html::encode($model->sl_qd) ?></td></tr>
-                                        <tr><th>Chưa có quyết định</th><td class="text-end"><?= Html::encode($model->sl_chua_qd) ?></td></tr>
+                                        <tr><th>Số căn TĐC</th><td class="text-end fw-bold"><?= number_format($countNenDat) ?></td></tr>
+                                        <tr>
+                                            <th style="width: 30%;">Đã bố trí</th><td class="text-end fw-bold text-primary"><?= number_format($countNenDatDaBoTri) ?></td>
+                                        </tr>
+                                        <tr><th style="width: 30%;">Còn trống</th><td class="text-end fw-bold text-success"><?= number_format($countNenDatDaBoTri + $countNenDatChuaBoTri) ?></td></tr>
+                                        <tr><th style="width: 30%;">Đã có quyết định</th><td class="text-end"><?= number_format($countNenDatDaBanGiao) ?></td></tr>
+                                        <tr><th style="width: 30%;">Chưa có quyết định</th><td class="text-end"><?= number_format($countNenDatChuaBoTri) ?></td></tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -162,8 +157,15 @@ $images = SysFiles::find()->where([
                     </div>
                 </div>
 
-                <hr>
+        </div>
+    </div>
 
+    <div class="col-lg-12">
+        <div class="block block-themed">
+            <div class="block-header">
+                <h3 class="block-title">Danh sách nền đất</h3>
+            </div>
+            <div class="block-content">
                 <?php 
                 $tiendoList = ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten');
                 $form = ActiveForm::begin([
@@ -307,6 +309,7 @@ $images = SysFiles::find()->where([
                         <?php } ?>
                     </div>
                 </div>
+            </div>
             </div>
         </div>
     </div>
