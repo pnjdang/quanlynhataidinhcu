@@ -76,6 +76,7 @@ class ChungCu extends \app\modules\base\BaseModel
             [['tienich', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full', 'geom', 'block', 'so_nha', 'ten_duong', 'ten_px_cu', 'ten_qh_cu', 'ten_tp_cu', 'ma_dinhdanh'], 'string'],
             [['created_at', 'updated_at'], 'safe'],
             [['duan_id'], 'required', 'when' => function($model) { return $model->isNewRecord; }, 'message' => 'Vui lòng chọn Dự án.'],
+            [['ma_dinhdanh'], 'required'],
             [['lat', 'long', 'botri', 'sl_trong', 'tong_qm', 'tong_tdc', 'sl_qd', 'sl_chua_qd'], 'number'],
             [['ten_chungcu', 'diachi', 'donvi_quanly'], 'string', 'max' => 255],
             [['file_attach'], 'file', 'skipOnEmpty' => true, 'extensions' => 'png, jpg, jpeg', 'maxFiles' => 20],
