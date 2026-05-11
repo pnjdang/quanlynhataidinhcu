@@ -138,6 +138,10 @@ $this->params['breadcrumbs'][] = $this->title;
                 </div>
 
                 <div class="col-md-3">
+                    <?= $form->field($model, 'quyetdinh')->textInput(['maxlength' => true]) ?>
+                </div>
+
+                <div class="col-md-3">
                     <?= $form->field($model, 'ngay_tiepnhan')->widget(DatePicker::class, [
                         'options' => ['placeholder' => 'Chọn ngày...'],
                         'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']

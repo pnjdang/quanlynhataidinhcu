@@ -192,17 +192,7 @@ $images = SysFiles::find()->where([
                 <div class="col-md-3 mb-3">
                     <?= $form->field($searchModel, 'sohieu_can')->textInput(['placeholder' => 'Số hiệu căn...'])->label('Số hiệu căn') ?>
                 </div>
-                <div class="col-md-3 mb-3">
-                    <?= $form->field($searchModel, 'ma_dinhdanh')->textInput(['placeholder' => 'Mã định danh'])->label('Mã định danh') ?>
-                </div>
-                <div class="col-md-3 mb-3">
-                     <label class="control-label">Diện tích (m²)</label>
-                    <div class="input-group">
-                        <?= Html::activeTextInput($searchModel, 'dientich_from', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Từ']) ?>
-                        <span class="input-group-text">-</span>
-                        <?= Html::activeTextInput($searchModel, 'dientich_to', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Đến']) ?>
-                    </div>
-                </div>
+
                 <div class="col-md-3 mb-3">
                     <?= $form->field($searchModel, 'tiendo_id')->widget(Select2::class, [
                         'data' => $tiendoList,
@@ -212,6 +202,16 @@ $images = SysFiles::find()->where([
                         ],
                     ])->label('Tiến độ bố trí') ?>
                 </div>
+
+                <div class="col-md-6 mb-3">
+                     <label class="control-label">Diện tích (m²)</label>
+                    <div class="input-group">
+                        <?= Html::activeTextInput($searchModel, 'dientich_from', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Từ']) ?>
+                        <span class="input-group-text">-</span>
+                        <?= Html::activeTextInput($searchModel, 'dientich_to', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Đến']) ?>
+                    </div>
+                </div>
+
                 <div class="col-md-12 pb-3">
                     <?= Html::submitButton('<i class="fa fa-search"></i> Tìm kiếm', ['class' => 'btn btn-primary btn-sm']) ?>
                     <?= Html::a('<i class="fa fa-sync"></i> Làm mới', ['view', 'id' => $model->id], ['class' => 'btn btn-secondary btn-sm']) ?>
@@ -231,10 +231,10 @@ $images = SysFiles::find()->where([
                             return Html::tag('span', Html::encode($model->sohieu_can), ['class' => 'fw-bold text-primary']);
                         }
                     ],
-                    [
-                        'attribute' => 'ma_dinhdanh',
-                        'label' => 'Mã định danh',
-                    ],
+                    // [
+                    //     'attribute' => 'ma_dinhdanh',
+                    //     'label' => 'Mã định danh',
+                    // ],
                     [
                         'attribute' => 'tang',
                         'label' => 'Tầng',

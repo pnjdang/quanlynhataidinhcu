@@ -190,6 +190,9 @@ $this->params['breadcrumbs'][] = $this->title;
                         'displayOptions' => ['readonly' => true],
                     ]) ?>
                 </div>
+                <div class="col-md-3">
+                    <?= $form->field($model, 'quyetdinh')->textInput(['maxlength' => true]) ?>
+                </div>
             </div>
 
             <div class="row">

@@ -109,6 +109,10 @@ $images = SysFiles::find()->where([
 
                 <div class="row">
                     <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('quyetdinh') ?></div>
+                        <div class="view-value"><?= Html::encode($model->quyetdinh) ?></div>
+                    </div>
+                    <div class="col-md-3">
                         <div class="view-label"><?= $model->getAttributeLabel('ngay_tiepnhan') ?></div>
                         <div class="view-value"><?= $model->ngay_tiepnhan ? Yii::$app->formatter->asDate($model->ngay_tiepnhan, 'php:d/m/Y') : '' ?></div>
                     </div>

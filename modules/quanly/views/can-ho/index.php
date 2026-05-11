@@ -12,6 +12,7 @@ use yii\helpers\ArrayHelper;
 use app\modules\danhmuc\models\DmTiendobotri;
 use kartik\select2\Select2;
 use yii\widgets\ActiveForm;
+use app\modules\services\DanhmucServices;
 
 /* @var $this yii\web\View */
 /* @var $searchModel app\modules\quanly\models\CanHoSearch */
@@ -24,6 +25,7 @@ CrudAsset::register($this);
 
 // Get the list of progress statuses
 $tiendoList = ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten');
+$phuongxaList = ArrayHelper::map(DanhmucServices::getDanhmuc()['phuongxa'], 'id', 'ten');
 
 ?>
 <div class="can-ho-index">
@@ -46,7 +48,13 @@ $tiendoList = ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten');
                     <?= $form->field($searchModel, 'chungcu_id')->textInput(['placeholder' => 'Tên chung cư...'])->label('Tên chung cư') ?>
                 </div>
                 <div class="col-md-3 mb-3">
-                    <?= $form->field($searchModel, 'ma_dinhdanh')->textInput(['placeholder' => 'Mã định danh/Số hiệu...'])->label('Mã định danh') ?>
+                    <?= $form->field($searchModel, 'phuongxa_id')->widget(Select2::class, [
+                        'data' => $phuongxaList,
+                        'options' => ['placeholder' => '-- Chọn phường/xã --'],
+                        'pluginOptions' => [
+                            'allowClear' => true,
+                        ],
+                    ])->label('Phường/Xã') ?>
                 </div>
                 <div class="col-md-3 mb-3">
                      <label class="control-label">Diện tích (m²)</label>
