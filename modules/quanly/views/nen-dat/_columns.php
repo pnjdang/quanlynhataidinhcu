@@ -16,8 +16,7 @@ return [
     [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
-        'attribute'=>'ma_dinhdanh',
-        'label' => 'Mã định danh',
+        'attribute'=>'sohieu_can',
     ],
     [
         'class'=>'\kartik\grid\DataColumn',

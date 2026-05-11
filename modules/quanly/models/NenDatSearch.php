@@ -67,7 +67,6 @@ class NenDatSearch extends NenDat
         $query->andFilterWhere([
             'nen_dat.id' => $this->id,
             'nen_dat.khu_tdc_id' => $this->khu_tdc_id,
-            'nen_dat.phuongxa_id' => $this->phuongxa_id,
             'nen_dat.dientich' => $this->dientich,
             'nen_dat.trangthaisudung_id' => $this->trangthaisudung_id,
             'nen_dat.trangthaiphaply_id' => $this->trangthaiphaply_id,
@@ -82,6 +81,7 @@ class NenDatSearch extends NenDat
             'nen_dat.d_sotien_conlai' => $this->d_sotien_conlai,
             'nen_dat.trangthai_capgiay' => $this->trangthai_capgiay,
             'nen_dat.trangthai_noptien' => $this->trangthai_noptien,
+            'khu_tdc.phuongxa_id' => $this->phuongxa_id,
         ]);
 
         if (is_string($this->tiendo_id) && strpos($this->tiendo_id, ',') !== false) {

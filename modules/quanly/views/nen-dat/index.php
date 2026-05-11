@@ -11,6 +11,7 @@ use kartik\select2\Select2; // Thay thế hcmgis\contrib\select2\Select2 bằng 
 use kartik\form\ActiveForm;
 use app\modules\danhmuc\models\DmTiendobotri;
 use yii\helpers\ArrayHelper;
+use app\modules\services\DanhmucServices;
 use yii\web\View;
 
 /* @var $this yii\web\View */
@@ -24,6 +25,7 @@ CrudAsset::register($this);
 
 // Get the list of progress statuses
 $tiendoList = ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten');
+$phuongxaList = ArrayHelper::map(DanhmucServices::getDanhmuc()['phuongxa'], 'id', 'ten');
 
 ?>
 <div class="nen-dat-index block">
@@ -42,21 +44,22 @@ $tiendoList = ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten');
                 ],
             ]); ?>
             <div class="row">
-                <div class="col-md-3 mb-3">
+                <div class="col-md-6 mb-3">
                     <?= $form->field($searchModel, 'khu_tdc_name')->textInput(['placeholder' => 'Tên khu tái định cư...'])->label('Khu TĐC') ?>
                 </div>
+
                 <div class="col-md-3 mb-3">
-                    <?= $form->field($searchModel, 'ma_dinhdanh')->textInput(['placeholder' => 'Mã định danh/Số hiệu...'])->label('Mã định danh') ?>
+                    <?= $form->field($searchModel, 'sohieu_can')->textInput(['placeholder' => 'Số hiệu căn...'])->label('Số hiệu căn') ?>
                 </div>
+
                 <div class="col-md-3 mb-3">
-                    <div class="form-group">
-                        <label class="form-label d-block">Diện tích (m²)</label>
-                        <div class="input-group">
-                            <?= Html::activeTextInput($searchModel, 'dientich_from', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Từ']) ?>
-                            <span class="input-group-text">-</span>
-                            <?= Html::activeTextInput($searchModel, 'dientich_to', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Đến']) ?>
-                        </div>
-                    </div>
+                    <?= $form->field($searchModel, 'phuongxa_id')->widget(Select2::class, [
+                        'data' => $phuongxaList,
+                        'options' => ['placeholder' => '-- Chọn phường/xã --'],
+                        'pluginOptions' => [
+                            'allowClear' => true,
+                        ],
+                    ])->label('Phường/Xã') ?>
                 </div>
 
                 <div class="col-md-3 mb-3">
@@ -67,6 +70,17 @@ $tiendoList = ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten');
                             'allowClear' => true,
                         ],
                     ])->label('Tiến độ bố trí') ?>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <div class="form-group">
+                        <label class="form-label d-block">Diện tích (m²)</label>
+                        <div class="input-group">
+                            <?= Html::activeTextInput($searchModel, 'dientich_from', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Từ']) ?>
+                            <span class="input-group-text">-</span>
+                            <?= Html::activeTextInput($searchModel, 'dientich_to', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Đến']) ?>
+                        </div>
+                    </div>
                 </div>
                 
                 <div class="col-md-12 pb-3">
