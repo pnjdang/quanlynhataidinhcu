@@ -16,6 +16,7 @@ class NenDatSearch extends NenDat
     public $dientich_from;
     public $dientich_to;
     public $khu_tdc_name;
+    public $nendat_ma_dinhdanh;
 
     /**
      * @inheritdoc
@@ -24,7 +25,7 @@ class NenDatSearch extends NenDat
     {
         return [
             [['id', 'khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'is_selected'], 'integer'],
-            [['sohieu_can', 'hinhanh', 'ghichu', 'created_at', 'updated_at','ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly','tiendo_id'], 'safe'],
+            [['sohieu_can', 'hinhanh', 'ghichu', 'created_at', 'updated_at','ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly','tiendo_id', 'nendat_ma_dinhdanh'], 'safe'],
             [['dientich', 'giatri_hd', 'dientich_from', 'dientich_to', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
             [[ 'trangthai_capgiay', 'trangthai_noptien'], 'boolean'],
             [['khu_tdc_name'], 'string'],
@@ -55,6 +56,11 @@ class NenDatSearch extends NenDat
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
         ]);
+
+        $dataProvider->sort->attributes['nendat_ma_dinhdanh'] = [
+            'asc' => ['khu_tdc.ma_dinhdanh' => SORT_ASC],
+            'desc' => ['khu_tdc.ma_dinhdanh' => SORT_DESC],
+        ];
 
         $this->load($params);
 
@@ -107,6 +113,7 @@ class NenDatSearch extends NenDat
             ->andFilterWhere(['like', 'nen_dat.geom', $this->geom])
             ->andFilterWhere(['like', 'nen_dat.dv_bangiao', $this->dv_bangiao])
             ->andFilterWhere(['like', 'nen_dat.ma_dinhdanh', $this->ma_dinhdanh])
+            ->andFilterWhere(['like', 'khu_tdc.ma_dinhdanh', $this->nendat_ma_dinhdanh])
             ->andFilterWhere(['like', 'nen_dat.phap_ly_giao_quan_ly', $this->phap_ly_giao_quan_ly])
             ->andFilterWhere(['like', 'nen_dat.don_vi_duoc_giao_quan_ly', $this->don_vi_duoc_giao_quan_ly]);
 

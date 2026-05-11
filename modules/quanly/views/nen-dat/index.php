@@ -48,6 +48,10 @@ $phuongxaList = ArrayHelper::map(DanhmucServices::getDanhmuc()['phuongxa'], 'id'
                     <?= $form->field($searchModel, 'khu_tdc_name')->textInput(['placeholder' => 'Tên khu tái định cư...'])->label('Khu TĐC') ?>
                 </div>
 
+                 <div class="col-md-3 mb-3">
+                    <?= $form->field($searchModel, 'nendat_ma_dinhdanh')->textInput(['placeholder' => 'Mã định danh...'])->label('Mã định danh') ?>  
+                </div>
+
                 <div class="col-md-3 mb-3">
                     <?= $form->field($searchModel, 'sohieu_can')->textInput(['placeholder' => 'Số hiệu căn...'])->label('Số hiệu căn') ?>
                 </div>
