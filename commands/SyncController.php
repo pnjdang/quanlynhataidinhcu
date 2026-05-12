@@ -78,7 +78,7 @@ class SyncController extends Controller
             $chungcuId = $row['B'] ?? null; // Column B: chungcu_id
             $sohieuCan = $row['C'] ?? null; // Column C: sohieu_can
             
-            if (empty($chungcuId) || empty($sohieuCan)) continue;
+            if (empty($chungcuId) || empty($sohieuCan) || !is_numeric($chungcuId)) continue;
 
             $model = CanHo::find()->where([
                 'chungcu_id' => $chungcuId, 
@@ -135,7 +135,69 @@ class SyncController extends Controller
 
     protected function syncNenDat($sheet)
     {
-        // Sẽ được triển khai ở Task 3
-        echo "Placeholder for syncNenDat\n";
+        echo "Syncing Land Plots (Sheet: " . $sheet->getTitle() . ")...\n";
+        $data = $sheet->toArray(null, true, true, true);
+        
+        // Row 1 (index 1) contains DB field names for nen_dat
+        $headers = $data[1] ?? []; 
+        unset($data[0], $data[1]); // Skip descriptive row and header row
+
+        $countUpdate = 0;
+        $countInsert = 0;
+
+        foreach ($data as $rowIndex => $row) {
+            $khuTdcId = $row['A'] ?? null; // Column A: khu_tdc_id
+            $sohieuCan = $row['B'] ?? null; // Column B: sohieu_can (Mã nền)
+            
+            if (empty($khuTdcId) || empty($sohieuCan) || !is_numeric($khuTdcId)) continue;
+
+            $model = NenDat::find()->where([
+                'khu_tdc_id' => $khuTdcId, 
+                'sohieu_can' => (string)$sohieuCan
+            ])->one();
+
+            if ($model) {
+                $countUpdate++;
+            } else {
+                $model = new NenDat();
+                $countInsert++;
+            }
+
+            foreach ($headers as $col => $field) {
+                if (empty($field) || !$model->hasAttribute($field)) continue;
+                
+                $value = $row[$col] ?? null;
+                
+                // Handle Date fields
+                if (strpos($field, 'ngay_') === 0) {
+                    $value = $this->formatDate($value);
+                } 
+                // Handle Boolean fields
+                elseif (in_array($field, ['trangthai_capgiay', 'trangthai_noptien'])) {
+                    if ($value === null || $value === '') {
+                        $value = null;
+                    } else {
+                        $value = (bool)$value;
+                    }
+                }
+                // Handle Numeric fields
+                elseif (in_array($field, ['dientich', 'giatri_hd', 'lat', 'long', 'd_sotien_thu', 'd_sotien_conlai'])) {
+                    $value = $value !== null ? floatval($value) : null;
+                }
+                
+                $model->$field = $value;
+            }
+
+            // Set default status if new
+            if ($model->isNewRecord) {
+                $model->status = 1;
+            }
+
+            if (!$model->save(false)) {
+                echo "  Error at row $rowIndex: Failed to save Land Plot $sohieuCan\n";
+                print_r($model->getErrors());
+            }
+        }
+        echo "  Done. Updated: $countUpdate, Inserted: $countInsert\n";
     }
 }
