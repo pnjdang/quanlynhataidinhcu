@@ -64,8 +64,73 @@ class SyncController extends Controller
 
     protected function syncCanHo($sheet)
     {
-        // Sẽ được triển khai ở Task 2
-        echo "Placeholder for syncCanHo\n";
+        echo "Syncing Apartments (Sheet: " . $sheet->getTitle() . ")...\n";
+        $data = $sheet->toArray(null, true, true, true);
+        
+        // Row 1 (index 1) contains DB field names based on inspection
+        $headers = $data[1] ?? []; 
+        unset($data[0], $data[1]); // Skip descriptive row and header row
+
+        $countUpdate = 0;
+        $countInsert = 0;
+
+        foreach ($data as $rowIndex => $row) {
+            $chungcuId = $row['B'] ?? null; // Column B: chungcu_id
+            $sohieuCan = $row['C'] ?? null; // Column C: sohieu_can
+            
+            if (empty($chungcuId) || empty($sohieuCan)) continue;
+
+            $model = CanHo::find()->where([
+                'chungcu_id' => $chungcuId, 
+                'sohieu_can' => (string)$sohieuCan
+            ])->one();
+
+            if ($model) {
+                $countUpdate++;
+            } else {
+                $model = new CanHo();
+                $countInsert++;
+            }
+
+            foreach ($headers as $col => $field) {
+                if (empty($field) || !$model->hasAttribute($field)) continue;
+                
+                $value = $row[$col] ?? null;
+                
+                // Handle Date fields
+                if (strpos($field, 'ngay_') === 0 || $field == 'thoi_han_su_dung') {
+                    $value = $this->formatDate($value);
+                } 
+                // Handle Boolean fields
+                elseif (in_array($field, [
+                    'trangthai_capgiay', 'trangthai_noptien', 'trangthai_loai', 
+                    'trangthai_dacbiet', 'trangthai_noptien'
+                ])) {
+                    if ($value === null || $value === '') {
+                        $value = null;
+                    } else {
+                        $value = (bool)$value;
+                    }
+                }
+                // Handle Numeric fields
+                elseif (in_array($field, ['dientich', 'giatri_hd', 'd_sotien_thu', 'd_sotien_conlai'])) {
+                    $value = $value !== null ? floatval($value) : null;
+                }
+                
+                $model->$field = $value;
+            }
+
+            // Set default status if new
+            if ($model->isNewRecord) {
+                $model->status = 1;
+            }
+
+            if (!$model->save(false)) {
+                echo "  Error at row $rowIndex: Failed to save Apartment $sohieuCan\n";
+                print_r($model->getErrors());
+            }
+        }
+        echo "  Done. Updated: $countUpdate, Inserted: $countInsert\n";
     }
 
     protected function syncNenDat($sheet)
