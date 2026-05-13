@@ -8,11 +8,12 @@ use yii\console\ExitCode;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use app\modules\quanly\models\CanHo;
 use app\modules\quanly\models\NenDat;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class SyncController extends Controller
 {
     /**
-     * Đồng bộ dữ liệu từ file Excel vào bảng can_ho và nen_dat
+     * Đồng bộ dữ liệu từ file Excel vào bảng can_ho và nen_dat (Chỉ sheet Visible)
      * @param string $filePath Đường dẫn tới file Excel
      */
     public function actionIndex($filePath)
@@ -27,8 +28,15 @@ class SyncController extends Controller
             $spreadsheet = IOFactory::load($filePath);
             $transaction = Yii::$app->db->beginTransaction();
             
-            foreach ($spreadsheet->getSheetNames() as $sheetName) {
-                $sheet = $spreadsheet->getSheetByName($sheetName);
+            foreach ($spreadsheet->getSheetNames() as $index => $sheetName) {
+                $sheet = $spreadsheet->getSheet($index);
+                
+                // CHỈ XỬ LÝ SHEET ĐANG HIỂN THỊ
+                if ($sheet->getSheetState() !== Worksheet::SHEETSTATE_VISIBLE) {
+                    echo "Skipping hidden sheet: $sheetName\n";
+                    continue;
+                }
+
                 if (strpos(mb_strtolower($sheetName), 'can_ho') !== false) {
                     $this->syncCanHo($sheet);
                 } elseif (strpos(mb_strtolower($sheetName), 'nen_dat') !== false) {
@@ -53,12 +61,27 @@ class SyncController extends Controller
     {
         if (empty($date)) return null;
         if (is_numeric($date)) {
-            $ts = ($date - 25569) * 86400;
+            $ts = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToTimestamp($date);
             return date('Y-m-d', $ts);
         }
-        if (preg_match('/(\d{1,2})\/(\d{1,2})\/(\d{4})/', (string)$date, $matches)) {
-            return sprintf('%04d-%02d-%02d', $matches[3], $matches[2], $matches[1]);
+        
+        $dateStr = (string)$date;
+        // Thử format DD/MM/YYYY
+        $d = \DateTime::createFromFormat('d/m/Y', $dateStr);
+        if ($d && $d->format('d/m/Y') === $dateStr) {
+            return $d->format('Y-m-d');
         }
+        
+        // Thử format MM/DD/YYYY
+        $d = \DateTime::createFromFormat('m/d/Y', $dateStr);
+        if ($d && $d->format('m/d/Y') === $dateStr) {
+            return $d->format('Y-m-d');
+        }
+
+        // Fallback dùng strtotime
+        $ts = strtotime(str_replace('/', '-', $dateStr));
+        if ($ts) return date('Y-m-d', $ts);
+
         return null;
     }
 
@@ -67,16 +90,32 @@ class SyncController extends Controller
         echo "Syncing Apartments (Sheet: " . $sheet->getTitle() . ")...\n";
         $data = $sheet->toArray(null, true, true, true);
         
-        // Row 1 (index 1) contains DB field names based on inspection
-        $headers = $data[1] ?? []; 
-        unset($data[0], $data[1]); // Skip descriptive row and header row
+        // Tìm dòng tiêu đề (Dòng chứa 'chungcu_id')
+        $headerRowIndex = -1;
+        foreach ($data as $idx => $row) {
+            if (isset($row['B']) && $row['B'] === 'chungcu_id') {
+                $headerRowIndex = $idx;
+                break;
+            }
+        }
+
+        if ($headerRowIndex === -1) {
+            echo "  Warning: Could not find header row with 'chungcu_id' in sheet " . $sheet->getTitle() . "\n";
+            return;
+        }
+
+        $headers = $data[$headerRowIndex];
+        // Xóa các hàng trước và bao gồm cả hàng tiêu đề để còn lại dữ liệu
+        for ($i = 0; $i <= $headerRowIndex; $i++) {
+            unset($data[$i]);
+        }
 
         $countUpdate = 0;
         $countInsert = 0;
 
         foreach ($data as $rowIndex => $row) {
-            $chungcuId = $row['B'] ?? null; // Column B: chungcu_id
-            $sohieuCan = $row['C'] ?? null; // Column C: sohieu_can
+            $chungcuId = $row['B'] ?? null; 
+            $sohieuCan = $row['C'] ?? null; 
             
             if (empty($chungcuId) || empty($sohieuCan) || !is_numeric($chungcuId)) continue;
 
@@ -97,37 +136,26 @@ class SyncController extends Controller
                 
                 $value = $row[$col] ?? null;
                 
-                // Handle Date fields
-                if (strpos($field, 'ngay_') === 0 || $field == 'thoi_han_su_dung') {
-                    $value = $this->formatDate($value);
-                } 
-                // Handle Boolean fields
-                elseif (in_array($field, [
-                    'trangthai_capgiay', 'trangthai_noptien', 'trangthai_loai', 
-                    'trangthai_dacbiet', 'trangthai_noptien'
-                ])) {
-                    if ($value === null || $value === '') {
-                        $value = null;
-                    } else {
-                        $value = (bool)$value;
-                    }
+                // Handle ID fields (set to null if empty or 0)
+                if (strpos($field, '_id') !== false && (empty($value) || $value == 0)) {
+                    $value = null;
                 }
-                // Handle Numeric fields
-                elseif (in_array($field, ['dientich', 'giatri_hd', 'd_sotien_thu', 'd_sotien_conlai'])) {
+                // Handle Date fields
+                elseif (strpos($field, 'ngay_') === 0 || $field == 'thoi_han_su_dung') {
+                    $value = $this->formatDate($value);
+                } elseif (in_array($field, ['trangthai_capgiay', 'trangthai_noptien', 'trangthai_loai', 'trangthai_dacbiet'])) {
+                    $value = ($value === null || $value === '') ? null : (bool)$value;
+                } elseif (in_array($field, ['dientich', 'giatri_hd', 'd_sotien_thu', 'd_sotien_conlai'])) {
                     $value = $value !== null ? floatval($value) : null;
                 }
                 
                 $model->$field = $value;
             }
 
-            // Set default status if new
-            if ($model->isNewRecord) {
-                $model->status = 1;
-            }
+            if ($model->isNewRecord) $model->status = 1;
 
             if (!$model->save(false)) {
                 echo "  Error at row $rowIndex: Failed to save Apartment $sohieuCan\n";
-                print_r($model->getErrors());
             }
         }
         echo "  Done. Updated: $countUpdate, Inserted: $countInsert\n";
@@ -138,16 +166,31 @@ class SyncController extends Controller
         echo "Syncing Land Plots (Sheet: " . $sheet->getTitle() . ")...\n";
         $data = $sheet->toArray(null, true, true, true);
         
-        // Row 1 (index 1) contains DB field names for nen_dat
-        $headers = $data[1] ?? []; 
-        unset($data[0], $data[1]); // Skip descriptive row and header row
+        // Tìm dòng tiêu đề (Dòng chứa 'khu_tdc_id')
+        $headerRowIndex = -1;
+        foreach ($data as $idx => $row) {
+            if (isset($row['A']) && $row['A'] === 'khu_tdc_id') {
+                $headerRowIndex = $idx;
+                break;
+            }
+        }
+
+        if ($headerRowIndex === -1) {
+            echo "  Warning: Could not find header row with 'khu_tdc_id' in sheet " . $sheet->getTitle() . "\n";
+            return;
+        }
+
+        $headers = $data[$headerRowIndex];
+        for ($i = 0; $i <= $headerRowIndex; $i++) {
+            unset($data[$i]);
+        }
 
         $countUpdate = 0;
         $countInsert = 0;
 
         foreach ($data as $rowIndex => $row) {
-            $khuTdcId = $row['A'] ?? null; // Column A: khu_tdc_id
-            $sohieuCan = $row['B'] ?? null; // Column B: sohieu_can (Mã nền)
+            $khuTdcId = $row['A'] ?? null;
+            $sohieuCan = $row['B'] ?? null;
             
             if (empty($khuTdcId) || empty($sohieuCan) || !is_numeric($khuTdcId)) continue;
 
@@ -168,34 +211,26 @@ class SyncController extends Controller
                 
                 $value = $row[$col] ?? null;
                 
-                // Handle Date fields
-                if (strpos($field, 'ngay_') === 0) {
-                    $value = $this->formatDate($value);
-                } 
-                // Handle Boolean fields
-                elseif (in_array($field, ['trangthai_capgiay', 'trangthai_noptien'])) {
-                    if ($value === null || $value === '') {
-                        $value = null;
-                    } else {
-                        $value = (bool)$value;
-                    }
+                // Handle ID fields (set to null if empty or 0)
+                if (strpos($field, '_id') !== false && (empty($value) || $value == 0)) {
+                    $value = null;
                 }
-                // Handle Numeric fields
-                elseif (in_array($field, ['dientich', 'giatri_hd', 'lat', 'long', 'd_sotien_thu', 'd_sotien_conlai'])) {
+                // Handle Date fields
+                elseif (strpos($field, 'ngay_') === 0) {
+                    $value = $this->formatDate($value);
+                } elseif (in_array($field, ['trangthai_capgiay', 'trangthai_noptien'])) {
+                    $value = ($value === null || $value === '') ? null : (bool)$value;
+                } elseif (in_array($field, ['dientich', 'giatri_hd', 'lat', 'long', 'd_sotien_thu', 'd_sotien_conlai'])) {
                     $value = $value !== null ? floatval($value) : null;
                 }
                 
                 $model->$field = $value;
             }
 
-            // Set default status if new
-            if ($model->isNewRecord) {
-                $model->status = 1;
-            }
+            if ($model->isNewRecord) $model->status = 1;
 
             if (!$model->save(false)) {
                 echo "  Error at row $rowIndex: Failed to save Land Plot $sohieuCan\n";
-                print_r($model->getErrors());
             }
         }
         echo "  Done. Updated: $countUpdate, Inserted: $countInsert\n";
