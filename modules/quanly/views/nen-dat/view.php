@@ -134,6 +134,10 @@ $images = SysFiles::find()->where([
                         <div class="view-label"><?= $model->getAttributeLabel('d_sotien_conlai') ?></div>
                         <div class="view-value"><?= is_numeric($model->d_sotien_conlai) ? number_format($model->d_sotien_conlai, 0, ',', '.') . ' đ' : Html::encode($model->d_sotien_conlai) ?></div>
                     </div>
+                    <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('quyetdinh') ?></div>
+                        <div class="view-value"><?= Html::encode($model->quyetdinh) ?></div>
+                    </div>
                 </div>
 
                 <div class="row">

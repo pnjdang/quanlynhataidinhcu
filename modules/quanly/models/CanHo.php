@@ -84,6 +84,8 @@ class CanHo extends \app\modules\base\BaseModel
     {
         return [
             [['file_attach'], 'safe'],
+            [['chungcu_id'], 'required', 'when' => function($model) { return $model->isNewRecord; }, 'message' => 'Vui lòng chọn Chung cư.'],
+            [['sohieu_can'], 'required'],
             [['chungcu_id', 'sohieu_can', 'tang', 'dientich', 'sophong_ngu', 'trangthaisudung_id','hinhthucbotri_id','trangthaiphaply_id', 'giatri_hd', 'nguoidan_id', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'tinhtrangvatly_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh', 'dai', 'rong', 'd_sotien_thu', 'd_sotien_conlai', 'trangthai_capgiay', 'trangthai_noptien', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'thoi_han_su_dung', 'tiendo_id', 'trangthai_loai', 'trangthai_dacbiet', 'dacbiet_id'], 'default', 'value' => null],
             [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'hinhthucbotri_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'tiendo_id', 'dacbiet_id'], 'default', 'value' => null],
             [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'hinhthucbotri_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'tiendo_id', 'dacbiet_id'], 'integer'],

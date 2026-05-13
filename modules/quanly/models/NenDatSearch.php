@@ -16,6 +16,7 @@ class NenDatSearch extends NenDat
     public $dientich_from;
     public $dientich_to;
     public $khu_tdc_name;
+    public $nendat_ma_dinhdanh;
 
     /**
      * @inheritdoc
@@ -24,7 +25,7 @@ class NenDatSearch extends NenDat
     {
         return [
             [['id', 'khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'is_selected'], 'integer'],
-            [['sohieu_can', 'hinhanh', 'ghichu', 'created_at', 'updated_at','ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly','tiendo_id'], 'safe'],
+            [['sohieu_can', 'hinhanh', 'ghichu', 'created_at', 'updated_at','ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly','tiendo_id', 'nendat_ma_dinhdanh'], 'safe'],
             [['dientich', 'giatri_hd', 'dientich_from', 'dientich_to', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
             [[ 'trangthai_capgiay', 'trangthai_noptien'], 'boolean'],
             [['khu_tdc_name'], 'string'],
@@ -56,6 +57,11 @@ class NenDatSearch extends NenDat
             'query' => $query,
         ]);
 
+        $dataProvider->sort->attributes['nendat_ma_dinhdanh'] = [
+            'asc' => ['khu_tdc.ma_dinhdanh' => SORT_ASC],
+            'desc' => ['khu_tdc.ma_dinhdanh' => SORT_DESC],
+        ];
+
         $this->load($params);
 
         if (!$this->validate()) {
@@ -67,7 +73,6 @@ class NenDatSearch extends NenDat
         $query->andFilterWhere([
             'nen_dat.id' => $this->id,
             'nen_dat.khu_tdc_id' => $this->khu_tdc_id,
-            'nen_dat.phuongxa_id' => $this->phuongxa_id,
             'nen_dat.dientich' => $this->dientich,
             'nen_dat.trangthaisudung_id' => $this->trangthaisudung_id,
             'nen_dat.trangthaiphaply_id' => $this->trangthaiphaply_id,
@@ -82,6 +87,7 @@ class NenDatSearch extends NenDat
             'nen_dat.d_sotien_conlai' => $this->d_sotien_conlai,
             'nen_dat.trangthai_capgiay' => $this->trangthai_capgiay,
             'nen_dat.trangthai_noptien' => $this->trangthai_noptien,
+            'khu_tdc.phuongxa_id' => $this->phuongxa_id,
         ]);
 
         if (is_string($this->tiendo_id) && strpos($this->tiendo_id, ',') !== false) {
@@ -107,6 +113,7 @@ class NenDatSearch extends NenDat
             ->andFilterWhere(['like', 'nen_dat.geom', $this->geom])
             ->andFilterWhere(['like', 'nen_dat.dv_bangiao', $this->dv_bangiao])
             ->andFilterWhere(['like', 'nen_dat.ma_dinhdanh', $this->ma_dinhdanh])
+            ->andFilterWhere(['like', 'khu_tdc.ma_dinhdanh', $this->nendat_ma_dinhdanh])
             ->andFilterWhere(['like', 'nen_dat.phap_ly_giao_quan_ly', $this->phap_ly_giao_quan_ly])
             ->andFilterWhere(['like', 'nen_dat.don_vi_duoc_giao_quan_ly', $this->don_vi_duoc_giao_quan_ly]);
 

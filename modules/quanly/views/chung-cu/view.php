@@ -91,27 +91,22 @@ $images = SysFiles::find()->where([
 
                         <h5 class="fw-bold text-primary mb-3"><i class="fa fa-chart-pie me-1"></i> Quy mô & Số lượng</h5>
                         <div class="row mb-4">
-                            <div class="col-md-6">
+                            <div class="col-md-12">
                                 <table class="table table-bordered table-sm table-detail">
                                     <tbody>
-                                        <tr><th style="width: 50%;">Số block/khối</th><td class="text-end"><?= Html::encode($model->block) ?></td></tr>
+                                        <tr><th style="width: 30%;">Số block/khối</th><td class="text-end"><?= Html::encode($model->block) ?></td></tr>
                                         <tr><th>Số tầng</th><td class="text-end"><?= Html::encode($model->sotang) ?></td></tr>
-                                        <tr><th>Tổng quy mô</th><td class="text-end"><?= Html::encode($model->tong_qm) ?></td></tr>
-                                        <tr><th>Tổng số căn</th><td class="text-end fw-bold"><?= Html::encode($model->tongso_can) ?></td></tr>
-                                        <tr><th>Số căn TĐC</th><td class="text-end"><?= Html::encode($model->tong_tdc) ?></td></tr>
+                                        <tr><th>Số căn TĐC</th><td class="text-end fw-bold"><?= number_format($countCanHo) ?></td></tr>
+                                        <tr>
+                                            <th style="width: 30%;">Đã bố trí</th><td class="text-end fw-bold text-primary"><?= number_format($countCanHoDaBoTri) ?></td>
+                                        </tr>
+                                        <tr><th style="width: 30%;">Còn trống</th><td class="text-end fw-bold text-success"><?= number_format($countCanHoDaBoTri + $countCanHoChuaBoTri) ?></td></tr>
+                                        <tr><th style="width: 30%;">Đã có quyết định</th><td class="text-end"><?= number_format($countCanHoDaBanGiao) ?></td></tr>
+                                        <tr><th style="width: 30%;">Chưa có quyết định</th><td class="text-end"><?= number_format($countCanHoChuaBoTri) ?></td></tr>
                                     </tbody>
                                 </table>
                             </div>
-                            <div class="col-md-6">
-                                <table class="table table-bordered table-sm table-detail">
-                                    <tbody>
-                                        <tr><th style="width: 60%;">Đã bố trí</th><td class="text-end fw-bold text-primary"><?= Html::encode($model->botri) ?></td></tr>
-                                        <tr><th>Còn trống</th><td class="text-end fw-bold text-success"><?= Html::encode($model->sl_trong) ?></td></tr>
-                                        <tr><th>Đã có quyết định</th><td class="text-end"><?= Html::encode($model->sl_qd) ?></td></tr>
-                                        <tr><th>Chưa có quyết định</th><td class="text-end"><?= Html::encode($model->sl_chua_qd) ?></td></tr>
-                                    </tbody>
-                                </table>
-                            </div>
+                            
                         </div>
 
                         <h5 class="fw-bold text-primary mb-3"><i class="fa fa-file-alt me-1"></i> Thông tin khác</h5>
@@ -174,9 +169,16 @@ $images = SysFiles::find()->where([
                     </div>
                 </div>
 
-                <hr>
+        </div>
+    </div>
 
-                <?php 
+    <div class="col-lg-12">
+        <div class="block block-themed">
+            <div class="block-header">
+                <h3 class="block-title">Danh sách căn hộ</h3>
+            </div>
+            <div class="block-content">
+                                <?php 
                 $tiendoList = ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten');
                 $form = ActiveForm::begin([
                 'action' => ['view', 'id' => $model->id],
@@ -190,17 +192,7 @@ $images = SysFiles::find()->where([
                 <div class="col-md-3 mb-3">
                     <?= $form->field($searchModel, 'sohieu_can')->textInput(['placeholder' => 'Số hiệu căn...'])->label('Số hiệu căn') ?>
                 </div>
-                <div class="col-md-3 mb-3">
-                    <?= $form->field($searchModel, 'ma_dinhdanh')->textInput(['placeholder' => 'Mã định danh'])->label('Mã định danh') ?>
-                </div>
-                <div class="col-md-3 mb-3">
-                     <label class="control-label">Diện tích (m²)</label>
-                    <div class="input-group">
-                        <?= Html::activeTextInput($searchModel, 'dientich_from', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Từ']) ?>
-                        <span class="input-group-text">-</span>
-                        <?= Html::activeTextInput($searchModel, 'dientich_to', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Đến']) ?>
-                    </div>
-                </div>
+
                 <div class="col-md-3 mb-3">
                     <?= $form->field($searchModel, 'tiendo_id')->widget(Select2::class, [
                         'data' => $tiendoList,
@@ -210,6 +202,16 @@ $images = SysFiles::find()->where([
                         ],
                     ])->label('Tiến độ bố trí') ?>
                 </div>
+
+                <div class="col-md-6 mb-3">
+                     <label class="control-label">Diện tích (m²)</label>
+                    <div class="input-group">
+                        <?= Html::activeTextInput($searchModel, 'dientich_from', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Từ']) ?>
+                        <span class="input-group-text">-</span>
+                        <?= Html::activeTextInput($searchModel, 'dientich_to', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Đến']) ?>
+                    </div>
+                </div>
+
                 <div class="col-md-12 pb-3">
                     <?= Html::submitButton('<i class="fa fa-search"></i> Tìm kiếm', ['class' => 'btn btn-primary btn-sm']) ?>
                     <?= Html::a('<i class="fa fa-sync"></i> Làm mới', ['view', 'id' => $model->id], ['class' => 'btn btn-secondary btn-sm']) ?>
@@ -229,10 +231,10 @@ $images = SysFiles::find()->where([
                             return Html::tag('span', Html::encode($model->sohieu_can), ['class' => 'fw-bold text-primary']);
                         }
                     ],
-                    [
-                        'attribute' => 'ma_dinhdanh',
-                        'label' => 'Mã định danh',
-                    ],
+                    // [
+                    //     'attribute' => 'ma_dinhdanh',
+                    //     'label' => 'Mã định danh',
+                    // ],
                     [
                         'attribute' => 'tang',
                         'label' => 'Tầng',
@@ -334,9 +336,11 @@ $images = SysFiles::find()->where([
                     </div>
                 </div>
             </div>
+            </div>
         </div>
     </div>
 </div>
+
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {

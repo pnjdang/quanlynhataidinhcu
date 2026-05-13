@@ -66,6 +66,8 @@ $this->params['breadcrumbs'][] = $this->title;
                             $model->trangthai_loai = 1;
                         } elseif ($model->trangthai_loai === false || $model->trangthai_loai === 'f' || $model->trangthai_loai === 0 || $model->trangthai_loai === '0') {
                             $model->trangthai_loai = 0;
+                        } else {
+                            $model->trangthai_loai = 0;
                         }
                     ?>
                     <?= $form->field($model, 'trangthai_loai')->radioList([0 => 'Đấu giá', 1 => 'Nhà ở xã hội'], ['inline' => true]) ?>
@@ -133,6 +135,10 @@ $this->params['breadcrumbs'][] = $this->title;
 
                 <div class="col-md-3">
                     <?= $form->field($model, 'dv_quanly')->textInput(['maxlength' => true]) ?>
+                </div>
+
+                <div class="col-md-3">
+                    <?= $form->field($model, 'quyetdinh')->textInput(['maxlength' => true]) ?>
                 </div>
 
                 <div class="col-md-3">

@@ -13,6 +13,8 @@ class CanHoSearch extends CanHo
     public $dientich_from;
     public $dientich_to;
     public $is_selected;
+    public $phuongxa_id;
+    public $chungcu_ma_dinhdanh;
 
     /**
      * {@inheritdoc}
@@ -20,8 +22,8 @@ class CanHoSearch extends CanHo
     public function rules()
     {
         return [
-            [['id', 'tang', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'is_selected', 'dacbiet_id'], 'integer'],
-            [['sohieu_can', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'chungcu_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh', 'dai', 'rong', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'thoi_han_su_dung', 'tiendo_id'], 'safe'],
+            [['id', 'tang', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'is_selected', 'dacbiet_id', 'phuongxa_id'], 'integer'],
+            [['sohieu_can', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'chungcu_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh', 'dai', 'rong', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'thoi_han_su_dung', 'tiendo_id', 'chungcu_ma_dinhdanh'], 'safe'],
             [['dientich', 'giatri_hd', 'dientich_from', 'dientich_to', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
             [[ 'trangthai_capgiay', 'trangthai_noptien', 'trangthai_loai', 'trangthai_dacbiet'], 'boolean'],
         ];
@@ -54,6 +56,11 @@ class CanHoSearch extends CanHo
             'query' => $query,
             'sort' => ['defaultOrder' => ['id' => SORT_DESC]],
         ]);
+
+        $dataProvider->sort->attributes['chungcu_ma_dinhdanh'] = [
+            'asc' => ['chung_cu.ma_dinhdanh' => SORT_ASC],
+            'desc' => ['chung_cu.ma_dinhdanh' => SORT_DESC],
+        ];
 
         $this->load($params);
 
@@ -88,6 +95,7 @@ class CanHoSearch extends CanHo
             'can_ho.trangthai_loai' => $this->trangthai_loai,
             'can_ho.trangthai_dacbiet' => $this->trangthai_dacbiet,
             'can_ho.dacbiet_id' => $this->dacbiet_id,
+            'chung_cu.phuongxa_id' => $this->phuongxa_id,
         ]);
 
         $query->andFilterWhere(['like', 'can_ho.sohieu_can', $this->sohieu_can])
@@ -104,6 +112,7 @@ class CanHoSearch extends CanHo
             ->andFilterWhere(['like', 'can_ho.ma_dinhdanh', $this->ma_dinhdanh])
             ->andFilterWhere(['like', 'can_ho.dai', $this->dai])
             ->andFilterWhere(['like', 'can_ho.rong', $this->rong])
+            ->andFilterWhere(['like', 'chung_cu.ma_dinhdanh', $this->chungcu_ma_dinhdanh])
             ->andFilterWhere(['like', 'can_ho.phap_ly_giao_quan_ly', $this->phap_ly_giao_quan_ly])
             ->andFilterWhere(['like', 'can_ho.don_vi_duoc_giao_quan_ly', $this->don_vi_duoc_giao_quan_ly])
             ->andFilterWhere(['like', 'can_ho.thoi_han_su_dung', $this->thoi_han_su_dung]);
