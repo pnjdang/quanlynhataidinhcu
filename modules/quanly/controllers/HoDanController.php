@@ -178,7 +178,7 @@ class HoDanController extends BaseController
         $request = Yii::$app->request;
         $model = $this->findModel($id);
         $danhmuc = DanhmucServices::getDanhmuc();
-        dd($danhmuc['loaigiaitoa']);
+        //dd($danhmuc['vitridat']);
 
         if($request->isAjax){
             /*

@@ -136,6 +136,21 @@ class menulist
                         'icon' => 'fa fa-caret-right',
                         'url' => '/danhmuc/dm-duan-dacbiet',
                     ],
+                    [
+                        'name' => 'DM Vị trí đất',
+                        'icon' => 'fa fa-caret-right',
+                        'url' => '/danhmuc/dm-vitridat',
+                    ],
+                    [
+                        'name' => 'DM Loại giải toả',
+                        'icon' => 'fa fa-caret-right',
+                        'url' => '/danhmuc/dm-loaigiaitoa',
+                    ],
+                    [
+                        'name' => 'DM Loại hồ sơ',
+                        'icon' => 'fa fa-caret-right',
+                        'url' => '/danhmuc/dm-loaihoso',
+                    ],
                 ],
             ];
         }
