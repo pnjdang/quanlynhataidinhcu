@@ -119,8 +119,8 @@ $images = SysFiles::find()->where([
 
                         <h5 class="fw-bold text-primary mb-3"><i class="fa fa-project-diagram me-1"></i> Các dự án đã được phân bổ</h5>
                         <?php
-                        $allocatedProjects = (new \yii\db\Query())
-                            ->select(['d.id', 'd.ten', 'd.ma'])
+                        $allocatedProjectsRaw = (new \yii\db\Query())
+                            ->select(['d.id as duan_id', 'd.ten as duan_ten', 'd.ma as duan_ma', 'dd.id as dot_id', 'dd.ten as dot_ten'])
                             ->from('duan_dtc d')
                             ->innerJoin('dot_dangky dd', 'dd.duan_id = d.id')
                             ->innerJoin('dot_canho dc', 'dc.dot_id = dd.id')
@@ -128,6 +128,24 @@ $images = SysFiles::find()->where([
                             ->where(['ch.chungcu_id' => $model->id])
                             ->distinct()
                             ->all();
+                        
+                        $allocatedProjects = [];
+                        foreach ($allocatedProjectsRaw as $row) {
+                            $dId = $row['duan_id'];
+                            if (!isset($allocatedProjects[$dId])) {
+                                $allocatedProjects[$dId] = [
+                                    'id' => $row['duan_id'],
+                                    'ma' => $row['duan_ma'],
+                                    'ten' => $row['duan_ten'],
+                                    'dots' => []
+                                ];
+                            }
+                            $allocatedProjects[$dId]['dots'][] = [
+                                'id' => $row['dot_id'],
+                                'ten' => $row['dot_ten']
+                            ];
+                        }
+                        $allocatedProjects = array_values($allocatedProjects);
                         ?>
                         <?php if (!empty($allocatedProjects)): ?>
                             <table class="table table-bordered table-sm mb-4">
@@ -136,6 +154,7 @@ $images = SysFiles::find()->where([
                                         <th class="text-center" style="width: 50px;">STT</th>
                                         <th>Mã dự án</th>
                                         <th>Tên dự án</th>
+                                        <th>Đợt đăng ký</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -143,7 +162,26 @@ $images = SysFiles::find()->where([
                                         <tr>
                                             <td class="text-center"><?= $index + 1 ?></td>
                                             <td><?= Html::encode($project['ma']) ?></td>
-                                            <td><?= Html::encode($project['ten']) ?></td>
+                                            <td>
+                                                <?= Html::a(Html::encode($project['ten']), ['/quanly/duan-dtc/view', 'id' => $project['id']], [
+                                                    'target' => '_blank', 
+                                                    'data-pjax' => 0,
+                                                    'class' => 'text-decoration-none fw-semibold'
+                                                ]) ?>
+                                            </td>
+                                            <td>
+                                                <?php
+                                                $dotLinks = array_map(function($dot) {
+                                                    return Html::a(Html::encode($dot['ten']), ['/quanly/dot-dangky/view', 'id' => $dot['id']], [
+                                                        'target' => '_blank',
+                                                        'role' => 'modal-remote',
+                                                        'data-pjax' => 0,
+                                                        'class' => 'text-decoration-none'
+                                                    ]);
+                                                }, $project['dots']);
+                                                echo implode('<br>', $dotLinks);
+                                                ?>
+                                            </td>
                                         </tr>
                                     <?php endforeach; ?>
                                 </tbody>
