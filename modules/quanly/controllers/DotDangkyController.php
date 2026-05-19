@@ -26,6 +26,7 @@ use app\modules\commons\models\SysFiles;
 use app\modules\services\AuthService;
 use app\modules\services\QuytrinhService;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use yii\data\ActiveDataProvider;
 
 /**
  * DotDangkyController implements the CRUD actions for DotDangky model.
@@ -99,22 +100,25 @@ class DotDangkyController extends BaseController
      */
     public function actionView($id)
     {
-        $request = Yii::$app->request;
-        if ($request->isAjax) {
-            Yii::$app->response->format = Response::FORMAT_JSON;
-            return [
-                'title' => "Đợt đăng ký #" . $id,
-                'content' => $this->renderAjax('view', [
-                    'model' => $this->findModel($id),
-                ]),
-                'footer' => Html::a('Cập nhật', ['update', 'id' => $id], ['class' => 'btn btn-primary float-start', 'role' => 'modal-remote']) .
-                    Html::button('Đóng', ['class' => 'btn btn-light float-end', 'data-bs-dismiss' => "modal"])
-            ];
-        } else {
-            return $this->render('view', [
-                'model' => $this->findModel($id),
-            ]);
+        $model = DotDangky::findOne($id);
+        if (!$model) {
+            throw new NotFoundHttpException('The requested page does not exist.');
         }
+
+        $query = HoDan::find()
+            ->innerJoin('dot_hodan', 'dot_hodan.hodan_id = ho_dan.id')
+            ->where(['dot_hodan.dot_id' => $id]);
+
+        $dataProvider = new ActiveDataProvider([
+            'query' => $query,
+            'pagination' => [
+                'pageSize' => 20,
+            ],
+        ]);
+        return $this->render('view', [
+            'model' => $model,
+            'dataProvider' => $dataProvider,
+        ]);
     }
 
     /**

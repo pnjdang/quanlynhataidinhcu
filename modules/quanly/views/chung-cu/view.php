@@ -116,6 +116,43 @@ $images = SysFiles::find()->where([
                                 <tr><th>Ghi chú</th><td><?= nl2br(Html::encode($model->ghichu)) ?></td></tr>
                             </tbody>
                         </table>
+
+                        <h5 class="fw-bold text-primary mb-3"><i class="fa fa-project-diagram me-1"></i> Các dự án đã được phân bổ</h5>
+                        <?php
+                        $allocatedProjects = (new \yii\db\Query())
+                            ->select(['d.id', 'd.ten', 'd.ma'])
+                            ->from('duan_dtc d')
+                            ->innerJoin('dot_dangky dd', 'dd.duan_id = d.id')
+                            ->innerJoin('dot_canho dc', 'dc.dot_id = dd.id')
+                            ->innerJoin('can_ho ch', 'ch.id = dc.canho_id')
+                            ->where(['ch.chungcu_id' => $model->id])
+                            ->distinct()
+                            ->all();
+                        ?>
+                        <?php if (!empty($allocatedProjects)): ?>
+                            <table class="table table-bordered table-sm mb-4">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="text-center" style="width: 50px;">STT</th>
+                                        <th>Mã dự án</th>
+                                        <th>Tên dự án</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($allocatedProjects as $index => $project): ?>
+                                        <tr>
+                                            <td class="text-center"><?= $index + 1 ?></td>
+                                            <td><?= Html::encode($project['ma']) ?></td>
+                                            <td><?= Html::encode($project['ten']) ?></td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        <?php else: ?>
+                            <div class="alert alert-light border text-center text-muted mb-4">
+                                Chưa có dự án nào được phân bổ tại chung cư này.
+                            </div>
+                        <?php endif; ?>
                     </div>
 
                     <!-- Cột phải: Bản đồ và Hình ảnh -->

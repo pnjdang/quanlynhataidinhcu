@@ -206,7 +206,7 @@ $nendatChuachon = max(0, $phucvuNendat - $nendatDachon);
                     'width' => '100px',
                     'buttons' => [
                         'view' => function ($url, $hodanModel, $key) {
-                            return Html::a('<span class="fa fa-eye"></span>', ['hodan', 'id' => $hodanModel->id], ['class' => 'btn btn-info btn-sm action-button', 'title' => 'Xem chi tiết', 'data-pjax' => 0]);
+                            return Html::a('<span class="fa fa-eye"></span>', ['/quanly/ho-dan/view', 'id' => $hodanModel->id], ['class' => 'btn btn-info btn-sm action-button', 'title' => 'Xem chi tiết', 'data-pjax' => 0]);
                         },
                     ],
                 ],
