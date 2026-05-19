@@ -2,6 +2,9 @@
 
 namespace app\modules\quanly\models;
 
+use app\modules\danhmuc\models\DmLoaigiaitoa;
+use app\modules\danhmuc\models\DmLoaihoso;
+use app\modules\danhmuc\models\DmVitridat;
 use Yii;
 
 /**
@@ -39,6 +42,8 @@ use Yii;
  * @property string|null $dienthoai Điện thoại
  * @property string|null $email Email
  * @property float|null $soluong Số lượng bồi thường
+ * @property string|null $so_to Số tờ
+ * @property string|null $so_thua Số thửa
  */
 class HoDan extends \app\modules\base\BaseModel
 {
@@ -58,14 +63,15 @@ class HoDan extends \app\modules\base\BaseModel
     public function rules()
     {
         return [
-            [['cccd', 'diachi_thuongtru', 'diachi_giaitoa', 'giaitoa_id', 'vitridat_id', 'mota_vitri', 'tong_dt_thuhoi', 'dt_dat_o', 'dt_dat_nn', 'dt_dat_khac', 'giatri_bt_dat_o', 'tong_giatri_bt_dat', 'tong_dt_xaydung', 'dt_nha', 'dt_congtrinh_khac', 'dt_san', 'tong_giatri_bt_ht', 'hoso_id', 'tieuchuan_tdc', 'ghichu', 'status', 'created_by', 'updated_by', 'thanhvien', 'dienthoai', 'email', 'soluong'], 'default', 'value' => null],
+            [['cccd', 'diachi_thuongtru', 'diachi_giaitoa', 'giaitoa_id', 'vitridat_id', 'mota_vitri', 'tong_dt_thuhoi', 'dt_dat_o', 'dt_dat_nn', 'dt_dat_khac', 'giatri_bt_dat_o', 'tong_giatri_bt_dat', 'tong_dt_xaydung', 'dt_nha', 'dt_congtrinh_khac', 'dt_san', 'tong_giatri_bt_ht', 'hoso_id', 'tieuchuan_tdc', 'ghichu', 'status', 'created_by', 'updated_by', 'thanhvien', 'dienthoai', 'email', 'soluong', 'so_to', 'so_thua'], 'default', 'value' => null],
             [['ma_hs', 'ten'], 'required'],
-            [['ten', 'cccd', 'diachi_thuongtru', 'diachi_giaitoa', 'mota_vitri', 'tieuchuan_tdc', 'ghichu', 'thanhvien', 'dienthoai', 'email'], 'string'],
+            [['ten', 'cccd', 'diachi_thuongtru', 'diachi_giaitoa', 'mota_vitri', 'tieuchuan_tdc', 'ghichu', 'thanhvien', 'dienthoai', 'email', 'so_to', 'so_thua'], 'string'],
             [['email'], 'email'],
             [['giaitoa_id', 'vitridat_id', 'hoso_id', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],
             [['giaitoa_id', 'vitridat_id', 'hoso_id', 'status', 'created_by', 'updated_by'], 'integer'],
             [['tong_dt_thuhoi', 'dt_dat_o', 'dt_dat_nn', 'dt_dat_khac', 'giatri_bt_dat_o', 'tong_giatri_bt_dat', 'tong_dt_xaydung', 'dt_nha', 'dt_congtrinh_khac', 'dt_san', 'tong_giatri_bt_ht', 'soluong'], 'number'],
             [['created_at', 'updated_at'], 'safe'],
+            [['so_to', 'so_thua'], 'string', 'max' => 255],
             [['ma_hs'], 'string', 'max' => 50],
             [['ma_hs'], 'unique'],
             [['cccd'], 'unique', 'message' => 'Số CCCD đã tồn tại trong hệ thống.'],
@@ -111,6 +117,8 @@ class HoDan extends \app\modules\base\BaseModel
             'dienthoai' => 'Điện thoại',
             'email' => 'Email',
             'soluong' => 'Số lượng bồi thường',
+            'so_to' => 'Số tờ',
+            'so_thua' => 'Số thửa',
         ];
     }
 
@@ -121,5 +129,20 @@ class HoDan extends \app\modules\base\BaseModel
     public function getDotHodans()
     {
         return $this->hasMany(DotHodan::class, ['hodan_id' => 'id']);
+    }
+
+    public function getDmLoaihoso()
+    {
+        return $this->hasOne(DmLoaihoso::class, ['id' => 'hoso_id']);
+    }
+
+    public function getDmLoaigiaitoa()
+    {
+        return $this->hasOne(DmLoaigiaitoa::class, ['id' => 'giaitoa_id']);
+    }
+
+    public function getDmVitridat()
+    {
+        return $this->hasOne(DmVitridat::class, ['id' => 'vitridat_id']);
     }
 }

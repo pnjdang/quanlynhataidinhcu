@@ -17,7 +17,7 @@ $controller = $requestedAction->controller;
 $label = $controller->label;
 
 
-$this->title = (isset($const['title'])) ? $const['title'] : 'Căn hộ';
+$this->title = (isset($const['title'])) ? $const['title'] : 'Hộ dân';
 $this->params['breadcrumbs'][] = $this->title;
 
 CrudAsset::register($this);

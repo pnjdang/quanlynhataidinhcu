@@ -19,7 +19,7 @@ class HoDanSearch extends HoDan
     {
         return [
             [['id', 'giaitoa_id', 'vitridat_id', 'hoso_id', 'status', 'created_by', 'updated_by'], 'integer'],
-            [['ma_hs', 'ten', 'cccd', 'diachi_thuongtru', 'diachi_giaitoa', 'mota_vitri', 'tieuchuan_tdc', 'ghichu', 'created_at', 'updated_at', 'thanhvien', 'dienthoai', 'email'], 'safe'],
+            [['ma_hs', 'ten', 'cccd', 'diachi_thuongtru', 'diachi_giaitoa', 'mota_vitri', 'tieuchuan_tdc', 'ghichu', 'created_at', 'updated_at', 'thanhvien', 'dienthoai', 'email', 'so_to', 'so_thua'], 'safe'],
             [['tong_dt_thuhoi', 'dt_dat_o', 'dt_dat_nn', 'dt_dat_khac', 'giatri_bt_dat_o', 'tong_giatri_bt_dat', 'tong_dt_xaydung', 'dt_nha', 'dt_congtrinh_khac', 'dt_san', 'tong_giatri_bt_ht', 'soluong'], 'number'],
         ];
     }
@@ -89,7 +89,9 @@ class HoDanSearch extends HoDan
             ->andFilterWhere(['ilike', 'mota_vitri', mb_strtoupper($this->mota_vitri)])
             ->andFilterWhere(['ilike', 'tieuchuan_tdc', mb_strtoupper($this->tieuchuan_tdc)])
             ->andFilterWhere(['ilike', 'ghichu', mb_strtoupper($this->ghichu)])
-            ->andFilterWhere(['ilike', 'thanhvien', mb_strtoupper($this->thanhvien)]);
+            ->andFilterWhere(['ilike', 'thanhvien', mb_strtoupper($this->thanhvien)])
+            ->andFilterWhere(['ilike', 'so_to', mb_strtoupper($this->so_to)])
+            ->andFilterWhere(['ilike', 'so_thua', mb_strtoupper($this->so_thua)]);
 
         return $dataProvider;
     }
@@ -111,6 +113,8 @@ class HoDanSearch extends HoDan
             'diachi_giaitoa',
             'giaitoa_id',
             'vitridat_id',
+            'so_to',
+            'so_thua',
             'mota_vitri',
             'tong_dt_thuhoi',
             'dt_dat_o',

@@ -32,6 +32,15 @@ $this->params['breadcrumbs'][] = $this->title;
         background: #fafafa;
         border-radius: 4px;
     }
+    .section-title {
+        color: #333;
+        font-weight: bold;
+        border-bottom: 2px solid #eee;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+        margin-top: 20px;
+        font-size: 1.1rem;
+    }
 </style>
 
 <div class="row">
@@ -58,10 +67,12 @@ $this->params['breadcrumbs'][] = $this->title;
                 <hr>
                 <?php endif; ?>
 
-                <fieldset class="border p-3 mb-3">
-                    <legend class="w-auto px-2 h6">Thông tin cá nhân</legend>
-                    <div class="row">
-                        <div class="col-md-12">
+                <h4 class="section-title"><i class="fa fa-user"></i> Thông tin cá nhân</h4>
+                <div class="row">
+                        <div class="col-md-4">
+                            <?= $form->field($model, 'ma_hs')->textInput(['maxlength' => true]) ?>
+                        </div>
+                        <div class="col-md-4">
                             <?= $form->field($model, 'ten')->textInput(['maxlength' => true]) ?>
                         </div>
                         <div class="col-md-4">
@@ -81,36 +92,23 @@ $this->params['breadcrumbs'][] = $this->title;
                             <?= $form->field($model, 'thanhvien')->textarea(['rows' => 3, 'placeholder' => "Họ và tên - số CCCD - quan hệ với người đại diện.\nVí dụ: (Nguyễn Thị A - 049xxxxxxx89 - Vợ)."]) ?>
                         </div>
 
-                        <div class="col-md-12">
-                        <?= $form->field($model, 'diachi_thuongtru')->textInput(['maxlength' => true]) ?>
+                        <div class="col-md-6">
+                            <?= $form->field($model, 'diachi_thuongtru')->textInput(['maxlength' => true]) ?>
+                        </div>
+                        <div class="col-md-6">
+                            <?= $form->field($model, 'diachi_giaitoa')->textInput(['maxlength' => true]) ?>
+                        </div>
+                </div>
 
-                        <div class="col-md-12">
-                        <?= $form->field($model, 'diachi_giaitoa')->textInput(['maxlength' => true]) ?>
-                    </div>
-                </fieldset>
-
-                <fieldset class="border p-3 mb-3">
-                    <legend class="w-auto px-2 h6">Thông tin hồ sơ</legend>
+                <h4 class="section-title"><i class="fa fa-map-marker-alt"></i> Thông tin giải tỏa & Vị trí</h4>
                 <div class="row">
-
-                    <div class="col-md-3">
-                        <?= $form->field($model, 'ma_hs')->textInput(['maxlength' => true]) ?>
-                    </div>
-
-                    <div class="col-md-3">
-                        <?= $form->field($model, 'hoso_id')->dropDownList(
-                            isset($danhmuc['loaihoso']) ? ArrayHelper::map($danhmuc['loaihoso'], 'id', 'ten') : [],
-                            ['prompt' => 'Chọn loại hồ sơ', 'class' => 'form-select']
-                        ) ?>
-                    </div>
-
-                    <div class="col-md-3">
+                    <div class="col-md-6">
                         <?= $form->field($model, 'giaitoa_id')->dropDownList(
                             isset($danhmuc['loaigiaitoa']) ? ArrayHelper::map($danhmuc['loaigiaitoa'], 'id', 'ten') : [],
                             ['prompt' => 'Chọn loại giải tỏa', 'class' => 'form-select']
                         ) ?>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-6">
                         <?= $form->field($model, 'vitridat_id')->dropDownList(
                             isset($danhmuc['vitridat']) ? ArrayHelper::map($danhmuc['vitridat'], 'id', 'ten') : [],
                             ['prompt' => 'Chọn vị trí đất', 'class' => 'form-select']
@@ -121,21 +119,29 @@ $this->params['breadcrumbs'][] = $this->title;
                     </div>
                 </div>
 
+                <h4 class="section-title"><i class="fa fa-chart-area"></i> Diện tích thu hồi (m²)</h4>
                 <div class="row">
-                    <div class="col-md-3">
+                    <div class="col-md-2">
+                        <?= $form->field($model, 'so_to')->textInput(['maxlength' => true]) ?>
+                    </div>
+                    <div class="col-md-2">
+                        <?= $form->field($model, 'so_thua')->textInput(['maxlength' => true]) ?>
+                    </div>
+                    <div class="col-md-2">
                         <?= $form->field($model, 'tong_dt_thuhoi')->textInput(['type' => 'number', 'step' => '0.01']) ?>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-2">
                         <?= $form->field($model, 'dt_dat_o')->textInput(['type' => 'number', 'step' => '0.01']) ?>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-2">
                         <?= $form->field($model, 'dt_dat_nn')->textInput(['type' => 'number', 'step' => '0.01']) ?>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-2">
                         <?= $form->field($model, 'dt_dat_khac')->textInput(['type' => 'number', 'step' => '0.01']) ?>
                     </div>
                 </div>
 
+                <h4 class="section-title"><i class="fa fa-home"></i> Diện tích xây dựng (m²)</h4>
                 <div class="row">
                     <div class="col-md-3">
                         <?= $form->field($model, 'tong_dt_xaydung')->textInput(['type' => 'number', 'step' => '0.01']) ?>
@@ -151,25 +157,34 @@ $this->params['breadcrumbs'][] = $this->title;
                     </div>
                 </div>
 
+                <h4 class="section-title"><i class="fa fa-money-bill"></i> Giá trị bồi thường (VNĐ)</h4>
                 <div class="row">
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <?= $form->field($model, 'giatri_bt_dat_o')->textInput(['type' => 'number', 'step' => '1000']) ?>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <?= $form->field($model, 'tong_giatri_bt_dat')->textInput(['type' => 'number', 'step' => '1000']) ?>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <?= $form->field($model, 'tong_giatri_bt_ht')->textInput(['type' => 'number', 'step' => '1000']) ?>
                     </div>
+                </div>
 
-                    <div class="col-md-12">
+                <h4 class="section-title"><i class="fa fa-file-alt"></i> Hồ sơ & Tái định cư</h4>
+                <div class="row">
+                    <div class="col-md-4">
+                        <?= $form->field($model, 'hoso_id')->dropDownList(
+                            isset($danhmuc['loaihoso']) ? ArrayHelper::map($danhmuc['loaihoso'], 'id', 'ten') : [],
+                            ['prompt' => 'Chọn loại hồ sơ', 'class' => 'form-select']
+                        ) ?>
+                    </div>
+                    <div class="col-md-8">
                         <?= $form->field($model, 'tieuchuan_tdc')->textarea(['rows' => 2]) ?>
                     </div>
-                    
+                    <div class="col-md-12">
+                        <?= $form->field($model, 'ghichu')->textarea(['rows' => 3]) ?>
+                    </div>
                 </div>
-                </fieldset>
-
-                <?= $form->field($model, 'ghichu')->textarea(['rows' => 3]) ?>
                 
                 <div class="row mb-3 mt-3">
                     <div class="col-lg-12">

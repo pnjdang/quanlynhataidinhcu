@@ -94,24 +94,16 @@ $images = SysFiles::find()->where([
                         <div class="view-value"><?= Html::encode($model->dientich) ? Html::encode($model->dientich) . ' m²' : '' ?></div>
                     </div>
                     <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('dai') ?></div>
-                        <div class="view-value"><?= Html::encode($model->dai) ? Html::encode($model->dai) . ' m' : '' ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('rong') ?></div>
-                        <div class="view-value"><?= Html::encode($model->rong) ? Html::encode($model->rong) . ' m' : '' ?></div>
-                    </div>
-                    <div class="col-md-3">
                         <div class="view-label"><?= $model->getAttributeLabel('dv_quanly') ?></div>
                         <div class="view-value"><?= Html::encode($model->dv_quanly) ?></div>
                     </div>
-                </div>
-
-                <div class="row">
                     <div class="col-md-3">
                         <div class="view-label"><?= $model->getAttributeLabel('quyetdinh') ?></div>
                         <div class="view-value"><?= Html::encode($model->quyetdinh) ?></div>
                     </div>
+                </div>
+
+                <div class="row"> 
                     <div class="col-md-3">
                         <div class="view-label"><?= $model->getAttributeLabel('ngay_tiepnhan') ?></div>
                         <div class="view-value"><?= $model->ngay_tiepnhan ? Yii::$app->formatter->asDate($model->ngay_tiepnhan, 'php:d/m/Y') : '' ?></div>

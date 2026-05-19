@@ -24,6 +24,8 @@ use yii\helpers\ArrayHelper;
 /* @var $totalCanhoDachon int */
 /* @var $totalNendatDachon int */
 /* @var $chartDataByWard array */
+/* @var $dataProviderChungCu yii\data\ActiveDataProvider */
+/* @var $dataProviderKhuTdc yii\data\ActiveDataProvider */
 
 $this->title = (isset($const['title'])) ? $const['title'] : 'Phường xã';
 $this->params['breadcrumbs'][] = $this->title;
@@ -205,7 +207,7 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
                     <div class="row g-3 mt-3 mb-4">
 
                         <div class="col-md-3">
-                            <a href="<?= Url::to(['/quanly/chung-cu/index']) ?>" target="_blank" class="text-decoration-none h-100">
+                            <a href="<?= Url::to($phuongId ? ['/quanly/chung-cu/index', 'ChungCuSearch[phuongxa_id]' => $phuongId] : ['/quanly/chung-cu/index']) ?>" target="_blank" class="text-decoration-none h-100">
                                 <div class="stat-card-modern stat-blue">
                                     <div class="stat-icon">
                                         <i class="fa fa-city"></i>
@@ -219,7 +221,7 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
                         </div>
 
                         <div class="col-md-3">
-                            <a href="<?= Url::to(['/quanly/can-ho/index']) ?>" target="_blank" class="text-decoration-none h-100">
+                            <a href="<?= Url::to($phuongId ? ['/quanly/can-ho/index', 'CanHoSearch[phuongxa_id]' => $phuongId] : ['/quanly/can-ho/index']) ?>" target="_blank" class="text-decoration-none h-100">
 
                                 <div class="stat-card-modern stat-indigo">
                                 <div class="stat-icon">
@@ -250,7 +252,7 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
 
                         <div class="col-md-3">
                             <div class="d-flex flex-column gap-3 h-100">
-                                <a href="<?= Url::to(['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => 3]) ?>" target="_blank" class="text-decoration-none flex-fill">
+                                <a href="<?= Url::to($phuongId ? ['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => 3, 'CanHoSearch[phuongxa_id]' => $phuongId] : ['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => 3]) ?>" target="_blank" class="text-decoration-none flex-fill">
                                     <div class="stat-card-modern stat-green flex-fill">
                                         <div class="stat-icon" style="font-size: 1.2rem;">
                                             <i class="fa fa-file-signature"></i>
@@ -261,7 +263,7 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
                                         </div>
                                     </div>
                                 </a>
-                                <a href="<?= Url::to(['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => 1]) ?>" target="_blank" class="text-decoration-none flex-fill">
+                                <a href="<?= Url::to($phuongId ? ['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => 1, 'CanHoSearch[phuongxa_id]' => $phuongId] : ['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => 1]) ?>" target="_blank" class="text-decoration-none flex-fill">
                                     <div class="stat-card-modern stat-red flex-fill">
                                         <div class="stat-icon" style="font-size: 1.2rem;">
                                             <i class="fa fa-exclamation-triangle"></i>
@@ -279,7 +281,7 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
                     <div class="row g-3 mt-3 mb-4">
 
                             <div class="col-md-3">
-                                <a href="<?= Url::to(['/quanly/khu-tdc/index']) ?>" target="_blank" class="text-decoration-none h-100">
+                                <a href="<?= Url::to($phuongId ? ['/quanly/khu-tdc/index', 'KhuTdcSearch[phuongxa_id]' => $phuongId] : ['/quanly/khu-tdc/index']) ?>" target="_blank" class="text-decoration-none h-100">
                                     <div class="stat-card-modern stat-blue">
                                         <div class="stat-icon">
                                             <i class="fa fa-map-marked-alt"></i>
@@ -293,7 +295,7 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
                             </div>
 
                             <div class="col-md-3">
-                                <a href="<?= Url::to(['/quanly/nen-dat/index']) ?>" target="_blank" class="text-decoration-none h-100">
+                                <a href="<?= Url::to($phuongId ? ['/quanly/nen-dat/index', 'NenDatSearch[phuongxa_id]' => $phuongId] : ['/quanly/nen-dat/index']) ?>" target="_blank" class="text-decoration-none h-100">
 
                                     <div class="stat-card-modern stat-indigo">
                                     <div class="stat-icon">
@@ -324,7 +326,7 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
 
                             <div class="col-md-3">
                                 <div class="d-flex flex-column gap-3 h-100">
-                                    <a href="<?= Url::to(['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => 3]) ?>" target="_blank" class="text-decoration-none flex-fill">
+                                    <a href="<?= Url::to($phuongId ? ['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => 3, 'NenDatSearch[phuongxa_id]' => $phuongId] : ['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => 3]) ?>" target="_blank" class="text-decoration-none flex-fill">
                                         <div class="stat-card-modern stat-green flex-fill">
                                             <div class="stat-icon" style="font-size: 1.2rem;">
                                                 <i class="fa fa-file-signature"></i>
@@ -335,7 +337,7 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
                                             </div>
                                         </div>
                                     </a>
-                                    <a href="<?= Url::to(['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => 1]) ?>" target="_blank" class="text-decoration-none flex-fill">
+                                    <a href="<?= Url::to($phuongId ? ['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => 1, 'NenDatSearch[phuongxa_id]' => $phuongId] : ['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => 1]) ?>" target="_blank" class="text-decoration-none flex-fill">
                                         <div class="stat-card-modern stat-red flex-fill">
                                             <div class="stat-icon" style="font-size: 1.2rem;">
                                                 <i class="fa fa-exclamation-triangle"></i>
@@ -486,6 +488,127 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
                     'footerOptions' => ['class' => 'ps-4 pb-3']
                 ]
             ]) ?>
+        </div>
+
+        <div class="row mb-4">
+                <div class="col-lg-6"> 
+                    <div class="chungcu-list-index mb-4">
+                        <?= GridView::widget([
+                            'dataProvider' => $dataProviderChungCu,
+                            'columns' => [
+                                ['class' => 'kartik\grid\SerialColumn'],
+                                [
+                                    'attribute' => 'ten_chungcu',
+                                    'label' => 'Tên Chung cư',
+                                ],
+                                [
+                                    'attribute' => 'diachi',
+                                    'label' => 'Địa chỉ',
+                                ],
+                                [
+                                    'label' => 'Tổng số căn',
+                                    'hAlign' => 'center',
+                                    'value' => function ($model) {
+                                        return $model->getCanHos()->where(['status' => 1])->count();
+                                    }
+                                ],
+                                [
+                                    'label' => 'Còn trống',
+                                    'hAlign' => 'center',
+                                    'value' => function ($model) {
+                                        $canHoDaBoTri = $model->getCanHos()->where(['status' => 1, 'tiendo_id' => 3])->count();
+                                        $canHoChuaBoTri = $model->getCanHos()->where(['status' => 1, 'tiendo_id' => [1, 4]])->count();
+                                        return $canHoDaBoTri + $canHoChuaBoTri;
+                                    }
+                                ],
+                                [
+                                    'class' => 'kartik\grid\ActionColumn',
+                                    'template' => '{view}',
+                                    'width' => '100px',
+                                    'buttons' => [
+                                        'view' => function ($url, $model) {
+                                            return Html::a('<i class="fa fa-eye"></i>', ['/quanly/chung-cu/view', 'id' => $model->id], [
+                                                'class' => 'btn btn-sm btn-info',
+                                                'title' => 'Xem chi tiết',
+                                                'target' => '_blank',
+                                                'data-pjax' => 0
+                                            ]);
+                                        }
+                                    ]
+                                ]
+                            ],
+                            'striped' => true,
+                            'condensed' => true,
+                            'responsive' => false,
+                            'panelPrefix' => 'block ',
+                            'panel' => [
+                                'type' => ' block-themed',
+                                'headingOptions' => ['class' => 'block-header d-block bg-primary-dark'],
+                                'heading' => '<i class="fa fa-building me-2"></i> Danh sách Chung cư (' . number_format($countChungCu) . ')',
+                                'footerOptions' => ['class' => 'ps-4 pb-3']
+                            ]
+                        ]) ?>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="khutdc-list-index mb-4">
+                        <?= GridView::widget([
+                        'dataProvider' => $dataProviderKhuTdc,
+                        'columns' => [
+                            ['class' => 'kartik\grid\SerialColumn'],
+                            [
+                                'attribute' => 'ten_khu',
+                                'label' => 'Tên Khu TĐC',
+                            ],
+                            [
+                                'attribute' => 'diachi',
+                                'label' => 'Địa chỉ',
+                            ],
+                            [
+                                'label' => 'Tổng số nền',
+                                'hAlign' => 'center',
+                                'value' => function ($model) {
+                                    return $model->getNenDats()->where(['status' => 1])->count();
+                                }
+                            ],
+                            [
+                                'label' => 'Còn trống',
+                                'hAlign' => 'center',
+                                'value' => function ($model) {
+                                    $nenDatDaBoTri = $model->getNenDats()->where(['status' => 1, 'tiendo_id' => 3])->count();
+                                    $nenDatChuaBoTri = $model->getNenDats()->where(['status' => 1, 'tiendo_id' => [1, 4]])->count();
+                                    return $nenDatDaBoTri + $nenDatChuaBoTri;
+                                }
+                            ],
+                            [
+                                'class' => 'kartik\grid\ActionColumn',
+                                'template' => '{view}',
+                                'width' => '100px',
+                                'buttons' => [
+                                    'view' => function ($url, $model) {
+                                        return Html::a('<i class="fa fa-eye"></i>', ['/quanly/khu-tdc/view', 'id' => $model->id], [
+                                            'class' => 'btn btn-sm btn-info',
+                                            'title' => 'Xem chi tiết',
+                                            'target' => '_blank',
+                                            'data-pjax' => 0
+                                        ]);
+                                    }
+                                ]
+                            ]
+                        ],
+                        'striped' => true,
+                        'condensed' => true,
+                        'responsive' => false,
+                        'panelPrefix' => 'block ',
+                        'panel' => [
+                            'type' => ' block-themed',
+                            'headingOptions' => ['class' => 'block-header d-block bg-warning'],
+                            'heading' => '<i class="fa fa-map me-2"></i> Danh sách Khu TĐC (' . number_format($countKhuTdc) . ')',
+                            'footerOptions' => ['class' => 'ps-4 pb-3']
+                        ]
+                        ]) ?>
+                    </div>
+                </div>
         </div>
     </div>
 </div>

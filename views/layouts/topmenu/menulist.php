@@ -45,12 +45,12 @@ class menulist
             'items' =>
             [
                 [
-                'name' => 'Dự án Đầu tư công',
+                'name' => 'Dự án có nhu cầu tái định cư',
                 'icon' => 'fa fa-list',
                 'url' => '/quanly/duan-dtc/index',
                 ],
                 [
-                    'name' => 'Dự án tái định cư',
+                    'name' => 'Khu tái định cư',
                     'icon' => 'fa fa-list',
                     'url' => '/quanly/du-an',
                 ],
@@ -65,7 +65,7 @@ class menulist
                     'url' => '/quanly/can-ho',
                 ],
                 [
-                    'name' => 'Khu TĐC',
+                    'name' => 'Khu hạ tầng kỹ thuật',
                     'icon' => 'fa fa-square',
                     'url' => '/quanly/khu-tdc/index',
                 ],

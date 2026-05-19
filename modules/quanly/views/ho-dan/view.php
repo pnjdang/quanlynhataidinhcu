@@ -57,6 +57,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 <div id="map" style="width: 100%; height: 300px; margin-bottom: 20px; border: 1px solid #ccc;"></div>
                 <?php endif; ?>
 
+                <h4 class="section-title"><i class="fa fa-map-marker-alt"></i> Thông tin cá nhân</h4>
                 <div class="row">
                     <div class="col-md-4">
                         <div class="view-label">Mã hồ sơ</div>
@@ -69,6 +70,10 @@ $this->params['breadcrumbs'][] = $this->title;
                     <div class="col-md-4">
                         <div class="view-label">CCCD/CMND</div>
                         <div class="view-value"><?= Html::encode($model->cccd) ?></div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="view-label">Thông tin thành viên khác</div>
+                        <div class="view-value"><?= Html::encode($model->thanhvien) ?></div>
                     </div>
                 </div>
 
@@ -105,6 +110,14 @@ $this->params['breadcrumbs'][] = $this->title;
 
                 <h4 class="section-title"><i class="fa fa-chart-area"></i> Diện tích thu hồi (m²)</h4>
                 <div class="row">
+                    <div class="col-md-3">
+                        <div class="view-label">Số tờ</div>
+                        <div class="view-value"><?= Html::encode($model->so_to) ?></div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="view-label">Số thửa</div>
+                        <div class="view-value"><?= Html::encode($model->so_thua) ?></div>
+                    </div>
                     <div class="col-md-3">
                         <div class="view-label">Tổng DT thu hồi</div>
                         <div class="view-value"><?= Html::encode($model->tong_dt_thuhoi) ?></div>
@@ -179,6 +192,40 @@ $this->params['breadcrumbs'][] = $this->title;
                         <div class="view-value"><?= Html::encode($model->ghichu) ?></div>
                     </div>
                 </div>
+
+                <?php 
+                $dotDangkys = \app\modules\quanly\models\DotDangky::find()
+                    ->innerJoin('dot_hodan', 'dot_hodan.dot_id = dot_dangky.id')
+                    ->where(['dot_hodan.hodan_id' => $model->id])
+                    ->all();
+                if (!empty($dotDangkys)): 
+                ?>
+                <h4 class="section-title"><i class="fa fa-calendar-alt"></i> Thông tin Đợt đăng ký TĐC</h4>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped table-vcenter">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width: 50px;">STT</th>
+                                <th>Tên đợt</th>
+                                <th>Dự án TĐC</th>
+                                <th>Thời hạn</th>
+                                <th>Ghi chú</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($dotDangkys as $index => $dot): ?>
+                            <tr>
+                                <td class="text-center"><?= $index + 1 ?></td>
+                                <td><strong><?= Html::encode($dot->ten) ?></strong></td>
+                                <td><?= Html::encode($dot->duanDtc ? $dot->duanDtc->ten : '') ?></td>
+                                <td><?= $dot->thoihan ? Yii::$app->formatter->asDate($dot->thoihan, 'php:d/m/Y') : '' ?></td>
+                                <td><?= Html::encode($dot->ghichu) ?></td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+                <?php endif; ?>
 
                 <div class="row mb-3 mt-3">
                     <div class="col-lg-12">

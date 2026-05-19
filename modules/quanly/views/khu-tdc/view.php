@@ -91,7 +91,7 @@ $images = SysFiles::find()->where([
                             <div class="col-md-12">
                                 <table class="table table-bordered table-sm table-detail">
                                     <tbody>
-                                        <tr><th>Số căn TĐC</th><td class="text-end fw-bold"><?= number_format($countNenDat) ?></td></tr>
+                                        <tr><th>Tổng số nền đất</th><td class="text-end fw-bold"><?= number_format($countNenDat) ?></td></tr>
                                         <tr>
                                             <th style="width: 30%;">Đã bố trí</th><td class="text-end fw-bold text-primary"><?= number_format($countNenDatDaBoTri) ?></td>
                                         </tr>

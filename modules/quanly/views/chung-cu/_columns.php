@@ -47,17 +47,23 @@ return [
     [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
-        'attribute'=>'tongso_can',
+        'contentOptions' => ['class' => 'text-center'],
+        'label' => 'Tổng số căn',
+        'value' => function ($model) {
+            return $model->getCanHos()->where(['status' => 1])->count();
+        }
     ],
-    //  [
-    //     'class'=>'\kartik\grid\DataColumn',
-    //     'headerOptions'=>['class' => 'text-center'],
-    //     'attribute'=>'botri',
-    // ],
-     [
+    [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
-        'attribute'=>'sl_trong',
+        'contentOptions' => ['class' => 'text-center'],
+        'label' => 'Còn trống',
+        'value' => function ($model) {
+            $canHoDaBoTri = $model->getCanHos()->where(['status' => 1, 'tiendo_id' => 3])->count();
+            $canHoChuaBoTri = $model->getCanHos()->where(['status' => 1, 'tiendo_id' => [1, 4]])->count();
+            return $canHoDaBoTri + $canHoChuaBoTri;
+        }
+        
     ],
     // [
         // 'class'=>'\kartik\grid\DataColumn',

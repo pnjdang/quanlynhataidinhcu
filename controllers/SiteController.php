@@ -6,6 +6,8 @@ use Yii;
 use yii\filters\AccessControl;
 use yii\web\Controller;
 use yii\web\Response;
+use yii\data\ArrayDataProvider;
+use yii\helpers\Url;
 use yii\filters\VerbFilter;
 use app\models\LoginForm;
 use app\modules\quanly\models\CanHo;
@@ -32,7 +34,7 @@ class SiteController extends Controller
                         'allow' => true,
                     ],
                     [
-                        'actions' => ['logout', 'index'],
+                        'actions' => ['logout', 'index', 'search'],
                         'allow' => true,
                         'roles' => (isset(Yii::$app->params['require_login']) && Yii::$app->params['require_login']) ? ['@'] : ['?', '@'],
                     ],
@@ -144,6 +146,107 @@ class SiteController extends Controller
             'countHoSoDangXuLy' => $countHoSoDangXuLy,
             'countHoSoTuChoi' => $countHoSoTuChoi,
             'countDuanDtcDaPhanBo' => $countDuanDtcDaPhanBo,
+        ]);
+    }
+
+    /**
+     * Search action.
+     *
+     * @param string $q
+     * @return string
+     */
+    public function actionSearch($q = '')
+    {
+        $results = [];
+        $qTrim = trim($q);
+
+        if (!empty($qTrim)) {
+            // 1. Tìm kiếm Dự án
+            $duans = DuAn::find()->where(['like', 'ten', $qTrim])->orWhere(['like', 'ma', $qTrim])->all();
+            foreach ($duans as $d) {
+                $results[] = [
+                    'type' => 'Dự án',
+                    'title' => $d->ten,
+                    'description' => 'Mã dự án: ' . $d->ma . ' | Chủ đầu tư: ' . ($d->chudautu ?: 'Chưa xác định'),
+                    'url' => Url::to(['/quanly/du-an/view', 'id' => $d->id])
+                ];
+            }
+
+            // 2. Tìm kiếm Chung cư
+            $chungcus = ChungCu::find()->where(['like', 'ten_chungcu', $qTrim])->orWhere(['like', 'ma_dinhdanh', $qTrim])->orWhere(['like', 'diachi', $qTrim])->all();
+            foreach ($chungcus as $c) {
+                $results[] = [
+                    'type' => 'Chung cư',
+                    'title' => $c->ten_chungcu,
+                    'description' => 'Địa chỉ: ' . ($c->diachi ?: 'Chưa xác định'),
+                    'url' => Url::to(['/quanly/chung-cu/view', 'id' => $c->id])
+                ];
+            }
+
+            // 3. Tìm kiếm Căn hộ
+            $canhos = CanHo::find()->where(['like', 'sohieu_can', $qTrim])->all();
+            foreach ($canhos as $c) {
+                $results[] = [
+                    'type' => 'Căn hộ',
+                    'title' => 'Số hiệu: ' . $c->sohieu_can,
+                    'description' => 'Thuộc chung cư: ' . ($c->chungcu ? $c->chungcu->ten_chungcu : 'Chưa xác định'),
+                    'url' => Url::to(['/quanly/can-ho/view', 'id' => $c->id])
+                ];
+            }
+
+            // 4. Tìm kiếm Khu TĐC
+            $khutdcs = KhuTdc::find()->where(['like', 'ten_khu', $qTrim])->orWhere(['like', 'ma_dinhdanh', $qTrim])->orWhere(['like', 'diachi', $qTrim])->all();
+            foreach ($khutdcs as $k) {
+                $results[] = [
+                    'type' => 'Khu TĐC',
+                    'title' => $k->ten_khu,
+                    'description' => 'Địa chỉ: ' . ($k->diachi ?: 'Chưa xác định'),
+                    'url' => Url::to(['/quanly/khu-tdc/view', 'id' => $k->id])
+                ];
+            }
+
+            // 5. Tìm kiếm Nền đất
+            $nendats = NenDat::find()->where(['like', 'sohieu_can', $qTrim])->all();
+            foreach ($nendats as $n) {
+                $results[] = [
+                    'type' => 'Nền đất',
+                    'title' => 'Mã định danh: ' . $n->ma_dinhdanh,
+                    'description' => 'Thuộc khu: ' . ($n->khuTdc ? $n->khuTdc->ten_khu : 'Chưa xác định'),
+                    'url' => Url::to(['/quanly/nen-dat/view', 'id' => $n->id])
+                ];
+            }
+
+            // 6. Tìm kiếm Hộ dân (Dựa theo dữ liệu có thể liên quan của hệ thống)
+            if (class_exists('app\modules\quanly\models\HoDan')) {
+                $hodans = \app\modules\quanly\models\HoDan::find()->where(['like', 'ten', $qTrim])->orWhere(['like', 'cccd', $qTrim])->all();
+                foreach ($hodans as $h) {
+                    $results[] = [
+                        'type' => 'Hộ dân',
+                        'title' => $h->ten,
+                        'description' => 'CCCD: ' . $h->cccd . ' | Địa chỉ: ' . ($h->diachi ?? 'Chưa xác định'),
+                        'url' => Url::to(['/quanly/ho-dan/view', 'id' => $h->id])
+                    ];
+                }
+            }
+        }
+
+        $dataProvider = new ArrayDataProvider([
+            'allModels' => $results,
+            'pagination' => [
+                'pageSize' => 20,
+            ],
+        ]);
+
+        if (Yii::$app->request->isAjax) {
+            return $this->renderAjax('search', [
+                'q' => $q,
+                'dataProvider' => $dataProvider,
+            ]);
+        }
+
+        return $this->render('search', [
+            'q' => $q,
+            'dataProvider' => $dataProvider,
         ]);
     }
 

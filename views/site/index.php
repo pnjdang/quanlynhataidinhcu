@@ -11,8 +11,31 @@ use app\modules\quanly\models\DuAn;
 use app\modules\services\DanhmucServices;
 use yii\helpers\ArrayHelper;
 use yii\helpers\Url;
+use yii\helpers\Html;
 
 EChartAsset::register($this);
+
+$this->registerCss("
+    #dashboard-index-container {
+        font-size: 1.1rem;
+    }
+    #dashboard-index-container .section-title-modern {
+        font-size: 1.4rem;
+    }
+    #dashboard-index-container .stat-card-modern .stat-label {
+        font-size: 1.1rem !important;
+    }
+    #dashboard-index-container .stat-card-modern .stat-value {
+        font-size: 2.2rem !important;
+    }
+    #dashboard-index-container .stat-card-modern .stat-icon,
+    #dashboard-index-container .stat-card-modern .stat-icon i {
+        font-size: 2rem !important;
+    }
+    #dashboard-index-container .block-header h3 {
+        font-size: 1.5rem !important;
+    }
+");
 
 $danhmuc = DanhmucServices::getDanhmuc();
 $phuongXaList = ArrayHelper::map($danhmuc['phuongxa'], 'id', 'ten');
@@ -130,7 +153,7 @@ function initDashboardCharts() {
 
     // 1. Biểu đồ Tình trạng phân bổ Quỹ (Stacked Bar)
     const optionPhanBo = {
-        title: { text: 'Tình trạng Quỹ nhà/đất', left: 'center', textStyle: { fontSize: 15, fontWeight: 'bold', color: '#1e293b' } },
+        title: { text: 'Tình trạng Quỹ nhà/đất', left: 'center', textStyle: { fontSize: 18, fontWeight: 'bold', color: '#1e293b' } },
         tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
         legend: { bottom: 0 },
         grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },
@@ -145,7 +168,7 @@ function initDashboardCharts() {
 
     // 2. Biểu đồ Trạng thái Hồ sơ (Donut Pie)
     const optionHoSo = {
-        title: { text: 'Tiến độ xử lý Hồ sơ TĐC', left: 'center', textStyle: { fontSize: 15, fontWeight: 'bold', color: '#1e293b' } },
+        title: { text: 'Tiến độ xử lý Hồ sơ TĐC', left: 'center', textStyle: { fontSize: 18, fontWeight: 'bold', color: '#1e293b' } },
         tooltip: { trigger: 'item', formatter: '{a} <br/>{b}: {c} ({d}%)' },
         legend: { bottom: 0 },
         series: [{
@@ -170,7 +193,7 @@ function initDashboardCharts() {
 
     // 3. Biểu đồ Nhu cầu vs Khả năng đáp ứng (Grouped Bar)
     const optionNhuCau = {
-        title: { text: 'Nhu cầu dự kiến vs Quỹ hiện có', left: 'center', textStyle: { fontSize: 15, fontWeight: 'bold', color: '#1e293b' } },
+        title: { text: 'Nhu cầu dự kiến vs Quỹ hiện có', left: 'center', textStyle: { fontSize: 18, fontWeight: 'bold', color: '#1e293b' } },
         tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
         legend: { bottom: 0 },
         grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },
@@ -198,11 +221,69 @@ function initDashboardCharts() {
     initOrResizeChart('chart-hoso', optionHoSo);
     initOrResizeChart('chart-nhucau', optionNhuCau);
 }
+
+// Xử lý tìm kiếm bằng AJAX Modal Fullscreen
+$('#global-search-form').on('submit', function(e) {
+    e.preventDefault();
+    var form = $(this);
+    var url = form.attr('action');
+    var data = form.serialize();
+    
+    var searchModal = new bootstrap.Modal(document.getElementById('globalSearchModal'));
+    searchModal.show();
+    
+    $('#globalSearchModalBody').html('<div class="text-center mt-5"><div class="spinner-border text-primary" role="status"></div><div class="mt-2 text-muted">Đang tìm kiếm dữ liệu...</div></div>');
+    
+    $.get(url, data, function(response) {
+        $('#globalSearchModalBody').html(response);
+    });
+});
+
+// Xử lý form tìm kiếm lại hoặc click chuyển trang / sắp xếp bên trong Modal
+$(document).on('submit', '#globalSearchModalBody form', function(e) {
+    e.preventDefault();
+    var form = $(this);
+    var url = form.attr('action');
+    var data = form.serialize();
+    $('#globalSearchModalBody').html('<div class="text-center mt-5"><div class="spinner-border text-primary" role="status"></div><div class="mt-2 text-muted">Đang tìm kiếm dữ liệu...</div></div>');
+    $.get(url, data, function(response) {
+        $('#globalSearchModalBody').html(response);
+    });
+});
+$(document).on('click', '#globalSearchModalBody .pagination a, #globalSearchModalBody th a', function(e) {
+    e.preventDefault();
+    var url = $(this).attr('href');
+    if (url) {
+        $('#globalSearchModalBody').html('<div class="text-center mt-5"><div class="spinner-border text-primary" role="status"></div><div class="mt-2 text-muted">Đang tải dữ liệu...</div></div>');
+        $.get(url, function(response) {
+            $('#globalSearchModalBody').html(response);
+        });
+    }
+});
 JS
 );
 ?>
 
-<div  class=" block block-themed mt-3">
+<div class="block block-themed mt-3">
+    <div class="block-header bg-primary-dark">
+        <h3 class="block-title">
+            <i class="fa fa-search me-2"></i> Tra cứu thông tin toàn hệ thống
+        </h3>
+    </div>
+    <div class="block-content">
+        <?= Html::beginForm(['site/search'], 'get', ['id' => 'global-search-form', 'class' => 'mb-4']) ?>
+        <div class="input-group input-group-lg">
+            <?= Html::textInput('q', Yii::$app->request->get('q'), [
+                'class' => 'form-control',
+                'placeholder' => 'Nhập từ khóa để tìm kiếm (tên dự án, tên hộ dân, mã định danh, cccd, địa chỉ, mã căn, mã nền...)'
+            ]) ?>
+            <?= Html::submitButton('<i class="fa fa-search"></i> Tìm kiếm', ['class' => 'btn btn-primary px-4']) ?>
+        </div>
+        <?= Html::endForm() ?>
+    </div>
+</div>
+
+<div id="dashboard-index-container" class="block block-themed mt-3">
    <div class="block-header d-block">
       <h3 class="text-white m-0">Dashboard - Tổng quan</h3>
     </div>
@@ -616,4 +697,18 @@ JS
             </div>
         </div>
     </div>
+</div>
+
+<!-- Modal Tìm kiếm Toàn hệ thống -->
+<div class="modal fade" id="globalSearchModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="globalSearchModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-primary-dark">
+        <h5 class="modal-title text-white" id="globalSearchModalLabel"><i class="fa fa-search me-2"></i> Kết quả tìm kiếm tra cứu</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body bg-body-light" id="globalSearchModalBody">
+      </div>
+    </div>
+  </div>
 </div>

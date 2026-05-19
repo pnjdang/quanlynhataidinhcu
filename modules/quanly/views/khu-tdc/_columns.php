@@ -51,7 +51,24 @@ return [
     // ],
     [
         'class'=>'\kartik\grid\DataColumn',
-        'attribute'=>'tong_tdc',
+        'headerOptions'=>['class' => 'text-center'],
+        'contentOptions' => ['class' => 'text-center'],
+        'label' => 'Tổng số nền đất',
+        'value' => function ($model) {
+            return $model->getNenDats()->where(['status' => 1])->count();
+        }
+    ],
+    [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'contentOptions' => ['class' => 'text-center'],
+        'label' => 'Còn trống',
+        'value' => function ($model) {
+            $nenDatDaBoTri = $model->getNenDats()->where(['status' => 1, 'tiendo_id' => 3])->count();
+            $nenDatChuaBoTri = $model->getNenDats()->where(['status' => 1, 'tiendo_id' => [1, 4]])->count();
+            return $nenDatDaBoTri + $nenDatChuaBoTri;
+        }
+        
     ],
     // [
         // 'class'=>'\kartik\grid\DataColumn',

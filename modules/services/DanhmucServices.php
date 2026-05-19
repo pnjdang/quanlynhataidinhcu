@@ -20,6 +20,9 @@ use app\modules\danhmuc\models\DmTiendoDtc;
 use app\modules\danhmuc\models\DmTinhtrangVatly;
 use app\modules\danhmuc\models\DmTrangthaiDa;
 use app\modules\danhmuc\models\DmTrangthaisudung;
+use app\modules\danhmuc\models\DmLoaigiaitoa;
+use app\modules\danhmuc\models\DmVitridat;
+use app\modules\danhmuc\models\DmLoaihoso;
 use Yii;
 
 class DanhmucServices
@@ -36,6 +39,9 @@ class DanhmucServices
             $danhmuc['nguonvon'] = DmNguonvon::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
             $danhmuc['duan_dacbiet'] = DmDuanDacbiet::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
             $danhmuc['phuongxa'] = Phuongxa::find()->select(['id', 'ten'])->orderBy('ten')->all();
+            $danhmuc['loaigiaitoa'] = DmLoaigiaitoa::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
+            $danhmuc['vitridat'] = DmVitridat::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
+            $danhmuc['loaihoso'] = DmLoaihoso::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
             return $danhmuc;
         }, 3600);
     }

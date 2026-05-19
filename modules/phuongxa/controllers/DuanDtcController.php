@@ -172,6 +172,27 @@ class DuanDtcController extends BaseController
             'sort' => ['defaultOrder' => ['id' => SORT_DESC]],
         ]);
 
+        // Add DataProviders for Chung Cu and Khu TDC
+        $queryChungCuList = \app\modules\quanly\models\ChungCu::find()->where(['status' => 1]);
+        $queryKhuTdcList = \app\modules\quanly\models\KhuTdc::find()->where(['status' => 1]);
+
+        if ($phuongId && $phuongId > 0) {
+            $queryChungCuList->andWhere(['phuongxa_id' => $phuongId]);
+            $queryKhuTdcList->andWhere(['phuongxa_id' => $phuongId]);
+        }
+
+        $dataProviderChungCu = new ActiveDataProvider([
+            'query' => $queryChungCuList,
+            'pagination' => ['pageSize' => 10],
+            'sort' => ['defaultOrder' => ['id' => SORT_DESC]],
+        ]);
+
+        $dataProviderKhuTdc = new ActiveDataProvider([
+            'query' => $queryKhuTdcList,
+            'pagination' => ['pageSize' => 10],
+            'sort' => ['defaultOrder' => ['id' => SORT_DESC]],
+        ]);
+
         $dotStatsQuery = function () use ($phuongId) {
             $q = DotDangky::find()->where(['dot_dangky.status' => 1]);
             if ($phuongId && $phuongId > 0) {
@@ -279,6 +300,8 @@ class DuanDtcController extends BaseController
             'dataProvider' => $dataProvider,
             'dataProvider2' => $dataProvider2,
             'dataProviderApproval' => $dataProviderApproval,
+            'dataProviderChungCu' => $dataProviderChungCu,
+            'dataProviderKhuTdc' => $dataProviderKhuTdc,
             'const' => $this->const,
             'totalNhucauCanho' => $totalNhucauCanho,
             'totalNhucauNendat' => $totalNhucauNendat,

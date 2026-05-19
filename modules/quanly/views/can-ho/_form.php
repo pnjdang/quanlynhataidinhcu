@@ -115,32 +115,15 @@ $this->params['breadcrumbs'][] = $this->title;
                 </div>
 
                 <div class="col-md-3">
-                    <?= $form->field($model, 'dai')->widget(NumberControl::class, [
-                        'maskedInputOptions' => [
-                            'suffix' => ' m',
-                            'allowMinus' => false,
-                            'rightAlign' => false,
-                        ],
-                    ]) ?>
-                </div>
-                <div class="col-md-3">
-                    <?= $form->field($model, 'rong')->widget(NumberControl::class, [
-                        'maskedInputOptions' => [
-                            'suffix' => ' m',
-                            'allowMinus' => false,
-                            'rightAlign' => false,
-                        ],
-                    ]) ?>
-                </div>
-
-                <div class="col-md-3">
                     <?= $form->field($model, 'dv_quanly')->textInput(['maxlength' => true]) ?>
                 </div>
 
                 <div class="col-md-3">
                     <?= $form->field($model, 'quyetdinh')->textInput(['maxlength' => true]) ?>
                 </div>
+            </div>
 
+            <div class="row">
                 <div class="col-md-3">
                     <?= $form->field($model, 'ngay_tiepnhan')->widget(DatePicker::class, [
                         'options' => ['placeholder' => 'Chọn ngày...'],

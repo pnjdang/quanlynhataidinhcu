@@ -127,7 +127,7 @@ $nendatChuachon = max(0, $phucvuNendat - $nendatDachon);
                     <h5 class="mb-3 text-primary"><i class="fa fa-building me-1"></i> CĂN HỘ</h5>
                     <div class="row">
                         <div class="col-6 col-sm-3 mb-3">
-                            <div class="fs-sm fw-bold text-muted text-uppercase mb-1">Nhu cầu</div>
+                            <div class="fs-sm fw-bold text-muted text-uppercase mb-1">Nhu cầu hiện hữu</div>
                             <div class="fs-4 text-dark"><?= Yii::$app->formatter->asDecimal($nhucauCanho, 0) ?></div>
                         </div>
                         <div class="col-6 col-sm-3 mb-3">
@@ -148,7 +148,7 @@ $nendatChuachon = max(0, $phucvuNendat - $nendatDachon);
                     <h5 class="mb-3 text-success"><i class="fa fa-map me-1"></i> NỀN ĐẤT</h5>
                     <div class="row">
                         <div class="col-6 col-sm-3 mb-3">
-                            <div class="fs-sm fw-bold text-muted text-uppercase mb-1">Nhu cầu</div>
+                            <div class="fs-sm fw-bold text-muted text-uppercase mb-1">Nhu cầu hiện hữu</div>
                             <div class="fs-4 text-dark"><?= Yii::$app->formatter->asDecimal($nhucauNendat, 0) ?></div>
                         </div>
                         <div class="col-6 col-sm-3 mb-3">

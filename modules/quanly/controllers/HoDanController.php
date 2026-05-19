@@ -12,6 +12,7 @@ use \yii\web\Response;
 use yii\helpers\Html;
 use yii\helpers\Url;
 use app\modules\services\AuthService;
+use app\modules\services\DanhmucServices;
 
 /**
  * HoDanController implements the CRUD actions for HoDan model.
@@ -112,6 +113,7 @@ class HoDanController extends BaseController
     {
         $request = Yii::$app->request;
         $model = new HoDan();
+        $danhmuc = DanhmucServices::getDanhmuc();
 
         if($request->isAjax){
             /*
@@ -123,6 +125,7 @@ class HoDanController extends BaseController
                     'title'=> "Thêm mới Hộ dân",
                     'content'=>$this->renderAjax('create', [
                         'model' => $model,
+                        'danhmuc' => $danhmuc,
                     ]),
                     'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
                             Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
@@ -140,6 +143,7 @@ class HoDanController extends BaseController
                     'title'=> "Thêm mới Hộ dân",
                     'content'=>$this->renderAjax('create', [
                         'model' => $model,
+                        'danhmuc' => $danhmuc,
                     ]),
                     'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
                             Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
@@ -155,6 +159,7 @@ class HoDanController extends BaseController
             } else {
                 return $this->render('create', [
                     'model' => $model,
+                    'danhmuc' => $danhmuc,
                 ]);
             }
         }
@@ -172,6 +177,8 @@ class HoDanController extends BaseController
     {
         $request = Yii::$app->request;
         $model = $this->findModel($id);
+        $danhmuc = DanhmucServices::getDanhmuc();
+        dd($danhmuc['loaigiaitoa']);
 
         if($request->isAjax){
             /*
@@ -183,6 +190,7 @@ class HoDanController extends BaseController
                     'title'=> "Cập nhật Hộ dân #".$id,
                     'content'=>$this->renderAjax('update', [
                         'model' => $model,
+                        'danhmuc' => $danhmuc,
                     ]),
                     'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
                             Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
@@ -202,6 +210,7 @@ class HoDanController extends BaseController
                     'title'=> "Cập nhật Hộ dân #".$id,
                     'content'=>$this->renderAjax('update', [
                         'model' => $model,
+                        'danhmuc' => $danhmuc,
                     ]),
                     'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
                             Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
@@ -216,6 +225,7 @@ class HoDanController extends BaseController
             } else {
                 return $this->render('update', [
                     'model' => $model,
+                    'danhmuc' => $danhmuc,
                 ]);
             }
         }
@@ -265,6 +275,7 @@ class HoDanController extends BaseController
         $request = Yii::$app->request;
         $dot_id = $request->get('dot_id') ?? $request->post('dot_id');
         $model = new HoDan();
+        $danhmuc = DanhmucServices::getDanhmuc();
 
         if ($request->isPost && $model->load($request->post())) {
             if ($model->save()) {
@@ -283,12 +294,14 @@ class HoDanController extends BaseController
                 // Return form with errors
                 return $this->renderAjax('/ho-dan/create', [
                     'model' => $model,
+                    'danhmuc' => $danhmuc,
                 ]);
             }
         }
 
         return $this->renderAjax('/ho-dan/create', [
             'model' => $model,
+            'danhmuc' => $danhmuc,
         ]);
     }
 

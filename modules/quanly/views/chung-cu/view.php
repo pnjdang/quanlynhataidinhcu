@@ -96,7 +96,7 @@ $images = SysFiles::find()->where([
                                     <tbody>
                                         <tr><th style="width: 30%;">Số block/khối</th><td class="text-end"><?= Html::encode($model->block) ?></td></tr>
                                         <tr><th>Số tầng</th><td class="text-end"><?= Html::encode($model->sotang) ?></td></tr>
-                                        <tr><th>Số căn TĐC</th><td class="text-end fw-bold"><?= number_format($countCanHo) ?></td></tr>
+                                        <tr><th>Tổng số căn hộ</th><td class="text-end fw-bold"><?= number_format($countCanHo) ?></td></tr>
                                         <tr>
                                             <th style="width: 30%;">Đã bố trí</th><td class="text-end fw-bold text-primary"><?= number_format($countCanHoDaBoTri) ?></td>
                                         </tr>
