@@ -29,7 +29,7 @@ class DanhmucServices
 {
     public static function getDanhmuc()
     {
-        return Yii::$app->cache->getOrSet('danhmuc_all_v2', function () {
+        return Yii::$app->cache->getOrSet('danhmuc_all', function () {
             $danhmuc['trangthaisudung'] = DmTrangthaisudung::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
             $danhmuc['phaply'] = DmPhaply::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
             $danhmuc['tinhtrangvatly'] = DmTinhtrangVatly::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();

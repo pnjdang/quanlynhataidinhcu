@@ -10,5 +10,6 @@ use yii\helpers\Html;
 <div class="ho-dan-create">
     <?= $this->render('_form', [
         'model' => $model,
+        'danhmuc' => $danhmuc,
     ]) ?>
 </div>
