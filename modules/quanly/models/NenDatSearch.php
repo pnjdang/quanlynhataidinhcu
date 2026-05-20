@@ -127,28 +127,95 @@ class NenDatSearch extends NenDat
                 'class' => 'kartik\grid\SerialColumn',
             ],
             'id',
-            'khu_tdc_id',
-            'diachi',
-            'diachi_full',
-            'lat',
-            'long',
-            'KhuTdc.phuongxa.ten',
-            'dientich',
-            'trangthaisudung.ten',
-            'trangthaiphaply.ten',
-            'tiendo.ten',
-            'giatri_hd',
-            'hinhanh',
-            'ghichu',
-            'tinhtrangvatly.ten',
-            'ngay_tiepnhan',
-            'ngay_bangiao',
-            'dv_quanly',
-            'quyetdinh',
-            'trangthai_capgiay',
-            'trangthai_noptien',
-            'phap_ly_giao_quan_ly',
-            'don_vi_duoc_giao_quan_ly',
+            [
+                'attribute' => 'khuTdc.ma_dinhdanh',
+                'label' => 'Mã định danh',
+            ],
+             [
+                'attribute' => 'khuTdc.phuongxa.ten',
+                'label' => 'Phường xã',
+            ],
+            [
+                'attribute' => 'khuTdc.ten_khu',
+                'label' => 'Tên khu TĐC',
+            ],
+            [
+                'attribute' => 'khuTdc.diachi',
+                'label' => 'Địa chỉ khu TĐC',
+            ],
+            [
+                'attribute' => 'lat',
+                'label' => 'Vĩ độ',
+            ],
+            [
+                'attribute' => 'long',
+                'label' => 'Kinh độ',
+            ],
+            [
+                'attribute' => 'sohieu_can',
+                'label' => 'Mã nền đất',
+            ],
+            [
+                'attribute' => 'dientich',
+                'label' => 'Diện tích (m2)',
+            ],
+            [
+                'attribute' => 'ngay_tiepnhan',
+                'label' => 'Ngày tiếp nhận',
+            ],
+            [
+                'attribute' => 'phap_ly_giao_quan_ly',
+                'label' => 'Pháp lý giao quản lý',
+            ],
+            [
+                'attribute' => 'don_vi_duoc_giao_quan_ly',
+                'label' => 'Đơn vị được giao quản lý',
+            ],
+            [
+                'attribute' => 'dv_quanly',
+                'label' => 'Đơn vị quản lý',
+            ],
+             [
+                'attribute' => 'quyetdinh',
+                'label' => 'Quyết định',
+            ],
+            [
+                'attribute' => 'trangthaisudung.ten',
+                'label' => 'Trạng thái sử dụng',
+            ],
+            [
+                'attribute' => 'trangthaiphaply.ten',
+                'label' => 'Trạng thái pháp lý',
+            ],
+            [
+                'attribute' => 'tiendo.ten',
+                'label' => 'Tiến độ bố trí',
+            ],
+            [
+                'attribute' => 'giatri_hd',
+                'label' => 'Giá trị hợp đồng',
+            ],
+            [
+                'attribute' => 'hinhanh',
+                'label' => 'Ảnh thực tế',
+            ],
+            [
+                'attribute' => 'ngay_bangiao',
+                'label' => 'Ngày bàn giao',
+            ],
+            [
+                'attribute' => 'trangthai_capgiay',
+                'label' => 'Cấp giấy CNQSDĐ',
+            ],
+            [
+                'attribute' => 'trangthai_noptien',
+                'label' => 'Tình trạng nộp tiền',
+            ],
+             [
+                'attribute' => 'ghichu',
+                'label' => 'Ghi chú',
+            ],
+           
         ];
     }
 }

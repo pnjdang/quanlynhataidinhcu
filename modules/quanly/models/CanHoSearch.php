@@ -127,39 +127,118 @@ class CanHoSearch extends CanHo
                 'class' => 'kartik\grid\SerialColumn',
             ],
             'id',
-            'chungcu.ten_chungcu',
-            'sohieu_can',
-            'tang',
-            'dientich',
-            'dai',
-            'rong',
-            'sophong_ngu',
-            'trangthaisudung.ten',
-            'trangthaiphaply.ten',
-            'tiendo.ten',
-            'giatri_hd',
-            'nguoidan_id',
-            'hinhanh',
-            'ghichu',
-            'status',
-            'created_by',
-            'created_at',
-            'updated_at',
-            'updated_by',
-            'tinhtrangvatly.ten',
-            'khoi',
-            'ngay_tiepnhan',
-            'ngay_bangiao',
-            'dv_quanly',
-            'quyetdinh',
-            'trangthai_capgiay',
-            'trangthai_noptien',
-            'trangthai_loai',
-            'trangthai_dacbiet',
-            'duanDacbiet.ten',
-            'phap_ly_giao_quan_ly',
-            'don_vi_duoc_giao_quan_ly',
-            'thoi_han_su_dung',
+             [
+                'attribute' => 'chungcu.ma_dinhdanh',
+                'label' => 'Mã định danh',
+            ],
+            [
+                'attribute' => 'chungcu.phuongxa.ten',
+                'label' => 'Phường xã',
+            ],
+            [
+                'attribute' => 'chungcu.ten_chungcu',
+                'label' => 'Tên chung cư',
+            ],
+            [
+                'attribute' => 'chungcu.diachi',
+                'label' => 'Địa chỉ chung cư',
+            ],
+            [
+                'attribute' => 'sohieu_can',
+                'label' => 'Mã căn',
+            ],
+            [
+                'attribute' => 'tang',
+                'label' => 'Tầng',
+            ],
+            [
+                'attribute' => 'khoi',
+                'label' => 'Khối',
+            ],
+            [
+                'attribute' => 'dientich',
+                'label' => 'Diện tích (m²)',
+            ],
+            [
+                'attribute' => 'sophong_ngu',
+                'label' => 'Số phòng ngủ',
+            ],
+             [
+                'attribute' => 'ngay_tiepnhan',
+                'label' => 'Ngày tiếp nhận',
+            ],
+             [
+                'attribute' => 'phap_ly_giao_quan_ly',
+                'label' => 'Pháp lý giao quản lý',
+            ],
+            [
+                'attribute' => 'don_vi_duoc_giao_quan_ly',
+                'label' => 'Đơn vị được giao quản lý',
+            ],
+            [
+                'attribute' => 'dv_quanly',
+                'label' => 'Đơn vị quản lý',
+            ],
+            [
+                'attribute' => 'quyetdinh',
+                'label' => 'Quyết định',
+            ],
+            [
+                'attribute' => 'thoi_han_su_dung',
+                'label' => 'Thời hạn sử dụng',
+            ],
+            [
+                'attribute' => 'ngay_bangiao',
+                'label' => 'Ngày bàn giao',
+            ],
+            [
+                'attribute' => 'trangthaisudung.ten',
+                'label' => 'Trạng thái sử dụng',
+            ],
+            [
+                'attribute' => 'trangthaiphaply.ten',
+                'label' => 'Trạng thái pháp lý',
+            ],
+            [
+                'attribute' => 'tiendo.ten',
+                'label' => 'Tiến độ bố trí',
+            ],
+            [
+                'attribute' => 'giatri_hd',
+                'label' => 'Giá trị hợp đồng',
+            ],
+             [
+                'attribute' => 'd_sotien_thu',
+                'label' => 'Số tiền thu',
+            ],
+             [
+                'attribute' => 'd_sotien_conlai',
+                'label' => 'Số tiền còn lại',
+            ],
+            [
+                'attribute' => 'tinhtrangvatly.ten',
+                'label' => 'Tình trạng vật lý',
+            ],
+            [
+                'attribute' => 'trangthai_capgiay',
+                'label' => 'Cấp giấy CNQSDĐ',
+            ],
+            [
+                'attribute' => 'trangthai_loai',
+                'label' => 'Hình thức hợp đồng',
+            ],
+            [
+                'attribute' => 'duanDacbiet.ten',
+                'label' => 'Dự án đặc thù',
+            ],
+            [
+                'attribute' => 'trangthai_dacbiet',
+                'label' => 'Trường hợp đặc biệt',
+            ],
+            [
+                'attribute' => 'ghichu',
+                'label' => 'Ghi chú',
+            ],
         ];
     }
 }
