@@ -19,7 +19,7 @@ $this->registerJsVar("APP", "{}");
     <link rel="shortcut icon" href="<?= Yii::$app->homeUrl ?>favicon.ico" type="image/x-icon">
     <meta charset="<?= Yii::$app->charset ?>">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no">
     <?php $this->registerCsrfMetaTags() ?>
     <title><?= $this->title ?></title>
     <?php $this->head() ?>
@@ -70,9 +70,9 @@ $this->registerJsVar("APP", "{}");
             $icon = 'fa fa-check';
             $title = 'Thông báo';
             $headerClass = 'text-primary';
-            
+
             if ($type == 'error') $type = 'danger'; // Map error -> danger
-            
+
             switch ($type) {
                 case 'success':
                     $icon = 'fa fa-check-circle';
@@ -109,26 +109,26 @@ $this->registerJsVar("APP", "{}");
         <?php endforeach; ?>
     </div>
 
-<?php
-// Kích hoạt Toast bằng JS
-if (!empty($flashes)) {
-    $this->registerJs("
+    <?php
+    // Kích hoạt Toast bằng JS
+    if (!empty($flashes)) {
+        $this->registerJs("
         var toastElList = [].slice.call(document.querySelectorAll('.toast'));
         var toastList = toastElList.map(function (toastEl) {
             return new bootstrap.Toast(toastEl).show();
         });
     ", \yii\web\View::POS_READY);
-}
+    }
 
-// Gửi thông tin user đến umami
-if (!Yii::$app->user->isGuest && Yii::$app->controller->route === 'site/index') {
-    $user = Yii::$app->user->identity;
-    $userData = json_encode([
-        'id' => $user->id,
-        'username' => $user->username,
-        'fullname' => $user->fullname,
-    ]);
-    $this->registerJs("
+    // Gửi thông tin user đến umami
+    if (!Yii::$app->user->isGuest && Yii::$app->controller->route === 'site/index') {
+        $user = Yii::$app->user->identity;
+        $userData = json_encode([
+            'id' => $user->id,
+            'username' => $user->username,
+            'fullname' => $user->fullname,
+        ]);
+        $this->registerJs("
         var checkUmami = setInterval(function() {
             if (typeof umami !== 'undefined') {
                 umami.identify($userData);
@@ -137,8 +137,8 @@ if (!Yii::$app->user->isGuest && Yii::$app->controller->route === 'site/index') 
         }, 500);
         setTimeout(function() { clearInterval(checkUmami); }, 10000);
     ", \yii\web\View::POS_READY);
-}
-?>
+    }
+    ?>
 
     <?php $this->endBody() ?>
 </body>
