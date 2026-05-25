@@ -237,7 +237,8 @@ body {
 }
 
 .select2-selection--multiple {
-    height: 38px;
+    min-height: 38px;
+    height: auto !important;
 }
 
 .select2-search__field {
@@ -1217,3 +1218,23 @@ body {
     max-width: 100%;
 }
 
+/* Select2 Multiple hiển thị mỗi tag một dòng (dọc) */
+.select2-vertical-tags .select2-selection__clear {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 10;
+    font-weight: 900;
+}
+
+.select2-vertical-tags .select2-selection__rendered {
+    display: flex !important;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px !important;
+}
+.select2-vertical-tags .select2-selection__choice {
+    width: fit-content !important;
+    margin: 0 !important;
+
+}

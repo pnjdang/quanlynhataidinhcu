@@ -165,24 +165,20 @@ $this->params['breadcrumbs'][] = $this->title;
                     </div>
                     <div class="col-lg-6">
                         <div class="row">
-                            <style>
-                                .field-chungcu-tienich_list .select2-selection--multiple {
-                                    min-height: 6.8rem;
-                                }
-                            </style>
-                            <div class="col-lg-12">
+                            <div class="col-lg-12 select2-vertical-tags">
                                 <?= $form->field($model, 'tienich_list')->widget(Select2::class, [
                                     'data' => $model->tienich_list ? array_combine($model->tienich_list, $model->tienich_list) : [],
                                     'options' => [
-                                        'placeholder' => 'Nhập tiện ích (nhấn Enter hoặc dấu phẩy để thêm)',
+                                        'placeholder' => 'Nhập tiện ích nội khu (nhấn Enter hoặc dấu phẩy để thêm)',
                                         'multiple' => true,
                                     ],
                                     'pluginOptions' => [
                                         'tags' => true,
                                         'tokenSeparators' => [','],
                                         'allowClear' => true,
+                                        'dropdownCssClass' => 'd-none',
                                     ],
-                                ])->label('Tiện ích (nhấn Enter hoặc dấu phẩy để thêm)') ?>
+                                ])->label('Tiện ích nội khu (nhấn Enter hoặc dấu phẩy để thêm)') ?>
                             </div>
                         </div>
                     </div>

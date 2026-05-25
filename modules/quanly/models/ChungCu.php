@@ -103,7 +103,7 @@ class ChungCu extends \app\modules\base\BaseModel
             'tongso_can' => 'Tổng số lượng căn hộ trong chung cư',
             'sotang' => 'Số tầng',
             'nam_bangiao' => 'Năm hoàn thành/bàn giao đưa vào sử dụng',
-            'tienich' => 'Danh sách tiện ích (thang máy, bãi xe, công viên...)',
+            'tienich' => 'Tiện ích nội khu (nhấn Enter hoặc dấu phẩy để thêm)',
             'hinhanh' => 'Ảnh thực tế chung cư',
             'ghichu' => 'Ghi chú',
             'status' => 'Status',
