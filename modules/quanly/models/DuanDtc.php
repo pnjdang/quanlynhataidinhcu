@@ -85,7 +85,7 @@ class DuanDtc extends \app\modules\base\BaseModel
     {
         return [
             'id' => 'ID',
-            'ten' => 'Tên dự án đầu tư công',
+            'ten' => 'Tên dự án có nhu cầu tái định cư',
             'ma' => 'Mã dự án',
             'chudautu' => 'Chủ đầu tư',
             'chudautu_id' => 'Chủ đầu tư (danh mục)',

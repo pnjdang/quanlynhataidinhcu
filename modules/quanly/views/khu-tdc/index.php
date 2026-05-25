@@ -16,7 +16,7 @@ use yii\web\View;
 /* @var $searchModel app\modules\quanly\models\KhuTdcSearch */
 /* @var $dataProvider yii\data\ActiveDataProvider */
 
-$this->title = (isset($const['title'])) ? $const['title'] : 'Khu TĐC';
+$this->title = (isset($const['title'])) ? $const['title'] : 'Khu hạ tầng kỹ thuật';
 $this->params['breadcrumbs'][] = $this->title;
 
 CrudAsset::register($this);
@@ -113,7 +113,7 @@ CrudAsset::register($this);
             'striped' => true,
             'condensed' => true,
             'responsive' => false,
-            'summary' => 'Từ {begin} đến {end} trên tổng {totalCount} Khu TĐC',
+            'summary' => 'Từ {begin} đến {end} trên tổng {totalCount} Khu hạ tầng kỹ thuật',
             'emptyText' => '<div class="text-center text-muted">Không tìm thấy dữ liệu!</div>',
             'panelPrefix' => ' ',
             'panel' => [

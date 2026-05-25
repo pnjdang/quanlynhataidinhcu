@@ -103,7 +103,7 @@ class KhuTdc extends \app\modules\base\BaseModel
             'diachi' => 'Địa chỉ',
             'phuongxa_id' => 'Phường/ Xã',
             'nguonvon_id' => 'Nguồn vốn hình thành',
-            'duan_id' => 'Dự án TĐC',
+            'duan_id' => 'Khu TĐC',
             'donvi_quanly' => 'Cơ quan, đơn vị đang quản lý vận hành',
             'tongso_can' => 'Tổng số nền',
             'sotang' => 'Sotang',

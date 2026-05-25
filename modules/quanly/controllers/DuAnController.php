@@ -26,7 +26,7 @@ use yii\web\UploadedFile;
 class DuAnController extends BaseController
 {
 
-    public $title = "Dự án TĐC";
+    public $title = "Khu TĐC";
     public $url = 'index';
 
     public function behaviors()

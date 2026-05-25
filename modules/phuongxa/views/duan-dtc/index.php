@@ -450,7 +450,7 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
                 'panel' => [
                     'type' => ' block-themed',
                     'headingOptions' => ['class' => 'block-header d-block'],
-                    'heading' => '<i class="fa fa-list"></i> ' .  'Danh sách dự án đầu tư công',
+                    'heading' => '<i class="fa fa-list"></i> ' .  'Danh sách dự án có nhu cầu tái định cư',
                     'footerOptions' => ['class' => 'ps-4 pb-3']
                 ]
             ]) ?>
@@ -558,7 +558,7 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
                             ['class' => 'kartik\grid\SerialColumn'],
                             [
                                 'attribute' => 'ten_khu',
-                                'label' => 'Tên Khu TĐC',
+                                'label' => 'Tên Khu hạ tầng kỹ thuật',
                             ],
                             [
                                 'attribute' => 'diachi',
@@ -603,7 +603,7 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
                         'panel' => [
                             'type' => ' block-themed',
                             'headingOptions' => ['class' => 'block-header d-block bg-warning'],
-                            'heading' => '<i class="fa fa-map me-2"></i> Danh sách Khu TĐC (' . number_format($countKhuTdc) . ')',
+                            'heading' => '<i class="fa fa-map me-2"></i> Danh sách Khu hạ tầng kỹ thuật (' . number_format($countKhuTdc) . ')',
                             'footerOptions' => ['class' => 'ps-4 pb-3']
                         ]
                         ]) ?>

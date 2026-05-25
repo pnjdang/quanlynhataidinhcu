@@ -23,7 +23,7 @@ use yii\web\UploadedFile;
 class KhuTdcController extends BaseController
 {
 
-    public $title = "Khu TĐC";
+    public $title = "Khu hạ tầng kỹ thuật";
 
     public function behaviors()
     {
@@ -74,7 +74,7 @@ class KhuTdcController extends BaseController
         $searchModel = new KhuTdcSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
-        // Phân quyền: Nếu là Phường/Xã thì chỉ thấy Khu TĐC trong địa bàn của mình
+        // Phân quyền: Nếu là Phường/Xã thì chỉ thấy Khu hạ tầng kỹ thuật trong địa bàn của mình
         if (!AuthService::isAdmin() && AuthService::isPhuongxa()) {
             $phuongxaId = AuthService::getPhuongxaId();
             if ($phuongxaId) {
@@ -143,7 +143,7 @@ class KhuTdcController extends BaseController
         if($request->isAjax && !$request->isPjax){
             Yii::$app->response->format = Response::FORMAT_JSON;
             return [
-                    'title'=> "Khu TĐC #".$id,
+                    'title'=> "Khu hạ tầng kỹ thuật #".$id,
                     'content'=>$this->renderAjax('view', [
                         'model' => $model,
                         'searchModel' => $searchModel,
@@ -250,7 +250,7 @@ class KhuTdcController extends BaseController
                 ];
             } else {
                 return [
-                    'title' => "Xoá Khu TĐC #" . $id,
+                    'title' => "Xoá Khu hạ tầng kỹ thuật #" . $id,
                     'content' => $this->renderAjax('delete', [
                         'model' => $model,
                     ]),

@@ -13,7 +13,7 @@ use yii\web\View;
 /* @var $searchModel app\modules\quanly\models\DuAnSearch */
 /* @var $dataProvider yii\data\ActiveDataProvider */
 
-$this->title = (isset($const['title'])) ? $const['title'] : 'Dự án tái định cư';
+$this->title = (isset($const['title'])) ? $const['title'] : 'Khu tái định cư';
 $this->params['breadcrumbs'][] = $this->title;
 
 CrudAsset::register($this);

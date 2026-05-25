@@ -23,7 +23,7 @@ use app\modules\commons\models\SysFiles;
 class DuanDtcController extends BaseController
 {
 
-    public $title = "Dự án đầu tư công";
+    public $title = "Dự án có nhu cầu tái định cư";
 
     public function behaviors()
     {
@@ -104,7 +104,7 @@ class DuanDtcController extends BaseController
         if($request->isAjax){
             Yii::$app->response->format = Response::FORMAT_JSON;
             return [
-                    'title'=> "Dự án đầu tư công #".$id,
+                    'title'=> "Dự án có nhu cầu tái định cư #".$id,
                     'content'=>$this->renderAjax('view', [
                         'model' => $model,
                         'files' => $files,
@@ -201,7 +201,7 @@ class DuanDtcController extends BaseController
                 ];
             } else {
                 return [
-                    'title' => "Xoá Dự án đầu tư công #" . $id,
+                    'title' => "Xoá Dự án có nhu cầu tái định cư #" . $id,
                     'content' => $this->renderAjax('delete', [
                         'model' => $model,
                     ]),

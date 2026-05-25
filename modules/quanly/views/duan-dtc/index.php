@@ -17,7 +17,7 @@ use app\modules\services\DanhmucServices;
 /* @var $searchModel app\modules\quanly\models\DuanDtcSearch */
 /* @var $dataProvider yii\data\ActiveDataProvider */
 
-$this->title = (isset($const['title'])) ? $const['title'] : 'Dự án đầu tư công';
+$this->title = (isset($const['title'])) ? $const['title'] : 'Dự án có nhu cầu tái định cư';
 $this->params['breadcrumbs'][] = $this->title;
 
 CrudAsset::register($this);
@@ -116,7 +116,7 @@ CrudAsset::register($this);
             'striped' => true,
             'condensed' => true,
             'responsive' => false,
-            'summary' => 'Từ {begin} đến {end} trên tổng {totalCount} Dự án đầu tư công',
+            'summary' => 'Từ {begin} đến {end} trên tổng {totalCount} Dự án có nhu cầu tái định cư',
             'emptyText' => '<div class="text-center text-muted">Không tìm thấy dữ liệu!</div>',
             'panelPrefix' => ' ',
             'panel' => [
