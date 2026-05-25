@@ -179,4 +179,14 @@ class KhuTdc extends \app\modules\base\BaseModel
         return $this->hasOne(DmNguonvon::class, ['id' => 'nguonvon_id']);
     }
 
+    public function getTongSoNenDatThucTe()
+    {
+        return $this->getNenDats()->where(['status' => 1])->count();
+    }
+
+    public function getSoNenDatConTrongThucTe()
+    {
+        return $this->getNenDats()->where(['status' => 1, 'tiendo_id' => [1, 4]])->count();
+    }
+
 }

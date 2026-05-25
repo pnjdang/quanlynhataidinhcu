@@ -54,6 +54,7 @@ use Yii;
 class ChungCu extends \app\modules\base\BaseModel
 {
     public $file_attach;
+    public $tienich_list = [];
 
 
     /**
@@ -83,6 +84,7 @@ class ChungCu extends \app\modules\base\BaseModel
             [['duan_id'], 'exist', 'skipOnError' => true, 'targetClass' => DuAn::class, 'targetAttribute' => ['duan_id' => 'id']],
             [['phuongxa_id'], 'exist', 'skipOnError' => true, 'targetClass' => Phuongxa::class, 'targetAttribute' => ['phuongxa_id' => 'id']],
             [['nguonvon_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmNguonvon::class, 'targetAttribute' => ['nguonvon_id' => 'id']],
+            [['tienich_list'], 'safe'],
         ];
     }
 
@@ -172,4 +174,41 @@ class ChungCu extends \app\modules\base\BaseModel
         return $this->hasOne(DmNguonvon::class, ['id' => 'nguonvon_id']);
     }
 
+    public function getTongSoCanHoThucTe()
+    {
+        return $this->getCanHos()->where(['status' => 1])->count();
+    }
+
+    public function getSoCanHoConTrongThucTe()
+    {
+        return $this->getCanHos()->where(['status' => 1, 'tiendo_id' => [1, 4]])->count();
+    }
+
+    /**
+     * Load tienich_list khi update
+     */
+    public function afterFind()
+    {
+        parent::afterFind();
+        
+        if ($this->tienich) {
+            $this->tienich_list = array_map('trim', explode(',', $this->tienich));
+        }
+    }
+
+    /**
+     * Ghi lại chuỗi tiện ích trước khi save
+     */
+    public function beforeSave($insert)
+    {
+        if (parent::beforeSave($insert)) {
+            if (is_array($this->tienich_list) && !empty($this->tienich_list)) {
+                $this->tienich = implode(', ', $this->tienich_list);
+            } else {
+                $this->tienich = null;
+            }
+            return true;
+        }
+        return false;
+    }
 }

@@ -112,7 +112,18 @@ $images = SysFiles::find()->where([
                         <h5 class="fw-bold text-primary mb-3"><i class="fa fa-file-alt me-1"></i> Thông tin khác</h5>
                         <table class="table table-bordered table-sm table-detail mb-4">
                             <tbody>
-                                <tr><th>Tiện ích</th><td><?= nl2br(Html::encode($model->tienich)) ?></td></tr>
+                                <tr><th>Tiện ích</th>
+                                    <td>
+                                        <?php 
+                                        if ($model->tienich) {
+                                            $tags = array_map('trim', explode(',', $model->tienich));
+                                            foreach ($tags as $tag) {
+                                                echo Html::tag('span', Html::encode($tag), ['class' => 'badge bg-info me-1']);
+                                            }
+                                        }
+                                        ?>
+                                    </td>
+                                </tr>
                                 <tr><th>Ghi chú</th><td><?= nl2br(Html::encode($model->ghichu)) ?></td></tr>
                             </tbody>
                         </table>

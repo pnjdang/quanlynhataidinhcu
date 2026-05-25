@@ -164,10 +164,30 @@ $this->params['breadcrumbs'][] = $this->title;
                         <h6 class="fw-bold text-primary">Thông tin khác</h6>
                     </div>
                     <div class="col-lg-6">
-                        <?= $form->field($model, 'tienich')->textarea(['rows' => 3]) ?>
+                        <div class="row">
+                            <style>
+                                .field-chungcu-tienich_list .select2-selection--multiple {
+                                    min-height: 6.8rem;
+                                }
+                            </style>
+                            <div class="col-lg-12">
+                                <?= $form->field($model, 'tienich_list')->widget(Select2::class, [
+                                    'data' => $model->tienich_list ? array_combine($model->tienich_list, $model->tienich_list) : [],
+                                    'options' => [
+                                        'placeholder' => 'Nhập tiện ích (nhấn Enter hoặc dấu phẩy để thêm)',
+                                        'multiple' => true,
+                                    ],
+                                    'pluginOptions' => [
+                                        'tags' => true,
+                                        'tokenSeparators' => [','],
+                                        'allowClear' => true,
+                                    ],
+                                ])->label('Tiện ích (nhấn Enter hoặc dấu phẩy để thêm)') ?>
+                            </div>
+                        </div>
                     </div>
                     <div class="col-lg-6">
-                        <?= $form->field($model, 'ghichu')->textarea(['rows' => 3]) ?>
+                        <?= $form->field($model, 'ghichu')->textarea(['rows' => 4]) ?>
                     </div>
                 </div>
 
@@ -175,18 +195,18 @@ $this->params['breadcrumbs'][] = $this->title;
                     <div class="col-lg-12">
                         <?= Html::submitButton(
                             "<i class='fa fa-save'></i> Lưu",
-                            ['class' => 'btn btn-primary float-start']
+                            ['class' => 'btn btn-primary float-start mb-2']
                         ) ?>
                         <?= Html::a(
                             "<i class='fa fa-angle-left'></i> Quay lại danh sách " . $controller->title,
                             Url::to(['index']),
-                            ['class' => 'btn btn-outline-secondary float-end']
+                            ['class' => 'btn btn-outline-secondary float-end mb-2']
                         ) ?>
                         <?php if ($model->duan_id): ?>
                             <?= Html::a(
                                 "<i class='fa fa-building'></i> Quay lại dự án",
                                 Url::to(['/quanly/du-an/view', 'id' => $model->duan_id]),
-                                ['class' => 'btn btn-info text-white float-end me-2']
+                                ['class' => 'btn btn-info text-white float-end me-2 mb-2']
                             ) ?>
                         <?php endif; ?>
                     </div>

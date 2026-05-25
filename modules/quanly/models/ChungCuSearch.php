@@ -102,27 +102,102 @@ class ChungCuSearch extends ChungCu
     public function getExportColumns()
     {
         return [
-            ['class' => 'kartik\grid\SerialColumn'],
+            [
+                'class' => 'kartik\grid\SerialColumn',
+            ],
             'id',
-            'ten_chungcu',
-            'diachi',
-            'phuongxa.ten',
-            'duan.ten',
-            'donvi_quanly',
-            'tongso_can',
-            'sotang',
-            'nam_bangiao',
-            'tienich',
-            'ghichu',
-            'lat',
-            'long',
-            'block',
-            'so_nha',
-            'ten_duong',
-            'botri',
-            'sl_trong',
-            'ma_dinhdanh',
-            'nguonvon.ten',
+            [
+                'attribute' => 'ma_dinhdanh',
+                'label' => 'Mã định danh',
+            ],
+            [
+                'attribute' => 'ten_chungcu',
+                'label' => 'Tên chung cư',
+            ],
+            [
+                'attribute' => 'block',
+                'label' => 'Khối',
+            ],
+            [
+                'attribute' => 'sotang',
+                'label' => 'Số tầng',
+            ],
+            [
+                'attribute' => 'so_nha',
+                'label' => 'Số nhà',
+            ],
+            [
+                'attribute' => 'ten_duong',
+                'label' => 'Tên đường',
+            ],
+            [
+                'attribute' => 'diachi',
+                'label' => 'Địa chỉ',
+            ],
+            [
+                'attribute' => 'phuongxa.ten',
+                'label' => 'Phường xã',
+            ],
+            [
+                'attribute' => 'ten_px_cu',
+                'label' => 'Tên phường/xã cũ',
+            ],
+            [
+                'attribute' => 'ten_qh_cu',
+                'label' => 'Tên quận/huyện cũ',
+            ],
+            [
+                'attribute' => 'ten_tp_cu',
+                'label' => 'Tên thành phố cũ',
+            ],
+            [
+                'attribute' => 'duan.ten',
+                'label' => 'Dự án TĐC',
+            ],
+            [
+                'attribute' => 'donvi_quanly',
+                'label' => 'Đơn vị quản lý',
+            ],
+            [
+                'attribute' => 'nam_bangiao',
+                'label' => 'Năm bàn giao',
+            ],
+            [
+                'attribute' => 'tienich',
+                'label' => 'Tiện ích',
+            ],
+            [
+                'attribute' => 'botri',
+                'label' => 'Số đã bố trí',
+            ],
+            [
+                'attribute' => 'sl_trong',
+                'label' => 'Số lượng còn trống',
+            ],
+            [
+                'attribute' => 'nguonvon.ten',
+                'label' => 'Nguồn vốn',
+            ],
+            [
+                'attribute' => 'tongSoCanHoThucTe',
+                'label' => 'Tổng số căn',
+            ],
+            [
+                'attribute' => 'soCanHoConTrongThucTe',
+                'label' => 'Còn trống',
+            ],
+            [
+                'attribute' => 'lat',
+                'label' => 'Vĩ độ',
+            ],
+            [
+                'attribute' => 'long',
+                'label' => 'Kinh độ',
+            ],
+            [
+                'attribute' => 'ghichu',
+                'label' => 'Ghi chú',
+            ],
         ];
     }
 }

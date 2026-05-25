@@ -100,32 +100,46 @@ class DuanDtcSearch extends DuanDtc
                 'class' => 'kartik\grid\SerialColumn',
             ],
             'id',
-            'ten',
+             [
+                'attribute' => 'ten',
+                'label' => 'Tên dự án',
+            ],
             'ma',
-            'chudautu',
-            'phuongxa_id',
-            'diachi',
-            'soho_anhhuong',
-            'nhucau_canho',
-            'nhucau_nendat',
-            'trong_diem',
             'theotuyen',
+            'chudautu',
+            [
+                
+                'value' => function($model) {
+                    return implode(', ', \yii\helpers\ArrayHelper::getColumn($model->phuongxas, 'ten'));
+                },
+                'label' => 'Phường xã',
+            ],
+            'diachi',
+            'diadiem_phanbo',
+            'nguonvon_dautu',
             'tien_do',
-            'so_qd_phaply',
+            'soho_anhhuong',
             'ngay_khoicong',
             'ngay_hoanthanh',
+            'lat',
+            'long',
+            'ghichu',
+
+
+            
+            
+            'so_qd_phaply',
+            
             'tyle_hoanthanh',
             'hinhanh',
-            'ghichu',
             'status',
             'created_by',
             'created_at',
             'updated_at',
             'updated_by',
-            'lat',
-            'long',
-            'nguonvon_dautu',
-            'diadiem_phanbo',
+            
+            
+            
             'geom_geojson',
             'diachi_full',
             'geom',        
