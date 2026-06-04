@@ -43,7 +43,7 @@ class DotDangkyController extends BaseController
                 'class' => \yii\filters\AccessControl::class,
                 'rules' => [
                     [
-                        'actions' => ['index', 'view', 'create', 'step2', 'preview-import', 'save-step2', 'step3', 'filter-algorithm', 'save-step3', 'step4', 'update', 'delete', 'download-file', 'delete-file', 'import-ho-dan', 'save-import-direct', 'delete-hodan-from-dot', 'get-hodan-list', 'cap-ma-dinh-danh'], // Thêm 'download-file' và các action khác
+                        'actions' => ['index', 'view', 'create', 'step2', 'preview-import', 'save-step2', 'step3', 'filter-algorithm', 'save-step3', 'step4', 'update', 'delete', 'download-file', 'delete-file', 'import-ho-dan', 'save-import-direct', 'delete-hodan-from-dot', 'get-hodan-list', 'cap-ma-dinh-danh', 'select-hodan-modal', 'add-hodan-to-dot'], // Thêm 'download-file' và các action khác
                         'allow' => true,
                         'roles' => ['@'], // Yêu cầu người dùng phải đăng nhập
                         'matchCallback' => function ($rule, $action) {
@@ -52,7 +52,7 @@ class DotDangkyController extends BaseController
                         }
                     ],
                     [
-                        'actions' => ['create', 'step2', 'preview-import', 'save-step2', 'step3', 'filter-by-circle', 'save-step3', 'step4', 'update', 'delete', 'delete-file', 'import-ho-dan', 'save-import-direct', 'delete-hodan-from-dot', 'cap-ma-dinh-danh'],
+                        'actions' => ['create', 'step2', 'preview-import', 'save-step2', 'step3', 'filter-by-circle', 'save-step3', 'step4', 'update', 'delete', 'delete-file', 'import-ho-dan', 'save-import-direct', 'delete-hodan-from-dot', 'cap-ma-dinh-danh', 'select-hodan-modal', 'add-hodan-to-dot'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
@@ -1172,5 +1172,55 @@ class DotDangkyController extends BaseController
             return ['success' => true, 'data' => $hoDans];
         }
         return ['success' => false, 'error' => 'Thiếu dữ liệu'];
+    }
+
+    /**
+     * Renders a modal to select existing HoDan.
+     */
+    public function actionSelectHodanModal($id)
+    {
+        $model = $this->findModel($id);
+        $searchModel = new \app\modules\quanly\models\HoDanSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+
+        // Giữ bộ lọc mặc định của HoDanSearch và phân trang nhỏ cho modal
+        $dataProvider->pagination->pageSize = 10;
+
+        return $this->renderAjax('select_hodan_modal', [
+            'model' => $model,
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+        ]);
+    }
+
+    /**
+     * Adds selected HoDan models to a DotDangky round.
+     */
+    public function actionAddHodanToDot($id)
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $request = Yii::$app->request;
+        if ($request->isPost) {
+            $hodanIds = $request->post('hodan_ids', []);
+            if (!empty($hodanIds)) {
+                $count = 0;
+                foreach ($hodanIds as $hodanId) {
+                    $exists = (new \yii\db\Query())
+                        ->from('dot_hodan')
+                        ->where(['dot_id' => $id, 'hodan_id' => $hodanId])
+                        ->exists();
+                    if (!$exists) {
+                        Yii::$app->db->createCommand()->insert('dot_hodan', [
+                            'dot_id' => $id,
+                            'hodan_id' => $hodanId,
+                        ])->execute();
+                        $count++;
+                    }
+                }
+                return ['success' => true, 'message' => "Đã thêm thành công $count hộ dân vào đợt đăng ký.", 'count' => $count];
+            }
+            return ['success' => false, 'message' => 'Vui lòng chọn ít nhất một hộ dân.'];
+        }
+        return ['success' => false, 'message' => 'Yêu cầu không hợp lệ.'];
     }
 }

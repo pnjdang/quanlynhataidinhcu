@@ -86,6 +86,22 @@ $this->params['breadcrumbs'][] = $this->title;
                             <th class="bg-light align-top">Ghi chú</th>
                             <td><?= nl2br(Html::encode($model->ghichu)) ?></td>
                         </tr>
+                        <tr>
+                            <th class="bg-light">Người tạo</th>
+                            <td><?= Html::encode($model->createdUser ? $model->createdUser->username : $model->created_by) ?></td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Ngày tạo</th>
+                            <td><?= $model->created_at ? Yii::$app->formatter->asDate($model->created_at, 'php:d/m/Y H:i:s') : '' ?></td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Người sửa</th>
+                            <td><?= Html::encode($model->updatedUser ? $model->updatedUser->username : $model->updated_by) ?></td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Ngày sửa</th>
+                            <td><?= $model->updated_at ? Yii::$app->formatter->asDate($model->updated_at, 'php:d/m/Y H:i:s') : '' ?></td>
+                        </tr>
                     </tbody>
                 </table>
 

@@ -4,6 +4,7 @@ namespace app\modules\quanly\models;
 
 use app\modules\commons\models\Phuongxa;
 use app\modules\danhmuc\models\DmTrangthaiDa;
+use app\modules\auth\models\AuthUser;
 use Yii;
 
 /**
@@ -194,6 +195,26 @@ class DuAn extends \app\modules\base\BaseModel
     public function getTrangthai()
     {
         return $this->hasOne(DmTrangthaiDa::class, ['id' => 'trangthai_id']);
+    }
+
+    /**
+     * Gets query for [[CreatedUser]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getCreatedUser()
+    {
+        return $this->hasOne(AuthUser::class, ['id' => 'created_by']);
+    }
+
+    /**
+     * Gets query for [[UpdatedUser]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getUpdatedUser()
+    {
+        return $this->hasOne(AuthUser::class, ['id' => 'updated_by']);
     }
 
 }

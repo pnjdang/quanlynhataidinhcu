@@ -4,6 +4,7 @@ namespace app\modules\quanly\models;
 
 use app\modules\danhmuc\models\DmNguonvon;
 use app\modules\commons\models\Phuongxa;
+use app\modules\auth\models\AuthUser;
 use Yii;
 
 /**
@@ -98,7 +99,7 @@ class ChungCu extends \app\modules\base\BaseModel
             'ten_chungcu' => 'Tên chung cư',
             'diachi' => 'Địa chỉ',
             'phuongxa_id' => 'Phường/Xã',
-            'duan_id' => 'Dự án TĐC',
+            'duan_id' => 'Khu TĐC',
             'donvi_quanly' => 'Cơ quan, đơn vị đang quản lý vận hành',
             'tongso_can' => 'Tổng số lượng căn hộ trong chung cư',
             'sotang' => 'Số tầng',
@@ -210,5 +211,25 @@ class ChungCu extends \app\modules\base\BaseModel
             return true;
         }
         return false;
+    }
+
+    /**
+     * Gets query for [[CreatedUser]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getCreatedUser()
+    {
+        return $this->hasOne(AuthUser::class, ['id' => 'created_by']);
+    }
+
+    /**
+     * Gets query for [[UpdatedUser]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getUpdatedUser()
+    {
+        return $this->hasOne(AuthUser::class, ['id' => 'updated_by']);
     }
 }

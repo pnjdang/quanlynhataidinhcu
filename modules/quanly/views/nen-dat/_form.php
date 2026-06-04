@@ -56,7 +56,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     <div class="col-lg-9">
                         <?= $form->field($model, 'khu_tdc_id')->widget(Select2::class, [
                             'options' => array_merge(
-                                ['placeholder' => 'Chọn khu TĐC...'],
+                                ['placeholder' => 'Chọn khu hạ tầng kỹ thuật...'],
                                 $model->khu_tdc_id ? ['disabled' => true] : []
                             ),
                             'pluginOptions' => [

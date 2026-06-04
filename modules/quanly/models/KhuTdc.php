@@ -4,6 +4,7 @@ namespace app\modules\quanly\models;
 
 use app\modules\commons\models\Phuongxa;
 use app\modules\danhmuc\models\DmNguonvon;
+use app\modules\auth\models\AuthUser;
 use Yii;
 
 /**
@@ -187,6 +188,26 @@ class KhuTdc extends \app\modules\base\BaseModel
     public function getSoNenDatConTrongThucTe()
     {
         return $this->getNenDats()->where(['status' => 1, 'tiendo_id' => [1, 4]])->count();
+    }
+
+    /**
+     * Gets query for [[CreatedUser]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getCreatedUser()
+    {
+        return $this->hasOne(AuthUser::class, ['id' => 'created_by']);
+    }
+
+    /**
+     * Gets query for [[UpdatedUser]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getUpdatedUser()
+    {
+        return $this->hasOne(AuthUser::class, ['id' => 'updated_by']);
     }
 
 }

@@ -189,7 +189,26 @@ $this->params['breadcrumbs'][] = $this->title;
                 <div class="row">
                      <div class="col-md-12">
                         <div class="view-label">Ghi chú</div>
-                        <div class="view-value"><?= Html::encode($model->ghichu) ?></div>
+                        <div class="view-value" style="min-height:60px;"><?= nl2br(Html::encode($model->ghichu)) ?></div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="view-label">Người tạo</div>
+                        <div class="view-value" style="min-height:60px;"><?= Html::encode($model->createdUser ? $model->createdUser->username : $model->created_by) ?></div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="view-label">Ngày tạo</div>
+                        <div class="view-value" style="min-height:60px;"><?= $model->created_at ? Yii::$app->formatter->asDate($model->created_at, 'php:d/m/Y H:i:s') : '' ?></div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="view-label">Người sửa</div>
+                        <div class="view-value" style="min-height:60px;"><?= Html::encode($model->updatedUser ? $model->updatedUser->username : $model->updated_by) ?></div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="view-label">Ngày sửa</div>
+                        <div class="view-value" style="min-height:60px;"><?= $model->updated_at ? Yii::$app->formatter->asDate($model->updated_at, 'php:d/m/Y H:i:s') : '' ?></div>
                     </div>
                 </div>
 
@@ -216,7 +235,15 @@ $this->params['breadcrumbs'][] = $this->title;
                             <?php foreach ($dotDangkys as $index => $dot): ?>
                             <tr>
                                 <td class="text-center"><?= $index + 1 ?></td>
-                                <td><strong><?= Html::encode($dot->ten) ?></strong></td>
+                                <td>
+                                    <strong>
+                                        <?= Html::a(Html::encode($dot->ten), ['/quanly/dot-dangky/view', 'id' => $dot->id], [
+                                            'target' => '_blank',
+                                            'data-pjax' => 0,
+                                            'class' => 'text-decoration-none fw-bold'
+                                        ]) ?>
+                                    </strong>
+                                </td>
                                 <td><?= Html::encode($dot->duanDtc ? $dot->duanDtc->ten : '') ?></td>
                                 <td><?= $dot->thoihan ? Yii::$app->formatter->asDate($dot->thoihan, 'php:d/m/Y') : '' ?></td>
                                 <td><?= Html::encode($dot->ghichu) ?></td>
