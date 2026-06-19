@@ -54,6 +54,7 @@ class DuanDtcController extends BaseController
                             // Chỉ Admin và Sở Xây Dựng có quyền ghi dữ liệu
                             return AuthService::isAdmin() || 
                             AuthService::isDonviquanly() ||
+                            AuthService::isChudautu() ||
                             AuthService::isSoxaydung();
                         }
                     ],
