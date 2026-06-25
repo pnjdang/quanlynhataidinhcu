@@ -693,7 +693,7 @@ JS
             </div>
 
             <div id="map-container" class="mt-5" style="height: 700px; overflow: hidden;">
-                <iframe src="https://taidinhcu.hcmgis.vn/bando/quanly" style="width: 100%; height: calc(100% + 67px); border: none; margin-top: -67px;" allowfullscreen></iframe>
+                <iframe src="https://taidinhcu.hcmgis.vn/bando/quanly?embed" style="width: 100%; height: calc(100% + 0px); border: none; margin-top: 0px;" allowfullscreen></iframe>
             </div>
         </div>
     </div>
