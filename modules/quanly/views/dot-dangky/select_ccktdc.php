@@ -405,5 +405,5 @@ $this->registerJs($js);
     .building-row.d-none { display: none !important; }
     #map-step3 { background: #f8f9fa; }
     .nav-pills .disabled { opacity: 0.6; cursor: not-allowed; }
-    .row-outside-suggest { box-shadow: inset 4px 0 0 #6c757d; }
+    .row-outside-suggest td:first-child { box-shadow: inset 4px 0 0 #6c757d; }
 </style>
