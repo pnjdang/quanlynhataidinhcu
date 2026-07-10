@@ -67,6 +67,17 @@ $checkStep2 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
         <?= Html::beginForm(['save-select-ccktdc', 'id' => $model->id], 'post', ['id' => 'form-step3']) ?>
         <?= Html::hiddenInput('lat', $model->filter_lat, ['id' => 'save-lat']) ?>
         <?= Html::hiddenInput('lng', $model->filter_lng, ['id' => 'save-lng']) ?>
+        <div class="p-3 border-bottom bg-body-light d-flex flex-wrap align-items-center gap-3">
+            <div class="input-group" style="max-width: 380px;">
+                <span class="input-group-text"><i class="fa fa-search"></i></span>
+                <input type="text" id="building-search" class="form-control" placeholder="Tìm chung cư/khu TĐC theo tên hoặc địa chỉ…" autocomplete="off">
+            </div>
+            <div class="form-check">
+                <input type="checkbox" class="form-check-input" id="show-all-toggle">
+                <label class="form-check-label" for="show-all-toggle">Hiện tất cả (bỏ lọc theo vị trí)</label>
+            </div>
+            <small class="text-muted ms-auto"><i class="fa fa-info-circle me-1"></i>Gõ tên để chọn chung cư/khu TĐC ngoài phạm vi gợi ý.</small>
+        </div>
         <div class="block-content p-0">
             <?= GridView::widget([
                 'dataProvider' => $dataProvider,
@@ -78,6 +89,7 @@ $checkStep2 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
                         'data-id' => $model['grid_id'],
                         'data-count' => $model['count_trong'],
                         'data-type' => $model['type'],
+                        'data-search' => trim(($model['ten'] ?? '') . ' ' . ($model['diachi'] ?? '')),
                         'class' => 'building-row'
                     ];
                 },
@@ -98,7 +110,7 @@ $checkStep2 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
                         'label' => 'Tên Chung cư/Khu TĐC',
                         'format' => 'raw',
                         'value' => function($model) {
-                            return "<strong>{$model['ten']}</strong><br><small class='text-muted'>{$model['diachi']}</small>";
+                            return "<strong>{$model['ten']}</strong> <span class='badge bg-secondary ms-1 badge-outside d-none'>Ngoài gợi ý</span><br><small class='text-muted'>{$model['diachi']}</small>";
                         }
                     ],
                     [
@@ -343,4 +355,5 @@ $this->registerJs($js);
     .building-row.d-none { display: none !important; }
     #map-step3 { background: #f8f9fa; }
     .nav-pills .disabled { opacity: 0.6; cursor: not-allowed; }
+    .row-outside-suggest { box-shadow: inset 4px 0 0 #6c757d; }
 </style>
