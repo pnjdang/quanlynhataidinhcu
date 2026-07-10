@@ -113,6 +113,8 @@ git commit -m "feat(dot-dangky): toolbar tìm kiếm + dữ liệu hỗ trợ ch
 
 Ngay sau dòng `var markers = [];` (đầu `$(document).ready`, quanh dòng 150), thêm:
 
+> **Lưu ý (heredoc):** Khối JS nằm trong PHP heredoc `<<<JS ... JS;` nên PHP sẽ nội suy mọi token `$tên` hợp lệ. Tuyệt đối KHÔNG đặt biến JS dạng `$row` (sẽ bị PHP thay bằng rỗng, hỏng cả script). Dùng tên thường `row`. jQuery `$(...)` an toàn vì `$(` không phải biến PHP hợp lệ.
+
 ```javascript
     var searchTerm = '';
     var showAll = false;
@@ -128,14 +130,14 @@ Ngay sau dòng `var markers = [];` (đầu `$(document).ready`, quanh dòng 150)
     function applyRowVisibility() {
         var q = normalize(searchTerm);
         $('.building-row').each(function() {
-            var $row = $(this);
-            var id = $row.attr('data-id');
-            var isChecked = $row.find('.kv-row-checkbox').is(':checked');
+            var row = $(this);
+            var id = row.attr('data-id');
+            var isChecked = row.find('.kv-row-checkbox').is(':checked');
             var visible;
             if (isChecked) {
                 visible = true;
             } else if (q !== '') {
-                visible = normalize($row.attr('data-search')).indexOf(q) !== -1;
+                visible = normalize(row.attr('data-search')).indexOf(q) !== -1;
             } else if (showAll) {
                 visible = true;
             } else if (mapFilterActive) {
@@ -143,11 +145,11 @@ Ngay sau dòng `var markers = [];` (đầu `$(document).ready`, quanh dòng 150)
             } else {
                 visible = true;
             }
-            $row.toggleClass('d-none', !visible);
+            row.toggleClass('d-none', !visible);
 
             var outside = isChecked && mapFilterActive && filteredIds.indexOf(id) === -1;
-            $row.toggleClass('row-outside-suggest', outside);
-            $row.find('.badge-outside').toggleClass('d-none', !outside);
+            row.toggleClass('row-outside-suggest', outside);
+            row.find('.badge-outside').toggleClass('d-none', !outside);
         });
     }
 ```
