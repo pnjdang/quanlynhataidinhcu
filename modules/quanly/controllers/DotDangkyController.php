@@ -672,7 +672,7 @@ class DotDangkyController extends BaseController
 
             if (empty($selection)) {
                 Yii::$app->session->setFlash('warning', 'Vui lòng chọn ít nhất một khu vực.');
-                return $this->redirect(['step3', 'id' => $id]);
+                return $this->redirect(['select-ccktdc', 'id' => $id]);
             }
 
             $ccIds = [];
