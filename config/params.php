@@ -20,12 +20,12 @@ return [
         'client_id' => 'iOnQRA8nFYJ22FSJytVdLL8ureka',
         'client_secret' => 'xt8duhB5S8J0hQTltWaZU8RR6nAXE4ohop2cVumYFRoa'
     ],
-    'jwt' => [
-        'issuer' => 'hcmgis_3030', // Configures the issuer (iss claim)
-        'audience' => 'hcmgis_audience', // Configures the audience 
-        'id' => 'hcmgis_3030', // Configures the id (jti claim)
-        'expire' => 3600 * 24, // Expiration time in seconds
-    ],
+    // 'jwt' => [
+    //     'issuer' => 'hcmgis_3030', // Configures the issuer (iss claim)
+    //     'audience' => 'hcmgis_audience', // Configures the audience 
+    //     'id' => 'hcmgis_3030', // Configures the id (jti claim)
+    //     'expire' => 3600 * 24, // Expiration time in seconds
+    // ],
     'require_login' => true, // Thêm cấu hình bắt buộc đăng nhập
     'filter_distance_step3' => 15000, // Khoảng cách lọc mặc định tại bước 3 (mét)
     'filter_supply_multiplier' => 2,   // Hệ số nhân nhu cầu khi tìm quỹ căn hộ/nền đất (tìm gấp N lần nhu cầu)
