@@ -161,6 +161,43 @@ $(document).ready(function() {
     var currentMarker = null;
     var markers = [];
 
+    var searchTerm = '';
+    var showAll = false;
+    var mapFilterActive = false;
+    var filteredIds = [];
+
+    function normalize(s) {
+        return (s || '').toString().toLowerCase()
+            .normalize('NFD').replace(/[̀-ͯ]/g, '')
+            .replace(/đ/g, 'd');
+    }
+
+    function applyRowVisibility() {
+        var q = normalize(searchTerm);
+        $('.building-row').each(function() {
+            var $row = $(this);
+            var id = $row.attr('data-id');
+            var isChecked = $row.find('.kv-row-checkbox').is(':checked');
+            var visible;
+            if (isChecked) {
+                visible = true;
+            } else if (q !== '') {
+                visible = normalize($row.attr('data-search')).indexOf(q) !== -1;
+            } else if (showAll) {
+                visible = true;
+            } else if (mapFilterActive) {
+                visible = filteredIds.indexOf(id) !== -1;
+            } else {
+                visible = true;
+            }
+            $row.toggleClass('d-none', !visible);
+
+            var outside = isChecked && mapFilterActive && filteredIds.indexOf(id) === -1;
+            $row.toggleClass('row-outside-suggest', outside);
+            $row.find('.badge-outside').toggleClass('d-none', !outside);
+        });
+    }
+
     L.tileLayer('https://bando.tphcm.gov.vn/service/gisp/tile/HCMGIS/{z}/{x}/{y}', {
         attribution: 'Bản đồ TP.HCM',
         maxZoom: 20
@@ -253,11 +290,10 @@ $(document).ready(function() {
             success: function(response) {
                 if (response.success) {
                     var ids = response.ids;
-                    $('.building-row').addClass('d-none');
-                    ids.forEach(function(id) {
-                        $('.building-row[data-id="' + id + '"]').removeClass('d-none');
-                    });
-                    
+                    filteredIds = ids;
+                    mapFilterActive = true;
+                    applyRowVisibility();
+
                     // Highlight marker trên bản đồ
                     var fitBounds = L.latLngBounds();
                     var hasFiltered = false;
@@ -291,10 +327,12 @@ $(document).ready(function() {
     function resetFilter() {
         drawnItems.clearLayers();
         currentMarker = null;
-        $('.building-row').removeClass('d-none');
+        mapFilterActive = false;
+        filteredIds = [];
+        applyRowVisibility();
         $('#filter-status').addClass('d-none');
         $('#save-lat, #save-lng').val('');
-        
+
         // Khôi phục marker trên bản đồ
         markers.forEach(function(m) {
             m.marker.setStyle({opacity: 1, fillOpacity: 0.8, weight: 2, color: '#fff', fillColor: m.originalColor});
@@ -308,7 +346,7 @@ $(document).ready(function() {
         var total = 0;
         var totalCanHo = 0;
         var totalNenDat = 0;
-        $('.building-row:not(.d-none) .kv-row-checkbox:checked').each(function() {
+        $('.building-row .kv-row-checkbox:checked').each(function() {
             var row = $(this).closest('tr');
             var count = parseInt(row.attr('data-count')) || 0;
             var type = row.attr('data-type');
@@ -326,7 +364,18 @@ $(document).ready(function() {
     }
 
     $(document).on('change', '.kv-row-checkbox, .select-on-check-all', function() {
+        applyRowVisibility();
         updateTotalTrong();
+    });
+
+    $('#building-search').on('input', function() {
+        searchTerm = $(this).val();
+        applyRowVisibility();
+    });
+
+    $('#show-all-toggle').on('change', function() {
+        showAll = $(this).is(':checked');
+        applyRowVisibility();
     });
 
     // Khôi phục marker nếu đã lưu
@@ -345,6 +394,7 @@ $(document).ready(function() {
     }
 
     // Khởi tạo ban đầu
+    applyRowVisibility();
     updateTotalTrong();
     setTimeout(function(){ map.invalidateSize(); }, 300);
 });
