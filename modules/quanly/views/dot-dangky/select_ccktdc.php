@@ -175,14 +175,14 @@ $(document).ready(function() {
     function applyRowVisibility() {
         var q = normalize(searchTerm);
         $('.building-row').each(function() {
-            var $row = $(this);
-            var id = $row.attr('data-id');
-            var isChecked = $row.find('.kv-row-checkbox').is(':checked');
+            var row = $(this);
+            var id = row.attr('data-id');
+            var isChecked = row.find('.kv-row-checkbox').is(':checked');
             var visible;
             if (isChecked) {
                 visible = true;
             } else if (q !== '') {
-                visible = normalize($row.attr('data-search')).indexOf(q) !== -1;
+                visible = normalize(row.attr('data-search')).indexOf(q) !== -1;
             } else if (showAll) {
                 visible = true;
             } else if (mapFilterActive) {
@@ -190,11 +190,11 @@ $(document).ready(function() {
             } else {
                 visible = true;
             }
-            $row.toggleClass('d-none', !visible);
+            row.toggleClass('d-none', !visible);
 
             var outside = isChecked && mapFilterActive && filteredIds.indexOf(id) === -1;
-            $row.toggleClass('row-outside-suggest', outside);
-            $row.find('.badge-outside').toggleClass('d-none', !outside);
+            row.toggleClass('row-outside-suggest', outside);
+            row.find('.badge-outside').toggleClass('d-none', !outside);
         });
     }
 
