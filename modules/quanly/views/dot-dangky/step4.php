@@ -18,8 +18,8 @@ $this->params['breadcrumbs'][] = $this->title;
         <div class="col-12">
             <ul class="nav nav-pills nav-fill bg-white p-2 rounded shadow-sm">
                 <li class="nav-item"><a class="nav-link" href="<?= Url::to(['update', 'id' => $model->id]) ?>">1. Nhập thông tin đợt</a></li>
-                <li class="nav-item"><a class="nav-link" href="<?= Url::to(['step2', 'id' => $model->id]) ?>">2. Nhập danh sách hộ dân</a></li>
-                <li class="nav-item"><a class="nav-link <?= ($checkStep2) ? '' : 'disabled' ?>" href="<?= ($checkStep2) ? Url::to(['step3', 'id' => $model->id]) : 'javascript:void(0)' ?>">3. Chọn căn hộ/nền đất</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?= Url::to(['select-hodan', 'id' => $model->id]) ?>">2. Nhập danh sách hộ dân</a></li>
+                <li class="nav-item"><a class="nav-link <?= ($checkStep2) ? '' : 'disabled' ?>" href="<?= ($checkStep2) ? Url::to(['select-ccktdc', 'id' => $model->id]) : 'javascript:void(0)' ?>">3. Chọn căn hộ/nền đất</a></li>
                 <li class="nav-item"><a class="nav-link active fw-bold <?= ($checkStep3) ? '' : 'disabled' ?>" href="<?= ($checkStep3) ? Url::to(['step4', 'id' => $model->id]) : 'javascript:void(0)' ?>">4. Tạo Mã định danh</a></li>
             </ul>
         </div>
@@ -71,7 +71,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
         </div>
         <div class="block-content block-content-full bg-body-light d-flex justify-content-between">
-            <a href="<?= Url::to(['step3', 'id' => $model->id]) ?>" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> Quay lại Bước 3</a>
+            <a href="<?= Url::to(['select-ccktdc', 'id' => $model->id]) ?>" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> Quay lại Bước 3</a>
             <?php if (empty($processMap)): ?>
                 <button type="button" class="btn btn-success" id="btn-finish">
                     <i class="fa fa-check"></i> Hoàn thành & Gửi mã

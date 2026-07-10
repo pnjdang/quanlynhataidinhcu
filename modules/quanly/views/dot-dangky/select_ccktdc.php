@@ -67,6 +67,13 @@ $checkStep2 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
         <?= Html::beginForm(['save-select-ccktdc', 'id' => $model->id], 'post', ['id' => 'form-step3']) ?>
         <?= Html::hiddenInput('lat', $model->filter_lat, ['id' => 'save-lat']) ?>
         <?= Html::hiddenInput('lng', $model->filter_lng, ['id' => 'save-lng']) ?>
+        <div class="p-3 border-bottom bg-body-light d-flex flex-wrap align-items-center gap-3">
+            <div class="input-group" style="max-width: 380px;">
+                <span class="input-group-text"><i class="fa fa-search"></i></span>
+                <input type="text" id="building-search" class="form-control" placeholder="Tìm chung cư/khu TĐC theo tên hoặc địa chỉ…" autocomplete="off">
+            </div>
+            <small class="text-muted ms-auto"><i class="fa fa-info-circle me-1"></i>Gõ tên để chọn chung cư/khu TĐC ngoài phạm vi gợi ý.</small>
+        </div>
         <div class="block-content p-0">
             <?= GridView::widget([
                 'dataProvider' => $dataProvider,
@@ -78,6 +85,7 @@ $checkStep2 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
                         'data-id' => $model['grid_id'],
                         'data-count' => $model['count_trong'],
                         'data-type' => $model['type'],
+                        'data-search' => trim(($model['ten'] ?? '') . ' ' . ($model['diachi'] ?? '')),
                         'class' => 'building-row'
                     ];
                 },
@@ -98,7 +106,7 @@ $checkStep2 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
                         'label' => 'Tên Chung cư/Khu TĐC',
                         'format' => 'raw',
                         'value' => function($model) {
-                            return "<strong>{$model['ten']}</strong><br><small class='text-muted'>{$model['diachi']}</small>";
+                            return "<strong>{$model['ten']}</strong> <span class='badge bg-secondary ms-1 badge-outside d-none'>Ngoài gợi ý</span><br><small class='text-muted'>{$model['diachi']}</small>";
                         }
                     ],
                     [
@@ -148,6 +156,40 @@ $(document).ready(function() {
     var map = L.map('map-step3').setView([10.7769, 106.7009], 10);
     var currentMarker = null;
     var markers = [];
+
+    var searchTerm = '';
+    var mapFilterActive = false;
+    var filteredIds = [];
+
+    function normalize(s) {
+        return (s || '').toString().toLowerCase()
+            .normalize('NFD').replace(/[̀-ͯ]/g, '')
+            .replace(/đ/g, 'd');
+    }
+
+    function applyRowVisibility() {
+        var q = normalize(searchTerm);
+        $('.building-row').each(function() {
+            var row = $(this);
+            var id = row.attr('data-id');
+            var isChecked = row.find('.kv-row-checkbox').is(':checked');
+            var visible;
+            if (isChecked) {
+                visible = true;
+            } else if (q !== '') {
+                visible = normalize(row.attr('data-search')).indexOf(q) !== -1;
+            } else if (mapFilterActive) {
+                visible = filteredIds.indexOf(id) !== -1;
+            } else {
+                visible = true;
+            }
+            row.toggleClass('d-none', !visible);
+
+            var outside = isChecked && mapFilterActive && filteredIds.indexOf(id) === -1;
+            row.toggleClass('row-outside-suggest', outside);
+            row.find('.badge-outside').toggleClass('d-none', !outside);
+        });
+    }
 
     L.tileLayer('https://bando.tphcm.gov.vn/service/gisp/tile/HCMGIS/{z}/{x}/{y}', {
         attribution: 'Bản đồ TP.HCM',
@@ -241,11 +283,10 @@ $(document).ready(function() {
             success: function(response) {
                 if (response.success) {
                     var ids = response.ids;
-                    $('.building-row').addClass('d-none');
-                    ids.forEach(function(id) {
-                        $('.building-row[data-id="' + id + '"]').removeClass('d-none');
-                    });
-                    
+                    filteredIds = ids;
+                    mapFilterActive = true;
+                    applyRowVisibility();
+
                     // Highlight marker trên bản đồ
                     var fitBounds = L.latLngBounds();
                     var hasFiltered = false;
@@ -279,10 +320,12 @@ $(document).ready(function() {
     function resetFilter() {
         drawnItems.clearLayers();
         currentMarker = null;
-        $('.building-row').removeClass('d-none');
+        mapFilterActive = false;
+        filteredIds = [];
+        applyRowVisibility();
         $('#filter-status').addClass('d-none');
         $('#save-lat, #save-lng').val('');
-        
+
         // Khôi phục marker trên bản đồ
         markers.forEach(function(m) {
             m.marker.setStyle({opacity: 1, fillOpacity: 0.8, weight: 2, color: '#fff', fillColor: m.originalColor});
@@ -296,7 +339,7 @@ $(document).ready(function() {
         var total = 0;
         var totalCanHo = 0;
         var totalNenDat = 0;
-        $('.building-row:not(.d-none) .kv-row-checkbox:checked').each(function() {
+        $('.building-row .kv-row-checkbox:checked').each(function() {
             var row = $(this).closest('tr');
             var count = parseInt(row.attr('data-count')) || 0;
             var type = row.attr('data-type');
@@ -314,7 +357,13 @@ $(document).ready(function() {
     }
 
     $(document).on('change', '.kv-row-checkbox, .select-on-check-all', function() {
+        applyRowVisibility();
         updateTotalTrong();
+    });
+
+    $('#building-search').on('input', function() {
+        searchTerm = $(this).val();
+        applyRowVisibility();
     });
 
     // Khôi phục marker nếu đã lưu
@@ -333,6 +382,7 @@ $(document).ready(function() {
     }
 
     // Khởi tạo ban đầu
+    applyRowVisibility();
     updateTotalTrong();
     setTimeout(function(){ map.invalidateSize(); }, 300);
 });
@@ -343,4 +393,5 @@ $this->registerJs($js);
     .building-row.d-none { display: none !important; }
     #map-step3 { background: #f8f9fa; }
     .nav-pills .disabled { opacity: 0.6; cursor: not-allowed; }
+    .row-outside-suggest td:first-child { box-shadow: inset 4px 0 0 #6c757d; }
 </style>
