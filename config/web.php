@@ -29,10 +29,10 @@ $config = [
         'cache' => [
             'class' => 'yii\caching\FileCache',
         ],
-        'jwt' => [
-            'class' => \sizeg\jwt\Jwt::class,
-            'key'   => 'aGNtZ2lzXzMwMzA=',
-        ],
+        // 'jwt' => [
+        //     'class' => \sizeg\jwt\Jwt::class,
+        //     'key'   => 'aGNtZ2lzXzMwMzA=',
+        // ],
         'user' => [
             'identityClass' => 'app\modules\auth\models\AuthUser',
             'loginUrl' => ['user/auth/login'],
