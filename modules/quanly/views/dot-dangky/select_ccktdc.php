@@ -72,10 +72,6 @@ $checkStep2 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
                 <span class="input-group-text"><i class="fa fa-search"></i></span>
                 <input type="text" id="building-search" class="form-control" placeholder="Tìm chung cư/khu TĐC theo tên hoặc địa chỉ…" autocomplete="off">
             </div>
-            <div class="form-check">
-                <input type="checkbox" class="form-check-input" id="show-all-toggle">
-                <label class="form-check-label" for="show-all-toggle">Hiện tất cả (bỏ lọc theo vị trí)</label>
-            </div>
             <small class="text-muted ms-auto"><i class="fa fa-info-circle me-1"></i>Gõ tên để chọn chung cư/khu TĐC ngoài phạm vi gợi ý.</small>
         </div>
         <div class="block-content p-0">
@@ -162,7 +158,6 @@ $(document).ready(function() {
     var markers = [];
 
     var searchTerm = '';
-    var showAll = false;
     var mapFilterActive = false;
     var filteredIds = [];
 
@@ -183,8 +178,6 @@ $(document).ready(function() {
                 visible = true;
             } else if (q !== '') {
                 visible = normalize(row.attr('data-search')).indexOf(q) !== -1;
-            } else if (showAll) {
-                visible = true;
             } else if (mapFilterActive) {
                 visible = filteredIds.indexOf(id) !== -1;
             } else {
@@ -370,11 +363,6 @@ $(document).ready(function() {
 
     $('#building-search').on('input', function() {
         searchTerm = $(this).val();
-        applyRowVisibility();
-    });
-
-    $('#show-all-toggle').on('change', function() {
-        showAll = $(this).is(':checked');
         applyRowVisibility();
     });
 
