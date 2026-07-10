@@ -103,6 +103,17 @@ $images = SysFiles::find()->where([
                             </div>
                         </div>
 
+                        <h5 class="fw-bold text-primary mb-3"><i class="fa fa-file-alt me-1"></i> Thông tin khác</h5>
+                        <table class="table table-bordered table-sm table-detail mb-4">
+                            <tbody>
+                                <tr><th>Ghi chú</th><td><?= nl2br(Html::encode($model->ghichu)) ?></td></tr>
+                                <tr><th>Người tạo</th><td><?= Html::encode($model->createdUser ? $model->createdUser->username : $model->created_by) ?></td></tr>
+                                <tr><th>Ngày tạo</th><td><?= $model->created_at ? Yii::$app->formatter->asDate($model->created_at, 'php:d/m/Y H:i:s') : '' ?></td></tr>
+                                <tr><th>Người sửa</th><td><?= Html::encode($model->updatedUser ? $model->updatedUser->username : $model->updated_by) ?></td></tr>
+                                <tr><th>Ngày sửa</th><td><?= $model->updated_at ? Yii::$app->formatter->asDate($model->updated_at, 'php:d/m/Y H:i:s') : '' ?></td></tr>
+                            </tbody>
+                        </table>
+
                         <h5 class="fw-bold text-primary mb-3"><i class="fa fa-project-diagram me-1"></i> Các dự án đã được phân bổ</h5>
                         <?php
                         $allocatedProjectsRaw = (new \yii\db\Query())

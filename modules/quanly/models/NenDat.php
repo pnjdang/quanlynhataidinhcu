@@ -7,13 +7,14 @@ use app\modules\commons\models\ResettlementProcess;
 use app\modules\danhmuc\models\DmPhaply;
 use app\modules\danhmuc\models\DmTiendobotri;
 use app\modules\danhmuc\models\DmTrangthaisudung;
+use app\modules\auth\models\AuthUser;
 use Yii;
 
 /**
  * This is the model class for table "nen_dat".
  *
  * @property int $id
- * @property int|null $khu_tdc_id Khu TĐC
+ * @property int|null $khu_tdc_id Khu hạ tầng kỹ thuật
  * @property string|null $diachi Địa chỉ
  * @property int|null $phuongxa_id Phường/Xã
  * @property string|null $soto_bando Số tờ bản đồ
@@ -105,7 +106,7 @@ class NenDat extends \app\modules\base\BaseModel
     {
         return [
             'id' => 'ID',
-            'khu_tdc_id' => 'Khu TĐC',
+            'khu_tdc_id' => 'Khu hạ tầng kỹ thuật',
             'diachi' => 'Địa chỉ',
             'phuongxa_id' => 'Phường/Xã',
             'soto_bando' => 'Số tờ bản đồ',
@@ -231,6 +232,26 @@ class NenDat extends \app\modules\base\BaseModel
     public function getTrangthaisudung()
     {
         return $this->hasOne(DmTrangthaisudung::class, ['id' => 'trangthaisudung_id']);
+    }
+
+    /**
+     * Gets query for [[CreatedUser]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getCreatedUser()
+    {
+        return $this->hasOne(AuthUser::class, ['id' => 'created_by']);
+    }
+
+    /**
+     * Gets query for [[UpdatedUser]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getUpdatedUser()
+    {
+        return $this->hasOne(AuthUser::class, ['id' => 'updated_by']);
     }
 
 }

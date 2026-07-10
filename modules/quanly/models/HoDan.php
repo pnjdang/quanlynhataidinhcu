@@ -5,6 +5,7 @@ namespace app\modules\quanly\models;
 use app\modules\danhmuc\models\DmLoaigiaitoa;
 use app\modules\danhmuc\models\DmLoaihoso;
 use app\modules\danhmuc\models\DmVitridat;
+use app\modules\auth\models\AuthUser;
 use Yii;
 
 /**
@@ -144,5 +145,25 @@ class HoDan extends \app\modules\base\BaseModel
     public function getDmVitridat()
     {
         return $this->hasOne(DmVitridat::class, ['id' => 'vitridat_id']);
+    }
+
+    /**
+     * Gets query for [[CreatedUser]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getCreatedUser()
+    {
+        return $this->hasOne(AuthUser::class, ['id' => 'created_by']);
+    }
+
+    /**
+     * Gets query for [[UpdatedUser]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getUpdatedUser()
+    {
+        return $this->hasOne(AuthUser::class, ['id' => 'updated_by']);
     }
 }

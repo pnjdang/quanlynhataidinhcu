@@ -185,6 +185,25 @@ $images = SysFiles::find()->where([
                     </div>
                 </div>
 
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="view-label">Người tạo</div>
+                        <div class="view-value" style="min-height:60px;"><?= Html::encode($model->createdUser ? $model->createdUser->username : $model->created_by) ?></div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="view-label">Ngày tạo</div>
+                        <div class="view-value" style="min-height:60px;"><?= $model->created_at ? Yii::$app->formatter->asDate($model->created_at, 'php:d/m/Y H:i:s') : '' ?></div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="view-label">Người sửa</div>
+                        <div class="view-value" style="min-height:60px;"><?= Html::encode($model->updatedUser ? $model->updatedUser->username : $model->updated_by) ?></div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="view-label">Ngày sửa</div>
+                        <div class="view-value" style="min-height:60px;"><?= $model->updated_at ? Yii::$app->formatter->asDate($model->updated_at, 'php:d/m/Y H:i:s') : '' ?></div>
+                    </div>
+                </div>
+
 
                 <?php if (!empty($images)): ?>
                 <hr>

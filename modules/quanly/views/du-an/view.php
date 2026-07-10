@@ -60,6 +60,22 @@ $files = SysFiles::find()->where([
                                 <th class="ps-4"><?= $model->getAttributeLabel('ghichu') ?></th>
                                 <td><?= nl2br(Html::encode($model->ghichu)) ?></td>
                             </tr>
+                            <tr>
+                                <th class="ps-4">Người tạo</th>
+                                <td><?= Html::encode($model->createdUser ? $model->createdUser->username : $model->created_by) ?></td>
+                            </tr>
+                            <tr>
+                                <th class="ps-4">Ngày tạo</th>
+                                <td><?= $model->created_at ? Yii::$app->formatter->asDate($model->created_at, 'php:d/m/Y H:i:s') : '' ?></td>
+                            </tr>
+                            <tr>
+                                <th class="ps-4">Người sửa</th>
+                                <td><?= Html::encode($model->updatedUser ? $model->updatedUser->username : $model->updated_by) ?></td>
+                            </tr>
+                            <tr>
+                                <th class="ps-4">Ngày sửa</th>
+                                <td><?= $model->updated_at ? Yii::$app->formatter->asDate($model->updated_at, 'php:d/m/Y H:i:s') : '' ?></td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>

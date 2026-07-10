@@ -9,6 +9,7 @@ use app\modules\danhmuc\models\DmPhaply;
 use app\modules\danhmuc\models\DmTiendobotri;
 use app\modules\danhmuc\models\DmTinhtrangVatly;
 use app\modules\danhmuc\models\DmTrangthaisudung;
+use app\modules\auth\models\AuthUser;
 use Yii;
 
 /**
@@ -269,6 +270,26 @@ class CanHo extends \app\modules\base\BaseModel
     public function getDuanDacbiet()
     {
         return $this->hasOne(DmDuanDacbiet::class, ['id' => 'dacbiet_id']);
+    }
+
+    /**
+     * Gets query for [[CreatedUser]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getCreatedUser()
+    {
+        return $this->hasOne(AuthUser::class, ['id' => 'created_by']);
+    }
+
+    /**
+     * Gets query for [[UpdatedUser]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getUpdatedUser()
+    {
+        return $this->hasOne(AuthUser::class, ['id' => 'updated_by']);
     }
 
 }

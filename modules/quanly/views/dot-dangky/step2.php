@@ -73,7 +73,10 @@ $this->params['breadcrumbs'][] = $this->title;
     <div class="block block-themed" id="table-container">
         <div class="block-header d-flex justify-content-between align-items-center">
             <h6 class="mb-0">Danh sách Hộ dân</h6>
-            <button type="button" class="btn btn-success btn-sm" id="btn-add-hodan"><i class="fa fa-plus"></i> Thêm hộ dân</button>
+            <div>
+                <button type="button" class="btn btn-primary btn-sm me-1" id="btn-select-hodan"><i class="fa fa-users"></i> Chọn hộ dân</button>
+                <button type="button" class="btn btn-success btn-sm" id="btn-add-hodan"><i class="fa fa-plus"></i> Thêm hộ dân</button>
+            </div>
         </div>
         <div class="block-content p-2">
             <div id="no-data-message" class="alert alert-info" style="display: none;">
@@ -370,6 +373,101 @@ document.addEventListener('DOMContentLoaded', function() {
             .catch(error => {
                 console.error('Load form error:', error);
                 alert('Không thể tải form!');
+            });
+        });
+    }
+
+    // Handle select ho dan button
+    var btnSelectHoDan = document.getElementById('btn-select-hodan');
+    if (btnSelectHoDan) {
+        btnSelectHoDan.addEventListener('click', function() {
+            fetch('<?= Url::to(['select-hodan-modal']) ?>?id=' + dotDangkyId)
+            .then(response => response.text())
+            .then(html => {
+                // Create modal HTML
+                var modal = document.createElement('div');
+                modal.className = 'modal fade';
+                modal.id = 'modal-select-hodan';
+                modal.setAttribute('tabindex', '-1');
+                modal.innerHTML = '<div class="modal-dialog modal-xl" role="document">' +
+                    '<div class="modal-content">' +
+                    '<div class="modal-header">' +
+                    '<h5 class="modal-title"><i class="fa fa-users"></i> Chọn hộ dân từ hệ thống</h5>' +
+                    '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>' +
+                    '</div>' +
+                    '<div class="modal-body" style="max-height: 70vh; overflow-y: auto;">' + html + '</div>' +
+                    '<div class="modal-footer d-flex justify-content-between">' +
+                    '<button type="button" class="btn btn-primary" id="btn-save-selected-hodan"><i class="fa fa-save"></i> Thêm vào đợt</button>' +
+                    '<button type="button" class="btn btn-light" data-bs-dismiss="modal">Đóng</button>' +
+                    '</div></div></div>';
+                
+                document.body.appendChild(modal);
+                var bsModal = new bootstrap.Modal(modal);
+                bsModal.show();
+                
+                // Reinitialize yii module and pjax inside modal if needed
+                setTimeout(function() {
+                    if (typeof yii !== 'undefined' && yii.initModule) {
+                        yii.initModule(modal);
+                    }
+                }, 100);
+                
+                // Handle saving selected ho dan
+                var btnSaveSelected = document.getElementById('btn-save-selected-hodan');
+                if (btnSaveSelected) {
+                    btnSaveSelected.addEventListener('click', function() {
+                        var selectedIds = [];
+                        modal.querySelectorAll('.select-hodan-checkbox:checked').forEach(function(cb) {
+                            selectedIds.push(cb.value);
+                        });
+                        
+                        if (selectedIds.length === 0) {
+                            alert('Vui lòng chọn ít nhất một hộ dân!');
+                            return;
+                        }
+                        
+                        var csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                        
+                        var params = new URLSearchParams();
+                        selectedIds.forEach(function(id) {
+                            params.append('hodan_ids[]', id);
+                        });
+                        params.append('_csrf', csrfToken);
+                        
+                        fetch('<?= Url::to(['add-hodan-to-dot']) ?>?id=' + dotDangkyId, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/x-www-form-urlencoded',
+                                'X-CSRF-Token': csrfToken
+                            },
+                            body: params
+                        })
+                        .then(response => response.json())
+                        .then(res => {
+                            if (res.success) {
+                                alert(res.message || 'Thêm thành công!');
+                                bsModal.hide();
+                                modal.remove();
+                                loadHoDanData();
+                            } else {
+                                alert(res.message || 'Có lỗi xảy ra!');
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Submit error:', error);
+                            alert('Có lỗi xảy ra: ' + error);
+                        });
+                    });
+                }
+                
+                // Clean up modal on hidden
+                modal.addEventListener('hidden.bs.modal', function() {
+                    modal.remove();
+                });
+            })
+            .catch(error => {
+                console.error('Load modal error:', error);
+                alert('Không thể tải danh sách hộ dân!');
             });
         });
     }

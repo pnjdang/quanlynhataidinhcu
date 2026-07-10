@@ -125,6 +125,10 @@ $images = SysFiles::find()->where([
                                     </td>
                                 </tr>
                                 <tr><th>Ghi chú</th><td><?= nl2br(Html::encode($model->ghichu)) ?></td></tr>
+                                <tr><th>Người tạo</th><td><?= Html::encode($model->createdUser ? $model->createdUser->username : $model->created_by) ?></td></tr>
+                                <tr><th>Ngày tạo</th><td><?= $model->created_at ? Yii::$app->formatter->asDate($model->created_at, 'php:d/m/Y H:i:s') : '' ?></td></tr>
+                                <tr><th>Người sửa</th><td><?= Html::encode($model->updatedUser ? $model->updatedUser->username : $model->updated_by) ?></td></tr>
+                                <tr><th>Ngày sửa</th><td><?= $model->updated_at ? Yii::$app->formatter->asDate($model->updated_at, 'php:d/m/Y H:i:s') : '' ?></td></tr>
                             </tbody>
                         </table>
 
