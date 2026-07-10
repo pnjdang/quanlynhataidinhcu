@@ -85,7 +85,7 @@ use yii\helpers\Url;
                         <a href="<?= Url::to(['index']) ?>" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> Quay lại</a>
                         <div>
                             <?= Html::submitButton("Lưu và tiếp tục", ['class' => 'btn btn-primary', 'name' => 'save-and-continue', 'value' => '1']) ?>
-                            <a href="<?= Url::to(['step2', 'id' => $model->id]) ?>" class="btn btn-success">Tiếp tục Bước 2 <i class="fa fa-arrow-right"></i></a>
+                            <a href="<?= Url::to(['select-ccktdc', 'id' => $model->id]) ?>" class="btn btn-success">Tiếp tục Bước 2 <i class="fa fa-arrow-right"></i></a>
                         </div>
                     </div>
                 <?php endif; ?>

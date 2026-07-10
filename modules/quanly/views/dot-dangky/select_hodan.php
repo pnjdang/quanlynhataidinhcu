@@ -5,7 +5,7 @@ use kartik\form\ActiveForm;
 use kartik\file\FileInput;
 use yii\widgets\MaskedInput;
 
-$this->title = 'Bước 2: Nhập danh sách hộ dân';
+$this->title = 'Bước 3: Nhập danh sách hộ dân';
 $this->params['breadcrumbs'][] = ['label' => 'Danh sách đợt đăng ký', 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $model->ten, 'url' => ['view', 'id' => $model->id]];
 $this->params['breadcrumbs'][] = $this->title;          
@@ -13,18 +13,15 @@ $this->params['breadcrumbs'][] = $this->title;
 
 <div class="dot-dangky-step2">
     <?php
-    $checkStep2 = \app\modules\quanly\models\DotHodan::find()->where(['dot_id' => $model->id])->exists();
-    $checkStep3 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $model->id])->exists() 
+    $checkStep2 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $model->id])->exists() 
             || \app\modules\quanly\models\DotCanho::find()->where(['dot_id' => $model->id])->exists();
     ?>
-    <!-- Stepper -->
     <div class="row mb-4">
         <div class="col-12">
             <ul class="nav nav-pills nav-fill bg-white p-2 rounded shadow-sm">
                 <li class="nav-item"><a class="nav-link" href="<?= Url::to(['update', 'id' => $model->id]) ?>">1. Nhập thông tin đợt</a></li>
-                <li class="nav-item"><a class="nav-link active fw-bold" href="<?= Url::to(['step2', 'id' => $model->id]) ?>">2. Nhập danh sách hộ dân</a></li>
-                <li class="nav-item"><a class="nav-link <?= ($checkStep2) ? '' : 'disabled' ?>" href="<?= ($checkStep2) ? Url::to(['step3', 'id' => $model->id]) : 'javascript:void(0)' ?>">3. Chọn căn hộ/nền đất</a></li>
-                <li class="nav-item"><a class="nav-link <?= ($checkStep3) ? '' : 'disabled' ?>" href="<?= ($checkStep3) ? Url::to(['step4', 'id' => $model->id]) : 'javascript:void(0)' ?>">4. Tạo Mã định danh</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?= Url::to(['select-ccktdc', 'id' => $model->id]) ?>">2. Chọn căn hộ/nền đất</a></li>
+                <li class="nav-item"><a class="nav-link active fw-bold <?= ($checkStep2) ? '' : 'disabled' ?>" href="<?= ($checkStep2) ? Url::to(['select-hodan', 'id' => $model->id]) : 'javascript:void(0)' ?>">3. Nhập danh sách hộ dân</a></li>
             </ul>
         </div>
     </div>
@@ -69,7 +66,7 @@ $this->params['breadcrumbs'][] = $this->title;
         </div>
     </div>
 
-    <?= Html::beginForm(['step2', 'id' => $model->id], 'get', ['id' => 'form-save-step2', 'style' => '']) ?>
+    <?= Html::beginForm(['select-hodan', 'id' => $model->id], 'get', ['id' => 'form-save-step2', 'style' => '']) ?>
     <div class="block block-themed" id="table-container">
         <div class="block-header d-flex justify-content-between align-items-center">
             <h6 class="mb-0">Danh sách Hộ dân</h6>
@@ -114,9 +111,9 @@ $this->params['breadcrumbs'][] = $this->title;
                 </table>
             </div>
         </div>
-        <div class="block-content block-content-full bg-body-light d-flex justify-content-between" id="button-wrapper" style="display: none;">
-            <a href="<?= Url::to(['update', 'id' => $model->id]) ?>" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> Quay lại Bước 1</a>
-            <a href="<?= Url::to(['step3', 'id' => $model->id]) ?>" class="btn btn-primary">Tiếp tục <i class='fa fa-arrow-right'></i></a>
+        <div class="block-content block-content-full bg-body-light d-flex justify-content-between" id="button-wrapper">
+            <a href="<?= Url::to(['select-ccktdc', 'id' => $model->id]) ?>" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> Quay lại Bước 2</a>
+            <a href="<?= Url::to(['view', 'id' => $model->id]) ?>" class="btn btn-success"><i class="fa fa-check"></i> Hoàn tất</a>
         </div>
     </div>
     <?= Html::endForm() ?>
@@ -248,14 +245,14 @@ function loadHoDanData() {
             } else {
                 console.log('No data or empty array');
                 document.getElementById('table-wrapper').style.display = 'none';
-                document.getElementById('button-wrapper').style.display = 'none';
+                document.getElementById('button-wrapper').style.display = 'flex';
                 document.getElementById('no-data-message').style.display = 'block';
                 document.getElementById('no-data-message').innerHTML = '<i class="fa fa-info-circle"></i> Chưa có dữ liệu hộ dân. Vui lòng tải lên file hoặc thêm hộ dân thủ công.';
             }
         } else {
             console.error('loadHoDanData failed, success=false:', res.error);
             document.getElementById('table-wrapper').style.display = 'none';
-            document.getElementById('button-wrapper').style.display = 'none';
+            document.getElementById('button-wrapper').style.display = 'flex';
             document.getElementById('no-data-message').style.display = 'block';
             document.getElementById('no-data-message').innerHTML = '<i class="fa fa-exclamation-triangle"></i> Lỗi tải dữ liệu: ' + (res.error || 'Không xác định');
         }
@@ -263,7 +260,7 @@ function loadHoDanData() {
     .catch(error => {
         console.error('Fetch error:', error);
         document.getElementById('table-wrapper').style.display = 'none';
-        document.getElementById('button-wrapper').style.display = 'none';
+        document.getElementById('button-wrapper').style.display = 'flex';
         document.getElementById('no-data-message').style.display = 'block';
         document.getElementById('no-data-message').innerHTML = '<i class="fa fa-exclamation-triangle"></i> Lỗi kết nối: ' + error;
     });

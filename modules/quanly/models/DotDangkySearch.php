@@ -67,8 +67,8 @@ class DotDangkySearch extends DotDangky
             'updated_by' => $this->updated_by,
         ]);
 
-        $query->andFilterWhere(['ilike', 'ten', mb_strtoupper($this->ten)])
-            ->andFilterWhere(['ilike', 'ghichu', mb_strtoupper($this->ghichu)])
+        $query->andFilterWhere(['ilike', 'ten', $this->ten])
+            ->andFilterWhere(['ilike', 'ghichu', $this->ghichu])
             ->andFilterWhere(['>=', 'nhucau_canho', $this->nhucau_canho])
             ->andFilterWhere(['>=', 'nhucau_nendat', $this->nhucau_nendat]);
 

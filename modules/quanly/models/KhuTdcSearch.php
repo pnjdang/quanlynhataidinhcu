@@ -78,23 +78,23 @@ class KhuTdcSearch extends KhuTdc
             'sl_chua_qd' => $this->sl_chua_qd,
         ]);
 
-        $query->andFilterWhere(['ilike', 'ten_khu', mb_strtoupper($this->ten_khu)])
-            ->andFilterWhere(['ilike', 'diachi', mb_strtoupper($this->diachi)])
-            ->andFilterWhere(['ilike', 'donvi_quanly', mb_strtoupper($this->donvi_quanly)])
-            ->andFilterWhere(['ilike', 'tienich', mb_strtoupper($this->tienich)])
-            ->andFilterWhere(['ilike', 'hinhanh', mb_strtoupper($this->hinhanh)])
-            ->andFilterWhere(['ilike', 'ghichu', mb_strtoupper($this->ghichu)])
-            ->andFilterWhere(['ilike', 'geom_geojson', mb_strtoupper($this->geom_geojson)])
-            ->andFilterWhere(['ilike', 'diachi_full', mb_strtoupper($this->diachi_full)])
-            ->andFilterWhere(['ilike', 'quan_cu', mb_strtoupper($this->quan_cu)])
-            ->andFilterWhere(['ilike', 'geom', mb_strtoupper($this->geom)])
-            ->andFilterWhere(['ilike', 'block', mb_strtoupper($this->block)])
-            ->andFilterWhere(['ilike', 'so_nha', mb_strtoupper($this->so_nha)])
-            ->andFilterWhere(['ilike', 'ten_duong', mb_strtoupper($this->ten_duong)])
-            ->andFilterWhere(['ilike', 'ten_px_cu', mb_strtoupper($this->ten_px_cu)])
-            ->andFilterWhere(['ilike', 'ten_qh_cu', mb_strtoupper($this->ten_qh_cu)])
-            ->andFilterWhere(['ilike', 'ten_tp_cu', mb_strtoupper($this->ten_tp_cu)])
-            ->andFilterWhere(['ilike', 'ma_dinhdanh', mb_strtoupper($this->ma_dinhdanh)]);
+        $query->andFilterWhere(['ilike', 'ten_khu', $this->ten_khu])
+            ->andFilterWhere(['ilike', 'diachi', $this->diachi])
+            ->andFilterWhere(['ilike', 'donvi_quanly', $this->donvi_quanly])
+            ->andFilterWhere(['ilike', 'tienich', $this->tienich])
+            ->andFilterWhere(['ilike', 'hinhanh', $this->hinhanh])
+            ->andFilterWhere(['ilike', 'ghichu', $this->ghichu])
+            ->andFilterWhere(['ilike', 'geom_geojson', $this->geom_geojson])
+            ->andFilterWhere(['ilike', 'diachi_full', $this->diachi_full])
+            ->andFilterWhere(['ilike', 'quan_cu', $this->quan_cu])
+            ->andFilterWhere(['ilike', 'geom', $this->geom])
+            ->andFilterWhere(['ilike', 'block', $this->block])
+            ->andFilterWhere(['ilike', 'so_nha', $this->so_nha])
+            ->andFilterWhere(['ilike', 'ten_duong', $this->ten_duong])
+            ->andFilterWhere(['ilike', 'ten_px_cu', $this->ten_px_cu])
+            ->andFilterWhere(['ilike', 'ten_qh_cu', $this->ten_qh_cu])
+            ->andFilterWhere(['ilike', 'ten_tp_cu', $this->ten_tp_cu])
+            ->andFilterWhere(['ilike', 'ma_dinhdanh', $this->ma_dinhdanh]);
 
         return $dataProvider;
     }

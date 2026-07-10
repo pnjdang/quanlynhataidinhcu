@@ -43,7 +43,7 @@ class DotDangkyController extends BaseController
                 'class' => \yii\filters\AccessControl::class,
                 'rules' => [
                     [
-                        'actions' => ['index', 'view', 'create', 'step2', 'preview-import', 'save-step2', 'step3', 'filter-algorithm', 'save-step3', 'step4', 'update', 'delete', 'download-file', 'delete-file', 'import-ho-dan', 'save-import-direct', 'delete-hodan-from-dot', 'get-hodan-list', 'cap-ma-dinh-danh', 'select-hodan-modal', 'add-hodan-to-dot'], // Thêm 'download-file' và các action khác
+                        'actions' => ['index', 'view', 'create', 'select-hodan', 'preview-import', 'save-select-hodan', 'select-ccktdc', 'filter-algorithm', 'save-select-ccktdc', 'step4', 'update', 'delete', 'download-file', 'delete-file', 'import-ho-dan', 'save-import-direct', 'delete-hodan-from-dot', 'get-hodan-list', 'cap-ma-dinh-danh', 'select-hodan-modal', 'add-hodan-to-dot'], // Thêm 'download-file' và các action khác
                         'allow' => true,
                         'roles' => ['@'], // Yêu cầu người dùng phải đăng nhập
                         'matchCallback' => function ($rule, $action) {
@@ -54,7 +54,7 @@ class DotDangkyController extends BaseController
                         }
                     ],
                     [
-                        'actions' => ['create', 'step2', 'preview-import', 'save-step2', 'step3', 'filter-by-circle', 'save-step3', 'step4', 'update', 'delete', 'delete-file', 'import-ho-dan', 'save-import-direct', 'delete-hodan-from-dot', 'cap-ma-dinh-danh', 'select-hodan-modal', 'add-hodan-to-dot'],
+                        'actions' => ['create', 'select-hodan', 'preview-import', 'save-select-hodan', 'select-ccktdc', 'filter-by-circle', 'save-select-ccktdc', 'step4', 'update', 'delete', 'delete-file', 'import-ho-dan', 'save-import-direct', 'delete-hodan-from-dot', 'cap-ma-dinh-danh', 'select-hodan-modal', 'add-hodan-to-dot'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
@@ -187,7 +187,7 @@ class DotDangkyController extends BaseController
                     }
                 }
             }
-            return $this->redirect(['/quanly/dot-dangky/step2', 'id' => $model->id]);
+            return $this->redirect(['/quanly/dot-dangky/select-ccktdc', 'id' => $model->id]);
         }
 
         return $this->render('@app/modules/quanly/views/dot-dangky/create', [
@@ -197,7 +197,7 @@ class DotDangkyController extends BaseController
         ]);
     }
 
-    public function actionStep2($id)
+    public function actionSelectHodan($id)
     {
         $model = $this->findModel($id);
         $excelTemp = new ExcelTemp();
@@ -240,7 +240,7 @@ class DotDangkyController extends BaseController
             $existingData[] = $dataItem;
         }
 
-        return $this->render('step2', [
+        return $this->render('select_hodan', [
             'model' => $model,
             'excelTemp' => $excelTemp,
             'existingData' => $existingData,
@@ -309,7 +309,7 @@ class DotDangkyController extends BaseController
         return ['success' => false, 'error' => implode(', ', $excelTemp->getFirstErrors())];
     }
 
-    public function actionSaveStep2($id)
+    public function actionSaveSelectHodan($id)
     {
         $dotDangky = $this->findModel($id);
         $request = Yii::$app->request;
@@ -397,12 +397,12 @@ class DotDangkyController extends BaseController
             }
 
             Yii::$app->session->setFlash('success', "Đã lưu thành công $count hộ dân.");
-            return $this->redirect(['step3', 'id' => $id]);
+            return $this->redirect(['select-ccktdc', 'id' => $id]);
         }
-        return $this->redirect(['step2', 'id' => $id]);
+        return $this->redirect(['select-hodan', 'id' => $id]);
     }
 
-    public function actionStep3($id)
+    public function actionSelectCcktdc($id)
     {
         $model = $this->findModel($id);
 
@@ -491,7 +491,7 @@ class DotDangkyController extends BaseController
             }
         }
 
-        return $this->render('step3', [
+        return $this->render('select_ccktdc', [
             'model' => $model,
             'dataProvider' => $dataProvider,
             'selectedIds' => $selectedIds,
@@ -656,7 +656,7 @@ class DotDangkyController extends BaseController
         }
     }
 
-    public function actionSaveStep3($id)
+    public function actionSaveSelectCcktdc($id)
     {
         $request = Yii::$app->request;
         if ($request->isPost) {
@@ -715,15 +715,21 @@ class DotDangkyController extends BaseController
                 }
 
                 $transaction->commit();
-                Yii::$app->session->setFlash('success', 'Đã lưu danh mục khu vực được chọn.');
-                return $this->redirect(['step4', 'id' => $id]);
+                $submitType = Yii::$app->request->post('submit_type', 'continue');
+                if ($submitType === 'complete') {
+                    Yii::$app->session->setFlash('success', 'Đã lưu danh mục khu vực được chọn và hoàn tất đợt đăng ký.');
+                    return $this->redirect(['view', 'id' => $id]);
+                } else {
+                    Yii::$app->session->setFlash('success', 'Đã lưu danh mục khu vực được chọn.');
+                    return $this->redirect(['select-hodan', 'id' => $id]);
+                }
             } catch (\Exception $e) {
                 $transaction->rollBack();
                 Yii::$app->session->setFlash('error', 'Lỗi khi lưu dữ liệu: ' . $e->getMessage());
-                return $this->redirect(['step3', 'id' => $id]);
+                return $this->redirect(['select-ccktdc', 'id' => $id]);
             }
         }
-        return $this->redirect(['step3', 'id' => $id]);
+        return $this->redirect(['select-ccktdc', 'id' => $id]);
     }
 
     public function actionStep4($id)
@@ -806,6 +812,9 @@ class DotDangkyController extends BaseController
                 }
             }
             Yii::$app->session->setFlash('success', 'Cập nhật thành công.');
+            if ($request->post('save-and-continue')) {
+                return $this->redirect(['select-ccktdc', 'id' => $model->id]);
+            }
             return $this->redirect(['update', 'id' => $model->id]);
         } else {
             return $this->render('update', [

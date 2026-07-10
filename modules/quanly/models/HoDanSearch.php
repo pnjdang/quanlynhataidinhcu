@@ -81,17 +81,17 @@ class HoDanSearch extends HoDan
             'email' => $this->email,
         ]);
 
-        $query->andFilterWhere(['ilike', 'ma_hs', mb_strtoupper($this->ma_hs)])
-            ->andFilterWhere(['ilike', 'ten', mb_strtoupper($this->ten)])
-            ->andFilterWhere(['ilike', 'cccd', mb_strtoupper($this->cccd)])
-            ->andFilterWhere(['ilike', 'diachi_thuongtru', mb_strtoupper($this->diachi_thuongtru)])
-            ->andFilterWhere(['ilike', 'diachi_giaitoa', mb_strtoupper($this->diachi_giaitoa)])
-            ->andFilterWhere(['ilike', 'mota_vitri', mb_strtoupper($this->mota_vitri)])
-            ->andFilterWhere(['ilike', 'tieuchuan_tdc', mb_strtoupper($this->tieuchuan_tdc)])
-            ->andFilterWhere(['ilike', 'ghichu', mb_strtoupper($this->ghichu)])
-            ->andFilterWhere(['ilike', 'thanhvien', mb_strtoupper($this->thanhvien)])
-            ->andFilterWhere(['ilike', 'so_to', mb_strtoupper($this->so_to)])
-            ->andFilterWhere(['ilike', 'so_thua', mb_strtoupper($this->so_thua)]);
+        $query->andFilterWhere(['ilike', 'ma_hs', $this->ma_hs])
+            ->andFilterWhere(['ilike', 'ten', $this->ten])
+            ->andFilterWhere(['ilike', 'cccd', $this->cccd])
+            ->andFilterWhere(['ilike', 'diachi_thuongtru', $this->diachi_thuongtru])
+            ->andFilterWhere(['ilike', 'diachi_giaitoa', $this->diachi_giaitoa])
+            ->andFilterWhere(['ilike', 'mota_vitri', $this->mota_vitri])
+            ->andFilterWhere(['ilike', 'tieuchuan_tdc', $this->tieuchuan_tdc])
+            ->andFilterWhere(['ilike', 'ghichu', $this->ghichu])
+            ->andFilterWhere(['ilike', 'thanhvien', $this->thanhvien])
+            ->andFilterWhere(['ilike', 'so_to', $this->so_to])
+            ->andFilterWhere(['ilike', 'so_thua', $this->so_thua]);
 
         return $dataProvider;
     }

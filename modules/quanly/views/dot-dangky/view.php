@@ -223,7 +223,10 @@ $nendatChuachon = max(0, $phucvuNendat - $nendatDachon);
             'panel' => [
                 'type' => ' block-themed',
                 'headingOptions' => ['class' => 'block-header d-block'],
-                'heading' => '<i class="fa fa-users me-1"></i> ' . 'Danh sách hộ dân đủ điều kiện tái định cư',
+                'headingTitleTag' => 'div',
+                'titleOptions' => ['class' => 'w-100 d-flex justify-content-between align-items-center m-0'],
+                'heading' => '<div class="block-title"><i class="fa fa-users me-1"></i> ' . 'Danh sách hộ dân đủ điều kiện tái định cư</div>' .
+                             '<div class="block-options">' . Html::a('<i class="fa fa-plus me-1"></i> Thêm hộ dân', ['select-hodan', 'id' => $model->id], ['class' => 'btn btn-success btn-sm', 'data-pjax' => 0]) . '</div>',
                 'footerOptions' => ['class' => 'ps-4 pb-3']
             ]
         ]) ?>

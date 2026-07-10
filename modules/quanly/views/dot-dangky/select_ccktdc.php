@@ -8,14 +8,13 @@ LeafletAsset::register($this);
 $this->registerCssFile('https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css');
 $this->registerJsFile('https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js', ['depends' => [\app\assets\LeafletAsset::class]]);
 
-$this->title = 'Bước 3: Chọn Chung cư/Khu TĐC';
+$this->title = 'Bước 2: Chọn căn hộ/nền đất';
 $this->params['breadcrumbs'][] = ['label' => 'Danh sách đợt đăng ký', 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $model->ten, 'url' => ['view', 'id' => $model->id]];
 $this->params['breadcrumbs'][] = $this->title;
 
 // Lấy danh sách CanHo/NenDat đã có để highlight bước này
-$checkStep2 = \app\modules\quanly\models\DotHodan::find()->where(['dot_id' => $model->id])->exists();
-$checkStep3 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $model->id])->exists() 
+$checkStep2 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $model->id])->exists() 
             || \app\modules\quanly\models\DotCanho::find()->where(['dot_id' => $model->id])->exists();
 ?>
 
@@ -24,9 +23,8 @@ $checkStep3 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
         <div class="col-12">
             <ul class="nav nav-pills nav-fill bg-white p-2 rounded shadow-sm">
                 <li class="nav-item"><a class="nav-link" href="<?= Url::to(['update', 'id' => $model->id]) ?>">1. Nhập thông tin đợt</a></li>
-                <li class="nav-item"><a class="nav-link" href="<?= Url::to(['step2', 'id' => $model->id]) ?>">2. Nhập danh sách hộ dân</a></li>
-                <li class="nav-item"><a class="nav-link active fw-bold <?= ($checkStep2) ? '' : 'disabled' ?>" href="<?= ($checkStep2) ? Url::to(['step3', 'id' => $model->id]) : 'javascript:void(0)' ?>">3. Chọn căn hộ/nền đất</a></li>
-                <li class="nav-item"><a class="nav-link <?= ($checkStep3) ? '' : 'disabled' ?>" href="<?= ($checkStep3) ? Url::to(['step4', 'id' => $model->id]) : 'javascript:void(0)' ?>">4. Tạo Mã định danh</a></li>
+                <li class="nav-item"><a class="nav-link active fw-bold" href="<?= Url::to(['select-ccktdc', 'id' => $model->id]) ?>">2. Chọn căn hộ/nền đất</a></li>
+                <li class="nav-item"><a class="nav-link <?= ($checkStep2) ? '' : 'disabled' ?>" href="<?= ($checkStep2) ? Url::to(['select-hodan', 'id' => $model->id]) : 'javascript:void(0)' ?>">3. Nhập danh sách hộ dân</a></li>
             </ul>
         </div>
     </div>
@@ -66,7 +64,7 @@ $checkStep3 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
             </div>
         </div>
         
-        <?= Html::beginForm(['save-step3', 'id' => $model->id], 'post', ['id' => 'form-step3']) ?>
+        <?= Html::beginForm(['save-select-ccktdc', 'id' => $model->id], 'post', ['id' => 'form-step3']) ?>
         <?= Html::hiddenInput('lat', $model->filter_lat, ['id' => 'save-lat']) ?>
         <?= Html::hiddenInput('lng', $model->filter_lng, ['id' => 'save-lng']) ?>
         <div class="block-content p-0">
@@ -126,8 +124,11 @@ $checkStep3 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
         </div>
 
         <div class="block-content block-content-full bg-body-light d-flex justify-content-between">
-            <a href="<?= Url::to(['step2', 'id' => $model->id]) ?>" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> Quay lại Bước 2</a>
-            <?= Html::submitButton("Lưu và Tiếp tục <i class='fa fa-arrow-right'></i>", ['class' => 'btn btn-primary']) ?>
+            <a href="<?= Url::to(['update', 'id' => $model->id]) ?>" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> Quay lại Bước 1</a>
+            <div>
+                <?= Html::submitButton("Lưu và Tiếp tục <i class='fa fa-arrow-right'></i>", ['class' => 'btn btn-primary', 'name' => 'submit_type', 'value' => 'continue']) ?>
+                <?= Html::submitButton("Lưu và Hoàn tất <i class='fa fa-check'></i>", ['class' => 'btn btn-success ms-2', 'name' => 'submit_type', 'value' => 'complete']) ?>
+            </div>
         </div>
         <?= Html::endForm() ?>
     </div>

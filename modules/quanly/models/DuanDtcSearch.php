@@ -77,18 +77,18 @@ class DuanDtcSearch extends DuanDtc
             'nguonvon_dautu' => $this->nguonvon_dautu,
         ]);
 
-        $query->andFilterWhere(['ilike', 'ten', mb_strtoupper($this->ten)])
-            ->andFilterWhere(['ilike', 'ma', mb_strtoupper($this->ma)])
-            ->andFilterWhere(['ilike', 'chudautu', mb_strtoupper($this->chudautu)])
-            ->andFilterWhere(['ilike', 'diachi', mb_strtoupper($this->diachi)])
-            ->andFilterWhere(['ilike', 'diadiem_phanbo', mb_strtoupper($this->diadiem_phanbo)])
-            ->andFilterWhere(['ilike', 'tien_do', mb_strtoupper($this->tien_do)])
-            ->andFilterWhere(['ilike', 'so_qd_phaply', mb_strtoupper($this->so_qd_phaply)])
-            ->andFilterWhere(['ilike', 'hinhanh', mb_strtoupper($this->hinhanh)])
-            ->andFilterWhere(['ilike', 'ghichu', mb_strtoupper($this->ghichu)])
-            ->andFilterWhere(['ilike', 'geom_geojson', mb_strtoupper($this->geom_geojson)])
-            ->andFilterWhere(['ilike', 'diachi_full', mb_strtoupper($this->diachi_full)])
-            ->andFilterWhere(['ilike', 'geom', mb_strtoupper($this->geom)]);
+        $query->andFilterWhere(['ilike', 'ten', $this->ten])
+            ->andFilterWhere(['ilike', 'ma', $this->ma])
+            ->andFilterWhere(['ilike', 'chudautu', $this->chudautu])
+            ->andFilterWhere(['ilike', 'diachi', $this->diachi])
+            ->andFilterWhere(['ilike', 'diadiem_phanbo', $this->diadiem_phanbo])
+            ->andFilterWhere(['ilike', 'tien_do', $this->tien_do])
+            ->andFilterWhere(['ilike', 'so_qd_phaply', $this->so_qd_phaply])
+            ->andFilterWhere(['ilike', 'hinhanh', $this->hinhanh])
+            ->andFilterWhere(['ilike', 'ghichu', $this->ghichu])
+            ->andFilterWhere(['ilike', 'geom_geojson', $this->geom_geojson])
+            ->andFilterWhere(['ilike', 'diachi_full', $this->diachi_full])
+            ->andFilterWhere(['ilike', 'geom', $this->geom]);
 
         return $dataProvider;
     }

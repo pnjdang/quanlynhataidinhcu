@@ -58,7 +58,7 @@ CrudAsset::register($this);
                 $fullExportMenu,
                 ['content'=>
                     Html::a('Thêm mới', ['create'],
-                    ['role'=>'modal-remote','title'=> 'Thêm mới Đợt đăng ký','class'=>'btn btn-success'])
+                    ['data-pjax'=>0,'title'=> 'Thêm mới Đợt đăng ký','class'=>'btn btn-success'])
                 ],
             ],          
             'striped' => true,
