@@ -57,6 +57,14 @@ class ChungCu extends \app\modules\base\BaseModel
     public $file_attach;
     public $tienich_list = [];
 
+    public function init()
+    {
+        parent::init();
+        if ($this->isNewRecord && empty($this->ma_dinhdanh)) {
+            $this->ma_dinhdanh = 'C' . substr(time(), -5);
+        }
+    }
+
 
     /**
      * {@inheritdoc}
@@ -79,6 +87,7 @@ class ChungCu extends \app\modules\base\BaseModel
             [['created_at', 'updated_at'], 'safe'],
             [['duan_id'], 'required', 'when' => function($model) { return $model->isNewRecord; }, 'message' => 'Vui lòng chọn Dự án.'],
             [['ma_dinhdanh'], 'required'],
+            [['ma_dinhdanh'], 'unique', 'message' => 'Mã định danh đã tồn tại trong hệ thống.'],
             [['lat', 'long', 'botri', 'sl_trong', 'tong_qm', 'tong_tdc', 'sl_qd', 'sl_chua_qd'], 'number'],
             [['ten_chungcu', 'diachi', 'donvi_quanly'], 'string', 'max' => 255],
             [['file_attach'], 'file', 'skipOnEmpty' => true, 'extensions' => 'png, jpg, jpeg', 'maxFiles' => 20],

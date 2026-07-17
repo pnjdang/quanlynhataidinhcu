@@ -32,11 +32,11 @@ class menulist
         ];
 
 
-        $menu[] = [
-            'name' => 'Người dân',
-            'icon' => 'fa fa-map',
-            'url' => '/bando',
-        ];
+        // $menu[] = [
+        //     'name' => 'Người dân',
+        //     'icon' => 'fa fa-map',
+        //     'url' => '/bando',
+        // ];
 
         
         $menu[] = [

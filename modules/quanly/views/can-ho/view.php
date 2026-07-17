@@ -48,10 +48,12 @@ $images = SysFiles::find()->where([
             </div>
             <div class="block-content">
                 <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-12">
                         <div class="view-label"><?= $model->getAttributeLabel('chungcu_id') ?></div>
                         <div class="view-value"><?= Html::encode($model->chungcu ? $model->chungcu->ten_chungcu : '') ?></div>
                     </div>
+                </div>
+                <div class="row">
                     <div class="col-md-3">
                         <div class="view-label"><?= $model->getAttributeLabel('trangthai_loai') ?></div>
                         <div class="view-value">
@@ -64,6 +66,10 @@ $images = SysFiles::find()->where([
                     <div class="col-md-3">
                         <div class="view-label"><?= $model->getAttributeLabel('trangthai_dacbiet') ?></div>
                         <div class="view-value"><?= $model->trangthai_dacbiet ? 'Có' : 'Không' ?></div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('trangthai_boctham') ?></div>
+                        <div class="view-value"><?= ($model->trangthai_boctham == 1 || $model->trangthai_boctham === 't' || $model->trangthai_boctham === true) ? 'Đã bốc thăm' : 'Chưa bốc thăm' ?></div>
                     </div>
                 </div>
 

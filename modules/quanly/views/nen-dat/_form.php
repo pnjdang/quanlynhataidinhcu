@@ -13,6 +13,7 @@ use kartik\date\DatePicker;
 use kartik\number\NumberControl;
 use app\modules\commons\models\SysFiles;
 use app\modules\quanly\models\NenDat;
+use kartik\switchinput\SwitchInput;
 
 LeafletAsset::register($this);
 
@@ -53,7 +54,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 <hr>
 
                 <div class="row mb-3">
-                    <div class="col-lg-9">
+                    <div class="col-lg-6">
                         <?= $form->field($model, 'khu_tdc_id')->widget(Select2::class, [
                             'options' => array_merge(
                                 ['placeholder' => 'Chọn khu hạ tầng kỹ thuật...'],
@@ -76,6 +77,23 @@ $this->params['breadcrumbs'][] = $this->title;
                     </div>
                     <div class="col-md-3">
                         <?= $form->field($model, 'sohieu_can')->textInput(['maxlength' => true]) ?>
+                    </div>
+
+                    <div class="col-md-3">
+                        <?php 
+                            if ($model->trangthai_boctham === true || $model->trangthai_boctham === 't' || $model->trangthai_boctham == 1) {
+                                $model->trangthai_boctham = 1;
+                            } elseif ($model->trangthai_boctham === false || $model->trangthai_boctham === 'f' || $model->trangthai_boctham === 0 || $model->trangthai_boctham === '0') {
+                                $model->trangthai_boctham = 0;
+                            }
+                        ?>
+                        <?= $form->field($model, 'trangthai_boctham')->widget(SwitchInput::class, [
+                            'options' => ['uncheck' => '0'],
+                            'pluginOptions' => [
+                                'onText' => 'Đã bốc thăm',
+                                'offText' => 'Chưa bốc thăm',
+                            ],
+                        ]) ?>
                     </div>
                 </div>
 

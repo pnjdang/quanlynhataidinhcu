@@ -63,8 +63,8 @@ class DmNguonvonSearch extends DmNguonvon
             'updated_at' => $this->updated_at,
         ]);
 
-        $query->andFilterWhere(['ilike', 'ten', mb_strtoupper($this->ten)])
-            ->andFilterWhere(['ilike', 'ghi_chu', mb_strtoupper($this->ghi_chu)]);
+        $query->andFilterWhere(['ilike', 'ten', $this->ten])
+            ->andFilterWhere(['ilike', 'ghi_chu', $this->ghi_chu]);
 
         return $dataProvider;
     }

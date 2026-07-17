@@ -27,7 +27,7 @@ class NenDatSearch extends NenDat
             [['id', 'khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'is_selected'], 'integer'],
             [['sohieu_can', 'hinhanh', 'ghichu', 'created_at', 'updated_at','ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly','tiendo_id', 'nendat_ma_dinhdanh'], 'safe'],
             [['dientich', 'giatri_hd', 'dientich_from', 'dientich_to', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
-            [[ 'trangthai_capgiay', 'trangthai_noptien'], 'boolean'],
+            [[ 'trangthai_capgiay', 'trangthai_noptien','trangthai_boctham'], 'boolean'],
             [['khu_tdc_name'], 'string'],
         ];
     }
@@ -87,6 +87,7 @@ class NenDatSearch extends NenDat
             'nen_dat.d_sotien_conlai' => $this->d_sotien_conlai,
             'nen_dat.trangthai_capgiay' => $this->trangthai_capgiay,
             'nen_dat.trangthai_noptien' => $this->trangthai_noptien,
+            'nen_dat.trangthai_boctham' => $this->trangthai_boctham,
             'khu_tdc.phuongxa_id' => $this->phuongxa_id,
         ]);
 
@@ -210,6 +211,10 @@ class NenDatSearch extends NenDat
             [
                 'attribute' => 'trangthai_noptien',
                 'label' => 'Tình trạng nộp tiền',
+            ],
+             [
+                'attribute' => 'trangthai_boctham',
+                'label' => 'Tình trạng bốc thăm',
             ],
              [
                 'attribute' => 'ghichu',

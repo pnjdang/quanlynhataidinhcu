@@ -176,7 +176,7 @@ class CanHoController extends BaseController
             */
             if ($model->load($request->post()) && $model->save()) {
                 $this->handleUpload($model);
-                return $this->redirect(['view', 'id' => $model->id]);
+                return $this->redirect(['index']);
             } else {
                 return $this->render('create', [
                     'model' => $model,

@@ -52,6 +52,7 @@ use Yii;
  * @property float|null $d_sotien_conlai Số tiền còn lại
  * @property bool|null $trangthai_capgiay Cấp giấy CNQSDĐ (Đã cấp/ Chưa cấp)
  * @property bool|null $trangthai_noptien Nộp tiền (Chưa nộp/ Đã nộp)
+ * @property bool|null $trangthai_boctham Tình trạng bốc thăm
  * @property string|null $phap_ly_giao_quan_ly Pháp lý giao quản lý
  * @property string|null $don_vi_duoc_giao_quan_ly Đơn vị được giao quản lý
  * @property int|null $tiendo_id Tiến độ bố trí
@@ -83,13 +84,13 @@ class NenDat extends \app\modules\base\BaseModel
         return [
             [['khu_tdc_id'], 'required', 'when' => function($model) { return $model->isNewRecord; }, 'message' => 'Vui lòng chọn Khu tái định cư.'],
             [['sohieu_can'], 'required'],
-            [['khu_tdc_id', 'diachi', 'phuongxa_id', 'soto_bando', 'sothua', 'dientich', 'hientrang', 'trangthaisudung_id', 'trangthaiphaply_id', 'giatri_hd', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'dai', 'rong', 'sohieu_can', 'tang', 'khoi', 'ngay_bangiao', 'd_hinhthuc_hd', 'ngay_tiepnhan', 'dv_quanly', 'quyetdinh', 'dv_bangiao', 'd_sotien_thu', 'd_sotien_conlai', 'trangthai_capgiay', 'trangthai_noptien', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'tiendo_id'], 'default', 'value' => null],
+            [['khu_tdc_id', 'diachi', 'phuongxa_id', 'soto_bando', 'sothua', 'dientich', 'hientrang', 'trangthaisudung_id', 'trangthaiphaply_id', 'giatri_hd', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'dai', 'rong', 'sohieu_can', 'tang', 'khoi', 'ngay_bangiao', 'd_hinhthuc_hd', 'ngay_tiepnhan', 'dv_quanly', 'quyetdinh', 'dv_bangiao', 'd_sotien_thu', 'd_sotien_conlai', 'trangthai_capgiay', 'trangthai_noptien', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'tiendo_id','trangthai_boctham'], 'default', 'value' => null],
             [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'tiendo_id'], 'default', 'value' => null],
             [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'tiendo_id'], 'integer'],
             [['dientich', 'giatri_hd', 'lat', 'long', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
             [['hientrang', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'd_hinhthuc_hd', 'dv_quanly', 'quyetdinh', 'dv_bangiao', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly'], 'string'],
             [['created_at', 'updated_at', 'ngay_bangiao', 'ngay_tiepnhan'], 'safe'],
-            [['trangthai_capgiay', 'trangthai_noptien'], 'boolean'],
+            [['trangthai_capgiay', 'trangthai_noptien', 'trangthai_boctham'], 'boolean'],
             [['diachi', 'soto_bando', 'sothua', 'sohieu_can', 'tang', 'khoi', 'dai', 'rong'], 'string', 'max' => 255],
             [['trangthaiphaply_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmPhaply::class, 'targetAttribute' => ['trangthaiphaply_id' => 'id']],
             [['tiendo_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmTiendobotri::class, 'targetAttribute' => ['tiendo_id' => 'id']],
@@ -146,6 +147,7 @@ class NenDat extends \app\modules\base\BaseModel
             'trangthai_noptien' => 'Nộp tiền (Chưa nộp/ Đã nộp)',
             'phap_ly_giao_quan_ly' => 'Pháp lý giao quản lý',
             'don_vi_duoc_giao_quan_ly' => 'Đơn vị được giao quản lý',
+            'trangthai_boctham' => 'Tình trạng bốc thăm',
             'tiendo_id' => 'Tiến độ bố trí',
         ];
     }

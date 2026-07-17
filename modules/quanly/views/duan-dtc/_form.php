@@ -153,14 +153,9 @@ $this->params['breadcrumbs'][] = $this->title;
                 </div>
 <hr>
                 <div class="row">
-                    <div class="col-lg-9">
-                        <?= $form->field($model, 'diadiem_phanbo')->textInput() ?>
-                    </div>
-                    <div class="col-lg-3">
-                        <?= $form->field($model, 'nguonvon_dautu')->textInput(['type' => 'number']) ?>
-                    </div>
+                    
 
-                    <div class="col-lg-6">
+                    <div class="col-lg-12">
                         <?= $form->field($model, 'tiendo_ids')->widget(Select2::class, [
                             'data' => ArrayHelper::map($danhmuc['tiendo_dtc'], 'id', 'ten'),
                             'options' => [
@@ -172,14 +167,19 @@ $this->params['breadcrumbs'][] = $this->title;
                             ]
                         ]) ?>
                     </div>
-                    <div class="col-md-2">
+
+                    <div class="col-lg-3">
+                        <?= $form->field($model, 'nguonvon_dautu')->textInput(['type' => 'number']) ?>
+                    </div>
+
+                    <div class="col-md-3">
                         <?= $form->field($model, 'soho_anhhuong')->textInput(['type' => 'number']) ?>
                     </div>
                     
-                     <div class="col-md-2">
+                     <div class="col-md-3">
                         <?= $form->field($model, 'ngay_khoicong')->textInput(['type' => 'date']) ?>
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-md-3">
                         <?= $form->field($model, 'ngay_hoanthanh')->textInput(['type' => 'date']) ?>
                     </div>
                 </div>

@@ -148,7 +148,7 @@ class DuAnController extends BaseController
 
             if ($model->load($request->post()) && $model->save()) {
                 $this->handleUpload($model); // Gọi hàm xử lý upload file
-                return $this->redirect(['view', 'id' => $model->id]);
+                return $this->redirect(['index']);
             } else {
                 return $this->render('create', [
                     'model' => $model,

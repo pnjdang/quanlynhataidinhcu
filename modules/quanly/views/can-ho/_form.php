@@ -39,7 +39,7 @@ $this->params['breadcrumbs'][] = $this->title;
             <div class="block-content">
                 
             <div class="row">
-                <div class="col-md-6">
+                <div class="col-md-12">
                     <?= $form->field($model, 'chungcu_id')->widget(Select2::class, [
                         'options' => array_merge(
                             ['placeholder' => 'Chọn chung cư...'],
@@ -85,6 +85,23 @@ $this->params['breadcrumbs'][] = $this->title;
                         'pluginOptions' => [
                             'onText' => 'Có',
                             'offText' => 'Không',
+                        ],
+                    ]) ?>
+                </div>
+
+                <div class="col-md-3">
+                    <?php 
+                        if ($model->trangthai_boctham === true || $model->trangthai_boctham === 't' || $model->trangthai_boctham == 1) {
+                            $model->trangthai_boctham = 1;
+                        } elseif ($model->trangthai_boctham === false || $model->trangthai_boctham === 'f' || $model->trangthai_boctham === 0 || $model->trangthai_boctham === '0') {
+                            $model->trangthai_boctham = 0;
+                        }
+                    ?>
+                    <?= $form->field($model, 'trangthai_boctham')->widget(SwitchInput::class, [
+                        'options' => ['uncheck' => '0'],
+                        'pluginOptions' => [
+                            'onText' => 'Đã bốc thăm',
+                            'offText' => 'Chưa bốc thăm',
                         ],
                     ]) ?>
                 </div>

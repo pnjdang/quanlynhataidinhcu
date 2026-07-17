@@ -63,6 +63,15 @@ class KhuTdc extends \app\modules\base\BaseModel
 
     public $file_attach;
 
+    public function init()
+    {
+        parent::init();
+        if ($this->isNewRecord && empty($this->ma_dinhdanh)) {
+            $this->ma_dinhdanh = 'N' . substr(time(), -5). '-' 
+    . str_pad(rand(0, 999), 3, '0', STR_PAD_LEFT);
+        }
+    }
+
     /**
      * {@inheritdoc}
      */
@@ -79,6 +88,7 @@ class KhuTdc extends \app\modules\base\BaseModel
         return [
             [['duan_id'], 'required', 'when' => function($model) { return $model->isNewRecord; }, 'message' => 'Vui lòng chọn Dự án.'],
             [['ma_dinhdanh'], 'required'],
+            [['ma_dinhdanh'], 'unique', 'message' => 'Mã định danh đã tồn tại trong hệ thống.'],
             [['ten_khu', 'diachi', 'phuongxa_id','nguonvon_id', 'duan_id', 'donvi_quanly', 'tongso_can', 'sotang', 'nam_bangiao', 'tienich', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'quan_cu', 'geom', 'block', 'so_nha', 'ten_duong', 'ten_px_cu', 'ten_qh_cu', 'ten_tp_cu', 'botri', 'sl_trong', 'ma_dinhdanh', 'tong_qm', 'tong_tdc', 'sl_qd', 'sl_chua_qd'], 'default', 'value' => null],
             [['ten_khu', 'diachi', 'donvi_quanly', 'tienich', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full', 'geom', 'block', 'so_nha', 'ten_duong', 'ten_px_cu', 'ten_qh_cu', 'ten_tp_cu', 'ma_dinhdanh'], 'string'],
             [['phuongxa_id','nguonvon_id', 'duan_id', 'tongso_can', 'sotang', 'nam_bangiao', 'status', 'created_by', 'updated_by'], 'default', 'value' => null],

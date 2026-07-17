@@ -65,13 +65,17 @@ $images = SysFiles::find()->where([
                 <hr>
 
                 <div class="row mb-3">
-                    <div class="col-lg-9">
+                    <div class="col-lg-6">
                         <div class="view-label"><?= $model->getAttributeLabel('khu_tdc_id') ?></div>
                         <div class="view-value"><?= Html::encode($model->khuTdc ? ($model->khuTdc->ten_khu . ($model->khuTdc->phuongxa ? ' (' . $model->khuTdc->phuongxa->ten . ')' : '')) : '') ?></div>
                     </div>
                     <div class="col-md-3">
                         <div class="view-label"><?= $model->getAttributeLabel('sohieu_can') ?></div>
                         <div class="view-value"><?= Html::encode($model->sohieu_can) ?></div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="view-label"><?= $model->getAttributeLabel('trangthai_boctham') ?></div>
+                        <div class="view-value"><?= ($model->trangthai_boctham == 1 || $model->trangthai_boctham === 't' || $model->trangthai_boctham === true) ? 'Đã bốc thăm' : 'Chưa bốc thăm' ?></div>
                     </div>
                 </div>
 

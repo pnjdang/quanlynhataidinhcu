@@ -59,10 +59,6 @@ $this->params['breadcrumbs'][] = $this->title;
                             <td><?= Html::encode(implode(', ', \yii\helpers\ArrayHelper::getColumn($model->phuongxas, 'ten'))) ?></td>
                         </tr>
                         <tr>
-                            <th class="bg-light">Địa điểm phân bổ</th>
-                            <td><?= Html::encode($model->diadiem_phanbo) ?></td>
-                        </tr>
-                        <tr>
                             <th class="bg-light">Nguồn vốn đầu tư</th>
                             <td><?= Html::encode($model->nguonvon_dautu) ?></td>
                         </tr>
@@ -105,57 +101,122 @@ $this->params['breadcrumbs'][] = $this->title;
                     </tbody>
                 </table>
 
-                <h4 class="mt-4 mb-3 border-bottom pb-2"><i class="fa fa-chart-pie text-primary me-1"></i> Thống kê phân bổ</h4>
+                <h4 class="mt-4 mb-3 border-bottom pb-2"><i class="fa fa-chart-pie text-primary me-1"></i> Địa điểm tái định cư</h4>
                 <div class="row">
-                    <div class="col-sm-6">
-                        <div class="block block-rounded block-bordered bg-body-light mb-3">
-                            <div class="block-content block-content-full d-flex align-items-center justify-content-between">
-                                <div>
-                                    <div class="fs-sm fw-semibold text-uppercase text-muted">Căn hộ đã phân bổ</div>
-                                    <div class="fs-2 fw-normal text-dark">
-                                        <?php
-                                        $soCanhoPhanbo = (new \yii\db\Query())
-                                            ->from('dot_canho')
-                                            ->innerJoin('dot_dangky', 'dot_dangky.id = dot_canho.dot_id')
-                                            ->where([
-                                                'dot_dangky.duan_id' => $model->id, 
-                                                'dot_dangky.status' => '1',
-                                                'dot_canho.status' => '1'
-                                            ])
-                                            ->count();
-                                        echo Html::encode($soCanhoPhanbo);
-                                        ?>
-                                    </div>
-                                </div>
-                                <div class="item item-rounded bg-body">
-                                    <i class="fa fa-building fs-3 text-primary"></i>
-                                </div>
+                    <!-- Bảng Chung cư -->
+                    <div class="col-md-6 mb-4">
+                        <div class="block block-rounded block-bordered mb-0 h-100">
+                            <div class="block-header bg-primary-dark">
+                                <h5 class="block-title text-white mb-0"><i class="fa fa-building me-1"></i> Chung cư</h5>
+                            </div>
+                            <div class="block-content">
+                                <?php
+                                $canhoQuery = (new \yii\db\Query())
+                                    ->select([
+                                        'id' => 'cc.id',
+                                        'ten_chungcu' => 'cc.ten_chungcu',
+                                        'count' => 'COUNT(ch.id)'
+                                    ])
+                                    ->from('dot_canho dc')
+                                    ->innerJoin('can_ho ch', 'ch.id = dc.canho_id')
+                                    ->innerJoin('chung_cu cc', 'cc.id = ch.chungcu_id')
+                                    ->innerJoin('dot_dangky dd', 'dd.id = dc.dot_id')
+                                    ->where([
+                                        'dd.duan_id' => $model->id,
+                                        'dd.status' => '1',
+                                        'dc.status' => '1'
+                                    ])
+                                    ->groupBy('cc.id, cc.ten_chungcu')
+                                    ->all();
+                                
+                                $totalCanho = 0;
+                                ?>
+                                <table class="table table-bordered table-striped table-vcenter">
+                                    <thead>
+                                        <tr>
+                                            <th>Tên chung cư</th>
+                                            <th class="text-center" style="width: 150px;">Số lượng căn hộ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php if (empty($canhoQuery)): ?>
+                                            <tr>
+                                                <td colspan="2" class="text-center text-muted py-4">Chưa phân bổ căn hộ nào</td>
+                                            </tr>
+                                        <?php else: ?>
+                                            <?php foreach ($canhoQuery as $item): ?>
+                                                <?php $totalCanho += (int)$item['count']; ?>
+                                                <tr>
+                                                    <td><?= Html::a(Html::encode($item['ten_chungcu']), ['/quanly/chung-cu/view', 'id' => $item['id']], ['target' => '_blank', 'data-pjax' => 0]) ?></td>
+                                                    <td class="text-center fw-semibold text-primary"><?= number_format($item['count']) ?></td>
+                                                </tr>
+                                            <?php endforeach; ?>
+                                            <tr class="table-info fw-bold">
+                                                <td>Tổng cộng</td>
+                                                <td class="text-center text-primary"><?= number_format($totalCanho) ?></td>
+                                            </tr>
+                                        <?php endif; ?>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
-                    <div class="col-sm-6">
-                        <div class="block block-rounded block-bordered bg-body-light mb-3">
-                            <div class="block-content block-content-full d-flex align-items-center justify-content-between">
-                                <div>
-                                    <div class="fs-sm fw-semibold text-uppercase text-muted">Nền đất đã phân bổ</div>
-                                    <div class="fs-2 fw-normal text-dark">
-                                        <?php
-                                        $soNendatPhanbo = (new \yii\db\Query())
-                                            ->from('dot_nendat')
-                                            ->innerJoin('dot_dangky', 'dot_dangky.id = dot_nendat.dot_id')
-                                            ->where([
-                                                'dot_dangky.duan_id' => $model->id, 
-                                                'dot_dangky.status' => '1',
-                                                'dot_nendat.status' => '1'
-                                            ])
-                                            ->count();
-                                        echo Html::encode($soNendatPhanbo);
-                                        ?>
-                                    </div>
-                                </div>
-                                <div class="item item-rounded bg-body">
-                                    <i class="fa fa-map fs-3 text-success"></i>
-                                </div>
+
+                    <!-- Bảng Khu hạ tầng kỹ thuật -->
+                    <div class="col-md-6 mb-4">
+                        <div class="block block-rounded block-bordered mb-0 h-100">
+                            <div class="block-header bg-success">
+                                <h5 class="block-title text-white mb-0"><i class="fa fa-map me-1"></i> Khu hạ tầng kỹ thuật</h5>
+                            </div>
+                            <div class="block-content">
+                                <?php
+                                $nendatQuery = (new \yii\db\Query())
+                                    ->select([
+                                        'id' => 'kt.id',
+                                        'ten_khu' => 'kt.ten_khu',
+                                        'count' => 'COUNT(nd.id)'
+                                    ])
+                                    ->from('dot_nendat dn')
+                                    ->innerJoin('nen_dat nd', 'nd.id = dn.nendat_id')
+                                    ->innerJoin('khu_tdc kt', 'kt.id = nd.khu_tdc_id')
+                                    ->innerJoin('dot_dangky dd', 'dd.id = dn.dot_id')
+                                    ->where([
+                                        'dd.duan_id' => $model->id,
+                                        'dd.status' => '1',
+                                        'dn.status' => '1'
+                                    ])
+                                    ->groupBy('kt.id, kt.ten_khu')
+                                    ->all();
+                                
+                                $totalNendat = 0;
+                                ?>
+                                <table class="table table-bordered table-striped table-vcenter">
+                                    <thead>
+                                        <tr>
+                                            <th>Tên khu hạ tầng kỹ thuật</th>
+                                            <th class="text-center" style="width: 150px;">Số lượng nền đất</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php if (empty($nendatQuery)): ?>
+                                            <tr>
+                                                <td colspan="2" class="text-center text-muted py-4">Chưa phân bổ nền đất nào</td>
+                                            </tr>
+                                        <?php else: ?>
+                                            <?php foreach ($nendatQuery as $item): ?>
+                                                <?php $totalNendat += (int)$item['count']; ?>
+                                                <tr>
+                                                    <td><?= Html::a(Html::encode($item['ten_khu']), ['/quanly/khu-tdc/view', 'id' => $item['id']], ['target' => '_blank', 'data-pjax' => 0]) ?></td>
+                                                    <td class="text-center fw-semibold text-success"><?= number_format($item['count']) ?></td>
+                                                </tr>
+                                            <?php endforeach; ?>
+                                            <tr class="table-success fw-bold">
+                                                <td>Tổng cộng</td>
+                                                <td class="text-center text-success"><?= number_format($totalNendat) ?></td>
+                                            </tr>
+                                        <?php endif; ?>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
