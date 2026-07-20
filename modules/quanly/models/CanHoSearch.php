@@ -22,10 +22,10 @@ class CanHoSearch extends CanHo
     public function rules()
     {
         return [
-            [['id', 'tang', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'is_selected', 'dacbiet_id', 'phuongxa_id'], 'integer'],
-            [['sohieu_can', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'chungcu_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh', 'dai', 'rong', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'thoi_han_su_dung', 'tiendo_id', 'chungcu_ma_dinhdanh'], 'safe'],
-            [['dientich', 'giatri_hd', 'dientich_from', 'dientich_to', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
-            [[ 'trangthai_capgiay', 'trangthai_noptien', 'trangthai_loai', 'trangthai_dacbiet','trangthai_boctham'], 'boolean'],
+            [['id', 'tang', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'is_selected', 'dacbiet_id', 'phuongxa_id', 'trangthai_loai'], 'integer'],
+            [['sohieu_can', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'chungcu_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ma_dinhdanh', 'dai', 'rong', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'thoi_han_su_dung', 'tiendo_id', 'chungcu_ma_dinhdanh', 'ma_qd_botri', 'da_boithuong', 'soqd_botri_bandau', 'ngayqd_botri_bandau', 'noiqd_botri_bandau', 'soqd_botri_dieuchinh', 'ngayqd_botri_dieuchinh', 'noiqd_botri_dieuchinh', 'thoihan_sudung', 'ngay_hethan_botri', 'hinhthuc_botri', 'so_hd', 'ngay_hd', 'chuho_1', 'sdt_ch1', 'ngaysinh_ch1', 'cccd_ch1', 'cccd_ngaycap_ch1', 'cccd_noicap_ch1', 'chuho_2', 'ngaysinh_ch2', 'cccd_ch2', 'cccd_ngaycap_ch2', 'cccd_noicap_ch2', 'nguoi_uyquyen', 'sdt_uyquyen', 'so_plhd', 'ngay_plhd', 'so_bbtl', 'ngay_bbtl', 'cv_thuly', 'cv_giu_hs', 'tinhtrang_hs', 'so_hd_huy', 'ngay_hd_huy', 'so_bbtl_huy', 'ngay_bbtl_huy', 'so_bbbg', 'ngay_bbbg'], 'safe'],
+            [['dientich', 'giatri_hd', 'dientich_from', 'dientich_to', 'd_sotien_thu', 'd_sotien_conlai', 'tong_hd_bandau', 'tong_hd_dieuchinh_goc', 'tong_hd_dieuchinh_lai', 'tien_hd_landau', 'tien_hd_conlai'], 'number'],
+            [[ 'trangthai_capgiay', 'trangthai_noptien', 'trangthai_dacbiet','trangthai_boctham', 'banve_raso', 'hd_tragop'], 'boolean'],
         ];
     }
 
@@ -71,6 +71,15 @@ class CanHoSearch extends CanHo
         }
 
         // grid filtering conditions
+        foreach (['ngayqd_botri_bandau', 'ngayqd_botri_dieuchinh', 'ngay_hethan_botri', 'ngay_hd', 'ngaysinh_ch1', 'cccd_ngaycap_ch1', 'ngaysinh_ch2', 'cccd_ngaycap_ch2', 'ngay_plhd', 'ngay_bbtl', 'ngay_hd_huy', 'ngay_bbtl_huy', 'ngay_bbbg', 'ngay_tiepnhan', 'ngay_bangiao'] as $dateAttr) {
+            if (!empty($this->$dateAttr) && strpos($this->$dateAttr, '/') !== false) {
+                $date = \DateTime::createFromFormat('d/m/Y', $this->$dateAttr);
+                if ($date) {
+                    $this->$dateAttr = $date->format('Y-m-d');
+                }
+            }
+        }
+
         $query->andFilterWhere([
             'can_ho.id' => $this->id,
             'can_ho.tang' => $this->tang,
@@ -97,6 +106,26 @@ class CanHoSearch extends CanHo
             'can_ho.trangthai_dacbiet' => $this->trangthai_dacbiet,
             'can_ho.dacbiet_id' => $this->dacbiet_id,
             'chung_cu.phuongxa_id' => $this->phuongxa_id,
+            'can_ho.tong_hd_bandau' => $this->tong_hd_bandau,
+            'can_ho.tong_hd_dieuchinh_goc' => $this->tong_hd_dieuchinh_goc,
+            'can_ho.tong_hd_dieuchinh_lai' => $this->tong_hd_dieuchinh_lai,
+            'can_ho.tien_hd_landau' => $this->tien_hd_landau,
+            'can_ho.tien_hd_conlai' => $this->tien_hd_conlai,
+            'can_ho.banve_raso' => $this->banve_raso,
+            'can_ho.hd_tragop' => $this->hd_tragop,
+            'can_ho.ngayqd_botri_bandau' => $this->ngayqd_botri_bandau,
+            'can_ho.ngayqd_botri_dieuchinh' => $this->ngayqd_botri_dieuchinh,
+            'can_ho.ngay_hethan_botri' => $this->ngay_hethan_botri,
+            'can_ho.ngay_hd' => $this->ngay_hd,
+            'can_ho.ngaysinh_ch1' => $this->ngaysinh_ch1,
+            'can_ho.cccd_ngaycap_ch1' => $this->cccd_ngaycap_ch1,
+            'can_ho.ngaysinh_ch2' => $this->ngaysinh_ch2,
+            'can_ho.cccd_ngaycap_ch2' => $this->cccd_ngaycap_ch2,
+            'can_ho.ngay_plhd' => $this->ngay_plhd,
+            'can_ho.ngay_bbtl' => $this->ngay_bbtl,
+            'can_ho.ngay_hd_huy' => $this->ngay_hd_huy,
+            'can_ho.ngay_bbtl_huy' => $this->ngay_bbtl_huy,
+            'can_ho.ngay_bbbg' => $this->ngay_bbbg,
         ]);
 
         $query->andFilterWhere(['like', 'can_ho.sohieu_can', $this->sohieu_can])
@@ -116,7 +145,33 @@ class CanHoSearch extends CanHo
             ->andFilterWhere(['like', 'chung_cu.ma_dinhdanh', $this->chungcu_ma_dinhdanh])
             ->andFilterWhere(['like', 'can_ho.phap_ly_giao_quan_ly', $this->phap_ly_giao_quan_ly])
             ->andFilterWhere(['like', 'can_ho.don_vi_duoc_giao_quan_ly', $this->don_vi_duoc_giao_quan_ly])
-            ->andFilterWhere(['like', 'can_ho.thoi_han_su_dung', $this->thoi_han_su_dung]);
+            ->andFilterWhere(['like', 'can_ho.thoi_han_su_dung', $this->thoi_han_su_dung])
+            ->andFilterWhere(['like', 'can_ho.ma_qd_botri', $this->ma_qd_botri])
+            ->andFilterWhere(['like', 'can_ho.da_boithuong', $this->da_boithuong])
+            ->andFilterWhere(['like', 'can_ho.soqd_botri_bandau', $this->soqd_botri_bandau])
+            ->andFilterWhere(['like', 'can_ho.noiqd_botri_bandau', $this->noiqd_botri_bandau])
+            ->andFilterWhere(['like', 'can_ho.soqd_botri_dieuchinh', $this->soqd_botri_dieuchinh])
+            ->andFilterWhere(['like', 'can_ho.noiqd_botri_dieuchinh', $this->noiqd_botri_dieuchinh])
+            ->andFilterWhere(['like', 'can_ho.thoihan_sudung', $this->thoihan_sudung])
+            ->andFilterWhere(['like', 'can_ho.hinhthuc_botri', $this->hinhthuc_botri])
+            ->andFilterWhere(['like', 'can_ho.so_hd', $this->so_hd])
+            ->andFilterWhere(['like', 'can_ho.chuho_1', $this->chuho_1])
+            ->andFilterWhere(['like', 'can_ho.sdt_ch1', $this->sdt_ch1])
+            ->andFilterWhere(['like', 'can_ho.cccd_ch1', $this->cccd_ch1])
+            ->andFilterWhere(['like', 'can_ho.cccd_noicap_ch1', $this->cccd_noicap_ch1])
+            ->andFilterWhere(['like', 'can_ho.chuho_2', $this->chuho_2])
+            ->andFilterWhere(['like', 'can_ho.cccd_ch2', $this->cccd_ch2])
+            ->andFilterWhere(['like', 'can_ho.cccd_noicap_ch2', $this->cccd_noicap_ch2])
+            ->andFilterWhere(['like', 'can_ho.nguoi_uyquyen', $this->nguoi_uyquyen])
+            ->andFilterWhere(['like', 'can_ho.sdt_uyquyen', $this->sdt_uyquyen])
+            ->andFilterWhere(['like', 'can_ho.so_plhd', $this->so_plhd])
+            ->andFilterWhere(['like', 'can_ho.so_bbtl', $this->so_bbtl])
+            ->andFilterWhere(['like', 'can_ho.cv_thuly', $this->cv_thuly])
+            ->andFilterWhere(['like', 'can_ho.cv_giu_hs', $this->cv_giu_hs])
+            ->andFilterWhere(['like', 'can_ho.tinhtrang_hs', $this->tinhtrang_hs])
+            ->andFilterWhere(['like', 'can_ho.so_hd_huy', $this->so_hd_huy])
+            ->andFilterWhere(['like', 'can_ho.so_bbtl_huy', $this->so_bbtl_huy])
+            ->andFilterWhere(['like', 'can_ho.so_bbbg', $this->so_bbbg]);
 
         return $dataProvider;
     }

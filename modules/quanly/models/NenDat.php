@@ -56,6 +56,52 @@ use Yii;
  * @property string|null $phap_ly_giao_quan_ly Pháp lý giao quản lý
  * @property string|null $don_vi_duoc_giao_quan_ly Đơn vị được giao quản lý
  * @property int|null $tiendo_id Tiến độ bố trí
+ * @property string|null $ma_qd_botri Mã căn hộ theo QĐ bố trí
+ * @property string|null $da_boithuong Dự án bồi thường
+ * @property string|null $soqd_botri_bandau Số Quyết định bố trí ban đầu
+ * @property string|null $ngayqd_botri_bandau Ngày Quyết định bố trí ban đầu
+ * @property string|null $noiqd_botri_bandau Ủy ban Quận/phường bố trí ban đầu
+ * @property string|null $soqd_botri_dieuchinh Số Quyết định bố trí điều chỉnh
+ * @property string|null $ngayqd_botri_dieuchinh Ngày Quyết định bố trí điều chỉnh
+ * @property string|null $noiqd_botri_dieuchinh Ủy ban Quận/phường bố trí điều chỉnh
+ * @property string|null $thoihan_sudung Thời hạn sử dụng/ trả góp/tạm cư
+ * @property string|null $ngay_hethan_botri Ngày hết hạn bố trí
+ * @property string|null $hinhthuc_botri Hình thức bố trí
+ * @property string|null $so_hd Số Hợp đồng
+ * @property string|null $ngay_hd Ngày ký Hợp đồng
+ * @property float|null $tong_hd_bandau Tổng giá trị Hợp đồng ban đầu
+ * @property float|null $tong_hd_dieuchinh_goc Tổng giá trị Hợp đồng điều chỉnh theo giá gốc (nếu có)
+ * @property float|null $tong_hd_dieuchinh_lai Tổng giá trị Hợp đồng điều chỉnh đã bao gồm tiền lãi (nếu có)
+ * @property float|null $tien_hd_landau Đã thu lần đầu theo Hợp đồng (ban đầu)
+ * @property float|null $tien_hd_conlai Số tiền còn lại theo hợp đồng (ban đầu)
+ * @property bool|null $banve_raso Đã có/Người dân đã nộp bản vẽ để ra sổ
+ * @property bool|null $hd_tragop HĐ chuyển từ hình thức tạm cư sang trả góp
+ * @property string|null $chuho_1 Chủ hộ 1
+ * @property string|null $sdt_ch1 Số điện thoại
+ * @property string|null $ngaysinh_ch1 Ngày sinh
+ * @property string|null $cccd_ch1 Số CCCD
+ * @property string|null $cccd_ngaycap_ch1 Ngày cấp CCCD
+ * @property string|null $cccd_noicap_ch1 Nơi cấp CCCD
+ * @property string|null $chuho_2 Chủ hộ 2
+ * @property string|null $ngaysinh_ch2 Ngày sinh
+ * @property string|null $cccd_ch2 Số CCCD
+ * @property string|null $cccd_ngaycap_ch2 Ngày cấp CCCD
+ * @property string|null $cccd_noicap_ch2 Nơi cấp CCCD
+ * @property string|null $nguoi_uyquyen Người được Ủy Quyền
+ * @property string|null $sdt_uyquyen Số điện thoại người được Ủy quyền
+ * @property string|null $so_plhd Số phụ lục HĐ
+ * @property string|null $ngay_plhd Ngày ký phụ lục HĐ
+ * @property string|null $so_bbtl Số biên bản thanh lý
+ * @property string|null $ngay_bbtl Ngày ký biên bản thanh lý
+ * @property string|null $cv_thuly Chuyên viên thụ lý
+ * @property string|null $cv_giu_hs Chuyên viên giữ hồ sơ
+ * @property string|null $tinhtrang_hs Tình Trạng hồ sơ
+ * @property string|null $so_hd_huy Số Hợp đồng đã hủy/bị thay thế
+ * @property string|null $ngay_hd_huy Ngày ký Hợp đồng đã hủy/bị thay thế
+ * @property string|null $so_bbtl_huy Số BBTL đã hủy/bị thay thế
+ * @property string|null $ngay_bbtl_huy Ngày ký BBTL đã hủy/bị thay thế
+ * @property string|null $so_bbbg Số biên bản bàn giao
+ * @property string|null $ngay_bbbg Ngày ký biên bản bàn giao
  *
  * @property KhuTdc $khuTdc
  * @property Phuongxa $phuongxa
@@ -84,14 +130,14 @@ class NenDat extends \app\modules\base\BaseModel
         return [
             [['khu_tdc_id'], 'required', 'when' => function($model) { return $model->isNewRecord; }, 'message' => 'Vui lòng chọn Khu tái định cư.'],
             [['sohieu_can'], 'required'],
-            [['khu_tdc_id', 'diachi', 'phuongxa_id', 'soto_bando', 'sothua', 'dientich', 'hientrang', 'trangthaisudung_id', 'trangthaiphaply_id', 'giatri_hd', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'dai', 'rong', 'sohieu_can', 'tang', 'khoi', 'ngay_bangiao', 'd_hinhthuc_hd', 'ngay_tiepnhan', 'dv_quanly', 'quyetdinh', 'dv_bangiao', 'd_sotien_thu', 'd_sotien_conlai', 'trangthai_capgiay', 'trangthai_noptien', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'tiendo_id','trangthai_boctham'], 'default', 'value' => null],
+            [['khu_tdc_id', 'diachi', 'phuongxa_id', 'soto_bando', 'sothua', 'dientich', 'hientrang', 'trangthaisudung_id', 'trangthaiphaply_id', 'giatri_hd', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'dai', 'rong', 'sohieu_can', 'tang', 'khoi', 'ngay_bangiao', 'd_hinhthuc_hd', 'ngay_tiepnhan', 'dv_quanly', 'quyetdinh', 'dv_bangiao', 'd_sotien_thu', 'd_sotien_conlai', 'trangthai_capgiay', 'trangthai_noptien', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'tiendo_id','trangthai_boctham', 'ma_qd_botri', 'da_boithuong', 'soqd_botri_bandau', 'ngayqd_botri_bandau', 'noiqd_botri_bandau', 'soqd_botri_dieuchinh', 'ngayqd_botri_dieuchinh', 'noiqd_botri_dieuchinh', 'thoihan_sudung', 'ngay_hethan_botri', 'hinhthuc_botri', 'so_hd', 'ngay_hd', 'tong_hd_bandau', 'tong_hd_dieuchinh_goc', 'tong_hd_dieuchinh_lai', 'tien_hd_landau', 'tien_hd_conlai', 'banve_raso', 'hd_tragop', 'chuho_1', 'sdt_ch1', 'ngaysinh_ch1', 'cccd_ch1', 'cccd_ngaycap_ch1', 'cccd_noicap_ch1', 'chuho_2', 'ngaysinh_ch2', 'cccd_ch2', 'cccd_ngaycap_ch2', 'cccd_noicap_ch2', 'nguoi_uyquyen', 'sdt_uyquyen', 'so_plhd', 'ngay_plhd', 'so_bbtl', 'ngay_bbtl', 'cv_thuly', 'cv_giu_hs', 'tinhtrang_hs', 'so_hd_huy', 'ngay_hd_huy', 'so_bbtl_huy', 'ngay_bbtl_huy', 'so_bbbg', 'ngay_bbbg'], 'default', 'value' => null],
             [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'tiendo_id'], 'default', 'value' => null],
             [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'tiendo_id'], 'integer'],
-            [['dientich', 'giatri_hd', 'lat', 'long', 'd_sotien_thu', 'd_sotien_conlai'], 'number'],
+            [['dientich', 'giatri_hd', 'lat', 'long', 'd_sotien_thu', 'd_sotien_conlai', 'tong_hd_bandau', 'tong_hd_dieuchinh_goc', 'tong_hd_dieuchinh_lai', 'tien_hd_landau', 'tien_hd_conlai'], 'number'],
             [['hientrang', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'd_hinhthuc_hd', 'dv_quanly', 'quyetdinh', 'dv_bangiao', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly'], 'string'],
-            [['created_at', 'updated_at', 'ngay_bangiao', 'ngay_tiepnhan'], 'safe'],
-            [['trangthai_capgiay', 'trangthai_noptien', 'trangthai_boctham'], 'boolean'],
-            [['diachi', 'soto_bando', 'sothua', 'sohieu_can', 'tang', 'khoi', 'dai', 'rong'], 'string', 'max' => 255],
+            [['created_at', 'updated_at', 'ngay_bangiao', 'ngay_tiepnhan', 'ngayqd_botri_bandau', 'ngayqd_botri_dieuchinh', 'ngay_hethan_botri', 'ngay_hd', 'ngaysinh_ch1', 'cccd_ngaycap_ch1', 'ngaysinh_ch2', 'cccd_ngaycap_ch2', 'ngay_plhd', 'ngay_bbtl', 'ngay_hd_huy', 'ngay_bbtl_huy', 'ngay_bbbg'], 'safe'],
+            [['trangthai_capgiay', 'trangthai_noptien', 'trangthai_boctham', 'banve_raso', 'hd_tragop'], 'boolean'],
+            [['diachi', 'soto_bando', 'sothua', 'sohieu_can', 'tang', 'khoi', 'dai', 'rong', 'ma_qd_botri', 'da_boithuong', 'soqd_botri_bandau', 'noiqd_botri_bandau', 'soqd_botri_dieuchinh', 'ngayqd_botri_dieuchinh', 'noiqd_botri_dieuchinh', 'thoihan_sudung', 'hinhthuc_botri', 'so_hd', 'chuho_1', 'sdt_ch1', 'ngaysinh_ch1', 'cccd_ch1', 'cccd_noicap_ch1', 'chuho_2', 'ngaysinh_ch2', 'cccd_ch2', 'cccd_ngaycap_ch2', 'cccd_noicap_ch2', 'nguoi_uyquyen', 'sdt_uyquyen', 'so_plhd', 'so_bbtl', 'cv_thuly', 'cv_giu_hs', 'tinhtrang_hs', 'so_hd_huy', 'so_bbtl_huy', 'so_bbbg'], 'string', 'max' => 255],
             [['trangthaiphaply_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmPhaply::class, 'targetAttribute' => ['trangthaiphaply_id' => 'id']],
             [['tiendo_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmTiendobotri::class, 'targetAttribute' => ['tiendo_id' => 'id']],
             [['trangthaisudung_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmTrangthaisudung::class, 'targetAttribute' => ['trangthaisudung_id' => 'id']],
@@ -149,6 +195,52 @@ class NenDat extends \app\modules\base\BaseModel
             'don_vi_duoc_giao_quan_ly' => 'Đơn vị được giao quản lý',
             'trangthai_boctham' => 'Tình trạng bốc thăm',
             'tiendo_id' => 'Tiến độ bố trí',
+            'ma_qd_botri' => 'Mã căn hộ theo QĐ bố trí',
+            'da_boithuong' => 'Dự án bồi thường',
+            'soqd_botri_bandau' => 'Số Quyết định bố trí ban đầu',
+            'ngayqd_botri_bandau' => 'Ngày Quyết định bố trí ban đầu',
+            'noiqd_botri_bandau' => 'Ủy ban Quận/phường bố trí ban đầu',
+            'soqd_botri_dieuchinh' => 'Số Quyết định bố trí điều chỉnh',
+            'ngayqd_botri_dieuchinh' => 'Ngày Quyết định bố trí điều chỉnh',
+            'noiqd_botri_dieuchinh' => 'Ủy ban Quận/phường bố trí điều chỉnh',
+            'thoihan_sudung' => 'Thời hạn sử dụng/ trả góp/tạm cư',
+            'ngay_hethan_botri' => 'Ngày hết hạn bố trí',
+            'hinhthuc_botri' => 'Hình thức bố trí',
+            'so_hd' => 'Số Hợp đồng',
+            'ngay_hd' => 'Ngày ký Hợp đồng',
+            'tong_hd_bandau' => 'Tổng giá trị Hợp đồng ban đầu',
+            'tong_hd_dieuchinh_goc' => 'Tổng giá trị Hợp đồng điều chỉnh theo giá gốc (nếu có)',
+            'tong_hd_dieuchinh_lai' => 'Tổng giá trị Hợp đồng điều chỉnh đã bao gồm tiền lãi (nếu có)',
+            'tien_hd_landau' => 'Đã thu lần đầu theo Hợp đồng (ban đầu)',
+            'tien_hd_conlai' => 'Số tiền còn lại theo hợp đồng (ban đầu)',
+            'banve_raso' => 'Đã có/Người dân đã nộp bản vẽ để ra sổ',
+            'hd_tragop' => 'HĐ chuyển từ hình thức tạm cư sang trả góp',
+            'chuho_1' => 'Chủ hộ 1',
+            'sdt_ch1' => 'Số điện thoại',
+            'ngaysinh_ch1' => 'Ngày sinh',
+            'cccd_ch1' => 'Số CCCD',
+            'cccd_ngaycap_ch1' => 'Ngày cấp CCCD',
+            'cccd_noicap_ch1' => 'Nơi cấp CCCD',
+            'chuho_2' => 'Chủ hộ 2',
+            'ngaysinh_ch2' => 'Ngày sinh',
+            'cccd_ch2' => 'Số CCCD',
+            'cccd_ngaycap_ch2' => 'Ngày cấp CCCD',
+            'cccd_noicap_ch2' => 'Nơi cấp CCCD',
+            'nguoi_uyquyen' => 'Người được Ủy Quyền',
+            'sdt_uyquyen' => 'Số điện thoại người được Ủy quyền',
+            'so_plhd' => 'Số phụ lục HĐ',
+            'ngay_plhd' => 'Ngày ký phụ lục HĐ',
+            'so_bbtl' => 'Số biên bản thanh lý',
+            'ngay_bbtl' => 'Ngày ký biên bản thanh lý',
+            'cv_thuly' => 'Chuyên viên thụ lý',
+            'cv_giu_hs' => 'Chuyên viên giữ hồ sơ',
+            'tinhtrang_hs' => 'Tình Trạng hồ sơ',
+            'so_hd_huy' => 'Số Hợp đồng đã hủy/bị thay thế',
+            'ngay_hd_huy' => 'Ngày ký Hợp đồng đã hủy/bị thay thế',
+            'so_bbtl_huy' => 'Số BBTL đã hủy/bị thay thế',
+            'ngay_bbtl_huy' => 'Ngày ký BBTL đã hủy/bị thay thế',
+            'so_bbbg' => 'Số biên bản bàn giao',
+            'ngay_bbbg' => 'Ngày ký biên bản bàn giao',
         ];
     }
 
@@ -158,17 +250,29 @@ class NenDat extends \app\modules\base\BaseModel
     public function beforeSave($insert)
     {
         if (parent::beforeSave($insert)) {
-            if (!empty($this->ngay_tiepnhan) && strpos($this->ngay_tiepnhan, '/') !== false) {
-                $date = \DateTime::createFromFormat('d/m/Y', $this->ngay_tiepnhan);
-                if ($date) {
-                    $this->ngay_tiepnhan = $date->format('Y-m-d');
-                }
-            }
-
-            if (!empty($this->ngay_bangiao) && strpos($this->ngay_bangiao, '/') !== false) {
-                $date = \DateTime::createFromFormat('d/m/Y', $this->ngay_bangiao);
-                if ($date) {
-                    $this->ngay_bangiao = $date->format('Y-m-d');
+            $dateAttributes = [
+                'ngay_tiepnhan',
+                'ngay_bangiao',
+                'ngayqd_botri_bandau',
+                'ngayqd_botri_dieuchinh',
+                'ngay_hethan_botri',
+                'ngay_hd',
+                'ngaysinh_ch1',
+                'cccd_ngaycap_ch1',
+                'ngaysinh_ch2',
+                'cccd_ngaycap_ch2',
+                'ngay_plhd',
+                'ngay_bbtl',
+                'ngay_hd_huy',
+                'ngay_bbtl_huy',
+                'ngay_bbbg'
+            ];
+            foreach ($dateAttributes as $attr) {
+                if (isset($this->$attr) && !empty($this->$attr) && strpos($this->$attr, '/') !== false) {
+                    $date = \DateTime::createFromFormat('d/m/Y', $this->$attr);
+                    if ($date) {
+                        $this->$attr = $date->format('Y-m-d');
+                    }
                 }
             }
             return true;

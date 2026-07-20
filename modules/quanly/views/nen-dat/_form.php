@@ -53,9 +53,20 @@ $this->params['breadcrumbs'][] = $this->title;
 
                 <hr>
 
-                <div class="row mb-3">
-                    <div class="col-lg-6">
-                        <?= $form->field($model, 'khu_tdc_id')->widget(Select2::class, [
+                <ul class="nav nav-tabs nav-tabs-alt mb-3" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active" id="basic-tab" data-bs-toggle="tab" data-bs-target="#tab-basic" type="button" role="tab" aria-controls="tab-basic" aria-selected="true"><i class="fa fa-info-circle me-1"></i> Thông tin cơ bản</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" id="management-tab" data-bs-toggle="tab" data-bs-target="#tab-management" type="button" role="tab" aria-controls="tab-management" aria-selected="false"><i class="fa fa-tasks me-1"></i> Quyết định, hợp đồng & thụ lý</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content pt-2">
+                    <div class="tab-pane active" id="tab-basic" role="tabpanel" aria-labelledby="basic-tab">
+                        <div class="row mb-3">
+                            <div class="col-lg-6">
+                                <?= $form->field($model, 'khu_tdc_id')->widget(Select2::class, [
                             'options' => array_merge(
                                 ['placeholder' => 'Chọn khu hạ tầng kỹ thuật...'],
                                 $model->khu_tdc_id ? ['disabled' => true] : []
@@ -226,8 +237,6 @@ $this->params['breadcrumbs'][] = $this->title;
                 <div class="col-md-3">
                     <?= $form->field($model, 'don_vi_duoc_giao_quan_ly')->textInput(['maxlength' => true]) ?>
                 </div>
-
-                
             </div>
 
                 <div class="row mb-3 mt-3">
@@ -254,6 +263,313 @@ $this->params['breadcrumbs'][] = $this->title;
                 </div>
 
                 <?= $form->field($model, 'ghichu')->textarea(['rows' => 3]) ?>
+                    </div> <!-- end tab-basic -->
+
+                    <div class="tab-pane" id="tab-management" role="tabpanel" aria-labelledby="management-tab">
+                        <h5 class="fw-bold text-primary mb-3"><i class="fa fa-file-signature me-1"></i> Quyết định bố trí</h5>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'ma_qd_botri')->textInput(['maxlength' => true]) ?>
+                            </div>
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'da_boithuong')->textInput(['maxlength' => true]) ?>
+                            </div>
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'hinhthuc_botri')->textInput(['maxlength' => true]) ?>
+                            </div>
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'thoihan_sudung')->textInput(['maxlength' => true]) ?>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'soqd_botri_bandau')->textInput(['maxlength' => true]) ?>
+                            </div>
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'ngayqd_botri_bandau')->widget(DatePicker::class, [
+                                    'options' => [
+                                        'placeholder' => 'Chọn ngày...',
+                                        'value' => $model->ngayqd_botri_bandau ? Yii::$app->formatter->asDate($model->ngayqd_botri_bandau, 'php:d/m/Y') : ''
+                                    ],
+                                    'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
+                                ]); ?>
+                            </div>
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'noiqd_botri_bandau')->textInput(['maxlength' => true]) ?>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'soqd_botri_dieuchinh')->textInput(['maxlength' => true]) ?>
+                            </div>
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'ngayqd_botri_dieuchinh')->widget(DatePicker::class, [
+                                    'options' => [
+                                        'placeholder' => 'Chọn ngày...',
+                                        'value' => $model->ngayqd_botri_dieuchinh ? Yii::$app->formatter->asDate($model->ngayqd_botri_dieuchinh, 'php:d/m/Y') : ''
+                                    ],
+                                    'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
+                                ]); ?>
+                            </div>
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'noiqd_botri_dieuchinh')->textInput(['maxlength' => true]) ?>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'ngay_hethan_botri')->widget(DatePicker::class, [
+                                    'options' => [
+                                        'placeholder' => 'Chọn ngày...',
+                                        'value' => $model->ngay_hethan_botri ? Yii::$app->formatter->asDate($model->ngay_hethan_botri, 'php:d/m/Y') : ''
+                                    ],
+                                    'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
+                                ]); ?>
+                            </div>
+                        </div>
+                        <h5 class="fw-bold text-primary border-top pt-3 mt-3 mb-3"><i class="fa fa-file-contract me-1"></i> Hợp đồng & Bàn giao</h5>
+                        <?php
+                            $model->banve_raso = in_array($model->banve_raso, [true, 't', 1, '1'], true) ? 1 : 0;
+                            $model->hd_tragop = in_array($model->hd_tragop, [true, 't', 1, '1'], true) ? 1 : 0;
+                        ?>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'so_hd')->textInput(['maxlength' => true]) ?>
+                            </div>
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'ngay_hd')->widget(DatePicker::class, [
+                                    'options' => [
+                                        'placeholder' => 'Chọn ngày...',
+                                        'value' => $model->ngay_hd ? Yii::$app->formatter->asDate($model->ngay_hd, 'php:d/m/Y') : ''
+                                    ],
+                                    'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
+                                ]); ?>
+                            </div>
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'banve_raso')->widget(SwitchInput::class, [
+                                    'options' => ['uncheck' => '0'],
+                                    'pluginOptions' => [
+                                        'onText' => 'Đã nộp',
+                                        'offText' => 'Chưa nộp',
+                                    ],
+                                ]) ?>
+                            </div>
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'hd_tragop')->widget(SwitchInput::class, [
+                                    'options' => ['uncheck' => '0'],
+                                    'pluginOptions' => [
+                                        'onText' => 'Có',
+                                        'offText' => 'Không',
+                                    ],
+                                ]) ?>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'tong_hd_bandau')->widget(NumberControl::class, [
+                                    'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
+                                ]) ?>
+                            </div>
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'tien_hd_landau')->widget(NumberControl::class, [
+                                    'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
+                                ]) ?>
+                            </div>
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'tien_hd_conlai')->widget(NumberControl::class, [
+                                    'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
+                                    'displayOptions' => ['readonly' => true],
+                                ]) ?>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <?= $form->field($model, 'tong_hd_dieuchinh_goc')->widget(NumberControl::class, [
+                                    'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
+                                ]) ?>
+                            </div>
+                            <div class="col-md-6">
+                                <?= $form->field($model, 'tong_hd_dieuchinh_lai')->widget(NumberControl::class, [
+                                    'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
+                                ]) ?>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'so_plhd')->textInput(['maxlength' => true]) ?>
+                            </div>
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'ngay_plhd')->widget(DatePicker::class, [
+                                    'options' => [
+                                        'placeholder' => 'Chọn ngày...',
+                                        'value' => $model->ngay_plhd ? Yii::$app->formatter->asDate($model->ngay_plhd, 'php:d/m/Y') : ''
+                                    ],
+                                    'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
+                                ]); ?>
+                            </div>
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'so_bbbg')->textInput(['maxlength' => true]) ?>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'ngay_bbbg')->widget(DatePicker::class, [
+                                    'options' => [
+                                        'placeholder' => 'Chọn ngày...',
+                                        'value' => $model->ngay_bbbg ? Yii::$app->formatter->asDate($model->ngay_bbbg, 'php:d/m/Y') : ''
+                                    ],
+                                    'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
+                                ]); ?>
+                            </div>
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'so_bbtl')->textInput(['maxlength' => true]) ?>
+                            </div>
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'ngay_bbtl')->widget(DatePicker::class, [
+                                    'options' => [
+                                        'placeholder' => 'Chọn ngày...',
+                                        'value' => $model->ngay_bbtl ? Yii::$app->formatter->asDate($model->ngay_bbtl, 'php:d/m/Y') : ''
+                                    ],
+                                    'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
+                                ]); ?>
+                            </div>
+                        </div>
+
+                        <div class="row border-top pt-3 mt-3">
+                            <div class="col-md-12">
+                                <h6 class="text-danger fw-bold"><i class="fa fa-exclamation-triangle me-1"></i> Hợp đồng đã hủy / Thay thế</h6>
+                            </div>
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'so_hd_huy')->textInput(['maxlength' => true]) ?>
+                            </div>
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'ngay_hd_huy')->widget(DatePicker::class, [
+                                    'options' => [
+                                        'placeholder' => 'Chọn ngày...',
+                                        'value' => $model->ngay_hd_huy ? Yii::$app->formatter->asDate($model->ngay_hd_huy, 'php:d/m/Y') : ''
+                                    ],
+                                    'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
+                                ]); ?>
+                            </div>
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'so_bbtl_huy')->textInput(['maxlength' => true]) ?>
+                            </div>
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'ngay_bbtl_huy')->widget(DatePicker::class, [
+                                    'options' => [
+                                        'placeholder' => 'Chọn ngày...',
+                                        'value' => $model->ngay_bbtl_huy ? Yii::$app->formatter->asDate($model->ngay_bbtl_huy, 'php:d/m/Y') : ''
+                                    ],
+                                    'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
+                                ]); ?>
+                            </div>
+                        </div>
+                        <h5 class="fw-bold text-primary border-top pt-3 mt-3 mb-3"><i class="fa fa-users me-1"></i> Chủ hộ & Ủy quyền</h5>
+                        <div class="row">
+                            <!-- Chủ hộ 1 -->
+                            <div class="col-md-6 border-end">
+                                <h6 class="fw-bold text-primary mb-3"><i class="fa fa-user me-1"></i> Chủ hộ 1</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <?= $form->field($model, 'chuho_1')->textInput(['maxlength' => true]) ?>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <?= $form->field($model, 'sdt_ch1')->textInput(['maxlength' => true]) ?>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <?= $form->field($model, 'ngaysinh_ch1')->widget(DatePicker::class, [
+                                            'options' => [
+                                                'placeholder' => 'Chọn ngày...',
+                                                'value' => $model->ngaysinh_ch1 ? Yii::$app->formatter->asDate($model->ngaysinh_ch1, 'php:d/m/Y') : ''
+                                            ],
+                                            'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
+                                        ]); ?>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <?= $form->field($model, 'cccd_ch1')->textInput(['maxlength' => true]) ?>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <?= $form->field($model, 'cccd_ngaycap_ch1')->widget(DatePicker::class, [
+                                            'options' => [
+                                                'placeholder' => 'Chọn ngày...',
+                                                'value' => $model->cccd_ngaycap_ch1 ? Yii::$app->formatter->asDate($model->cccd_ngaycap_ch1, 'php:d/m/Y') : ''
+                                            ],
+                                            'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
+                                        ]); ?>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <?= $form->field($model, 'cccd_noicap_ch1')->textInput(['maxlength' => true]) ?>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Chủ hộ 2 -->
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-primary mb-3"><i class="fa fa-user me-1"></i> Chủ hộ 2</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <?= $form->field($model, 'chuho_2')->textInput(['maxlength' => true]) ?>
+                                    </div>
+                                    <div class="col-md-6">
+                                        &nbsp;
+                                    </div>
+                                    <div class="col-md-6">
+                                        <?= $form->field($model, 'ngaysinh_ch2')->widget(DatePicker::class, [
+                                            'options' => [
+                                                'placeholder' => 'Chọn ngày...',
+                                                'value' => $model->ngaysinh_ch2 ? Yii::$app->formatter->asDate($model->ngaysinh_ch2, 'php:d/m/Y') : ''
+                                            ],
+                                            'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
+                                        ]); ?>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <?= $form->field($model, 'cccd_ch2')->textInput(['maxlength' => true]) ?>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <?= $form->field($model, 'cccd_ngaycap_ch2')->widget(DatePicker::class, [
+                                            'options' => [
+                                                'placeholder' => 'Chọn ngày...',
+                                                'value' => $model->cccd_ngaycap_ch2 ? Yii::$app->formatter->asDate($model->cccd_ngaycap_ch2, 'php:d/m/Y') : ''
+                                            ],
+                                            'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
+                                        ]); ?>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <?= $form->field($model, 'cccd_noicap_ch2')->textInput(['maxlength' => true]) ?>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row border-top pt-3 mt-3">
+                            <div class="col-md-12">
+                                <h6 class="fw-bold text-success mb-3"><i class="fa fa-user-shield me-1"></i> Người được Ủy quyền</h6>
+                            </div>
+                            <div class="col-md-6">
+                                <?= $form->field($model, 'nguoi_uyquyen')->textInput(['maxlength' => true]) ?>
+                            </div>
+                            <div class="col-md-6">
+                                <?= $form->field($model, 'sdt_uyquyen')->textInput(['maxlength' => true]) ?>
+                            </div>
+                        </div>
+                        <h5 class="fw-bold text-primary border-top pt-3 mt-3 mb-3"><i class="fa fa-folder-open me-1"></i> Hồ sơ & Thụ lý</h5>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'cv_thuly')->textInput(['maxlength' => true]) ?>
+                            </div>
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'cv_giu_hs')->textInput(['maxlength' => true]) ?>
+                            </div>
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'tinhtrang_hs')->textInput(['maxlength' => true]) ?>
+                            </div>
+                        </div>
+                    </div> <!-- end tab-management -->
+                </div> <!-- end tab-content -->
+
 
                 <div class="row mb-3">
                     <div class="col-lg-12">
@@ -343,8 +659,21 @@ $js = <<<JS
         $('#nendat-d_sotien_conlai-disp').val(conlai).trigger('change');
     }
 
+    function calculateTienHdConLai() {
+        var total = parseFloat($('#nendat-tong_hd_bandau').val()) || 0;
+        var landau = parseFloat($('#nendat-tien_hd_landau').val()) || 0;
+        var conlai = total - landau;
+        if (conlai < 0) conlai = 0;
+        
+        $('#nendat-tien_hd_conlai-disp').val(conlai).trigger('change');
+    }
+
     $('#nendat-giatri_hd-disp, #nendat-d_sotien_thu-disp').on('change keyup input', function() {
         calculateSoTienConLai();
+    });
+
+    $('#nendat-tong_hd_bandau-disp, #nendat-tien_hd_landau-disp').on('change keyup input', function() {
+        calculateTienHdConLai();
     });
 
     document.querySelectorAll('.delete-file-btn').forEach(button => {

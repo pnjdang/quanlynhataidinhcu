@@ -46,7 +46,7 @@ $images = SysFiles::find()->where([
     <div class="col-lg-12">
         <div class="block block-themed">
             <div class="block-header">
-                <h3 class="block-title">Thông tin chi tiết: <?= Html::encode($model->id) ?></h3>
+                <h3 class="block-title">Thông tin chi tiết: <?= Html::encode($model->ma_dinhdanh ?: $model->id) ?></h3>
             </div>
             <div class="block-content">
                 <div id="map" style="width:100%;height:300px;margin-bottom:20px;border:1px solid #ccc;"></div>
@@ -63,143 +63,401 @@ $images = SysFiles::find()->where([
                 </div>
 
                 <hr>
+                <ul class="nav nav-tabs nav-tabs-alt mb-3" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active" id="basic-tab" data-bs-toggle="tab" data-bs-target="#tab-basic" type="button" role="tab" aria-controls="tab-basic" aria-selected="true"><i class="fa fa-info-circle me-1"></i> Thông tin cơ bản</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" id="management-tab" data-bs-toggle="tab" data-bs-target="#tab-management" type="button" role="tab" aria-controls="tab-management" aria-selected="false"><i class="fa fa-tasks me-1"></i> Quyết định, hợp đồng & thụ lý</button>
+                    </li>
+                </ul>
 
-                <div class="row mb-3">
-                    <div class="col-lg-6">
-                        <div class="view-label"><?= $model->getAttributeLabel('khu_tdc_id') ?></div>
-                        <div class="view-value"><?= Html::encode($model->khuTdc ? ($model->khuTdc->ten_khu . ($model->khuTdc->phuongxa ? ' (' . $model->khuTdc->phuongxa->ten . ')' : '')) : '') ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('sohieu_can') ?></div>
-                        <div class="view-value"><?= Html::encode($model->sohieu_can) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('trangthai_boctham') ?></div>
-                        <div class="view-value"><?= ($model->trangthai_boctham == 1 || $model->trangthai_boctham === 't' || $model->trangthai_boctham === true) ? 'Đã bốc thăm' : 'Chưa bốc thăm' ?></div>
-                    </div>
-                </div>
+                <div class="tab-content pt-2">
+                    <div class="tab-pane active" id="tab-basic" role="tabpanel" aria-labelledby="basic-tab">
+                        <div class="row mb-3">
+                            <div class="col-lg-6">
+                                <div class="view-label"><?= $model->getAttributeLabel('khu_tdc_id') ?></div>
+                                <div class="view-value"><?= Html::encode($model->khuTdc ? ($model->khuTdc->ten_khu . ($model->khuTdc->phuongxa ? ' (' . $model->khuTdc->phuongxa->ten . ')' : '')) : '') ?></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('sohieu_can') ?></div>
+                                <div class="view-value"><?= Html::encode($model->sohieu_can) ?></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('trangthai_boctham') ?></div>
+                                <div class="view-value"><?= ($model->trangthai_boctham == 1 || $model->trangthai_boctham === 't' || $model->trangthai_boctham === true) ? 'Đã bốc thăm' : 'Chưa bốc thăm' ?></div>
+                            </div>
+                        </div>
 
-                <div class="row">
-                    
-                    <div class="col-lg-6">
-                        <div class="view-label"><?= $model->getAttributeLabel('diachi') ?></div>
-                        <div class="view-value"><?= Html::encode($model->diachi) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('trangthaiphaply_id') ?></div>
-                        <div class="view-value"><?= Html::encode($model->trangthaiphaply ? $model->trangthaiphaply->ten : '') ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('tiendo_id') ?></div>
-                        <div class="view-value"><?= Html::encode(isset($model->tiendo) ? $model->tiendo->ten : '') ?></div>
-                    </div>
-                </div>
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <div class="view-label"><?= $model->getAttributeLabel('diachi') ?></div>
+                                <div class="view-value"><?= Html::encode($model->diachi) ?></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('trangthaiphaply_id') ?></div>
+                                <div class="view-value"><?= Html::encode($model->trangthaiphaply ? $model->trangthaiphaply->ten : '') ?></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('tiendo_id') ?></div>
+                                <div class="view-value"><?= Html::encode(isset($model->tiendo) ? $model->tiendo->ten : '') ?></div>
+                            </div>
+                        </div>
 
-                <div class="row">                   
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('dientich') ?></div>
-                        <div class="view-value"><?= Html::encode($model->dientich) ? Html::encode($model->dientich) . ' m²' : '' ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('dai') ?></div>
-                        <div class="view-value"><?= Html::encode($model->dai) ? Html::encode($model->dai) . ' m' : '' ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('rong') ?></div>
-                        <div class="view-value"><?= Html::encode($model->rong) ? Html::encode($model->rong) . ' m' : '' ?></div>
-                    </div>
-                </div>
+                        <div class="row">                   
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('dientich') ?></div>
+                                <div class="view-value"><?= Html::encode($model->dientich) ? Html::encode($model->dientich) . ' m²' : '' ?></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('dai') ?></div>
+                                <div class="view-value"><?= Html::encode($model->dai) ? Html::encode($model->dai) . ' m' : '' ?></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('rong') ?></div>
+                                <div class="view-value"><?= Html::encode($model->rong) ? Html::encode($model->rong) . ' m' : '' ?></div>
+                            </div>
+                        </div>
 
-                <div class="row">
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('ngay_tiepnhan') ?></div>
-                        <div class="view-value"><?= $model->ngay_tiepnhan ? Yii::$app->formatter->asDate($model->ngay_tiepnhan, 'php:d/m/Y') : '' ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('ngay_bangiao') ?></div>
-                        <div class="view-value"><?= $model->ngay_bangiao ? Yii::$app->formatter->asDate($model->ngay_bangiao, 'php:d/m/Y') : '' ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('trangthai_capgiay') ?></div>
-                        <div class="view-value"><?= ($model->trangthai_capgiay == 1 || $model->trangthai_capgiay === 't' || $model->trangthai_capgiay === true) ? 'Đã cấp' : 'Chưa cấp' ?></div>
-                    </div>
-                </div>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('ngay_tiepnhan') ?></div>
+                                <div class="view-value"><?= $model->ngay_tiepnhan ? Yii::$app->formatter->asDate($model->ngay_tiepnhan, 'php:d/m/Y') : '' ?></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('ngay_bangiao') ?></div>
+                                <div class="view-value"><?= $model->ngay_bangiao ? Yii::$app->formatter->asDate($model->ngay_bangiao, 'php:d/m/Y') : '' ?></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('trangthai_capgiay') ?></div>
+                                <div class="view-value"><?= ($model->trangthai_capgiay == 1 || $model->trangthai_capgiay === 't' || $model->trangthai_capgiay === true) ? 'Đã cấp' : 'Chưa cấp' ?></div>
+                            </div>
+                        </div>
 
-                <div class="row">
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('giatri_hd') ?></div>
-                        <div class="view-value"><?= is_numeric($model->giatri_hd) ? number_format($model->giatri_hd, 0, ',', '.') . ' đ' : Html::encode($model->giatri_hd) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('d_sotien_thu') ?></div>
-                        <div class="view-value"><?= is_numeric($model->d_sotien_thu) ? number_format($model->d_sotien_thu, 0, ',', '.') . ' đ' : Html::encode($model->d_sotien_thu) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('d_sotien_conlai') ?></div>
-                        <div class="view-value"><?= is_numeric($model->d_sotien_conlai) ? number_format($model->d_sotien_conlai, 0, ',', '.') . ' đ' : Html::encode($model->d_sotien_conlai) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('quyetdinh') ?></div>
-                        <div class="view-value"><?= Html::encode($model->quyetdinh) ?></div>
-                    </div>
-                </div>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('giatri_hd') ?></div>
+                                <div class="view-value"><?= is_numeric($model->giatri_hd) ? number_format($model->giatri_hd, 0, ',', '.') . ' đ' : Html::encode($model->giatri_hd) ?></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('d_sotien_thu') ?></div>
+                                <div class="view-value"><?= is_numeric($model->d_sotien_thu) ? number_format($model->d_sotien_thu, 0, ',', '.') . ' đ' : Html::encode($model->d_sotien_thu) ?></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('d_sotien_conlai') ?></div>
+                                <div class="view-value"><?= is_numeric($model->d_sotien_conlai) ? number_format($model->d_sotien_conlai, 0, ',', '.') . ' đ' : Html::encode($model->d_sotien_conlai) ?></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('quyetdinh') ?></div>
+                                <div class="view-value"><?= Html::encode($model->quyetdinh) ?></div>
+                            </div>
+                        </div>
 
-                <div class="row">
-                   <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('dv_quanly') ?></div>
-                        <div class="view-value"><?= Html::encode($model->dv_quanly) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('dv_bangiao') ?></div>
-                        <div class="view-value"><?= Html::encode($model->dv_bangiao) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('phap_ly_giao_quan_ly') ?></div>
-                        <div class="view-value"><?= Html::encode($model->phap_ly_giao_quan_ly) ?></div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="view-label"><?= $model->getAttributeLabel('don_vi_duoc_giao_quan_ly') ?></div>
-                        <div class="view-value"><?= Html::encode($model->don_vi_duoc_giao_quan_ly) ?></div>
-                    </div>
-                </div>
+                        <div class="row">
+                           <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('dv_quanly') ?></div>
+                                <div class="view-value"><?= Html::encode($model->dv_quanly) ?></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('dv_bangiao') ?></div>
+                                <div class="view-value"><?= Html::encode($model->dv_bangiao) ?></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('phap_ly_giao_quan_ly') ?></div>
+                                <div class="view-value"><?= Html::encode($model->phap_ly_giao_quan_ly) ?></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('don_vi_duoc_giao_quan_ly') ?></div>
+                                <div class="view-value"><?= Html::encode($model->don_vi_duoc_giao_quan_ly) ?></div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="view-label"><?= $model->getAttributeLabel('ghichu') ?></div>
+                                <div class="view-value" style="min-height:60px;"><?= nl2br(Html::encode($model->ghichu)) ?></div>
+                            </div>
+                        </div>
+
+                        <?php if (!empty($images)): ?>
+                        <hr>
+                        <h5 class="fw-bold mb-3"><i class="fa fa-images me-1"></i> Hình ảnh thực tế</h5>
+                        <div class="row mb-4">
+                            <?php foreach ($images as $img): ?>
+                                <div class="col-md-2 mb-3">
+                                    <a href="javascript:void(0)" class="image-lightbox" data-bs-toggle="modal" data-bs-target="#lightboxModal" data-src="<?= Url::to('@web/' . $img->file_path) ?>">
+                                        <?= Html::img(Url::to('@web/' . $img->file_path), ['class' => 'img-thumbnail w-100', 'style' => 'height: 120px; object-fit: cover; cursor: pointer;']) ?>
+                                    </a>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+
+                        <!-- Lightbox Modal -->
+                        <div class="modal fade" id="lightboxModal" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered modal-xl">
+                                <div class="modal-content bg-transparent border-0 shadow-none">
+                                    <div class="modal-header border-0 pb-0">
+                                        <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(1) grayscale(100%) brightness(200%);"></button>
+                                    </div>
+                                    <div class="modal-body text-center pt-0 position-relative">
+                                        <button id="lightboxPrev" class="btn btn-outline-light position-absolute top-50 start-0 translate-middle-y border-0" style="margin-left: 10px; font-size: 2rem; z-index: 10; display: none;"><i class="fa fa-angle-left"></i></button>
+                                        <img id="lightboxImage" src="" class="img-fluid rounded shadow" style="max-height: 85vh;">
+                                        <button id="lightboxNext" class="btn btn-outline-light position-absolute top-50 end-0 translate-middle-y border-0" style="margin-right: 10px; font-size: 2rem; z-index: 10; display: none;"><i class="fa fa-angle-right"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <?php endif; ?>
+                    </div> <!-- end tab-basic -->
+
+                    <div class="tab-pane" id="tab-management" role="tabpanel" aria-labelledby="management-tab">
+                        <h5 class="fw-bold text-primary mb-3"><i class="fa fa-file-signature me-1"></i> Quyết định bố trí</h5>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('ma_qd_botri') ?></div>
+                                <div class="view-value"><?= Html::encode($model->ma_qd_botri) ?></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('da_boithuong') ?></div>
+                                <div class="view-value"><?= Html::encode($model->da_boithuong) ?></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('hinhthuc_botri') ?></div>
+                                <div class="view-value"><?= Html::encode($model->hinhthuc_botri) ?></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('thoihan_sudung') ?></div>
+                                <div class="view-value"><?= Html::encode($model->thoihan_sudung) ?></div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="view-label"><?= $model->getAttributeLabel('soqd_botri_bandau') ?></div>
+                                <div class="view-value"><?= Html::encode($model->soqd_botri_bandau) ?></div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="view-label"><?= $model->getAttributeLabel('ngayqd_botri_bandau') ?></div>
+                                <div class="view-value"><?= $model->ngayqd_botri_bandau ? Yii::$app->formatter->asDate($model->ngayqd_botri_bandau, 'php:d/m/Y') : '' ?></div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="view-label"><?= $model->getAttributeLabel('noiqd_botri_bandau') ?></div>
+                                <div class="view-value"><?= Html::encode($model->noiqd_botri_bandau) ?></div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="view-label"><?= $model->getAttributeLabel('soqd_botri_dieuchinh') ?></div>
+                                <div class="view-value"><?= Html::encode($model->soqd_botri_dieuchinh) ?></div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="view-label"><?= $model->getAttributeLabel('ngayqd_botri_dieuchinh') ?></div>
+                                <div class="view-value"><?= $model->ngayqd_botri_dieuchinh ? Yii::$app->formatter->asDate($model->ngayqd_botri_dieuchinh, 'php:d/m/Y') : '' ?></div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="view-label"><?= $model->getAttributeLabel('noiqd_botri_dieuchinh') ?></div>
+                                <div class="view-value"><?= Html::encode($model->noiqd_botri_dieuchinh) ?></div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="view-label"><?= $model->getAttributeLabel('ngay_hethan_botri') ?></div>
+                                <div class="view-value"><?= $model->ngay_hethan_botri ? Yii::$app->formatter->asDate($model->ngay_hethan_botri, 'php:d/m/Y') : '' ?></div>
+                            </div>
+                        </div>
+                        <h5 class="fw-bold text-primary border-top pt-3 mt-3 mb-3"><i class="fa fa-file-contract me-1"></i> Hợp đồng & Bàn giao</h5>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('so_hd') ?></div>
+                                <div class="view-value"><?= Html::encode($model->so_hd) ?></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('ngay_hd') ?></div>
+                                <div class="view-value"><?= $model->ngay_hd ? Yii::$app->formatter->asDate($model->ngay_hd, 'php:d/m/Y') : '' ?></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('banve_raso') ?></div>
+                                <div class="view-value"><?= ($model->banve_raso == 1 || $model->banve_raso === 't' || $model->banve_raso === true) ? 'Đã nộp' : 'Chưa nộp' ?></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('hd_tragop') ?></div>
+                                <div class="view-value"><?= ($model->hd_tragop == 1 || $model->hd_tragop === 't' || $model->hd_tragop === true) ? 'Có' : 'Không' ?></div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="view-label"><?= $model->getAttributeLabel('tong_hd_bandau') ?></div>
+                                <div class="view-value"><?= $model->tong_hd_bandau ? number_format($model->tong_hd_bandau, 0, ',', '.') . ' đ' : '' ?></div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="view-label"><?= $model->getAttributeLabel('tien_hd_landau') ?></div>
+                                <div class="view-value"><?= $model->tien_hd_landau ? number_format($model->tien_hd_landau, 0, ',', '.') . ' đ' : '' ?></div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="view-label"><?= $model->getAttributeLabel('tien_hd_conlai') ?></div>
+                                <div class="view-value"><?= $model->tien_hd_conlai ? number_format($model->tien_hd_conlai, 0, ',', '.') . ' đ' : '' ?></div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="view-label"><?= $model->getAttributeLabel('tong_hd_dieuchinh_goc') ?></div>
+                                <div class="view-value"><?= $model->tong_hd_dieuchinh_goc ? number_format($model->tong_hd_dieuchinh_goc, 0, ',', '.') . ' đ' : '' ?></div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="view-label"><?= $model->getAttributeLabel('tong_hd_dieuchinh_lai') ?></div>
+                                <div class="view-value"><?= $model->tong_hd_dieuchinh_lai ? number_format($model->tong_hd_dieuchinh_lai, 0, ',', '.') . ' đ' : '' ?></div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="view-label"><?= $model->getAttributeLabel('so_plhd') ?></div>
+                                <div class="view-value"><?= Html::encode($model->so_plhd) ?></div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="view-label"><?= $model->getAttributeLabel('ngay_plhd') ?></div>
+                                <div class="view-value"><?= $model->ngay_plhd ? Yii::$app->formatter->asDate($model->ngay_plhd, 'php:d/m/Y') : '' ?></div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="view-label"><?= $model->getAttributeLabel('so_bbbg') ?></div>
+                                <div class="view-value"><?= Html::encode($model->so_bbbg) ?></div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="view-label"><?= $model->getAttributeLabel('ngay_bbbg') ?></div>
+                                <div class="view-value"><?= $model->ngay_bbbg ? Yii::$app->formatter->asDate($model->ngay_bbbg, 'php:d/m/Y') : '' ?></div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="view-label"><?= $model->getAttributeLabel('so_bbtl') ?></div>
+                                <div class="view-value"><?= Html::encode($model->so_bbtl) ?></div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="view-label"><?= $model->getAttributeLabel('ngay_bbtl') ?></div>
+                                <div class="view-value"><?= $model->ngay_bbtl ? Yii::$app->formatter->asDate($model->ngay_bbtl, 'php:d/m/Y') : '' ?></div>
+                            </div>
+                        </div>
+
+                        <div class="row border-top pt-3 mt-3">
+                            <div class="col-md-12">
+                                <h6 class="text-danger fw-bold"><i class="fa fa-exclamation-triangle me-1"></i> Hợp đồng đã hủy / Thay thế</h6>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('so_hd_huy') ?></div>
+                                <div class="view-value"><?= Html::encode($model->so_hd_huy) ?></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('ngay_hd_huy') ?></div>
+                                <div class="view-value"><?= $model->ngay_hd_huy ? Yii::$app->formatter->asDate($model->ngay_hd_huy, 'php:d/m/Y') : '' ?></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('so_bbtl_huy') ?></div>
+                                <div class="view-value"><?= Html::encode($model->so_bbtl_huy) ?></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('ngay_bbtl_huy') ?></div>
+                                <div class="view-value"><?= $model->ngay_bbtl_huy ? Yii::$app->formatter->asDate($model->ngay_bbtl_huy, 'php:d/m/Y') : '' ?></div>
+                            </div>
+                        </div>
+                        <h5 class="fw-bold text-primary border-top pt-3 mt-3 mb-3"><i class="fa fa-users me-1"></i> Chủ hộ & Ủy quyền</h5>
+                        <div class="row">
+                            <!-- Chủ hộ 1 -->
+                            <div class="col-md-6 border-end">
+                                <h6 class="fw-bold text-primary mb-3"><i class="fa fa-user me-1"></i> Chủ hộ 1</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="view-label"><?= $model->getAttributeLabel('chuho_1') ?></div>
+                                        <div class="view-value"><?= Html::encode($model->chuho_1) ?></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="view-label"><?= $model->getAttributeLabel('sdt_ch1') ?></div>
+                                        <div class="view-value"><?= Html::encode($model->sdt_ch1) ?></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="view-label"><?= $model->getAttributeLabel('ngaysinh_ch1') ?></div>
+                                        <div class="view-value"><?= $model->ngaysinh_ch1 ? Yii::$app->formatter->asDate($model->ngaysinh_ch1, 'php:d/m/Y') : '' ?></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="view-label"><?= $model->getAttributeLabel('cccd_ch1') ?></div>
+                                        <div class="view-value"><?= Html::encode($model->cccd_ch1) ?></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="view-label"><?= $model->getAttributeLabel('cccd_ngaycap_ch1') ?></div>
+                                        <div class="view-value"><?= $model->cccd_ngaycap_ch1 ? Yii::$app->formatter->asDate($model->cccd_ngaycap_ch1, 'php:d/m/Y') : '' ?></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="view-label"><?= $model->getAttributeLabel('cccd_noicap_ch1') ?></div>
+                                        <div class="view-value"><?= Html::encode($model->cccd_noicap_ch1) ?></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Chủ hộ 2 -->
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-primary mb-3"><i class="fa fa-user me-1"></i> Chủ hộ 2</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="view-label"><?= $model->getAttributeLabel('chuho_2') ?></div>
+                                        <div class="view-value"><?= Html::encode($model->chuho_2) ?></div>
+                                    </div>
+                                    <div class="col-md-6 text-center">
+                                        &nbsp;
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="view-label"><?= $model->getAttributeLabel('ngaysinh_ch2') ?></div>
+                                        <div class="view-value"><?= $model->ngaysinh_ch2 ? Yii::$app->formatter->asDate($model->ngaysinh_ch2, 'php:d/m/Y') : '' ?></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="view-label"><?= $model->getAttributeLabel('cccd_ch2') ?></div>
+                                        <div class="view-value"><?= Html::encode($model->cccd_ch2) ?></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="view-label"><?= $model->getAttributeLabel('cccd_ngaycap_ch2') ?></div>
+                                        <div class="view-value"><?= $model->cccd_ngaycap_ch2 ? Yii::$app->formatter->asDate($model->cccd_ngaycap_ch2, 'php:d/m/Y') : '' ?></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="view-label"><?= $model->getAttributeLabel('cccd_noicap_ch2') ?></div>
+                                        <div class="view-value"><?= Html::encode($model->cccd_noicap_ch2) ?></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row border-top pt-3 mt-3">
+                            <div class="col-md-12">
+                                <h6 class="fw-bold text-success mb-3"><i class="fa fa-user-shield me-1"></i> Người được Ủy quyền</h6>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="view-label"><?= $model->getAttributeLabel('nguoi_uyquyen') ?></div>
+                                <div class="view-value"><?= Html::encode($model->nguoi_uyquyen) ?></div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="view-label"><?= $model->getAttributeLabel('sdt_uyquyen') ?></div>
+                                <div class="view-value"><?= Html::encode($model->sdt_uyquyen) ?></div>
+                            </div>
+                        </div>
+                        <h5 class="fw-bold text-primary border-top pt-3 mt-3 mb-3"><i class="fa fa-folder-open me-1"></i> Hồ sơ & Thụ lý</h5>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="view-label"><?= $model->getAttributeLabel('cv_thuly') ?></div>
+                                <div class="view-value"><?= Html::encode($model->cv_thuly) ?></div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="view-label"><?= $model->getAttributeLabel('cv_giu_hs') ?></div>
+                                <div class="view-value"><?= Html::encode($model->cv_giu_hs) ?></div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="view-label"><?= $model->getAttributeLabel('tinhtrang_hs') ?></div>
+                                <div class="view-value"><?= Html::encode($model->tinhtrang_hs) ?></div>
+                            </div>
+                        </div>
+                    </div> <!-- end tab-management -->
+                </div> <!-- end tab-content -->
                 
-                <?php if (!empty($images)): ?>
-                <hr>
-                <h5 class="fw-bold mb-3"><i class="fa fa-images me-1"></i> Hình ảnh thực tế</h5>
-                <div class="row mb-4">
-                    <?php foreach ($images as $img): ?>
-                        <div class="col-md-2 mb-3">
-                            <a href="javascript:void(0)" class="image-lightbox" data-bs-toggle="modal" data-bs-target="#lightboxModal" data-src="<?= Url::to('@web/' . $img->file_path) ?>">
-                                <?= Html::img(Url::to('@web/' . $img->file_path), ['class' => 'img-thumbnail w-100', 'style' => 'height: 120px; object-fit: cover; cursor: pointer;']) ?>
-                            </a>
-                        </div>
-                    <?php endforeach; ?>
 
-                </div>
 
-                <!-- Lightbox Modal -->
-                <div class="modal fade" id="lightboxModal" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered modal-xl">
-                        <div class="modal-content bg-transparent border-0 shadow-none">
-                            <div class="modal-header border-0 pb-0">
-                                <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(1) grayscale(100%) brightness(200%);"></button>
-                            </div>
-                            <div class="modal-body text-center pt-0 position-relative">
-                                <button id="lightboxPrev" class="btn btn-outline-light position-absolute top-50 start-0 translate-middle-y border-0" style="margin-left: 10px; font-size: 2rem; z-index: 10; display: none;"><i class="fa fa-angle-left"></i></button>
-                                <img id="lightboxImage" src="" class="img-fluid rounded shadow" style="max-height: 85vh;">
-                                <button id="lightboxNext" class="btn btn-outline-light position-absolute top-50 end-0 translate-middle-y border-0" style="margin-right: 10px; font-size: 2rem; z-index: 10; display: none;"><i class="fa fa-angle-right"></i></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <?php endif; ?>
-
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="view-label"><?= $model->getAttributeLabel('ghichu') ?></div>
-                        <div class="view-value" style="min-height:60px;"><?= nl2br(Html::encode($model->ghichu)) ?></div>
-                    </div>
-                </div>
 
                 <div class="row">
                     <div class="col-md-3">

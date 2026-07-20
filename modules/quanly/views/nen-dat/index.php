@@ -53,7 +53,7 @@ $phuongxaList = ArrayHelper::map(DanhmucServices::getDanhmuc()['phuongxa'], 'id'
                 </div>
 
                 <div class="col-md-3 mb-3">
-                    <?= $form->field($searchModel, 'sohieu_can')->textInput(['placeholder' => 'Số hiệu căn...'])->label('Số hiệu căn') ?>
+                    <?= $form->field($searchModel, 'sohieu_can')->textInput(['placeholder' => 'Mã nền đất...'])->label('Mã nền đất') ?>
                 </div>
 
                 <div class="col-md-3 mb-3">
