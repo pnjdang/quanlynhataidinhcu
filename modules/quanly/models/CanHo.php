@@ -194,7 +194,7 @@ class CanHo extends \app\modules\base\BaseModel
             'don_vi_duoc_giao_quan_ly' => 'Đơn vị được giao quản lý',
             'thoi_han_su_dung' => 'Thời hạn sử dụng',
             'tiendo_id' => 'Tiến độ bố trí',
-            'trangthai_loai' => 'Hình thức HĐ',
+            'trangthai_loai' => 'Loại hình',
             'hinhthucbotri_id' => 'Hình thức bố trí',
             'trangthai_dacbiet' => 'Trường hợp đặc biệt',
             'trangthai_boctham' => 'Tình trạng bốc thăm',
