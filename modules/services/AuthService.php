@@ -32,9 +32,6 @@ class AuthService
     {
         // ============================================================
         // [TEST MODE] Cấu hình test user giả lập (Global)
-        // Đặt ở đây để chạy trên mọi Controller (kể cả SiteController)
-        // ============================================================
-        
         //  if (self::$overrideUser === null) self::$overrideUser = TestMockDataService::createMockUser('ADMIN');
         //if (self::$overrideUser === null) self::$overrideUser = MockDataService::createMockUser(self::ROLE_PHUONGXA);
         

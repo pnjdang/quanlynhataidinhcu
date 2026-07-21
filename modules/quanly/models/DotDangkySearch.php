@@ -42,7 +42,7 @@ class DotDangkySearch extends DotDangky
      */
     public function search($params)
     {
-        $query = DotDangky::find()->where(['status' => 1]);
+        $query = DotDangky::find()->where(['dot_dangky.status' => 1]);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
@@ -57,20 +57,20 @@ class DotDangkySearch extends DotDangky
         }
 
         $query->andFilterWhere([
-            'id' => $this->id,
-            'thoihan' => $this->thoihan,
-            'duan_id' => $this->duan_id,
-            'status' => $this->status,
-            'created_by' => $this->created_by,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
-            'updated_by' => $this->updated_by,
+            'dot_dangky.id' => $this->id,
+            'dot_dangky.thoihan' => $this->thoihan,
+            'dot_dangky.duan_id' => $this->duan_id,
+            'dot_dangky.status' => $this->status,
+            'dot_dangky.created_by' => $this->created_by,
+            'dot_dangky.created_at' => $this->created_at,
+            'dot_dangky.updated_at' => $this->updated_at,
+            'dot_dangky.updated_by' => $this->updated_by,
         ]);
 
-        $query->andFilterWhere(['ilike', 'ten', $this->ten])
-            ->andFilterWhere(['ilike', 'ghichu', $this->ghichu])
-            ->andFilterWhere(['>=', 'nhucau_canho', $this->nhucau_canho])
-            ->andFilterWhere(['>=', 'nhucau_nendat', $this->nhucau_nendat]);
+        $query->andFilterWhere(['ilike', 'dot_dangky.ten', $this->ten])
+            ->andFilterWhere(['ilike', 'dot_dangky.ghichu', $this->ghichu])
+            ->andFilterWhere(['>=', 'dot_dangky.nhucau_canho', $this->nhucau_canho])
+            ->andFilterWhere(['>=', 'dot_dangky.nhucau_nendat', $this->nhucau_nendat]);
 
         return $dataProvider;
     }

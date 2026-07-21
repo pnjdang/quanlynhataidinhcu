@@ -103,12 +103,19 @@ return [
      [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
-        'attribute'=>'trangthoai_loai',
+        'attribute'=>'trangthai_loai',
         'label' => 'Hình thức HĐ',
         'format' => 'raw',
         'value' => function($model) {
-            if ($model->trangthai_loai == true) return 'Nhà ở xã hội';
-            elseif ($model->trangthai_loai === false || $model->trangthai_loai === 0) return 'Đấu giá';
+            if ($model->trangthai_loai === 0 || $model->trangthai_loai === '0' || $model->trangthai_loai === null || $model->trangthai_loai === '') {
+                return 'Nhà ở Tái định cư';
+            }
+            if ($model->trangthai_loai == 1) {
+                return 'Đấu giá';
+            }
+            if ($model->trangthai_loai == 2) {
+                return 'Nhà ở xã hội';
+            }
             return '';
         },
     ],
