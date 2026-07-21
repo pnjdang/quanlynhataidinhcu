@@ -32,7 +32,12 @@ class HopDongController extends BaseController
                         'roles' => ['@'], // Yêu cầu người dùng phải đăng nhập
                         'matchCallback' => function ($rule, $action) {
                             // Cho phép nếu là Admin hoặc tài khoản có donvi_quanly_id
-                            return AuthService::isAdmin() || AuthService::getDonviQuanlyId() || AuthService::isKhach();
+                            return AuthService::isAdmin() || 
+                            AuthService::isSoxaydung() || 
+                            AuthService::isPhuongxa() || 
+                            AuthService::isDonviquanly() || 
+                            AuthService::isPhuongxaNendat() || 
+                            AuthService::isQuanlyNendat() || AuthService::isKhach();
                         }
                     ],
                     [
@@ -40,7 +45,9 @@ class HopDongController extends BaseController
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
-                            return AuthService::isAdmin() || AuthService::getDonviQuanlyId();
+                            return AuthService::isAdmin() || AuthService::getDonviQuanlyId() || 
+                            AuthService::isSoxaydung() || 
+                            AuthService::isDonviquanly();;
                         }
                     ],
                 ],

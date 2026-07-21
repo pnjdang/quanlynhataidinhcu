@@ -66,9 +66,8 @@ class KhuTdc extends \app\modules\base\BaseModel
     public function init()
     {
         parent::init();
-        if ($this->isNewRecord && empty($this->ma_dinhdanh)) {
-            $this->ma_dinhdanh = 'N' . substr(time(), -5). '-' 
-    . str_pad(rand(0, 999), 3, '0', STR_PAD_LEFT);
+        if ($this->isNewRecord && empty($this->ma_dinhdanh) && static::class === self::class) {
+            $this->ma_dinhdanh = 'N' . substr(time(), -5). '-' . str_pad(rand(0, 999), 3, '0', STR_PAD_LEFT);
         }
     }
 
