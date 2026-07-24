@@ -171,7 +171,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         <?= $form->field($model, 'ngay_tiepnhan')->widget(DatePicker::class, [
                             'options' => [
                                 'placeholder' => 'Chọn ngày...',
-                                'value' => $model->ngay_tiepnhan ? Yii::$app->formatter->asDate($model->ngay_tiepnhan, 'php:d/m/Y') : ''
+                                'value' => $model::formatDateDisplay($model->ngay_tiepnhan)
                             ],
                             'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                         ]); ?>
@@ -180,7 +180,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         <?= $form->field($model, 'ngay_bangiao')->widget(DatePicker::class, [
                             'options' => [
                                 'placeholder' => 'Chọn ngày...',
-                                'value' => $model->ngay_bangiao ? Yii::$app->formatter->asDate($model->ngay_bangiao, 'php:d/m/Y') : ''
+                                'value' => $model::formatDateDisplay($model->ngay_bangiao)
                             ],
                             'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                         ]); ?>
@@ -289,7 +289,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                 <?= $form->field($model, 'ngayqd_botri_bandau')->widget(DatePicker::class, [
                                     'options' => [
                                         'placeholder' => 'Chọn ngày...',
-                                        'value' => $model->ngayqd_botri_bandau ? Yii::$app->formatter->asDate($model->ngayqd_botri_bandau, 'php:d/m/Y') : ''
+                                        'value' => $model::formatDateDisplay($model->ngayqd_botri_bandau)
                                     ],
                                     'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                                 ]); ?>
@@ -306,7 +306,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                 <?= $form->field($model, 'ngayqd_botri_dieuchinh')->widget(DatePicker::class, [
                                     'options' => [
                                         'placeholder' => 'Chọn ngày...',
-                                        'value' => $model->ngayqd_botri_dieuchinh ? Yii::$app->formatter->asDate($model->ngayqd_botri_dieuchinh, 'php:d/m/Y') : ''
+                                        'value' => $model::formatDateDisplay($model->ngayqd_botri_dieuchinh)
                                     ],
                                     'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                                 ]); ?>
@@ -320,7 +320,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                 <?= $form->field($model, 'ngay_hethan_botri')->widget(DatePicker::class, [
                                     'options' => [
                                         'placeholder' => 'Chọn ngày...',
-                                        'value' => $model->ngay_hethan_botri ? Yii::$app->formatter->asDate($model->ngay_hethan_botri, 'php:d/m/Y') : ''
+                                        'value' => $model::formatDateDisplay($model->ngay_hethan_botri)
                                     ],
                                     'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                                 ]); ?>
@@ -339,7 +339,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                 <?= $form->field($model, 'ngay_hd')->widget(DatePicker::class, [
                                     'options' => [
                                         'placeholder' => 'Chọn ngày...',
-                                        'value' => $model->ngay_hd ? Yii::$app->formatter->asDate($model->ngay_hd, 'php:d/m/Y') : ''
+                                        'value' => $model::formatDateDisplay($model->ngay_hd)
                                     ],
                                     'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                                 ]); ?>
@@ -404,7 +404,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                 <?= $form->field($model, 'ngay_plhd')->widget(DatePicker::class, [
                                     'options' => [
                                         'placeholder' => 'Chọn ngày...',
-                                        'value' => $model->ngay_plhd ? Yii::$app->formatter->asDate($model->ngay_plhd, 'php:d/m/Y') : ''
+                                        'value' => $model::formatDateDisplay($model->ngay_plhd)
                                     ],
                                     'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                                 ]); ?>
@@ -419,7 +419,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                 <?= $form->field($model, 'ngay_bbbg')->widget(DatePicker::class, [
                                     'options' => [
                                         'placeholder' => 'Chọn ngày...',
-                                        'value' => $model->ngay_bbbg ? Yii::$app->formatter->asDate($model->ngay_bbbg, 'php:d/m/Y') : ''
+                                        'value' => $model::formatDateDisplay($model->ngay_bbbg)
                                     ],
                                     'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                                 ]); ?>
@@ -431,7 +431,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                 <?= $form->field($model, 'ngay_bbtl')->widget(DatePicker::class, [
                                     'options' => [
                                         'placeholder' => 'Chọn ngày...',
-                                        'value' => $model->ngay_bbtl ? Yii::$app->formatter->asDate($model->ngay_bbtl, 'php:d/m/Y') : ''
+                                        'value' => $model::formatDateDisplay($model->ngay_bbtl)
                                     ],
                                     'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                                 ]); ?>
@@ -449,7 +449,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                 <?= $form->field($model, 'ngay_hd_huy')->widget(DatePicker::class, [
                                     'options' => [
                                         'placeholder' => 'Chọn ngày...',
-                                        'value' => $model->ngay_hd_huy ? Yii::$app->formatter->asDate($model->ngay_hd_huy, 'php:d/m/Y') : ''
+                                        'value' => $model::formatDateDisplay($model->ngay_hd_huy)
                                     ],
                                     'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                                 ]); ?>
@@ -461,7 +461,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                 <?= $form->field($model, 'ngay_bbtl_huy')->widget(DatePicker::class, [
                                     'options' => [
                                         'placeholder' => 'Chọn ngày...',
-                                        'value' => $model->ngay_bbtl_huy ? Yii::$app->formatter->asDate($model->ngay_bbtl_huy, 'php:d/m/Y') : ''
+                                        'value' => $model::formatDateDisplay($model->ngay_bbtl_huy)
                                     ],
                                     'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                                 ]); ?>
@@ -483,7 +483,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                         <?= $form->field($model, 'ngaysinh_ch1')->widget(DatePicker::class, [
                                             'options' => [
                                                 'placeholder' => 'Chọn ngày...',
-                                                'value' => $model->ngaysinh_ch1 ? Yii::$app->formatter->asDate($model->ngaysinh_ch1, 'php:d/m/Y') : ''
+                                                'value' => $model::formatDateDisplay($model->ngaysinh_ch1)
                                             ],
                                             'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                                         ]); ?>
@@ -495,7 +495,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                         <?= $form->field($model, 'cccd_ngaycap_ch1')->widget(DatePicker::class, [
                                             'options' => [
                                                 'placeholder' => 'Chọn ngày...',
-                                                'value' => $model->cccd_ngaycap_ch1 ? Yii::$app->formatter->asDate($model->cccd_ngaycap_ch1, 'php:d/m/Y') : ''
+                                                'value' => $model::formatDateDisplay($model->cccd_ngaycap_ch1)
                                             ],
                                             'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                                         ]); ?>
@@ -520,7 +520,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                         <?= $form->field($model, 'ngaysinh_ch2')->widget(DatePicker::class, [
                                             'options' => [
                                                 'placeholder' => 'Chọn ngày...',
-                                                'value' => $model->ngaysinh_ch2 ? Yii::$app->formatter->asDate($model->ngaysinh_ch2, 'php:d/m/Y') : ''
+                                                'value' => $model::formatDateDisplay($model->ngaysinh_ch2)
                                             ],
                                             'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                                         ]); ?>
@@ -532,7 +532,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                         <?= $form->field($model, 'cccd_ngaycap_ch2')->widget(DatePicker::class, [
                                             'options' => [
                                                 'placeholder' => 'Chọn ngày...',
-                                                'value' => $model->cccd_ngaycap_ch2 ? Yii::$app->formatter->asDate($model->cccd_ngaycap_ch2, 'php:d/m/Y') : ''
+                                                'value' => $model::formatDateDisplay($model->cccd_ngaycap_ch2)
                                             ],
                                             'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                                         ]); ?>

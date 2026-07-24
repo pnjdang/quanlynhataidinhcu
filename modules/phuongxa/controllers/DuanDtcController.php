@@ -389,14 +389,14 @@ class DuanDtcController extends BaseController
 
         $request = Yii::$app->request;
         if ($name = $request->get('search_name')) {
-            $query->andFilterWhere(['like', 'ho_dan.ten', $name]);
+            $query->andFilterWhere(['ilike', 'ho_dan.ten', $name]);
         }
         if ($cccd = $request->get('search_cccd')) {
-            $query->andFilterWhere(['like', 'ho_dan.cccd', $cccd]);
+            $query->andFilterWhere(['ilike', 'ho_dan.cccd', $cccd]);
         }
         if ($apt = $request->get('search_apartment')) {
             // apartment search uses canho relation
-            $query->andFilterWhere(['like', 'can_ho.sohieu_can', $apt]);
+            $query->andFilterWhere(['ilike', 'can_ho.sohieu_can', $apt]);
         }
         if ($status = $request->get('search_status')) {
             $query->andFilterWhere(['resettlement_process.status' => $status]);

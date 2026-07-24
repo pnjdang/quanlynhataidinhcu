@@ -162,7 +162,7 @@ class SiteController extends Controller
 
         if (!empty($qTrim)) {
             // 1. Tìm kiếm Dự án
-            $duans = DuAn::find()->where(['like', 'ten', $qTrim])->orWhere(['like', 'ma', $qTrim])->all();
+            $duans = DuAn::find()->where(['ilike', 'ten', $qTrim])->orWhere(['ilike', 'ma', $qTrim])->all();
             foreach ($duans as $d) {
                 $results[] = [
                     'type' => 'Dự án',
@@ -173,7 +173,7 @@ class SiteController extends Controller
             }
 
             // 2. Tìm kiếm Chung cư
-            $chungcus = ChungCu::find()->where(['like', 'ten_chungcu', $qTrim])->orWhere(['like', 'ma_dinhdanh', $qTrim])->orWhere(['like', 'diachi', $qTrim])->all();
+            $chungcus = ChungCu::find()->where(['ilike', 'ten_chungcu', $qTrim])->orWhere(['ilike', 'ma_dinhdanh', $qTrim])->orWhere(['ilike', 'diachi', $qTrim])->all();
             foreach ($chungcus as $c) {
                 $results[] = [
                     'type' => 'Chung cư',
@@ -184,7 +184,7 @@ class SiteController extends Controller
             }
 
             // 3. Tìm kiếm Căn hộ
-            $canhos = CanHo::find()->where(['like', 'sohieu_can', $qTrim])->all();
+            $canhos = CanHo::find()->where(['ilike', 'sohieu_can', $qTrim])->orWhere(['ilike', 'ma_dinhdanh', $qTrim])->all();
             foreach ($canhos as $c) {
                 $results[] = [
                     'type' => 'Căn hộ',
@@ -195,7 +195,7 @@ class SiteController extends Controller
             }
 
             // 4. Tìm kiếm Khu TĐC
-            $khutdcs = KhuTdc::find()->where(['like', 'ten_khu', $qTrim])->orWhere(['like', 'ma_dinhdanh', $qTrim])->orWhere(['like', 'diachi', $qTrim])->all();
+            $khutdcs = KhuTdc::find()->where(['ilike', 'ten_khu', $qTrim])->orWhere(['ilike', 'ma_dinhdanh', $qTrim])->orWhere(['ilike', 'diachi', $qTrim])->all();
             foreach ($khutdcs as $k) {
                 $results[] = [
                     'type' => 'Khu TĐC',
@@ -206,7 +206,7 @@ class SiteController extends Controller
             }
 
             // 5. Tìm kiếm Nền đất
-            $nendats = NenDat::find()->where(['like', 'sohieu_can', $qTrim])->all();
+            $nendats = NenDat::find()->where(['ilike', 'sohieu_can', $qTrim])->orWhere(['ilike', 'ma_dinhdanh', $qTrim])->all();
             foreach ($nendats as $n) {
                 $results[] = [
                     'type' => 'Nền đất',
@@ -218,7 +218,7 @@ class SiteController extends Controller
 
             // 6. Tìm kiếm Hộ dân (Dựa theo dữ liệu có thể liên quan của hệ thống)
             if (class_exists('app\modules\quanly\models\HoDan')) {
-                $hodans = \app\modules\quanly\models\HoDan::find()->where(['like', 'ten', $qTrim])->orWhere(['like', 'cccd', $qTrim])->all();
+                $hodans = \app\modules\quanly\models\HoDan::find()->where(['ilike', 'ten', $qTrim])->orWhere(['ilike', 'cccd', $qTrim])->all();
                 foreach ($hodans as $h) {
                     $results[] = [
                         'type' => 'Hộ dân',

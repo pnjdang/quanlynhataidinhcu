@@ -71,10 +71,16 @@ class NenDatSearch extends NenDat
         }
 
         foreach (['ngayqd_botri_bandau', 'ngayqd_botri_dieuchinh', 'ngay_hethan_botri', 'ngay_hd', 'ngaysinh_ch1', 'cccd_ngaycap_ch1', 'ngaysinh_ch2', 'cccd_ngaycap_ch2', 'ngay_plhd', 'ngay_bbtl', 'ngay_hd_huy', 'ngay_bbtl_huy', 'ngay_bbbg', 'ngay_tiepnhan', 'ngay_bangiao'] as $dateAttr) {
-            if (!empty($this->$dateAttr) && strpos($this->$dateAttr, '/') !== false) {
-                $date = \DateTime::createFromFormat('d/m/Y', $this->$dateAttr);
-                if ($date) {
-                    $this->$dateAttr = $date->format('Y-m-d');
+            if (!empty($this->$dateAttr)) {
+                if (is_string($this->$dateAttr) && strpos($this->$dateAttr, '/') !== false) {
+                    $parts = explode('/', $this->$dateAttr);
+                    if (count($parts) === 3 && checkdate((int)$parts[1], (int)$parts[0], (int)$parts[2])) {
+                        $this->$dateAttr = sprintf('%04d-%02d-%02d', (int)$parts[2], (int)$parts[1], (int)$parts[0]);
+                    } else {
+                        $this->$dateAttr = null;
+                    }
+                } elseif (is_string($this->$dateAttr) && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $this->$dateAttr)) {
+                    $this->$dateAttr = null;
                 }
             }
         }
@@ -132,46 +138,46 @@ class NenDatSearch extends NenDat
         // text search for khu name
         $query->andFilterWhere(['ilike', 'khu_tdc.ten_khu', $this->khu_tdc_name]);
 
-       $query->andFilterWhere(['like', 'nen_dat.sohieu_can', $this->sohieu_can])
-            ->andFilterWhere(['like', 'nen_dat.hinhanh', $this->hinhanh])
-            ->andFilterWhere(['like', 'nen_dat.ghichu', $this->ghichu])
+       $query->andFilterWhere(['ilike', 'nen_dat.sohieu_can', $this->sohieu_can])
+            ->andFilterWhere(['ilike', 'nen_dat.hinhanh', $this->hinhanh])
+            ->andFilterWhere(['ilike', 'nen_dat.ghichu', $this->ghichu])
             ->andFilterWhere(['>=', 'nen_dat.dientich', $this->dientich_from])
             ->andFilterWhere(['<=', 'nen_dat.dientich', $this->dientich_to])
-            ->andFilterWhere(['like', 'nen_dat.khoi', $this->khoi])
-            ->andFilterWhere(['like', 'nen_dat.dv_quanly', $this->dv_quanly])
-            ->andFilterWhere(['like', 'nen_dat.quyetdinh', $this->quyetdinh])
-            ->andFilterWhere(['like', 'nen_dat.geom', $this->geom])
-            ->andFilterWhere(['like', 'nen_dat.dv_bangiao', $this->dv_bangiao])
-            ->andFilterWhere(['like', 'nen_dat.ma_dinhdanh', $this->ma_dinhdanh])
-            ->andFilterWhere(['like', 'khu_tdc.ma_dinhdanh', $this->nendat_ma_dinhdanh])
-            ->andFilterWhere(['like', 'nen_dat.phap_ly_giao_quan_ly', $this->phap_ly_giao_quan_ly])
-            ->andFilterWhere(['like', 'nen_dat.don_vi_duoc_giao_quan_ly', $this->don_vi_duoc_giao_quan_ly])
-            ->andFilterWhere(['like', 'nen_dat.ma_qd_botri', $this->ma_qd_botri])
-            ->andFilterWhere(['like', 'nen_dat.da_boithuong', $this->da_boithuong])
-            ->andFilterWhere(['like', 'nen_dat.soqd_botri_bandau', $this->soqd_botri_bandau])
-            ->andFilterWhere(['like', 'nen_dat.noiqd_botri_bandau', $this->noiqd_botri_bandau])
-            ->andFilterWhere(['like', 'nen_dat.soqd_botri_dieuchinh', $this->soqd_botri_dieuchinh])
-            ->andFilterWhere(['like', 'nen_dat.noiqd_botri_dieuchinh', $this->noiqd_botri_dieuchinh])
-            ->andFilterWhere(['like', 'nen_dat.thoihan_sudung', $this->thoihan_sudung])
-            ->andFilterWhere(['like', 'nen_dat.hinhthuc_botri', $this->hinhthuc_botri])
-            ->andFilterWhere(['like', 'nen_dat.so_hd', $this->so_hd])
-            ->andFilterWhere(['like', 'nen_dat.chuho_1', $this->chuho_1])
-            ->andFilterWhere(['like', 'nen_dat.sdt_ch1', $this->sdt_ch1])
-            ->andFilterWhere(['like', 'nen_dat.cccd_ch1', $this->cccd_ch1])
-            ->andFilterWhere(['like', 'nen_dat.cccd_noicap_ch1', $this->cccd_noicap_ch1])
-            ->andFilterWhere(['like', 'nen_dat.chuho_2', $this->chuho_2])
-            ->andFilterWhere(['like', 'nen_dat.cccd_ch2', $this->cccd_ch2])
-            ->andFilterWhere(['like', 'nen_dat.cccd_noicap_ch2', $this->cccd_noicap_ch2])
-            ->andFilterWhere(['like', 'nen_dat.nguoi_uyquyen', $this->nguoi_uyquyen])
-            ->andFilterWhere(['like', 'nen_dat.sdt_uyquyen', $this->sdt_uyquyen])
-            ->andFilterWhere(['like', 'nen_dat.so_plhd', $this->so_plhd])
-            ->andFilterWhere(['like', 'nen_dat.so_bbtl', $this->so_bbtl])
-            ->andFilterWhere(['like', 'nen_dat.cv_thuly', $this->cv_thuly])
-            ->andFilterWhere(['like', 'nen_dat.cv_giu_hs', $this->cv_giu_hs])
-            ->andFilterWhere(['like', 'nen_dat.tinhtrang_hs', $this->tinhtrang_hs])
-            ->andFilterWhere(['like', 'nen_dat.so_hd_huy', $this->so_hd_huy])
-            ->andFilterWhere(['like', 'nen_dat.so_bbtl_huy', $this->so_bbtl_huy])
-            ->andFilterWhere(['like', 'nen_dat.so_bbbg', $this->so_bbbg]);
+            ->andFilterWhere(['ilike', 'nen_dat.khoi', $this->khoi])
+            ->andFilterWhere(['ilike', 'nen_dat.dv_quanly', $this->dv_quanly])
+            ->andFilterWhere(['ilike', 'nen_dat.quyetdinh', $this->quyetdinh])
+            ->andFilterWhere(['ilike', 'nen_dat.geom', $this->geom])
+            ->andFilterWhere(['ilike', 'nen_dat.dv_bangiao', $this->dv_bangiao])
+            ->andFilterWhere(['ilike', 'nen_dat.ma_dinhdanh', $this->ma_dinhdanh])
+            ->andFilterWhere(['ilike', 'khu_tdc.ma_dinhdanh', $this->nendat_ma_dinhdanh])
+            ->andFilterWhere(['ilike', 'nen_dat.phap_ly_giao_quan_ly', $this->phap_ly_giao_quan_ly])
+            ->andFilterWhere(['ilike', 'nen_dat.don_vi_duoc_giao_quan_ly', $this->don_vi_duoc_giao_quan_ly])
+            ->andFilterWhere(['ilike', 'nen_dat.ma_qd_botri', $this->ma_qd_botri])
+            ->andFilterWhere(['ilike', 'nen_dat.da_boithuong', $this->da_boithuong])
+            ->andFilterWhere(['ilike', 'nen_dat.soqd_botri_bandau', $this->soqd_botri_bandau])
+            ->andFilterWhere(['ilike', 'nen_dat.noiqd_botri_bandau', $this->noiqd_botri_bandau])
+            ->andFilterWhere(['ilike', 'nen_dat.soqd_botri_dieuchinh', $this->soqd_botri_dieuchinh])
+            ->andFilterWhere(['ilike', 'nen_dat.noiqd_botri_dieuchinh', $this->noiqd_botri_dieuchinh])
+            ->andFilterWhere(['ilike', 'nen_dat.thoihan_sudung', $this->thoihan_sudung])
+            ->andFilterWhere(['ilike', 'nen_dat.hinhthuc_botri', $this->hinhthuc_botri])
+            ->andFilterWhere(['ilike', 'nen_dat.so_hd', $this->so_hd])
+            ->andFilterWhere(['ilike', 'nen_dat.chuho_1', $this->chuho_1])
+            ->andFilterWhere(['ilike', 'nen_dat.sdt_ch1', $this->sdt_ch1])
+            ->andFilterWhere(['ilike', 'nen_dat.cccd_ch1', $this->cccd_ch1])
+            ->andFilterWhere(['ilike', 'nen_dat.cccd_noicap_ch1', $this->cccd_noicap_ch1])
+            ->andFilterWhere(['ilike', 'nen_dat.chuho_2', $this->chuho_2])
+            ->andFilterWhere(['ilike', 'nen_dat.cccd_ch2', $this->cccd_ch2])
+            ->andFilterWhere(['ilike', 'nen_dat.cccd_noicap_ch2', $this->cccd_noicap_ch2])
+            ->andFilterWhere(['ilike', 'nen_dat.nguoi_uyquyen', $this->nguoi_uyquyen])
+            ->andFilterWhere(['ilike', 'nen_dat.sdt_uyquyen', $this->sdt_uyquyen])
+            ->andFilterWhere(['ilike', 'nen_dat.so_plhd', $this->so_plhd])
+            ->andFilterWhere(['ilike', 'nen_dat.so_bbtl', $this->so_bbtl])
+            ->andFilterWhere(['ilike', 'nen_dat.cv_thuly', $this->cv_thuly])
+            ->andFilterWhere(['ilike', 'nen_dat.cv_giu_hs', $this->cv_giu_hs])
+            ->andFilterWhere(['ilike', 'nen_dat.tinhtrang_hs', $this->tinhtrang_hs])
+            ->andFilterWhere(['ilike', 'nen_dat.so_hd_huy', $this->so_hd_huy])
+            ->andFilterWhere(['ilike', 'nen_dat.so_bbtl_huy', $this->so_bbtl_huy])
+            ->andFilterWhere(['ilike', 'nen_dat.so_bbbg', $this->so_bbbg]);
 
         return $dataProvider;
     }

@@ -135,7 +135,24 @@ class NenDat extends \app\modules\base\BaseModel
             [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'tiendo_id'], 'integer'],
             [['dientich', 'giatri_hd', 'lat', 'long', 'd_sotien_thu', 'd_sotien_conlai', 'tong_hd_bandau', 'tong_hd_dieuchinh_goc', 'tong_hd_dieuchinh_lai', 'tien_hd_landau', 'tien_hd_conlai'], 'number'],
             [['hientrang', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'd_hinhthuc_hd', 'dv_quanly', 'quyetdinh', 'dv_bangiao', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly'], 'string'],
-            [['created_at', 'updated_at', 'ngay_bangiao', 'ngay_tiepnhan', 'ngayqd_botri_bandau', 'ngayqd_botri_dieuchinh', 'ngay_hethan_botri', 'ngay_hd', 'ngaysinh_ch1', 'cccd_ngaycap_ch1', 'ngaysinh_ch2', 'cccd_ngaycap_ch2', 'ngay_plhd', 'ngay_bbtl', 'ngay_hd_huy', 'ngay_bbtl_huy', 'ngay_bbbg'], 'safe'],
+            [['created_at', 'updated_at'], 'safe'],
+            [[
+                'ngay_bangiao',
+                'ngay_tiepnhan',
+                'ngayqd_botri_bandau',
+                'ngayqd_botri_dieuchinh',
+                'ngay_hethan_botri',
+                'ngay_hd',
+                'ngaysinh_ch1',
+                'cccd_ngaycap_ch1',
+                'ngaysinh_ch2',
+                'cccd_ngaycap_ch2',
+                'ngay_plhd',
+                'ngay_bbtl',
+                'ngay_hd_huy',
+                'ngay_bbtl_huy',
+                'ngay_bbbg'
+            ], 'validateDateAttribute'],
             [['trangthai_capgiay', 'trangthai_noptien', 'trangthai_boctham', 'banve_raso', 'hd_tragop'], 'boolean'],
             [['diachi', 'soto_bando', 'sothua', 'sohieu_can', 'tang', 'khoi', 'dai', 'rong', 'ma_qd_botri', 'da_boithuong', 'soqd_botri_bandau', 'noiqd_botri_bandau', 'soqd_botri_dieuchinh', 'ngayqd_botri_dieuchinh', 'noiqd_botri_dieuchinh', 'thoihan_sudung', 'hinhthuc_botri', 'so_hd', 'chuho_1', 'sdt_ch1', 'ngaysinh_ch1', 'cccd_ch1', 'cccd_noicap_ch1', 'chuho_2', 'ngaysinh_ch2', 'cccd_ch2', 'cccd_ngaycap_ch2', 'cccd_noicap_ch2', 'nguoi_uyquyen', 'sdt_uyquyen', 'so_plhd', 'so_bbtl', 'cv_thuly', 'cv_giu_hs', 'tinhtrang_hs', 'so_hd_huy', 'so_bbtl_huy', 'so_bbbg'], 'string', 'max' => 255],
             [['trangthaiphaply_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmPhaply::class, 'targetAttribute' => ['trangthaiphaply_id' => 'id']],
@@ -144,6 +161,50 @@ class NenDat extends \app\modules\base\BaseModel
             [['khu_tdc_id'], 'exist', 'skipOnError' => true, 'targetClass' => KhuTdc::class, 'targetAttribute' => ['khu_tdc_id' => 'id']],
             [['phuongxa_id'], 'exist', 'skipOnError' => true, 'targetClass' => Phuongxa::class, 'targetAttribute' => ['phuongxa_id' => 'id']],
         ];
+    }
+
+    /**
+     * Validates date attributes in dd/mm/yyyy or yyyy-mm-dd format.
+     */
+    public function validateDateAttribute($attribute, $params)
+    {
+        $value = $this->$attribute;
+        if ($value === null || $value === '') {
+            return;
+        }
+
+        if (is_string($value) && preg_match('/^\d{1,2}\/\d{1,2}\/\d{4}$/', $value)) {
+            $parts = explode('/', $value);
+            if (!checkdate((int)$parts[1], (int)$parts[0], (int)$parts[2])) {
+                $this->addError($attribute, $this->getAttributeLabel($attribute) . ' không hợp lệ (ngày/tháng không tồn tại).');
+            }
+        } elseif (is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            $parts = explode('-', $value);
+            if (!checkdate((int)$parts[1], (int)$parts[2], (int)$parts[0])) {
+                $this->addError($attribute, $this->getAttributeLabel($attribute) . ' không hợp lệ.');
+            }
+        } else {
+            $this->addError($attribute, $this->getAttributeLabel($attribute) . ' phải có định dạng dd/mm/yyyy.');
+        }
+    }
+
+    /**
+     * Safely formats date string for form field display without throwing exceptions on invalid inputs.
+     * @param string|null $value
+     * @return string
+     */
+    public static function formatDateDisplay($value)
+    {
+        if ($value === null || $value === '') {
+            return '';
+        }
+        if (is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            $parts = explode('-', $value);
+            if (checkdate((int)$parts[1], (int)$parts[2], (int)$parts[0])) {
+                return sprintf('%02d/%02d/%04d', (int)$parts[2], (int)$parts[1], (int)$parts[0]);
+            }
+        }
+        return (string)$value;
     }
 
     /**
@@ -268,11 +329,24 @@ class NenDat extends \app\modules\base\BaseModel
                 'ngay_bbbg'
             ];
             foreach ($dateAttributes as $attr) {
-                if (isset($this->$attr) && !empty($this->$attr) && strpos($this->$attr, '/') !== false) {
-                    $date = \DateTime::createFromFormat('d/m/Y', $this->$attr);
-                    if ($date) {
-                        $this->$attr = $date->format('Y-m-d');
+                if (isset($this->$attr) && $this->$attr !== '' && $this->$attr !== null) {
+                    if (is_string($this->$attr) && strpos($this->$attr, '/') !== false) {
+                        $parts = explode('/', $this->$attr);
+                        if (count($parts) === 3 && checkdate((int)$parts[1], (int)$parts[0], (int)$parts[2])) {
+                            $this->$attr = sprintf('%04d-%02d-%02d', (int)$parts[2], (int)$parts[1], (int)$parts[0]);
+                        } else {
+                            $this->$attr = null;
+                        }
+                    } elseif (is_string($this->$attr) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $this->$attr)) {
+                        $parts = explode('-', $this->$attr);
+                        if (!checkdate((int)$parts[1], (int)$parts[2], (int)$parts[0])) {
+                            $this->$attr = null;
+                        }
+                    } else {
+                        $this->$attr = null;
                     }
+                } else {
+                    $this->$attr = null;
                 }
             }
             return true;
