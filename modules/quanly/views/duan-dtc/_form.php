@@ -69,6 +69,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                 'offColor' => 'danger',
                             ]
                         ]) ?>
+                    </div>
                 </div>
                 
                 <hr>
@@ -80,16 +81,35 @@ $this->params['breadcrumbs'][] = $this->title;
                      <div class="col-md-3">
                         <?= $form->field($model, 'ma')->textInput(['maxlength' => true]) ?>
                     </div>
-                    <div class="col-md-3">
-                        <?= $form->field($model, 'chudautu')->textInput(['maxlength' => true]) ?>
+                    <div class="col-md-3 d-flex justify-content-center align-items-center">
+                        <?php 
+                        if ($model->truonghop_dacbiet === true || $model->truonghop_dacbiet === 't' || $model->truonghop_dacbiet == 1) {
+                            $model->truonghop_dacbiet = 1;
+                        } elseif ($model->truonghop_dacbiet === false || $model->truonghop_dacbiet === 'f' || $model->truonghop_dacbiet === 0 || $model->truonghop_dacbiet === '0') {
+                            $model->truonghop_dacbiet = 0;
+                        }
+                        ?>
+                        <?= $form->field($model, 'truonghop_dacbiet')->widget(SwitchInput::class, [
+                            'options' => ['uncheck' => '0'],
+                            'pluginOptions' => [
+                                'onText' => 'Có',
+                                'offText' => 'Không',
+                                'onColor' => 'warning',
+                                'offColor' => 'secondary',
+                            ]
+                        ]) ?>
                     </div>
+                    
                 </div>
 
                 <div class="row">
                     <div class="col-md-6">
                         <?= $form->field($model, 'diachi')->textInput(['maxlength' => true]) ?>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-3">
+                        <?= $form->field($model, 'chudautu')->textInput(['maxlength' => true]) ?>
+                    </div>
+                    <div class="col-md-3">
                         <?= $form->field($model, 'phuongxa_ids')->widget(Select2::class, [
                             'data' => ArrayHelper::map($danhmuc['phuongxa'], 'id', 'ten'),
                             'options' => [

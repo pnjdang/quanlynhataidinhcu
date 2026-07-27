@@ -47,6 +47,10 @@ $this->params['breadcrumbs'][] = $this->title;
                             <td><?= Html::encode($model->ma) ?></td>
                         </tr>
                         <tr>
+                            <th class="bg-light"><?= $model->getAttributeLabel('truonghop_dacbiet') ?></th>
+                            <td><?= $model->truonghop_dacbiet ? '<span class="badge bg-danger">Có</span>' : '<span class="badge bg-secondary">Không</span>' ?></td>
+                        </tr>
+                        <tr>
                             <th class="bg-light">Chủ đầu tư</th>
                             <td><?= Html::encode($model->chudautu) ?></td>
                         </tr>

@@ -81,6 +81,16 @@ class DuanDtcController extends BaseController
             $dataProvider->query->andWhere(['chudautu_id' => $chudautuId]);
         }
 
+        // Lọc dữ liệu nếu là tài khoản Phường/Xã (và không phải Admin)
+        if (!AuthService::isAdmin() && ($phuongxaId = AuthService::getPhuongxaId())) {
+            $dataProvider->query->andWhere([
+                'duan_dtc.id' => (new \yii\db\Query())
+                    ->select('duan_id')
+                    ->from('duantdc_px')
+                    ->where(['phuongxa_id' => $phuongxaId])
+            ]);
+        }
+
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,

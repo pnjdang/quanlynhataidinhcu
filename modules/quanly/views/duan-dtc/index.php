@@ -42,20 +42,35 @@ CrudAsset::register($this);
                 $phuongxaList = ArrayHelper::map(DanhmucServices::getDanhmuc()['phuongxa'], 'id', 'ten');
             ?>
             <div class="row">
-                <div class="col-md-3 mb-3">
+                <div class="col-md-6 mb-3">
                     <?= $form->field($searchModel, 'ten')->textInput(['placeholder' => 'Tên dự án...']) ?>
                 </div>
                 <div class="col-md-3 mb-3">
                     <?= $form->field($searchModel, 'ma')->textInput(['placeholder' => 'Mã dự án...']) ?>
                 </div>
                 <div class="col-md-3 mb-3">
+                    <?= $form->field($searchModel, 'truonghop_dacbiet')->widget(Select2::class, [
+                        'data' => [
+                            1 => 'Có',
+                            0 => 'Không',
+                        ],
+                        'options' => ['placeholder' => '-- Tất cả --'],
+                        'pluginOptions' => [
+                            'allowClear' => true,
+                        ],
+                    ]) ?>
+                </div>
+                <div class="col-md-6 mb-3">
                     <?= $form->field($searchModel, 'chudautu')->textInput(['placeholder' => 'Chủ đầu tư...']) ?>
                 </div>
 
-                <div class="col-md-3 mb-3">
+                <div class="col-md-6 mb-3">
                     <?= $form->field($searchModel, 'phuongxa_ids')->widget(Select2::class, [
                         'data' => $phuongxaList,
-                        'options' => ['placeholder' => '-- Chọn phường/xã --'],
+                        'options' => [
+                            'placeholder' => '-- Chọn phường/xã --',
+                            'multiple' => true,
+                        ],
                         'pluginOptions' => [
                             'allowClear' => true,
                         ],

@@ -18,9 +18,9 @@ class DuanDtcSearch extends DuanDtc
     public function rules()
     {
         return [
-            [['id', 'phuongxa_id', 'soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by'], 'integer'],
-            [['ten', 'ma', 'chudautu', 'diachi', 'tien_do', 'so_qd_phaply', 'ngay_khoicong', 'ngay_hoanthanh', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'geom_geojson', 'diachi_full', 'diadiem_phanbo', 'geom'], 'safe'],
-            [['trong_diem','theotuyen'], 'boolean'],
+            [['id', 'soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by'], 'integer'],
+            [['ten', 'ma', 'chudautu', 'diachi', 'tien_do', 'so_qd_phaply', 'ngay_khoicong', 'ngay_hoanthanh', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'geom_geojson', 'diachi_full', 'diadiem_phanbo', 'geom', 'phuongxa_ids'], 'safe'],
+            [['trong_diem','theotuyen', 'truonghop_dacbiet'], 'boolean'],
             [['lat', 'long','nguonvon_dautu'], 'number'],
         ];
     }
@@ -59,12 +59,12 @@ class DuanDtcSearch extends DuanDtc
 
         $query->andFilterWhere([
             'id' => $this->id,
-            'phuongxa_id' => $this->phuongxa_id,
             'soho_anhhuong' => $this->soho_anhhuong,
             'nhucau_canho' => $this->nhucau_canho,
             'nhucau_nendat' => $this->nhucau_nendat,
             'trong_diem' => $this->trong_diem,
             'theotuyen' => $this->theotuyen,
+            'truonghop_dacbiet' => $this->truonghop_dacbiet,
             'ngay_khoicong' => $this->ngay_khoicong,
             'ngay_hoanthanh' => $this->ngay_hoanthanh,
             'tyle_hoanthanh' => $this->tyle_hoanthanh,
@@ -76,6 +76,16 @@ class DuanDtcSearch extends DuanDtc
             'long' => $this->long,
             'nguonvon_dautu' => $this->nguonvon_dautu,
         ]);
+
+        $pxIds = is_array($this->phuongxa_ids) ? array_filter($this->phuongxa_ids) : $this->phuongxa_ids;
+        if (!empty($pxIds)) {
+            $query->andWhere([
+                'duan_dtc.id' => (new \yii\db\Query())
+                    ->select('duan_id')
+                    ->from('duantdc_px')
+                    ->where(['phuongxa_id' => $pxIds])
+            ]);
+        }
 
         $query->andFilterWhere(['ilike', 'ten', $this->ten])
             ->andFilterWhere(['ilike', 'ma', $this->ma])
@@ -106,6 +116,7 @@ class DuanDtcSearch extends DuanDtc
             ],
             'ma',
             'theotuyen',
+            'truonghop_dacbiet',
             'chudautu',
             [
                 

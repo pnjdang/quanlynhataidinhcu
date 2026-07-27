@@ -31,7 +31,7 @@ return [
     [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
-        'attribute'=>'phuongxa_id',
+        'attribute'=>'phuongxa_ids',
         'value' => function ($model) {
             return implode(', ', \yii\helpers\ArrayHelper::getColumn($model->phuongxas, 'ten'));
         },
