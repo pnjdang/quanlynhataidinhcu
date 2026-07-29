@@ -37,6 +37,7 @@ use Yii;
  * @property int|null $updated_by
  * @property float|null $lat
  * @property float|null $long
+ * @property string|null $nguonvon_dautu Nguồn vốn đầu tư
  * @property string|null $geom_geojson
  * @property string|null $diachi_full Địa chỉ
  * @property string|null $geom
@@ -68,13 +69,13 @@ class DuanDtc extends \app\modules\base\BaseModel
     {
         return [
             [['ten', 'ma', 'chudautu', 'diachi', 'soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'trong_diem','theotuyen', 'truonghop_dacbiet', 'tien_do', 'so_qd_phaply', 'ngay_khoicong', 'ngay_hoanthanh', 'tyle_hoanthanh', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long','nguonvon_dautu', 'geom_geojson', 'diachi_full', 'diadiem_phanbo', 'geom'], 'default', 'value' => null],
-            [['ten', 'ma', 'chudautu', 'diachi', 'tien_do', 'so_qd_phaply', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full','diadiem_phanbo', 'geom'], 'string'],
+            [['ten', 'ma', 'chudautu', 'diachi', 'tien_do', 'so_qd_phaply', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full','diadiem_phanbo', 'geom', 'nguonvon_dautu'], 'string'],
             [['soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by', 'chudautu_id'], 'default', 'value' => null],
             [['soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by', 'chudautu_id'], 'integer'],
             [['trong_diem','theotuyen', 'truonghop_dacbiet'], 'boolean'],
             [['ngay_khoicong', 'ngay_hoanthanh', 'created_at', 'updated_at', 'phuongxa_ids', 'tiendo_ids'], 'safe'],
             [['ten', 'ma', 'phuongxa_ids', 'tiendo_ids', 'soho_anhhuong', 'lat', 'long'], 'required'],
-            [['lat', 'long','nguonvon_dautu'], 'number'],
+            [['lat', 'long'], 'number'],
             [['file_tailieu'], 'file', 'skipOnEmpty' => true, 'maxFiles' => 20],
         ];
     }

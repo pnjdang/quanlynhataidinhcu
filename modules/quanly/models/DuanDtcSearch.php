@@ -19,9 +19,9 @@ class DuanDtcSearch extends DuanDtc
     {
         return [
             [['id', 'soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by'], 'integer'],
-            [['ten', 'ma', 'chudautu', 'diachi', 'tien_do', 'so_qd_phaply', 'ngay_khoicong', 'ngay_hoanthanh', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'geom_geojson', 'diachi_full', 'diadiem_phanbo', 'geom', 'phuongxa_ids'], 'safe'],
+            [['ten', 'ma', 'chudautu', 'diachi', 'tien_do', 'so_qd_phaply', 'ngay_khoicong', 'ngay_hoanthanh', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'geom_geojson', 'diachi_full', 'diadiem_phanbo', 'geom', 'phuongxa_ids', 'nguonvon_dautu'], 'safe'],
             [['trong_diem','theotuyen', 'truonghop_dacbiet'], 'boolean'],
-            [['lat', 'long','nguonvon_dautu'], 'number'],
+            [['lat', 'long'], 'number'],
         ];
     }
 
@@ -74,7 +74,6 @@ class DuanDtcSearch extends DuanDtc
             'updated_by' => $this->updated_by,
             'lat' => $this->lat,
             'long' => $this->long,
-            'nguonvon_dautu' => $this->nguonvon_dautu,
         ]);
 
         $pxIds = is_array($this->phuongxa_ids) ? array_filter($this->phuongxa_ids) : $this->phuongxa_ids;
@@ -92,6 +91,7 @@ class DuanDtcSearch extends DuanDtc
             ->andFilterWhere(['ilike', 'chudautu', $this->chudautu])
             ->andFilterWhere(['ilike', 'diachi', $this->diachi])
             ->andFilterWhere(['ilike', 'diadiem_phanbo', $this->diadiem_phanbo])
+            ->andFilterWhere(['ilike', 'nguonvon_dautu', $this->nguonvon_dautu])
             ->andFilterWhere(['ilike', 'tien_do', $this->tien_do])
             ->andFilterWhere(['ilike', 'so_qd_phaply', $this->so_qd_phaply])
             ->andFilterWhere(['ilike', 'hinhanh', $this->hinhanh])

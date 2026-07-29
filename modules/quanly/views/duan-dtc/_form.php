@@ -189,7 +189,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     </div>
 
                     <div class="col-lg-3">
-                        <?= $form->field($model, 'nguonvon_dautu')->textInput(['type' => 'number']) ?>
+                        <?= $form->field($model, 'nguonvon_dautu')->textInput(['maxlength' => true]) ?>
                     </div>
 
                     <div class="col-md-3">
