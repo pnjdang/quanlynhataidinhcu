@@ -86,6 +86,19 @@ $phuongxaList = ArrayHelper::map(DanhmucServices::getDanhmuc()['phuongxa'], 'id'
                         </div>
                     </div>
                 </div>
+
+                <div class="col-md-3 mb-3">
+                    <?= $form->field($searchModel, 'trangthai_dacbiet')->widget(Select2::class, [
+                        'data' => [
+                            1 => 'Có',
+                            0 => 'Không',
+                        ],
+                        'options' => ['placeholder' => '-- Chọn trường hợp --'],
+                        'pluginOptions' => [
+                            'allowClear' => true,
+                        ],
+                    ])->label('Trường hợp đặc biệt') ?>
+                </div>
                 
                 <div class="col-md-12 pb-3">
                     <?= Html::submitButton('<i class="fa fa-search"></i> Tìm kiếm', ['class' => 'btn btn-primary btn-sm']) ?>

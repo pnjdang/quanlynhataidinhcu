@@ -86,34 +86,30 @@ $this->params['breadcrumbs'][] = $this->title;
                             'initValueText' => $model->khuTdc ? ($model->khuTdc->ten_khu . ($model->khuTdc->phuongxa ? ' (' . $model->khuTdc->phuongxa->ten . ')' : '')) : ''
                         ]) ?>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-lg-3">
                         <?= $form->field($model, 'sohieu_can')->textInput(['maxlength' => true]) ?>
                     </div>
 
                     <div class="col-md-3">
-                        <?php 
-                            if ($model->trangthai_boctham === true || $model->trangthai_boctham === 't' || $model->trangthai_boctham == 1) {
-                                $model->trangthai_boctham = 1;
-                            } elseif ($model->trangthai_boctham === false || $model->trangthai_boctham === 'f' || $model->trangthai_boctham === 0 || $model->trangthai_boctham === '0') {
-                                $model->trangthai_boctham = 0;
+                        <?php
+                            if ($model->trangthai_dacbiet === true || $model->trangthai_dacbiet === 't' || $model->trangthai_dacbiet == 1) {
+                                $model->trangthai_dacbiet = 1;
+                            } elseif ($model->trangthai_dacbiet === false || $model->trangthai_dacbiet === 'f' || $model->trangthai_dacbiet === 0 || $model->trangthai_dacbiet === '0') {
+                                $model->trangthai_dacbiet = 0;
                             }
                         ?>
-                        <?= $form->field($model, 'trangthai_boctham')->widget(SwitchInput::class, [
+                        <?= $form->field($model, 'trangthai_dacbiet')->widget(SwitchInput::class, [
                             'options' => ['uncheck' => '0'],
                             'pluginOptions' => [
-                                'onText' => 'Đã bốc thăm',
-                                'offText' => 'Chưa bốc thăm',
+                                'onText' => 'Có',
+                                'offText' => 'Không',
                             ],
                         ]) ?>
                     </div>
                 </div>
 
-                <div class="row">
+                <div class="row mb-3">
                     
-                    <div class="col-lg-6">
-                        <?= $form->field($model, 'diachi')->input('text') ?>
-                    </div>
-
                     <div class="col-md-3">
                         <?= $form->field($model, 'trangthaiphaply_id')->widget(Select2::class, [
                             'data' => ArrayHelper::map(DmPhaply::find()->all(), 'id', 'ten'),
@@ -132,7 +128,28 @@ $this->params['breadcrumbs'][] = $this->title;
                             ],
                         ]) ?>
                     </div>
+                     <div class="col-md-6">
+                        <?php 
+                            if ($model->trangthai_boctham === true || $model->trangthai_boctham === 't' || $model->trangthai_boctham == 1) {
+                                $model->trangthai_boctham = 1;
+                            } elseif ($model->trangthai_boctham === false || $model->trangthai_boctham === 'f' || $model->trangthai_boctham === 0 || $model->trangthai_boctham === '0') {
+                                $model->trangthai_boctham = 0;
+                            }
+                        ?>
+                        <?= $form->field($model, 'trangthai_boctham')->widget(SwitchInput::class, [
+                            'options' => ['uncheck' => '0'],
+                            'pluginOptions' => [
+                                'onText' => 'Đã bốc thăm',
+                                'offText' => 'Chưa bốc thăm',
+                            ],
+                        ]) ?>
+                    </div>
+                </div>
 
+                <div class="row">
+                    <div class="col-lg-12">
+                        <?= $form->field($model, 'diachi')->input('text') ?>
+                    </div>
                 </div>
 
                  <div class="row">

@@ -52,6 +52,7 @@ use Yii;
  * @property float|null $d_sotien_conlai Số tiền còn lại
  * @property bool|null $trangthai_capgiay Cấp giấy CNQSDĐ (Đã cấp/ Chưa cấp)
  * @property bool|null $trangthai_noptien Nộp tiền (Chưa nộp/ Đã nộp)
+ * @property bool|null $trangthai_dacbiet Trường hợp đặc biệt
  * @property bool|null $trangthai_boctham Tình trạng bốc thăm
  * @property string|null $phap_ly_giao_quan_ly Pháp lý giao quản lý
  * @property string|null $don_vi_duoc_giao_quan_ly Đơn vị được giao quản lý
@@ -130,7 +131,7 @@ class NenDat extends \app\modules\base\BaseModel
         return [
             [['khu_tdc_id'], 'required', 'when' => function($model) { return $model->isNewRecord; }, 'message' => 'Vui lòng chọn Khu tái định cư.'],
             [['sohieu_can'], 'required'],
-            [['khu_tdc_id', 'diachi', 'phuongxa_id', 'soto_bando', 'sothua', 'dientich', 'hientrang', 'trangthaisudung_id', 'trangthaiphaply_id', 'giatri_hd', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'dai', 'rong', 'sohieu_can', 'tang', 'khoi', 'ngay_bangiao', 'd_hinhthuc_hd', 'ngay_tiepnhan', 'dv_quanly', 'quyetdinh', 'dv_bangiao', 'd_sotien_thu', 'd_sotien_conlai', 'trangthai_capgiay', 'trangthai_noptien', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'tiendo_id','trangthai_boctham', 'ma_qd_botri', 'da_boithuong', 'soqd_botri_bandau', 'ngayqd_botri_bandau', 'noiqd_botri_bandau', 'soqd_botri_dieuchinh', 'ngayqd_botri_dieuchinh', 'noiqd_botri_dieuchinh', 'thoihan_sudung', 'ngay_hethan_botri', 'hinhthuc_botri', 'so_hd', 'ngay_hd', 'tong_hd_bandau', 'tong_hd_dieuchinh_goc', 'tong_hd_dieuchinh_lai', 'tien_hd_landau', 'tien_hd_conlai', 'banve_raso', 'hd_tragop', 'chuho_1', 'sdt_ch1', 'ngaysinh_ch1', 'cccd_ch1', 'cccd_ngaycap_ch1', 'cccd_noicap_ch1', 'chuho_2', 'ngaysinh_ch2', 'cccd_ch2', 'cccd_ngaycap_ch2', 'cccd_noicap_ch2', 'nguoi_uyquyen', 'sdt_uyquyen', 'so_plhd', 'ngay_plhd', 'so_bbtl', 'ngay_bbtl', 'cv_thuly', 'cv_giu_hs', 'tinhtrang_hs', 'so_hd_huy', 'ngay_hd_huy', 'so_bbtl_huy', 'ngay_bbtl_huy', 'so_bbbg', 'ngay_bbbg'], 'default', 'value' => null],
+            [['khu_tdc_id', 'diachi', 'phuongxa_id', 'soto_bando', 'sothua', 'dientich', 'hientrang', 'trangthaisudung_id', 'trangthaiphaply_id', 'giatri_hd', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'lat', 'long', 'geom_geojson', 'diachi_full', 'geom', 'ma_dinhdanh', 'dai', 'rong', 'sohieu_can', 'tang', 'khoi', 'ngay_bangiao', 'd_hinhthuc_hd', 'ngay_tiepnhan', 'dv_quanly', 'quyetdinh', 'dv_bangiao', 'd_sotien_thu', 'd_sotien_conlai', 'trangthai_capgiay', 'trangthai_noptien', 'trangthai_dacbiet', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'tiendo_id','trangthai_boctham', 'ma_qd_botri', 'da_boithuong', 'soqd_botri_bandau', 'ngayqd_botri_bandau', 'noiqd_botri_bandau', 'soqd_botri_dieuchinh', 'ngayqd_botri_dieuchinh', 'noiqd_botri_dieuchinh', 'thoihan_sudung', 'ngay_hethan_botri', 'hinhthuc_botri', 'so_hd', 'ngay_hd', 'tong_hd_bandau', 'tong_hd_dieuchinh_goc', 'tong_hd_dieuchinh_lai', 'tien_hd_landau', 'tien_hd_conlai', 'banve_raso', 'hd_tragop', 'chuho_1', 'sdt_ch1', 'ngaysinh_ch1', 'cccd_ch1', 'cccd_ngaycap_ch1', 'cccd_noicap_ch1', 'chuho_2', 'ngaysinh_ch2', 'cccd_ch2', 'cccd_ngaycap_ch2', 'cccd_noicap_ch2', 'nguoi_uyquyen', 'sdt_uyquyen', 'so_plhd', 'ngay_plhd', 'so_bbtl', 'ngay_bbtl', 'cv_thuly', 'cv_giu_hs', 'tinhtrang_hs', 'so_hd_huy', 'ngay_hd_huy', 'so_bbtl_huy', 'ngay_bbtl_huy', 'so_bbbg', 'ngay_bbbg'], 'default', 'value' => null],
             [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'tiendo_id'], 'default', 'value' => null],
             [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'tiendo_id'], 'integer'],
             [['dientich', 'giatri_hd', 'lat', 'long', 'd_sotien_thu', 'd_sotien_conlai', 'tong_hd_bandau', 'tong_hd_dieuchinh_goc', 'tong_hd_dieuchinh_lai', 'tien_hd_landau', 'tien_hd_conlai'], 'number'],
@@ -153,7 +154,7 @@ class NenDat extends \app\modules\base\BaseModel
                 'ngay_bbtl_huy',
                 'ngay_bbbg'
             ], 'validateDateAttribute'],
-            [['trangthai_capgiay', 'trangthai_noptien', 'trangthai_boctham', 'banve_raso', 'hd_tragop'], 'boolean'],
+            [['trangthai_capgiay', 'trangthai_noptien', 'trangthai_dacbiet', 'trangthai_boctham', 'banve_raso', 'hd_tragop'], 'boolean'],
             [['diachi', 'soto_bando', 'sothua', 'sohieu_can', 'tang', 'khoi', 'dai', 'rong', 'ma_qd_botri', 'da_boithuong', 'soqd_botri_bandau', 'noiqd_botri_bandau', 'soqd_botri_dieuchinh', 'ngayqd_botri_dieuchinh', 'noiqd_botri_dieuchinh', 'thoihan_sudung', 'hinhthuc_botri', 'so_hd', 'chuho_1', 'sdt_ch1', 'ngaysinh_ch1', 'cccd_ch1', 'cccd_noicap_ch1', 'chuho_2', 'ngaysinh_ch2', 'cccd_ch2', 'cccd_ngaycap_ch2', 'cccd_noicap_ch2', 'nguoi_uyquyen', 'sdt_uyquyen', 'so_plhd', 'so_bbtl', 'cv_thuly', 'cv_giu_hs', 'tinhtrang_hs', 'so_hd_huy', 'so_bbtl_huy', 'so_bbbg'], 'string', 'max' => 255],
             [['trangthaiphaply_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmPhaply::class, 'targetAttribute' => ['trangthaiphaply_id' => 'id']],
             [['tiendo_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmTiendobotri::class, 'targetAttribute' => ['tiendo_id' => 'id']],
@@ -252,6 +253,7 @@ class NenDat extends \app\modules\base\BaseModel
             'd_sotien_conlai' => 'Số tiền còn lại',
             'trangthai_capgiay' => 'Cấp giấy CNQSDĐ (Đã cấp/ Chưa cấp)',
             'trangthai_noptien' => 'Nộp tiền (Chưa nộp/ Đã nộp)',
+            'trangthai_dacbiet' => 'Trường hợp đặc biệt',
             'phap_ly_giao_quan_ly' => 'Pháp lý giao quản lý',
             'don_vi_duoc_giao_quan_ly' => 'Đơn vị được giao quản lý',
             'trangthai_boctham' => 'Tình trạng bốc thăm',

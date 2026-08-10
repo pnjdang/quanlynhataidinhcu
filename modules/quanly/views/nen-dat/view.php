@@ -79,21 +79,17 @@ $images = SysFiles::find()->where([
                                 <div class="view-label"><?= $model->getAttributeLabel('khu_tdc_id') ?></div>
                                 <div class="view-value"><?= Html::encode($model->khuTdc ? ($model->khuTdc->ten_khu . ($model->khuTdc->phuongxa ? ' (' . $model->khuTdc->phuongxa->ten . ')' : '')) : '') ?></div>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-lg-3">
                                 <div class="view-label"><?= $model->getAttributeLabel('sohieu_can') ?></div>
                                 <div class="view-value"><?= Html::encode($model->sohieu_can) ?></div>
                             </div>
                             <div class="col-md-3">
-                                <div class="view-label"><?= $model->getAttributeLabel('trangthai_boctham') ?></div>
-                                <div class="view-value"><?= ($model->trangthai_boctham == 1 || $model->trangthai_boctham === 't' || $model->trangthai_boctham === true) ? 'Đã bốc thăm' : 'Chưa bốc thăm' ?></div>
+                                <div class="view-label"><?= $model->getAttributeLabel('trangthai_dacbiet') ?></div>
+                                <div class="view-value"><?= $model->trangthai_dacbiet ? 'Có' : 'Không' ?></div>
                             </div>
                         </div>
 
-                        <div class="row">
-                            <div class="col-lg-6">
-                                <div class="view-label"><?= $model->getAttributeLabel('diachi') ?></div>
-                                <div class="view-value"><?= Html::encode($model->diachi) ?></div>
-                            </div>
+                        <div class="row mb-3">
                             <div class="col-md-3">
                                 <div class="view-label"><?= $model->getAttributeLabel('trangthaiphaply_id') ?></div>
                                 <div class="view-value"><?= Html::encode($model->trangthaiphaply ? $model->trangthaiphaply->ten : '') ?></div>
@@ -101,6 +97,17 @@ $images = SysFiles::find()->where([
                             <div class="col-md-3">
                                 <div class="view-label"><?= $model->getAttributeLabel('tiendo_id') ?></div>
                                 <div class="view-value"><?= Html::encode(isset($model->tiendo) ? $model->tiendo->ten : '') ?></div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="view-label"><?= $model->getAttributeLabel('trangthai_boctham') ?></div>
+                                <div class="view-value"><?= ($model->trangthai_boctham == 1 || $model->trangthai_boctham === 't' || $model->trangthai_boctham === true) ? 'Đã bốc thăm' : 'Chưa bốc thăm' ?></div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <div class="view-label"><?= $model->getAttributeLabel('diachi') ?></div>
+                                <div class="view-value"><?= Html::encode($model->diachi) ?></div>
                             </div>
                         </div>
 
