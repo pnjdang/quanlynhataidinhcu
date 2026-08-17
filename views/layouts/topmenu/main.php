@@ -16,7 +16,7 @@ $this->registerJsVar("APP", "{}");
 <html lang="<?= Yii::$app->language ?>">
 
 <head>
-    <link rel="shortcut icon" href="<?= Yii::$app->homeUrl ?>favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="<?= Yii::$app->homeUrl ?>images/favicon.ico" type="image/x-icon">
     <meta charset="<?= Yii::$app->charset ?>">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no">
