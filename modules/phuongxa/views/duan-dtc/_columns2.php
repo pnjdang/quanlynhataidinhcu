@@ -146,10 +146,10 @@ return [
                 $id = is_array($model) ? $model['id'] : $model->id;
                 // check against dot_id field
                 $check = (new \yii\db\Query())->from('resettlement_process')->where(['dot_id' => $id])->exists();
-                $icon = $check ? 'fa-lock' : 'fa-pen';
-                $title = $check ? 'Đã cấp mã' : 'Cập nhật';
+                $icon = $check ? 'fa-user' : 'fa-pen';
+                $title = $check ? 'Nhập DS hộ dân' : 'Cập nhật';
                 $class = $check ? 'btn btn-danger btn-sm action-button' : 'btn btn-warning btn-sm action-button';
-                $url = $check ? ['/quanly/dot-dangky/step4', 'id' => $id] : ['/quanly/dot-dangky/update', 'id' => $id];
+                $url = $check ? ['/quanly/dot-dangky/select-hodan', 'id' => $id] : ['/quanly/dot-dangky/update', 'id' => $id];
 
                 return Html::a('<span class="fa ' . $icon . '"></span>', $url, [
                     'class' => $class,
