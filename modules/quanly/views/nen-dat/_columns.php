@@ -16,9 +16,15 @@ return [
     [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'nd_madinhdanh',
+        'label'=>'Mã định danh nền đất',
+    ],
+    [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'nendat_ma_dinhdanh',
         'value'=>'khuTdc.ma_dinhdanh',
-        'label'=>'Mã định danh',
+        'label'=>'Mã định danh khu TĐC',
     ],
     [
         'class'=>'\kartik\grid\DataColumn',
@@ -37,6 +43,7 @@ return [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'sohieu_can',
+        'label'=>'Mã nền đất',
     ],
     [
         'class'=>'\kartik\grid\DataColumn',

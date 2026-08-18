@@ -46,7 +46,7 @@ $images = SysFiles::find()->where([
     <div class="col-lg-12">
         <div class="block block-themed">
             <div class="block-header">
-                <h3 class="block-title">Thông tin chi tiết: <?= Html::encode($model->ma_dinhdanh ?: $model->id) ?></h3>
+                <h3 class="block-title">Thông tin chi tiết: <?= Html::encode($model->nd_madinhdanh ?: $model->sohieu_can ?: $model->id) ?></h3>
             </div>
             <div class="block-content">
                 <div id="map" style="width:100%;height:300px;margin-bottom:20px;border:1px solid #ccc;"></div>
@@ -80,12 +80,12 @@ $images = SysFiles::find()->where([
                                 <div class="view-value"><?= Html::encode($model->khuTdc ? ($model->khuTdc->ten_khu . ($model->khuTdc->phuongxa ? ' (' . $model->khuTdc->phuongxa->ten . ')' : '')) : '') ?></div>
                             </div>
                             <div class="col-lg-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('nd_madinhdanh') ?></div>
+                                <div class="view-value"><?= Html::encode($model->nd_madinhdanh) ?></div>
+                            </div>
+                            <div class="col-lg-3">
                                 <div class="view-label"><?= $model->getAttributeLabel('sohieu_can') ?></div>
                                 <div class="view-value"><?= Html::encode($model->sohieu_can) ?></div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="view-label"><?= $model->getAttributeLabel('trangthai_dacbiet') ?></div>
-                                <div class="view-value"><?= $model->trangthai_dacbiet ? 'Có' : 'Không' ?></div>
                             </div>
                         </div>
 

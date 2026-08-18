@@ -6,9 +6,9 @@ use yii\helpers\Html;
 use yii\bootstrap5\Modal;
 use app\widgets\crud\CrudAsset;
 use app\widgets\export\ExportMenu;
-use app\widgets\gridview\GridView; // Giữ nguyên dòng này
-use kartik\select2\Select2; // Thay thế hcmgis\contrib\select2\Select2 bằng kartik\select2\Select2
-use kartik\form\ActiveForm;
+use app\widgets\gridview\GridView;
+use kartik\select2\Select2;
+use yii\widgets\ActiveForm;
 use app\modules\danhmuc\models\DmTiendobotri;
 use yii\helpers\ArrayHelper;
 use app\modules\services\DanhmucServices;
@@ -23,92 +23,452 @@ $this->params['breadcrumbs'][] = $this->title;
 
 CrudAsset::register($this);
 
-// Get the list of progress statuses
-$tiendoList = ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten');
-$phuongxaList = ArrayHelper::map(DanhmucServices::getDanhmuc()['phuongxa'], 'id', 'ten');
+// Get options from DanhmucServices
+$danhmuc = DanhmucServices::getDanhmuc();
+$tiendoList = ArrayHelper::map($danhmuc['tiendo_botri'], 'id', 'ten');
+$phuongxaList = ArrayHelper::map($danhmuc['phuongxa'], 'id', 'ten');
+$phaplyList = ArrayHelper::map($danhmuc['phaply'], 'id', 'ten');
+$trangthaisudungList = ArrayHelper::map($danhmuc['trangthaisudung'], 'id', 'ten');
 
 ?>
 <div class="nen-dat-index block">
-    <div class="block block-themed">
-        <div class="block-header bg-primary-dark">
-            <h3 class="block-title">
+    <div class="block block-themed mb-4">
+        <div class="block-header bg-primary-dark d-flex align-items-center justify-content-between">
+            <h3 class="block-title m-0">
                 <i class="fa fa-search me-2"></i> Tìm kiếm
             </h3>
+            <div>
+                <button type="button" class="btn btn-sm btn-light text-dark" data-bs-toggle="modal" data-bs-target="#searchFieldsModal">
+                    <i class="fa fa-sliders-h me-1 text-primary"></i> Tùy chọn trường tìm kiếm (Nâng cao)
+                </button>
+            </div>
         </div>
-        <div class="block-content">
+        <div class="block-content py-3">
             <?php $form = ActiveForm::begin([
                 'action' => ['index'],
                 'method' => 'get',
                 'options' => [
-                    'data-pjax' => 1
+                    'data-pjax' => 1,
+                    'id' => 'nen-dat-search-form'
                 ],
             ]); ?>
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <?= $form->field($searchModel, 'khu_tdc_name')->textInput(['placeholder' => 'Tên khu hạ tầng kỹ thuật...'])->label('Khu hạ tầng kỹ thuật') ?>
-                </div>
 
-                 <div class="col-md-3 mb-3">
-                    <?= $form->field($searchModel, 'nendat_ma_dinhdanh')->textInput(['placeholder' => 'Mã định danh...'])->label('Mã định danh') ?>  
+            <!-- CARD 1: THÔNG TIN CƠ BẢN & VỊ TRÍ -->
+            <div class="card mb-3 search-card-block border-top border-3 border-primary shadow-sm">
+                <div class="card-header bg-light py-2">
+                    <h6 class="card-title m-0 fw-bold text-primary">
+                        <i class="fa fa-map-marker-alt me-1"></i> 1. Thông tin cơ bản & Vị trí
+                    </h6>
                 </div>
+                <div class="card-body pb-0 pt-3">
+                    <div class="row">
+                        <!-- Khu hạ tầng kỹ thuật (Default) -->
+                        <div class="col-md-6 mb-3 search-field-col" data-field-key="khu_tdc_name">
+                            <?= $form->field($searchModel, 'khu_tdc_name')->textInput(['placeholder' => 'Tên khu hạ tầng kỹ thuật...'])->label('Khu hạ tầng kỹ thuật') ?>
+                        </div>
 
-                <div class="col-md-3 mb-3">
-                    <?= $form->field($searchModel, 'sohieu_can')->textInput(['placeholder' => 'Mã nền đất...'])->label('Mã nền đất') ?>
-                </div>
+                        <!-- Mã định danh nền đất (Default) -->
+                        <div class="col-md-3 mb-3 search-field-col" data-field-key="nd_madinhdanh">
+                            <?= $form->field($searchModel, 'nd_madinhdanh')->textInput(['placeholder' => 'Mã định danh nền đất...'])->label('Mã định danh nền đất') ?>
+                        </div>
 
-                <div class="col-md-3 mb-3">
-                    <?= $form->field($searchModel, 'phuongxa_id')->widget(Select2::class, [
-                        'data' => $phuongxaList,
-                        'options' => ['placeholder' => '-- Chọn phường/xã --'],
-                        'pluginOptions' => [
-                            'allowClear' => true,
-                        ],
-                    ])->label('Phường/Xã') ?>
-                </div>
+                        <!-- Mã định danh khu TĐC (Default) -->
+                        <div class="col-md-3 mb-3 search-field-col" data-field-key="nendat_ma_dinhdanh">
+                            <?= $form->field($searchModel, 'nendat_ma_dinhdanh')->textInput(['placeholder' => 'Mã định danh...'])->label('Mã định danh khu TĐC') ?>  
+                        </div>
 
-                <div class="col-md-3 mb-3">
-                    <?= $form->field($searchModel, 'tiendo_id')->widget(Select2::class, [
-                        'data' => $tiendoList,
-                        'options' => ['placeholder' => '-- Chọn tiến độ --'],
-                        'pluginOptions' => [
-                            'allowClear' => true,
-                        ],
-                    ])->label('Tiến độ bố trí') ?>
-                </div>
+                        <!-- Mã nền đất (Default) -->
+                        <div class="col-md-3 mb-3 search-field-col" data-field-key="sohieu_can">
+                            <?= $form->field($searchModel, 'sohieu_can')->textInput(['placeholder' => 'Mã nền đất...'])->label('Mã nền đất') ?>
+                        </div>
 
-                <div class="col-md-3 mb-3">
-                    <div class="form-group">
-                        <label class="form-label d-block">Diện tích (m²)</label>
-                        <div class="input-group">
-                            <?= Html::activeTextInput($searchModel, 'dientich_from', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Từ']) ?>
-                            <span class="input-group-text">-</span>
-                            <?= Html::activeTextInput($searchModel, 'dientich_to', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Đến']) ?>
+                        <!-- Phường/Xã (Default) -->
+                        <div class="col-md-3 mb-3 search-field-col" data-field-key="phuongxa_id">
+                            <?= $form->field($searchModel, 'phuongxa_id')->widget(Select2::class, [
+                                'data' => $phuongxaList,
+                                'options' => ['placeholder' => '-- Chọn phường/xã --'],
+                                'pluginOptions' => ['allowClear' => true],
+                            ])->label('Phường/Xã') ?>
+                        </div>
+
+                        <!-- Tiến độ bố trí (Default) -->
+                        <div class="col-md-3 mb-3 search-field-col" data-field-key="tiendo_id">
+                            <?= $form->field($searchModel, 'tiendo_id')->widget(Select2::class, [
+                                'data' => $tiendoList,
+                                'options' => ['placeholder' => '-- Chọn tiến độ --'],
+                                'pluginOptions' => ['allowClear' => true],
+                            ])->label('Tiến độ bố trí') ?>
+                        </div>
+
+                        <!-- Diện tích (Default) -->
+                        <div class="col-md-3 mb-3 search-field-col" data-field-key="dientich">
+                            <label class="control-label fw-bold small mb-2">Diện tích (m²)</label>
+                            <div class="input-group">
+                                <?= Html::activeTextInput($searchModel, 'dientich_from', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Từ']) ?>
+                                <span class="input-group-text">-</span>
+                                <?= Html::activeTextInput($searchModel, 'dientich_to', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Đến']) ?>
+                            </div>
+                        </div>
+
+                        <!-- Trường hợp đặc biệt (Default) -->
+                        <div class="col-md-3 mb-3 search-field-col" data-field-key="trangthai_dacbiet">
+                            <?= $form->field($searchModel, 'trangthai_dacbiet')->widget(Select2::class, [
+                                'data' => [1 => 'Có', 0 => 'Không'],
+                                'options' => ['placeholder' => '-- Chọn trường hợp --'],
+                                'pluginOptions' => ['allowClear' => true],
+                            ])->label('Trường hợp đặc biệt') ?>
+                        </div>
+
+                        <!-- Trạng thái pháp lý -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="trangthaiphaply_id">
+                            <?= $form->field($searchModel, 'trangthaiphaply_id')->widget(Select2::class, [
+                                'data' => $phaplyList,
+                                'options' => ['placeholder' => '-- Chọn pháp lý --'],
+                                'pluginOptions' => ['allowClear' => true],
+                            ])->label('Trạng thái pháp lý') ?>
+                        </div>
+
+                        <!-- Trạng thái sử dụng -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="trangthaisudung_id">
+                            <?= $form->field($searchModel, 'trangthaisudung_id')->widget(Select2::class, [
+                                'data' => $trangthaisudungList,
+                                'options' => ['placeholder' => '-- Chọn hình thức --'],
+                                'pluginOptions' => ['allowClear' => true],
+                            ])->label('Trạng thái sử dụng') ?>
+                        </div>
+
+                        <!-- Cấp giấy CNQSDĐ -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="trangthai_capgiay">
+                            <?= $form->field($searchModel, 'trangthai_capgiay')->widget(Select2::class, [
+                                'data' => [1 => 'Đã cấp', 0 => 'Chưa cấp'],
+                                'options' => ['placeholder' => '-- Chọn trạng thái --'],
+                                'pluginOptions' => ['allowClear' => true],
+                            ])->label('Cấp giấy CNQSDĐ') ?>
+                        </div>
+
+                        <!-- Tình trạng nộp tiền -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="trangthai_noptien">
+                            <?= $form->field($searchModel, 'trangthai_noptien')->widget(Select2::class, [
+                                'data' => [1 => 'Đã nộp', 0 => 'Chưa nộp'],
+                                'options' => ['placeholder' => '-- Chọn trạng thái --'],
+                                'pluginOptions' => ['allowClear' => true],
+                            ])->label('Tình trạng nộp tiền') ?>
+                        </div>
+
+                        <!-- Tình trạng bốc thăm -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="trangthai_boctham">
+                            <?= $form->field($searchModel, 'trangthai_boctham')->widget(Select2::class, [
+                                'data' => [1 => 'Đã bốc thăm', 0 => 'Chưa bốc thăm'],
+                                'options' => ['placeholder' => '-- Chọn trạng thái --'],
+                                'pluginOptions' => ['allowClear' => true],
+                            ])->label('Tình trạng bốc thăm') ?>
+                        </div>
+
+                        <!-- Đơn vị quản lý -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="dv_quanly">
+                            <?= $form->field($searchModel, 'dv_quanly')->textInput(['placeholder' => 'Đơn vị hiện quản lý...'])->label('Đơn vị hiện quản lý') ?>
+                        </div>
+
+                        <!-- Đơn vị bàn giao -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="dv_bangiao">
+                            <?= $form->field($searchModel, 'dv_bangiao')->textInput(['placeholder' => 'Đơn vị bàn giao...'])->label('Đơn vị bàn giao') ?>
+                        </div>
+
+                        <!-- Pháp lý giao quản lý -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="phap_ly_giao_quan_ly">
+                            <?= $form->field($searchModel, 'phap_ly_giao_quan_ly')->textInput(['placeholder' => 'Pháp lý giao quản lý...'])->label('Pháp lý giao quản lý') ?>
+                        </div>
+
+                        <!-- Đơn vị được giao quản lý -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="don_vi_duoc_giao_quan_ly">
+                            <?= $form->field($searchModel, 'don_vi_duoc_giao_quan_ly')->textInput(['placeholder' => 'Đơn vị được giao...'])->label('Đơn vị được giao quản lý') ?>
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <div class="col-md-3 mb-3">
-                    <?= $form->field($searchModel, 'trangthai_dacbiet')->widget(Select2::class, [
-                        'data' => [
-                            1 => 'Có',
-                            0 => 'Không',
-                        ],
-                        'options' => ['placeholder' => '-- Chọn trường hợp --'],
-                        'pluginOptions' => [
-                            'allowClear' => true,
-                        ],
-                    ])->label('Trường hợp đặc biệt') ?>
+            <!-- CARD 2: QUYẾT ĐỊNH BỐ TRÍ -->
+            <div class="card mb-3 search-card-block border-top border-3 border-info shadow-sm d-none">
+                <div class="card-header bg-light py-2">
+                    <h6 class="card-title m-0 fw-bold text-info">
+                        <i class="fa fa-file-signature me-1"></i> 2. Quyết định bố trí
+                    </h6>
                 </div>
-                
-                <div class="col-md-12 pb-3">
-                    <?= Html::submitButton('<i class="fa fa-search"></i> Tìm kiếm', ['class' => 'btn btn-primary btn-sm']) ?>
-                    <?= Html::a('<i class="fa fa-sync"></i> Làm mới', ['index'], ['class' => 'btn btn-secondary btn-sm']) ?>
+                <div class="card-body pb-0 pt-3">
+                    <div class="row">
+                        <!-- Mã nền đất theo QĐ bố trí -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ma_qd_botri">
+                            <?= $form->field($searchModel, 'ma_qd_botri')->textInput(['placeholder' => 'Mã nền theo QĐ...'])->label('Mã nền đất theo QĐ bố trí') ?>
+                        </div>
+
+                        <!-- Dự án bồi thường -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="da_boithuong">
+                            <?= $form->field($searchModel, 'da_boithuong')->textInput(['placeholder' => 'Dự án bồi thường...'])->label('Dự án bồi thường') ?>
+                        </div>
+
+                        <!-- Quyết định bố trí TĐC -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="quyetdinh">
+                            <?= $form->field($searchModel, 'quyetdinh')->textInput(['placeholder' => 'Quyết định bố trí...'])->label('Quyết định bố trí TĐC') ?>
+                        </div>
+
+                        <!-- Hình thức bố trí -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="hinhthuc_botri">
+                            <?= $form->field($searchModel, 'hinhthuc_botri')->textInput(['placeholder' => 'Hình thức bố trí...'])->label('Hình thức bố trí') ?>
+                        </div>
+
+                        <!-- Thời hạn sử dụng -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="thoihan_sudung">
+                            <?= $form->field($searchModel, 'thoihan_sudung')->textInput(['placeholder' => 'Thời hạn sử dụng...'])->label('Thời hạn sử dụng/tạm cư') ?>
+                        </div>
+
+                        <!-- Số QĐ bố trí ban đầu -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="soqd_botri_bandau">
+                            <?= $form->field($searchModel, 'soqd_botri_bandau')->textInput(['placeholder' => 'Số QĐ ban đầu...'])->label('Số QĐ bố trí ban đầu') ?>
+                        </div>
+
+                        <!-- Ngày QĐ ban đầu -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngayqd_botri_bandau">
+                            <?= $form->field($searchModel, 'ngayqd_botri_bandau')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày QĐ ban đầu') ?>
+                        </div>
+
+                        <!-- Nơi QĐ ban đầu -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="noiqd_botri_bandau">
+                            <?= $form->field($searchModel, 'noiqd_botri_bandau')->textInput(['placeholder' => 'Ủy ban/Nơi cấp...'])->label('Nơi QĐ ban đầu') ?>
+                        </div>
+
+                        <!-- Số QĐ điều chỉnh -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="soqd_botri_dieuchinh">
+                            <?= $form->field($searchModel, 'soqd_botri_dieuchinh')->textInput(['placeholder' => 'Số QĐ điều chỉnh...'])->label('Số QĐ điều chỉnh') ?>
+                        </div>
+
+                        <!-- Ngày QĐ điều chỉnh -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngayqd_botri_dieuchinh">
+                            <?= $form->field($searchModel, 'ngayqd_botri_dieuchinh')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày QĐ điều chỉnh') ?>
+                        </div>
+
+                        <!-- Nơi QĐ điều chỉnh -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="noiqd_botri_dieuchinh">
+                            <?= $form->field($searchModel, 'noiqd_botri_dieuchinh')->textInput(['placeholder' => 'Nơi QĐ điều chỉnh...'])->label('Nơi QĐ điều chỉnh') ?>
+                        </div>
+
+                        <!-- Ngày hết hạn bố trí -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngay_hethan_botri">
+                            <?= $form->field($searchModel, 'ngay_hethan_botri')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày hết hạn bố trí') ?>
+                        </div>
+                    </div>
                 </div>
             </div>
+
+            <!-- CARD 3: HỢP ĐỒNG & BÀN GIAO -->
+            <div class="card mb-3 search-card-block border-top border-3 border-success shadow-sm d-none">
+                <div class="card-header bg-light py-2">
+                    <h6 class="card-title m-0 fw-bold text-success">
+                        <i class="fa fa-file-contract me-1"></i> 3. Hợp đồng & Bàn giao
+                    </h6>
+                </div>
+                <div class="card-body pb-0 pt-3">
+                    <div class="row">
+                        <!-- Số Hợp đồng -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="so_hd">
+                            <?= $form->field($searchModel, 'so_hd')->textInput(['placeholder' => 'Số hợp đồng...'])->label('Số Hợp đồng') ?>
+                        </div>
+
+                        <!-- Ngày ký Hợp đồng -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngay_hd">
+                            <?= $form->field($searchModel, 'ngay_hd')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày ký Hợp đồng') ?>
+                        </div>
+
+                        <!-- Đã nộp bản vẽ ra sổ -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="banve_raso">
+                            <?= $form->field($searchModel, 'banve_raso')->widget(Select2::class, [
+                                'data' => [1 => 'Đã nộp', 0 => 'Chưa nộp'],
+                                'options' => ['placeholder' => '-- Bản vẽ ra sổ --'],
+                                'pluginOptions' => ['allowClear' => true],
+                            ])->label('Đã nộp bản vẽ ra sổ') ?>
+                        </div>
+
+                        <!-- HĐ trả góp -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="hd_tragop">
+                            <?= $form->field($searchModel, 'hd_tragop')->widget(Select2::class, [
+                                'data' => [1 => 'Có', 0 => 'Không'],
+                                'options' => ['placeholder' => '-- HĐ trả góp --'],
+                                'pluginOptions' => ['allowClear' => true],
+                            ])->label('HĐ trả góp') ?>
+                        </div>
+
+                        <!-- Số phụ lục HĐ -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="so_plhd">
+                            <?= $form->field($searchModel, 'so_plhd')->textInput(['placeholder' => 'Số phụ lục HĐ...'])->label('Số phụ lục HĐ') ?>
+                        </div>
+
+                        <!-- Ngày ký phụ lục HĐ -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngay_plhd">
+                            <?= $form->field($searchModel, 'ngay_plhd')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày ký phụ lục HĐ') ?>
+                        </div>
+
+                        <!-- Số BB bàn giao -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="so_bbbg">
+                            <?= $form->field($searchModel, 'so_bbbg')->textInput(['placeholder' => 'Số BB bàn giao...'])->label('Số BB bàn giao') ?>
+                        </div>
+
+                        <!-- Ngày ký BBBG -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngay_bbbg">
+                            <?= $form->field($searchModel, 'ngay_bbbg')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày ký BB bàn giao') ?>
+                        </div>
+
+                        <!-- Số BB thanh lý -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="so_bbtl">
+                            <?= $form->field($searchModel, 'so_bbtl')->textInput(['placeholder' => 'Số BB thanh lý...'])->label('Số BB thanh lý') ?>
+                        </div>
+
+                        <!-- Ngày ký BBTL -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngay_bbtl">
+                            <?= $form->field($searchModel, 'ngay_bbtl')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày ký BB thanh lý') ?>
+                        </div>
+
+                        <!-- Số HĐ đã hủy -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="so_hd_huy">
+                            <?= $form->field($searchModel, 'so_hd_huy')->textInput(['placeholder' => 'Số HĐ đã hủy...'])->label('Số HĐ đã hủy/bị thay thế') ?>
+                        </div>
+
+                        <!-- Ngày HĐ đã hủy -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngay_hd_huy">
+                            <?= $form->field($searchModel, 'ngay_hd_huy')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày HĐ đã hủy') ?>
+                        </div>
+
+                        <!-- Số BBTL đã hủy -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="so_bbtl_huy">
+                            <?= $form->field($searchModel, 'so_bbtl_huy')->textInput(['placeholder' => 'Số BBTL đã hủy...'])->label('Số BBTL đã hủy/bị thay thế') ?>
+                        </div>
+
+                        <!-- Ngày BBTL đã hủy -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngay_bbtl_huy">
+                            <?= $form->field($searchModel, 'ngay_bbtl_huy')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày BBTL đã hủy') ?>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 4: CHỦ HỘ & UỶ QUYỀN -->
+            <div class="card mb-3 search-card-block border-top border-3 border-warning shadow-sm d-none">
+                <div class="card-header bg-light py-2">
+                    <h6 class="card-title m-0 fw-bold text-dark">
+                        <i class="fa fa-users me-1 text-warning"></i> 4. Chủ hộ & Ủy quyền
+                    </h6>
+                </div>
+                <div class="card-body pb-0 pt-3">
+                    <div class="row">
+                        <!-- Chủ hộ 1 -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="chuho_1">
+                            <?= $form->field($searchModel, 'chuho_1')->textInput(['placeholder' => 'Họ tên Chủ hộ 1...'])->label('Chủ hộ 1') ?>
+                        </div>
+
+                        <!-- SĐT CH1 -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="sdt_ch1">
+                            <?= $form->field($searchModel, 'sdt_ch1')->textInput(['placeholder' => 'Số điện thoại CH1...'])->label('SĐT Chủ hộ 1') ?>
+                        </div>
+
+                        <!-- Ngày sinh CH1 -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngaysinh_ch1">
+                            <?= $form->field($searchModel, 'ngaysinh_ch1')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày sinh CH1') ?>
+                        </div>
+
+                        <!-- CCCD CH1 -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="cccd_ch1">
+                            <?= $form->field($searchModel, 'cccd_ch1')->textInput(['placeholder' => 'Số CCCD CH1...'])->label('Số CCCD Chủ hộ 1') ?>
+                        </div>
+
+                        <!-- Ngày cấp CCCD CH1 -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="cccd_ngaycap_ch1">
+                            <?= $form->field($searchModel, 'cccd_ngaycap_ch1')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày cấp CCCD CH1') ?>
+                        </div>
+
+                        <!-- Nơi cấp CCCD CH1 -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="cccd_noicap_ch1">
+                            <?= $form->field($searchModel, 'cccd_noicap_ch1')->textInput(['placeholder' => 'Nơi cấp CCCD...'])->label('Nơi cấp CCCD CH1') ?>
+                        </div>
+
+                        <!-- Chủ hộ 2 -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="chuho_2">
+                            <?= $form->field($searchModel, 'chuho_2')->textInput(['placeholder' => 'Họ tên Chủ hộ 2...'])->label('Chủ hộ 2') ?>
+                        </div>
+
+                        <!-- Ngày sinh CH2 -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngaysinh_ch2">
+                            <?= $form->field($searchModel, 'ngaysinh_ch2')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày sinh CH2') ?>
+                        </div>
+
+                        <!-- CCCD CH2 -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="cccd_ch2">
+                            <?= $form->field($searchModel, 'cccd_ch2')->textInput(['placeholder' => 'Số CCCD CH2...'])->label('Số CCCD Chủ hộ 2') ?>
+                        </div>
+
+                        <!-- Ngày cấp CCCD CH2 -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="cccd_ngaycap_ch2">
+                            <?= $form->field($searchModel, 'cccd_ngaycap_ch2')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày cấp CCCD CH2') ?>
+                        </div>
+
+                        <!-- Nơi cấp CCCD CH2 -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="cccd_noicap_ch2">
+                            <?= $form->field($searchModel, 'cccd_noicap_ch2')->textInput(['placeholder' => 'Nơi cấp CCCD...'])->label('Nơi cấp CCCD CH2') ?>
+                        </div>
+
+                        <!-- Người được ủy quyền -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="nguoi_uyquyen">
+                            <?= $form->field($searchModel, 'nguoi_uyquyen')->textInput(['placeholder' => 'Họ tên người ủy quyền...'])->label('Người được ủy quyền') ?>
+                        </div>
+
+                        <!-- SĐT người ủy quyền -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="sdt_uyquyen">
+                            <?= $form->field($searchModel, 'sdt_uyquyen')->textInput(['placeholder' => 'SĐT người ủy quyền...'])->label('SĐT người ủy quyền') ?>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 5: HỒ SƠ & THỤ LÝ -->
+            <div class="card mb-3 search-card-block border-top border-3 border-danger shadow-sm d-none">
+                <div class="card-header bg-light py-2">
+                    <h6 class="card-title m-0 fw-bold text-danger">
+                        <i class="fa fa-folder-open me-1"></i> 5. Hồ sơ & Thụ lý
+                    </h6>
+                </div>
+                <div class="card-body pb-0 pt-3">
+                    <div class="row">
+                        <!-- Chuyên viên thụ lý -->
+                        <div class="col-md-4 mb-3 search-field-col d-none" data-field-key="cv_thuly">
+                            <?= $form->field($searchModel, 'cv_thuly')->textInput(['placeholder' => 'Chuyên viên thụ lý...'])->label('Chuyên viên thụ lý') ?>
+                        </div>
+
+                        <!-- Chuyên viên giữ hồ sơ -->
+                        <div class="col-md-4 mb-3 search-field-col d-none" data-field-key="cv_giu_hs">
+                            <?= $form->field($searchModel, 'cv_giu_hs')->textInput(['placeholder' => 'Chuyên viên giữ hồ sơ...'])->label('Chuyên viên giữ hồ sơ') ?>
+                        </div>
+
+                        <!-- Tình trạng hồ sơ -->
+                        <div class="col-md-4 mb-3 search-field-col d-none" data-field-key="tinhtrang_hs">
+                            <?= $form->field($searchModel, 'tinhtrang_hs')->textInput(['placeholder' => 'Tình trạng hồ sơ...'])->label('Tình trạng hồ sơ') ?>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACTIONS TOOLBAR -->
+            <div class="row">
+                <div class="col-md-12 pb-2">
+                    <?= Html::submitButton('<i class="fa fa-search me-1"></i> Tìm kiếm', ['class' => 'btn btn-primary btn-sm me-1']) ?>
+                    <?= Html::a('<i class="fa fa-sync me-1"></i> Làm mới', ['index'], ['class' => 'btn btn-secondary btn-sm me-1']) ?>
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#searchFieldsModal">
+                        <i class="fa fa-sliders-h me-1"></i> Tùy chọn trường (Nâng cao)
+                    </button>
+                </div>
+            </div>
+
             <?php ActiveForm::end(); ?>
         </div>
     </div>
-</div>
+
+    <!-- DATATABLE GRIDVIEW -->
     <div id="ajaxCrudDatatable">
         <?php $fullExportMenu = ExportMenu::widget([
             'dataProvider' => $dataProvider,
@@ -145,7 +505,7 @@ $phuongxaList = ArrayHelper::map(DanhmucServices::getDanhmuc()['phuongxa'], 'id'
             'pjax'=>true,
             'columns' => require(__DIR__.'/_columns.php'),
             'export' => false,
-           'toolbar'=> [
+            'toolbar'=> [
                 $fullExportMenu,
                 ['content'=>
                     Html::a('Thêm mới', ['create'], ['data-pjax'=>0,'title'=> 'Thêm mới','class'=>'btn btn-success'])
@@ -178,6 +538,326 @@ $phuongxaList = ArrayHelper::map(DanhmucServices::getDanhmuc()['phuongxa'], 'id'
         ])?>
     </div>
 </div>
+
+<!-- Modal chọn trường tìm kiếm nâng cao -->
+<?php Modal::begin([
+    'id' => 'searchFieldsModal',
+    'title' => '<h5 class="modal-title m-0 fw-bold text-primary"><i class="fa fa-sliders-h me-2"></i>Chọn các trường tìm kiếm nâng cao (Nền đất)</h5>',
+    'size' => Modal::SIZE_LARGE,
+    'footer' => '
+        <button type="button" class="btn btn-primary btn-sm" id="btn-apply-search-fields"><i class="fa fa-check me-1"></i> Áp dụng</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+    ',
+]); ?>
+<div class="mb-3 d-flex flex-wrap gap-2 align-items-center justify-content-between border-bottom pb-2">
+    <div class="text-muted small">Tích chọn các trường thông tin bạn muốn hiển thị để tìm kiếm (phân loại theo Card tương ứng):</div>
+    <div>
+        <button type="button" class="btn btn-sm btn-outline-primary me-1 py-1 px-2" id="btn-select-all-fields">
+            <i class="fa fa-check-square me-1"></i> Chọn tất cả
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary me-1 py-1 px-2" id="btn-deselect-all-fields">
+            <i class="fa fa-square me-1"></i> Bỏ chọn tùy chỉnh
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" id="btn-reset-default-fields">
+            <i class="fa fa-undo me-1"></i> Mặc định
+        </button>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Card 1 Modal Checkboxes -->
+    <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm bg-light">
+            <div class="card-header bg-transparent fw-bold text-primary py-2 border-bottom">
+                <i class="fa fa-map-marker-alt me-1"></i> 1. Thông tin cơ bản & Vị trí
+            </div>
+            <div class="card-body py-2">
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_nd_madinhdanh" data-field-key="nd_madinhdanh" data-default="1" checked>
+                    <label class="form-check-label fw-semibold" for="chk_nd_madinhdanh">Mã định danh nền đất <span class="badge bg-secondary ms-1">Mặc định</span></label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_khu_tdc_name" data-field-key="khu_tdc_name" data-default="1" checked>
+                    <label class="form-check-label fw-semibold" for="chk_khu_tdc_name">Khu hạ tầng kỹ thuật <span class="badge bg-secondary ms-1">Mặc định</span></label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_nendat_ma_dinhdanh" data-field-key="nendat_ma_dinhdanh" data-default="1" checked>
+                    <label class="form-check-label fw-semibold" for="chk_nendat_ma_dinhdanh">Mã định danh khu TĐC <span class="badge bg-secondary ms-1">Mặc định</span></label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_sohieu_can" data-field-key="sohieu_can" data-default="1" checked>
+                    <label class="form-check-label fw-semibold" for="chk_sohieu_can">Mã nền đất <span class="badge bg-secondary ms-1">Mặc định</span></label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_phuongxa_id" data-field-key="phuongxa_id" data-default="1" checked>
+                    <label class="form-check-label fw-semibold" for="chk_phuongxa_id">Phường/Xã <span class="badge bg-secondary ms-1">Mặc định</span></label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_tiendo_id" data-field-key="tiendo_id" data-default="1" checked>
+                    <label class="form-check-label fw-semibold" for="chk_tiendo_id">Tiến độ bố trí <span class="badge bg-secondary ms-1">Mặc định</span></label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_dientich" data-field-key="dientich" data-default="1" checked>
+                    <label class="form-check-label fw-semibold" for="chk_dientich">Diện tích (m²) <span class="badge bg-secondary ms-1">Mặc định</span></label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_trangthai_dacbiet" data-field-key="trangthai_dacbiet" data-default="1" checked>
+                    <label class="form-check-label fw-semibold" for="chk_trangthai_dacbiet">Trường hợp đặc biệt <span class="badge bg-secondary ms-1">Mặc định</span></label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_trangthaiphaply_id" data-field-key="trangthaiphaply_id">
+                    <label class="form-check-label" for="chk_trangthaiphaply_id">Trạng thái pháp lý</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_trangthaisudung_id" data-field-key="trangthaisudung_id">
+                    <label class="form-check-label" for="chk_trangthaisudung_id">Trạng thái sử dụng</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_trangthai_capgiay" data-field-key="trangthai_capgiay">
+                    <label class="form-check-label" for="chk_trangthai_capgiay">Cấp giấy CNQSDĐ</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_trangthai_noptien" data-field-key="trangthai_noptien">
+                    <label class="form-check-label" for="chk_trangthai_noptien">Tình trạng nộp tiền</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_trangthai_boctham" data-field-key="trangthai_boctham">
+                    <label class="form-check-label" for="chk_trangthai_boctham">Tình trạng bốc thăm</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_dv_quanly" data-field-key="dv_quanly">
+                    <label class="form-check-label" for="chk_dv_quanly">Đơn vị hiện quản lý</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_dv_bangiao" data-field-key="dv_bangiao">
+                    <label class="form-check-label" for="chk_dv_bangiao">Đơn vị bàn giao</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_phap_ly_giao_quan_ly" data-field-key="phap_ly_giao_quan_ly">
+                    <label class="form-check-label" for="chk_phap_ly_giao_quan_ly">Pháp lý giao quản lý</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_don_vi_duoc_giao_quan_ly" data-field-key="don_vi_duoc_giao_quan_ly">
+                    <label class="form-check-label" for="chk_don_vi_duoc_giao_quan_ly">Đơn vị được giao quản lý</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 2 Modal Checkboxes -->
+    <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm bg-light">
+            <div class="card-header bg-transparent fw-bold text-info py-2 border-bottom">
+                <i class="fa fa-file-signature me-1"></i> 2. Quyết định bố trí
+            </div>
+            <div class="card-body py-2">
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_ma_qd_botri" data-field-key="ma_qd_botri">
+                    <label class="form-check-label" for="chk_ma_qd_botri">Mã nền đất theo QĐ bố trí</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_da_boithuong" data-field-key="da_boithuong">
+                    <label class="form-check-label" for="chk_da_boithuong">Dự án bồi thường</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_quyetdinh" data-field-key="quyetdinh">
+                    <label class="form-check-label" for="chk_quyetdinh">Quyết định bố trí TĐC</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_hinhthuc_botri" data-field-key="hinhthuc_botri">
+                    <label class="form-check-label" for="chk_hinhthuc_botri">Hình thức bố trí</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_thoihan_sudung" data-field-key="thoihan_sudung">
+                    <label class="form-check-label" for="chk_thoihan_sudung">Thời hạn sử dụng/tạm cư</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_soqd_botri_bandau" data-field-key="soqd_botri_bandau">
+                    <label class="form-check-label" for="chk_soqd_botri_bandau">Số QĐ bố trí ban đầu</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_ngayqd_botri_bandau" data-field-key="ngayqd_botri_bandau">
+                    <label class="form-check-label" for="chk_ngayqd_botri_bandau">Ngày QĐ bố trí ban đầu</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_noiqd_botri_bandau" data-field-key="noiqd_botri_bandau">
+                    <label class="form-check-label" for="chk_noiqd_botri_bandau">Nơi QĐ bố trí ban đầu</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_soqd_botri_dieuchinh" data-field-key="soqd_botri_dieuchinh">
+                    <label class="form-check-label" for="chk_soqd_botri_dieuchinh">Số QĐ bố trí điều chỉnh</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_ngayqd_botri_dieuchinh" data-field-key="ngayqd_botri_dieuchinh">
+                    <label class="form-check-label" for="chk_ngayqd_botri_dieuchinh">Ngày QĐ bố trí điều chỉnh</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_noiqd_botri_dieuchinh" data-field-key="noiqd_botri_dieuchinh">
+                    <label class="form-check-label" for="chk_noiqd_botri_dieuchinh">Nơi QĐ bố trí điều chỉnh</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_ngay_hethan_botri" data-field-key="ngay_hethan_botri">
+                    <label class="form-check-label" for="chk_ngay_hethan_botri">Ngày hết hạn bố trí</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 3 Modal Checkboxes -->
+    <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm bg-light">
+            <div class="card-header bg-transparent fw-bold text-success py-2 border-bottom">
+                <i class="fa fa-file-contract me-1"></i> 3. Hợp đồng & Bàn giao
+            </div>
+            <div class="card-body py-2">
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_so_hd" data-field-key="so_hd">
+                    <label class="form-check-label" for="chk_so_hd">Số Hợp đồng</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_ngay_hd" data-field-key="ngay_hd">
+                    <label class="form-check-label" for="chk_ngay_hd">Ngày ký Hợp đồng</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_banve_raso" data-field-key="banve_raso">
+                    <label class="form-check-label" for="chk_banve_raso">Đã nộp bản vẽ ra sổ</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_hd_tragop" data-field-key="hd_tragop">
+                    <label class="form-check-label" for="chk_hd_tragop">HĐ trả góp</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_so_plhd" data-field-key="so_plhd">
+                    <label class="form-check-label" for="chk_so_plhd">Số phụ lục HĐ</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_ngay_plhd" data-field-key="ngay_plhd">
+                    <label class="form-check-label" for="chk_ngay_plhd">Ngày ký phụ lục HĐ</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_so_bbbg" data-field-key="so_bbbg">
+                    <label class="form-check-label" for="chk_so_bbbg">Số biên bản bàn giao</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_ngay_bbbg" data-field-key="ngay_bbbg">
+                    <label class="form-check-label" for="chk_ngay_bbbg">Ngày ký BB bàn giao</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_so_bbtl" data-field-key="so_bbtl">
+                    <label class="form-check-label" for="chk_so_bbtl">Số biên bản thanh lý</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_ngay_bbtl" data-field-key="ngay_bbtl">
+                    <label class="form-check-label" for="chk_ngay_bbtl">Ngày ký BB thanh lý</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_so_hd_huy" data-field-key="so_hd_huy">
+                    <label class="form-check-label" for="chk_so_hd_huy">Số HĐ đã hủy/thay thế</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_ngay_hd_huy" data-field-key="ngay_hd_huy">
+                    <label class="form-check-label" for="chk_ngay_hd_huy">Ngày HĐ đã hủy</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_so_bbtl_huy" data-field-key="so_bbtl_huy">
+                    <label class="form-check-label" for="chk_so_bbtl_huy">Số BBTL đã hủy/thay thế</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_ngay_bbtl_huy" data-field-key="ngay_bbtl_huy">
+                    <label class="form-check-label" for="chk_ngay_bbtl_huy">Ngày BBTL đã hủy</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 4 Modal Checkboxes -->
+    <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm bg-light">
+            <div class="card-header bg-transparent fw-bold text-dark py-2 border-bottom">
+                <i class="fa fa-users me-1 text-warning"></i> 4. Chủ hộ & Ủy quyền
+            </div>
+            <div class="card-body py-2">
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_chuho_1" data-field-key="chuho_1">
+                    <label class="form-check-label" for="chk_chuho_1">Chủ hộ 1</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_sdt_ch1" data-field-key="sdt_ch1">
+                    <label class="form-check-label" for="chk_sdt_ch1">SĐT Chủ hộ 1</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_ngaysinh_ch1" data-field-key="ngaysinh_ch1">
+                    <label class="form-check-label" for="chk_ngaysinh_ch1">Ngày sinh CH1</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_cccd_ch1" data-field-key="cccd_ch1">
+                    <label class="form-check-label" for="chk_cccd_ch1">Số CCCD Chủ hộ 1</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_cccd_ngaycap_ch1" data-field-key="cccd_ngaycap_ch1">
+                    <label class="form-check-label" for="chk_cccd_ngaycap_ch1">Ngày cấp CCCD CH1</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_cccd_noicap_ch1" data-field-key="cccd_noicap_ch1">
+                    <label class="form-check-label" for="chk_cccd_noicap_ch1">Nơi cấp CCCD CH1</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_chuho_2" data-field-key="chuho_2">
+                    <label class="form-check-label" for="chk_chuho_2">Chủ hộ 2</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_ngaysinh_ch2" data-field-key="ngaysinh_ch2">
+                    <label class="form-check-label" for="chk_ngaysinh_ch2">Ngày sinh CH2</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_cccd_ch2" data-field-key="cccd_ch2">
+                    <label class="form-check-label" for="chk_cccd_ch2">Số CCCD Chủ hộ 2</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_cccd_ngaycap_ch2" data-field-key="cccd_ngaycap_ch2">
+                    <label class="form-check-label" for="chk_cccd_ngaycap_ch2">Ngày cấp CCCD CH2</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_cccd_noicap_ch2" data-field-key="cccd_noicap_ch2">
+                    <label class="form-check-label" for="chk_cccd_noicap_ch2">Nơi cấp CCCD CH2</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_nguoi_uyquyen" data-field-key="nguoi_uyquyen">
+                    <label class="form-check-label" for="chk_nguoi_uyquyen">Người được ủy quyền</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_sdt_uyquyen" data-field-key="sdt_uyquyen">
+                    <label class="form-check-label" for="chk_sdt_uyquyen">SĐT người ủy quyền</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 5 Modal Checkboxes -->
+    <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm bg-light">
+            <div class="card-header bg-transparent fw-bold text-danger py-2 border-bottom">
+                <i class="fa fa-folder-open me-1"></i> 5. Hồ sơ & Thụ lý
+            </div>
+            <div class="card-body py-2">
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_cv_thuly" data-field-key="cv_thuly">
+                    <label class="form-check-label" for="chk_cv_thuly">Chuyên viên thụ lý</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_cv_giu_hs" data-field-key="cv_giu_hs">
+                    <label class="form-check-label" for="chk_cv_giu_hs">Chuyên viên giữ hồ sơ</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_tinhtrang_hs" data-field-key="tinhtrang_hs">
+                    <label class="form-check-label" for="chk_tinhtrang_hs">Tình trạng hồ sơ</label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<?php Modal::end(); ?>
+
 <?php Modal::begin([
     "id"=>"ajaxCrudModal",
     "size" => Modal::SIZE_LARGE,
@@ -185,3 +865,132 @@ $phuongxaList = ArrayHelper::map(DanhmucServices::getDanhmuc()['phuongxa'], 'id'
     "footer"=>"",// always need it for jquery plugin
 ])?>
 <?php Modal::end(); ?>
+
+<?php
+$js = <<<JS
+(function() {
+    var STORAGE_KEY = 'nendat_search_visible_fields';
+    var DEFAULT_FIELDS = ['nd_madinhdanh', 'khu_tdc_name', 'nendat_ma_dinhdanh', 'sohieu_can', 'phuongxa_id', 'tiendo_id', 'dientich', 'trangthai_dacbiet'];
+
+    function getActiveFieldsFromParams() {
+        var activeFields = [];
+        var urlParams = new URLSearchParams(window.location.search);
+        urlParams.forEach(function(value, key) {
+            if (value !== null && value !== '' && key.indexOf('NenDatSearch[') === 0) {
+                var fieldName = key.replace('NenDatSearch[', '').replace(']', '');
+                if (fieldName === 'dientich_from' || fieldName === 'dientich_to') {
+                    activeFields.push('dientich');
+                } else {
+                    activeFields.push(fieldName);
+                }
+            }
+        });
+        return activeFields;
+    }
+
+    function loadSavedFields() {
+        var saved = localStorage.getItem(STORAGE_KEY);
+        var visibleFields = [];
+        if (saved) {
+            try {
+                visibleFields = JSON.parse(saved);
+            } catch (e) {
+                visibleFields = [];
+            }
+        }
+        if (!visibleFields || visibleFields.length === 0) {
+            visibleFields = DEFAULT_FIELDS.slice();
+        }
+
+        // Auto-include fields that currently have active search values from URL
+        var activeFromUrl = getActiveFieldsFromParams();
+        activeFromUrl.forEach(function(f) {
+            if (visibleFields.indexOf(f) === -1) {
+                visibleFields.push(f);
+            }
+        });
+
+        return visibleFields;
+    }
+
+    function applyFieldVisibility() {
+        var visibleFields = loadSavedFields();
+
+        // 1. Show/hide individual search field columns
+        $('.search-field-col').each(function() {
+            var fieldKey = $(this).data('field-key');
+            if (visibleFields.indexOf(fieldKey) !== -1) {
+                $(this).removeClass('d-none');
+            } else {
+                $(this).addClass('d-none');
+            }
+        });
+
+        // 2. Show/hide card blocks depending on whether they contain any visible child fields
+        $('.search-card-block').each(function() {
+            var hasVisibleChild = $(this).find('.search-field-col:not(.d-none)').length > 0;
+            if (hasVisibleChild) {
+                $(this).removeClass('d-none');
+            } else {
+                $(this).addClass('d-none');
+            }
+        });
+
+        // 3. Sync modal checkboxes
+        $('.search-field-chk').each(function() {
+            var fieldKey = $(this).data('field-key');
+            $(this).prop('checked', visibleFields.indexOf(fieldKey) !== -1);
+        });
+    }
+
+    // Initial run
+    applyFieldVisibility();
+
+    // Re-apply after pjax update
+    $(document).on('pjax:complete', function() {
+        applyFieldVisibility();
+    });
+
+    // Apply button click inside modal
+    $(document).on('click', '#btn-apply-search-fields', function() {
+        var selectedFields = [];
+        $('.search-field-chk:checked').each(function() {
+            selectedFields.push($(this).data('field-key'));
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(selectedFields));
+        applyFieldVisibility();
+
+        var modalEl = document.getElementById('searchFieldsModal');
+        if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+            var modal = bootstrap.Modal.getInstance(modalEl);
+            if (modal) {
+                modal.hide();
+            } else {
+                $('#searchFieldsModal').modal('hide');
+            }
+        } else {
+            $('#searchFieldsModal').modal('hide');
+        }
+    });
+
+    // Select all fields
+    $(document).on('click', '#btn-select-all-fields', function() {
+        $('.search-field-chk').prop('checked', true);
+    });
+
+    // Deselect optional fields
+    $(document).on('click', '#btn-deselect-all-fields', function() {
+        $('.search-field-chk:not([data-default="1"])').prop('checked', false);
+    });
+
+    // Reset default fields
+    $(document).on('click', '#btn-reset-default-fields', function() {
+        $('.search-field-chk').each(function() {
+            var isDefault = $(this).data('default') == 1;
+            $(this).prop('checked', isDefault);
+        });
+    });
+})();
+JS;
+$this->registerJs($js, View::POS_READY);
+?>

@@ -87,6 +87,9 @@ $this->params['breadcrumbs'][] = $this->title;
                         ]) ?>
                     </div>
                     <div class="col-lg-3">
+                        <?= $form->field($model, 'nd_madinhdanh')->textInput(['maxlength' => true, 'placeholder' => 'Nhập mã định danh...'])->label('Mã định danh nền đất') ?>
+                    </div>
+                    <div class="col-lg-3">
                         <?= $form->field($model, 'sohieu_can')->textInput(['maxlength' => true]) ?>
                     </div>
 

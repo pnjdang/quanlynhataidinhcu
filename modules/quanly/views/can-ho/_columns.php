@@ -17,9 +17,15 @@ return [
     [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'ch_madinhdanh',
+        'label'=>'Mã định danh căn hộ',
+    ],
+    [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'chungcu_ma_dinhdanh',
         'value'=>'chungcu.ma_dinhdanh',
-        'label'=>'Mã định danh',
+        'label'=>'Mã định danh chung cư',
     ],
     [
         'class'=>'\kartik\grid\DataColumn',
@@ -38,6 +44,7 @@ return [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'sohieu_can',
+        'label'=>'Mã căn hộ',
     ],
      [
         'class'=>'\kartik\grid\DataColumn',

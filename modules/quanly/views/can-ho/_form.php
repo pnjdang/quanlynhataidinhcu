@@ -115,6 +115,9 @@ $this->params['breadcrumbs'][] = $this->title;
 
             <div class="row">
                 <div class="col-md-3">
+                    <?= $form->field($model, 'ch_madinhdanh')->textInput(['maxlength' => true, 'placeholder' => 'Nhập mã định danh...'])->label('Mã định danh căn hộ') ?>
+                </div>
+                <div class="col-md-3">
                     <?= $form->field($model, 'khoi')->textInput(['maxlength' => true]) ?>
                 </div>
                 <div class="col-md-3">
@@ -123,11 +126,12 @@ $this->params['breadcrumbs'][] = $this->title;
                 <div class="col-md-3">
                     <?= $form->field($model, 'sohieu_can')->textInput(['maxlength' => true]) ?>
                 </div>
+            </div>
+
+            <div class="row">
                 <div class="col-md-3">
                     <?= $form->field($model, 'sophong_ngu')->textInput(['type' => 'number']) ?>
                 </div>
-            
-                <div class="col-md-3">
                     <?= $form->field($model, 'dientich')->widget(NumberControl::class, [
                         'maskedInputOptions' => [
                             'suffix' => ' m²',

@@ -44,7 +44,7 @@ $images = SysFiles::find()->where([
     <div class="col-lg-12">
         <div class="block block-themed">
             <div class="block-header">
-                <h3 class="block-title">Thông tin chi tiết: <?= Html::encode($model->ma_dinhdanh ?: $model->id) ?></h3>
+                <h3 class="block-title">Thông tin chi tiết: <?= Html::encode($model->ch_madinhdanh ?: $model->sohieu_can ?: $model->id) ?></h3>
             </div>
             <div class="block-content">
                 <ul class="nav nav-tabs nav-tabs-alt mb-3" role="tablist">
@@ -87,6 +87,10 @@ $images = SysFiles::find()->where([
 
                         <div class="row">
                             <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('ch_madinhdanh') ?></div>
+                                <div class="view-value"><?= Html::encode($model->ch_madinhdanh) ?></div>
+                            </div>
+                            <div class="col-md-3">
                                 <div class="view-label"><?= $model->getAttributeLabel('khoi') ?></div>
                                 <div class="view-value"><?= Html::encode($model->khoi) ?></div>
                             </div>
@@ -97,10 +101,6 @@ $images = SysFiles::find()->where([
                             <div class="col-md-3">
                                 <div class="view-label"><?= $model->getAttributeLabel('sohieu_can') ?></div>
                                 <div class="view-value"><?= Html::encode($model->sohieu_can) ?></div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="view-label"><?= $model->getAttributeLabel('sophong_ngu') ?></div>
-                                <div class="view-value"><?= Html::encode($model->sophong_ngu) ?></div>
                             </div>
                         </div>
 
