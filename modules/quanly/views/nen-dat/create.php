@@ -10,5 +10,7 @@ use yii\helpers\Html;
 <div class="nen-dat-create">
     <?= $this->render('_form', [
         'model' => $model,
+        'existingFiles' => $existingFiles ?? [],
+        'existingDocFiles' => $existingDocFiles ?? [],
     ]) ?>
 </div>

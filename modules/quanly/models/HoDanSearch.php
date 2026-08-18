@@ -103,34 +103,118 @@ class HoDanSearch extends HoDan
                 'class' => 'kartik\grid\SerialColumn',
             ],
             'id',
-            'ma_hs',
-            'ten',
-            'cccd',
-            'dienthoai',
-            'email',
-            'thanhvien', 
-            'diachi_thuongtru',
-            'diachi_giaitoa',
-            'giaitoa_id',
-            'vitridat_id',
-            'so_to',
-            'so_thua',
-            'mota_vitri',
-            'tong_dt_thuhoi',
-            'dt_dat_o',
-            'dt_dat_nn',
-            'dt_dat_khac',
-            'giatri_bt_dat_o',
-            'tong_giatri_bt_dat',
-            'tong_dt_xaydung',
-            'dt_nha',
-            'dt_congtrinh_khac',
-            'dt_san',
-            'tong_giatri_bt_ht',
-            'soluong',
-            'hoso_id',
-            'tieuchuan_tdc',
-            'ghichu',       
+            [
+                'attribute' => 'ma_hs',
+                'label' => 'Mã hồ sơ',
+            ],
+            [
+                'attribute' => 'ten',
+                'label' => 'Họ và tên người đại diện',
+            ],
+            [
+                'attribute' => 'cccd',
+                'label' => 'Số CCCD',
+            ],
+            [
+                'attribute' => 'dienthoai',
+                'label' => 'Điện thoại',
+            ],
+            [
+                'attribute' => 'email',
+                'label' => 'Email',
+            ],
+            [
+                'attribute' => 'thanhvien',
+                'label' => 'Thông tin thành viên khác',
+            ],
+            [
+                'attribute' => 'diachi_thuongtru',
+                'label' => 'Địa chỉ thường trú',
+            ],
+            [
+                'attribute' => 'diachi_giaitoa',
+                'label' => 'Địa chỉ giải tỏa',
+            ],
+            [
+                'attribute' => 'dmLoaigiaitoa.ten',
+                'label' => 'Loại giải tỏa',
+            ],
+            [
+                'attribute' => 'dmVitridat.ten',
+                'label' => 'Vị trí đất',
+            ],
+            [
+                'attribute' => 'so_to',
+                'label' => 'Số tờ',
+            ],
+            [
+                'attribute' => 'so_thua',
+                'label' => 'Số thửa',
+            ],
+            [
+                'attribute' => 'mota_vitri',
+                'label' => 'Mô tả vị trí',
+            ],
+            [
+                'attribute' => 'tong_dt_thuhoi',
+                'label' => 'Tổng diện tích thu hồi',
+            ],
+            [
+                'attribute' => 'dt_dat_o',
+                'label' => 'Diện tích đất ở',
+            ],
+            [
+                'attribute' => 'dt_dat_nn',
+                'label' => 'Diện tích đất nông nghiệp',
+            ],
+            [
+                'attribute' => 'dt_dat_khac',
+                'label' => 'Diện tích đất khác',
+            ],
+            [
+                'attribute' => 'giatri_bt_dat_o',
+                'label' => 'Giá trị BT, HT đất ở',
+            ],
+            [
+                'attribute' => 'tong_giatri_bt_dat',
+                'label' => 'Tổng giá trị BT, HT đất',
+            ],
+            [
+                'attribute' => 'tong_dt_xaydung',
+                'label' => 'Tổng diện tích xây dựng',
+            ],
+            [
+                'attribute' => 'dt_nha',
+                'label' => 'Diện tích nhà',
+            ],
+            [
+                'attribute' => 'dt_congtrinh_khac',
+                'label' => 'Diện tích công trình khác',
+            ],
+            [
+                'attribute' => 'dt_san',
+                'label' => 'Diện tích sàn',
+            ],
+            [
+                'attribute' => 'tong_giatri_bt_ht',
+                'label' => 'Tổng giá trị BT, HT',
+            ],
+            [
+                'attribute' => 'soluong',
+                'label' => 'Số lượng bồi thường',
+            ],
+            [
+                'attribute' => 'dmLoaihoso.ten',
+                'label' => 'Loại hồ sơ',
+            ],
+            [
+                'attribute' => 'tieuchuan_tdc',
+                'label' => 'Tiêu chuẩn TĐC',
+            ],
+            [
+                'attribute' => 'ghichu',
+                'label' => 'Ghi chú',
+            ],
         ];
     }
 }

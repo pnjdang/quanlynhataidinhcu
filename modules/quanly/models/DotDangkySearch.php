@@ -82,17 +82,38 @@ class DotDangkySearch extends DotDangky
                 'class' => 'kartik\grid\SerialColumn',
             ],
             'id',
-            'ten',
-            'thoihan',
-            'duan_id',
-            'ghichu',
-            'status',
-            'created_by',
-            'created_at',
-            'updated_at',
-            'updated_by',
-            'nhucau_canho',
-            'nhucau_nendat',
+            [
+                'attribute' => 'ten',
+                'label' => 'Tên đợt đăng ký',
+            ],
+            [
+                'attribute' => 'duanDtc.ten',
+                'label' => 'Dự án',
+            ],
+            [
+                'attribute' => 'thoihan',
+                'label' => 'Thời hạn đăng ký',
+            ],
+            [
+                'attribute' => 'nhucau_canho',
+                'label' => 'Nhu cầu căn hộ dự kiến',
+            ],
+            [
+                'attribute' => 'nhucau_nendat',
+                'label' => 'Nhu cầu nền đất dự kiến',
+            ],
+            [
+                'attribute' => 'canho_phucvu',
+                'label' => 'Số căn hộ phục vụ TĐC',
+            ],
+            [
+                'attribute' => 'nendat_phucvu',
+                'label' => 'Số nền đất phục vụ TĐC',
+            ],
+            [
+                'attribute' => 'ghichu',
+                'label' => 'Ghi chú',
+            ],
         ];
     }
 }

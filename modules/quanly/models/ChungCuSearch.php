@@ -115,12 +115,12 @@ class ChungCuSearch extends ChungCu
                 'label' => 'Tên chung cư',
             ],
             [
-                'attribute' => 'block',
-                'label' => 'Khối',
+                'attribute' => 'duan.ten',
+                'label' => 'Dự án / Khu TĐC',
             ],
             [
-                'attribute' => 'sotang',
-                'label' => 'Số tầng',
+                'attribute' => 'phuongxa.ten',
+                'label' => 'Phường/Xã',
             ],
             [
                 'attribute' => 'so_nha',
@@ -135,8 +135,16 @@ class ChungCuSearch extends ChungCu
                 'label' => 'Địa chỉ',
             ],
             [
-                'attribute' => 'phuongxa.ten',
-                'label' => 'Phường xã',
+                'attribute' => 'diachi_full',
+                'label' => 'Địa chỉ đầy đủ',
+            ],
+            [
+                'attribute' => 'block',
+                'label' => 'Khối / Block',
+            ],
+            [
+                'attribute' => 'sotang',
+                'label' => 'Số tầng',
             ],
             [
                 'attribute' => 'ten_px_cu',
@@ -151,20 +159,24 @@ class ChungCuSearch extends ChungCu
                 'label' => 'Tên thành phố cũ',
             ],
             [
-                'attribute' => 'duan.ten',
-                'label' => 'Dự án TĐC',
-            ],
-            [
                 'attribute' => 'donvi_quanly',
-                'label' => 'Đơn vị quản lý',
+                'label' => 'Cơ quan, đơn vị quản lý vận hành',
             ],
             [
                 'attribute' => 'nam_bangiao',
-                'label' => 'Năm bàn giao',
+                'label' => 'Năm hoàn thành/bàn giao',
             ],
             [
-                'attribute' => 'tienich',
-                'label' => 'Tiện ích',
+                'attribute' => 'tongso_can',
+                'label' => 'Tổng số lượng căn hộ',
+            ],
+            [
+                'attribute' => 'tong_qm',
+                'label' => 'Tổng quy mô căn hộ',
+            ],
+            [
+                'attribute' => 'tong_tdc',
+                'label' => 'Tổng số lượng căn hộ phục vụ TĐC',
             ],
             [
                 'attribute' => 'botri',
@@ -172,27 +184,39 @@ class ChungCuSearch extends ChungCu
             ],
             [
                 'attribute' => 'sl_trong',
-                'label' => 'Số lượng còn trống',
+                'label' => 'Số lượng căn hộ TĐC còn trống',
+            ],
+            [
+                'attribute' => 'sl_qd',
+                'label' => 'Số căn hộ đã có QĐ bố trí',
+            ],
+            [
+                'attribute' => 'sl_chua_qd',
+                'label' => 'Số căn hộ chưa có QĐ bố trí',
+            ],
+            [
+                'attribute' => 'tongSoCanHoThucTe',
+                'label' => 'Tổng số căn hộ thực tế',
+            ],
+            [
+                'attribute' => 'soCanHoConTrongThucTe',
+                'label' => 'Số căn còn trống thực tế',
             ],
             [
                 'attribute' => 'nguonvon.ten',
                 'label' => 'Nguồn vốn',
             ],
             [
-                'attribute' => 'tongSoCanHoThucTe',
-                'label' => 'Tổng số căn',
-            ],
-            [
-                'attribute' => 'soCanHoConTrongThucTe',
-                'label' => 'Còn trống',
+                'attribute' => 'tienich',
+                'label' => 'Tiện ích nội khu',
             ],
             [
                 'attribute' => 'lat',
-                'label' => 'Vĩ độ',
+                'label' => 'Vĩ độ (Lat)',
             ],
             [
                 'attribute' => 'long',
-                'label' => 'Kinh độ',
+                'label' => 'Kinh độ (Long)',
             ],
             [
                 'attribute' => 'ghichu',

@@ -12,5 +12,6 @@ use yii\helpers\Html;
         'model' => $model,
         'danhmuc' => $danhmuc,
         'existingFiles' => $existingFiles ?? [],
+        'existingDocFiles' => $existingDocFiles ?? [],
     ]) ?>
 </div>

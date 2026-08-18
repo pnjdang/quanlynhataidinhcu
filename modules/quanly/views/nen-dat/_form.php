@@ -32,262 +32,293 @@ $this->params['breadcrumbs'][] = $this->title;
 
         <div class="block block-themed">
             <div class="block-header">
-                <h5 class="mb-0"><?= $label[$requestedAction->id] ?> <?= $controller->title ?>
-                    </h5>
+                <h5 class="mb-0"><?= $label[$requestedAction->id] ?> <?= $controller->title ?></h5>
             </div>
             <div class="block-content">
-                <div id="map" style="width: 100%; height: 300px; margin-bottom: 20px; border: 1px solid #ccc;"></div>
 
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <?= $form->field($model, 'lat')
-                            ->textInput(['id' => 'input-lat', 'placeholder' => 'Nhập vĩ độ'])
-                            ->label('Vĩ độ') ?>
+                <!-- Card 1: Thông tin cơ bản & Vị trí -->
+                <div class="card mb-4 border">
+                    <div class="card-header bg-light py-2">
+                        <h6 class="mb-0 fw-bold text-primary"><i class="fa fa-info-circle me-1"></i> 1. Thông tin cơ bản & Vị trí</h6>
                     </div>
-                    <div class="col-md-6">
-                        <?= $form->field( $model, 'long')
-                            ->textInput(['id' => 'input-long', 'placeholder' => 'Nhập kinh độ'])
-                            ->label('Kinh độ') ?>
-                    </div>
-                </div>
+                    <div class="card-body">
+                        <!-- Bản đồ Leaflet -->
+                        <div id="map" style="width: 100%; height: 300px; margin-bottom: 20px; border: 1px solid #ccc;"></div>
 
-                <hr>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <?= $form->field($model, 'lat')
+                                    ->textInput(['id' => 'input-lat', 'placeholder' => 'Nhập vĩ độ'])
+                                    ->label('Vĩ độ') ?>
+                            </div>
+                            <div class="col-md-6">
+                                <?= $form->field( $model, 'long')
+                                    ->textInput(['id' => 'input-long', 'placeholder' => 'Nhập kinh độ'])
+                                    ->label('Kinh độ') ?>
+                            </div>
+                        </div>
 
-                <ul class="nav nav-tabs nav-tabs-alt mb-3" role="tablist">
-                    <li class="nav-item">
-                        <button class="nav-link active" id="basic-tab" data-bs-toggle="tab" data-bs-target="#tab-basic" type="button" role="tab" aria-controls="tab-basic" aria-selected="true"><i class="fa fa-info-circle me-1"></i> Thông tin cơ bản</button>
-                    </li>
-                    <li class="nav-item">
-                        <button class="nav-link" id="management-tab" data-bs-toggle="tab" data-bs-target="#tab-management" type="button" role="tab" aria-controls="tab-management" aria-selected="false"><i class="fa fa-tasks me-1"></i> Quyết định, hợp đồng & thụ lý</button>
-                    </li>
-                </ul>
+                        <hr>
 
-                <div class="tab-content pt-2">
-                    <div class="tab-pane active" id="tab-basic" role="tabpanel" aria-labelledby="basic-tab">
                         <div class="row mb-3">
                             <div class="col-lg-6">
                                 <?= $form->field($model, 'khu_tdc_id')->widget(Select2::class, [
-                            'options' => array_merge(
-                                ['placeholder' => 'Chọn khu hạ tầng kỹ thuật...'],
-                                $model->khu_tdc_id ? ['disabled' => true] : []
-                            ),
-                            'pluginOptions' => [
-                                'allowClear' => !$model->khu_tdc_id,
-                                'minimumInputLength' => 2,
-                                'ajax' => [
-                                    'url' => Url::to(['khu-tdc/list']),
-                                    'dataType' => 'json',
-                                    'data' => new \yii\web\JsExpression('function(params){return {q:params.term};}')
-                                ],
-                                'escapeMarkup' => new \yii\web\JsExpression('function(markup){return markup;}'),
-                                'templateResult' => new \yii\web\JsExpression('function(data){return data.text;}'),
-                                'templateSelection' => new \yii\web\JsExpression('function(data){return data.text;}'),
-                            ],
-                            'initValueText' => $model->khuTdc ? ($model->khuTdc->ten_khu . ($model->khuTdc->phuongxa ? ' (' . $model->khuTdc->phuongxa->ten . ')' : '')) : ''
-                        ]) ?>
-                    </div>
-                    <div class="col-lg-3">
-                        <?= $form->field($model, 'nd_madinhdanh')->textInput(['maxlength' => true, 'placeholder' => 'Nhập mã định danh...'])->label('Mã định danh nền đất') ?>
-                    </div>
-                    <div class="col-lg-3">
-                        <?= $form->field($model, 'sohieu_can')->textInput(['maxlength' => true]) ?>
-                    </div>
-
-                    <div class="col-md-3">
-                        <?php
-                            if ($model->trangthai_dacbiet === true || $model->trangthai_dacbiet === 't' || $model->trangthai_dacbiet == 1) {
-                                $model->trangthai_dacbiet = 1;
-                            } elseif ($model->trangthai_dacbiet === false || $model->trangthai_dacbiet === 'f' || $model->trangthai_dacbiet === 0 || $model->trangthai_dacbiet === '0') {
-                                $model->trangthai_dacbiet = 0;
-                            }
-                        ?>
-                        <?= $form->field($model, 'trangthai_dacbiet')->widget(SwitchInput::class, [
-                            'options' => ['uncheck' => '0'],
-                            'pluginOptions' => [
-                                'onText' => 'Có',
-                                'offText' => 'Không',
-                            ],
-                        ]) ?>
-                    </div>
-                </div>
-
-                <div class="row mb-3">
-                    
-                    <div class="col-md-3">
-                        <?= $form->field($model, 'trangthaiphaply_id')->widget(Select2::class, [
-                            'data' => ArrayHelper::map(DmPhaply::find()->all(), 'id', 'ten'),
-                            'options' => ['placeholder' => 'Chọn pháp lý...'],
-                            'pluginOptions' => [
-                                'allowClear' => true
-                            ],
-                        ]) ?>
-                    </div>
-                    <div class="col-md-3">
-                        <?= $form->field($model, 'tiendo_id')->widget(Select2::class, [
-                            'data' => ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten'),
-                            'options' => ['placeholder' => 'Chọn tiến độ...'],
-                            'pluginOptions' => [
-                                'allowClear' => true
-                            ],
-                        ]) ?>
-                    </div>
-                     <div class="col-md-6">
-                        <?php 
-                            if ($model->trangthai_boctham === true || $model->trangthai_boctham === 't' || $model->trangthai_boctham == 1) {
-                                $model->trangthai_boctham = 1;
-                            } elseif ($model->trangthai_boctham === false || $model->trangthai_boctham === 'f' || $model->trangthai_boctham === 0 || $model->trangthai_boctham === '0') {
-                                $model->trangthai_boctham = 0;
-                            }
-                        ?>
-                        <?= $form->field($model, 'trangthai_boctham')->widget(SwitchInput::class, [
-                            'options' => ['uncheck' => '0'],
-                            'pluginOptions' => [
-                                'onText' => 'Đã bốc thăm',
-                                'offText' => 'Chưa bốc thăm',
-                            ],
-                        ]) ?>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-lg-12">
-                        <?= $form->field($model, 'diachi')->input('text') ?>
-                    </div>
-                </div>
-
-                 <div class="row">
-
-                    <div class="col-md-3">
-                        <?= $form->field($model, 'dientich')->widget(NumberControl::class, [
-                            'maskedInputOptions' => [
-                                'suffix' => ' m²',
-                                'allowMinus' => false,
-                                'rightAlign' => false,
-                            ],
-                        ]) ?>
-                    </div>
-                    
-                     <div class="col-md-3">
-                        <?= $form->field($model, 'dai')->widget(NumberControl::class, [
-                            'maskedInputOptions' => [
-                                'suffix' => ' m',
-                                'allowMinus' => false,
-                                'rightAlign' => false,
-                            ],
-                        ]) ?>
-                    </div>
-                    <div class="col-md-3">
-                        <?= $form->field($model, 'rong')->widget(NumberControl::class, [
-                            'maskedInputOptions' => [
-                                'suffix' => ' m',
-                                'allowMinus' => false,
-                                'rightAlign' => false,
-                            ],
-                        ]) ?>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-3">
-                        <?= $form->field($model, 'ngay_tiepnhan')->widget(DatePicker::class, [
-                            'options' => [
-                                'placeholder' => 'Chọn ngày...',
-                                'value' => $model::formatDateDisplay($model->ngay_tiepnhan)
-                            ],
-                            'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
-                        ]); ?>
-                    </div>
-                    <div class="col-md-3">
-                        <?= $form->field($model, 'ngay_bangiao')->widget(DatePicker::class, [
-                            'options' => [
-                                'placeholder' => 'Chọn ngày...',
-                                'value' => $model::formatDateDisplay($model->ngay_bangiao)
-                            ],
-                            'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
-                        ]); ?>
-                    </div>
-                
-                    <div class="col-md-3">
-                        <?php
-                            $model->trangthai_capgiay = in_array($model->trangthai_capgiay, [true, 't', 1, '1'], true) ? 1 : 0;
-                        ?>
-                        <?= $form->field($model, 'trangthai_capgiay')->radioList([0 => 'Chưa cấp', 1 => 'Đã cấp'], ['inline' => true]) ?>
-                    </div>
-               
-                </div>
-
-            <div class="row">
-                <div class="col-md-3">
-                    <?= $form->field($model, 'giatri_hd')->widget(NumberControl::class, [
-                        'maskedInputOptions' => [
-                            'prefix' => 'đ ',
-                            'groupSeparator' => '.',
-                            'radixPoint' => ',',
-                            'allowMinus' => false,
-                            'rightAlign' => false,
-                        ],
-                    ]) ?>
-                </div>
-
-                <div class="col-md-3">
-                    <?= $form->field($model, 'd_sotien_thu')->widget(NumberControl::class, [
-                        'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
-                    ]) ?>
-                </div>
-                <div class="col-md-3">
-                    <?= $form->field($model, 'd_sotien_conlai')->widget(NumberControl::class, [
-                        'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
-                        'displayOptions' => ['readonly' => true],
-                    ]) ?>
-                </div>
-                <div class="col-md-3">
-                    <?= $form->field($model, 'quyetdinh')->textInput(['maxlength' => true]) ?>
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-md-3">
-                    <?= $form->field($model, 'dv_quanly')->textInput(['maxlength' => true]) ?>
-                </div>
-                <div class="col-md-3">
-                    <?= $form->field($model, 'dv_bangiao')->textInput(['maxlength' => true]) ?>
-                </div>
-                <div class="col-md-3">
-                    <?= $form->field($model, 'phap_ly_giao_quan_ly')->textInput(['maxlength' => true]) ?>
-                </div>
-                <div class="col-md-3">
-                    <?= $form->field($model, 'don_vi_duoc_giao_quan_ly')->textInput(['maxlength' => true]) ?>
-                </div>
-            </div>
-
-                <div class="row mb-3 mt-3">
-                    <div class="col-lg-12 mb-2">
-                        <h6 class="fw-bold text-primary">Hình ảnh đính kèm</h6>
-                    </div>
-                    <div class="col-lg-12">
-                        
-                        <?php if (isset($existingFiles) && !empty($existingFiles)): ?>
-                            <div class="d-flex flex-wrap gap-2 mb-3">
-                                <?php foreach ($existingFiles as $file): ?>
-                                    <div class="position-relative" id="file-<?= $file->id ?>" style="width: 120px;">
-                                        <?= Html::img(Url::to('@web/' . $file->file_path), ['class' => 'img-thumbnail w-100', 'style' => 'height: 100px; object-fit: cover;']) ?>
-                                        <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1 delete-file-btn" data-id="<?= $file->id ?>" title="Xóa">
-                                            <i class="fa fa-times"></i>
-                                        </button>
-                                    </div>
-                                <?php endforeach; ?>
+                                    'options' => array_merge(
+                                        ['placeholder' => 'Chọn khu hạ tầng kỹ thuật...'],
+                                        $model->khu_tdc_id ? ['disabled' => true] : []
+                                    ),
+                                    'pluginOptions' => [
+                                        'allowClear' => !$model->khu_tdc_id,
+                                        'minimumInputLength' => 2,
+                                        'ajax' => [
+                                            'url' => Url::to(['khu-tdc/list']),
+                                            'dataType' => 'json',
+                                            'data' => new \yii\web\JsExpression('function(params){return {q:params.term};}')
+                                        ],
+                                        'escapeMarkup' => new \yii\web\JsExpression('function(markup){return markup;}'),
+                                        'templateResult' => new \yii\web\JsExpression('function(data){return data.text;}'),
+                                        'templateSelection' => new \yii\web\JsExpression('function(data){return data.text;}'),
+                                    ],
+                                    'initValueText' => $model->khuTdc ? ($model->khuTdc->ten_khu . ($model->khuTdc->phuongxa ? ' (' . $model->khuTdc->phuongxa->ten . ')' : '')) : ''
+                                ]) ?>
                             </div>
-                        <?php endif; ?>
-                        <label class="form-label">Tải lên hình ảnh mới</label>
-                        <?= Html::fileInput('file_attach[]', null, ['multiple' => true, 'accept' => 'image/*', 'class' => 'form-control']) ?>
+                            <div class="col-lg-3">
+                                <?= $form->field($model, 'nd_madinhdanh')->textInput(['maxlength' => true, 'placeholder' => 'Nhập mã định danh...'])->label('Mã định danh nền đất') ?>
+                            </div>
+                            <div class="col-lg-3">
+                                <?= $form->field($model, 'sohieu_can')->textInput(['maxlength' => true]) ?>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-3">
+                                <?php
+                                    if ($model->trangthai_dacbiet === true || $model->trangthai_dacbiet === 't' || $model->trangthai_dacbiet == 1) {
+                                        $model->trangthai_dacbiet = 1;
+                                    } elseif ($model->trangthai_dacbiet === false || $model->trangthai_dacbiet === 'f' || $model->trangthai_dacbiet === 0 || $model->trangthai_dacbiet === '0') {
+                                        $model->trangthai_dacbiet = 0;
+                                    }
+                                ?>
+                                <?= $form->field($model, 'trangthai_dacbiet')->widget(SwitchInput::class, [
+                                    'options' => ['uncheck' => '0'],
+                                    'pluginOptions' => [
+                                        'onText' => 'Có',
+                                        'offText' => 'Không',
+                                    ],
+                                ]) ?>
+                            </div>
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'trangthaiphaply_id')->widget(Select2::class, [
+                                    'data' => ArrayHelper::map(DmPhaply::find()->all(), 'id', 'ten'),
+                                    'options' => ['placeholder' => 'Chọn pháp lý...'],
+                                    'pluginOptions' => [
+                                        'allowClear' => true
+                                    ],
+                                ]) ?>
+                            </div>
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'tiendo_id')->widget(Select2::class, [
+                                    'data' => ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten'),
+                                    'options' => ['placeholder' => 'Chọn tiến độ...'],
+                                    'pluginOptions' => [
+                                        'allowClear' => true
+                                    ],
+                                ]) ?>
+                            </div>
+                            <div class="col-md-3">
+                                <?php 
+                                    if ($model->trangthai_boctham === true || $model->trangthai_boctham === 't' || $model->trangthai_boctham == 1) {
+                                        $model->trangthai_boctham = 1;
+                                    } elseif ($model->trangthai_boctham === false || $model->trangthai_boctham === 'f' || $model->trangthai_boctham === 0 || $model->trangthai_boctham === '0') {
+                                        $model->trangthai_boctham = 0;
+                                    }
+                                ?>
+                                <?= $form->field($model, 'trangthai_boctham')->widget(SwitchInput::class, [
+                                    'options' => ['uncheck' => '0'],
+                                    'pluginOptions' => [
+                                        'onText' => 'Đã bốc thăm',
+                                        'offText' => 'Chưa bốc thăm',
+                                    ],
+                                ]) ?>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-lg-12">
+                                <?= $form->field($model, 'diachi')->input('text') ?>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'dientich')->widget(NumberControl::class, [
+                                    'maskedInputOptions' => [
+                                        'suffix' => ' m²',
+                                        'allowMinus' => false,
+                                        'rightAlign' => false,
+                                    ],
+                                ]) ?>
+                            </div>
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'dai')->widget(NumberControl::class, [
+                                    'maskedInputOptions' => [
+                                        'suffix' => ' m',
+                                        'allowMinus' => false,
+                                        'rightAlign' => false,
+                                    ],
+                                ]) ?>
+                            </div>
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'rong')->widget(NumberControl::class, [
+                                    'maskedInputOptions' => [
+                                        'suffix' => ' m',
+                                        'allowMinus' => false,
+                                        'rightAlign' => false,
+                                    ],
+                                ]) ?>
+                            </div>
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'quyetdinh')->textInput(['maxlength' => true]) ?>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'ngay_tiepnhan')->widget(DatePicker::class, [
+                                    'options' => [
+                                        'placeholder' => 'Chọn ngày...',
+                                        'value' => $model::formatDateDisplay($model->ngay_tiepnhan)
+                                    ],
+                                    'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
+                                ]); ?>
+                            </div>
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'ngay_bangiao')->widget(DatePicker::class, [
+                                    'options' => [
+                                        'placeholder' => 'Chọn ngày...',
+                                        'value' => $model::formatDateDisplay($model->ngay_bangiao)
+                                    ],
+                                    'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
+                                ]); ?>
+                            </div>
+                            <div class="col-md-6">
+                                <?php
+                                    $model->trangthai_capgiay = in_array($model->trangthai_capgiay, [true, 't', 1, '1'], true) ? 1 : 0;
+                                ?>
+                                <?= $form->field($model, 'trangthai_capgiay')->radioList([0 => 'Chưa cấp', 1 => 'Đã cấp'], ['inline' => true]) ?>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'giatri_hd')->widget(NumberControl::class, [
+                                    'maskedInputOptions' => [
+                                        'prefix' => 'đ ',
+                                        'groupSeparator' => '.',
+                                        'radixPoint' => ',',
+                                        'allowMinus' => false,
+                                        'rightAlign' => false,
+                                    ],
+                                ]) ?>
+                            </div>
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'd_sotien_thu')->widget(NumberControl::class, [
+                                    'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
+                                ]) ?>
+                            </div>
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'd_sotien_conlai')->widget(NumberControl::class, [
+                                    'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
+                                    'displayOptions' => ['readonly' => true],
+                                ]) ?>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'dv_quanly')->textInput(['maxlength' => true]) ?>
+                            </div>
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'dv_bangiao')->textInput(['maxlength' => true]) ?>
+                            </div>
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'phap_ly_giao_quan_ly')->textInput(['maxlength' => true]) ?>
+                            </div>
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'don_vi_duoc_giao_quan_ly')->textInput(['maxlength' => true]) ?>
+                            </div>
+                        </div>
+
+                        <?= $form->field($model, 'ghichu')->textarea(['rows' => 3]) ?>
+
+                        <div class="row mb-3 mt-3">
+                            <div class="col-lg-12 mb-2">
+                                <h6 class="fw-bold text-primary">Hình ảnh đính kèm</h6>
+                            </div>
+                            <div class="col-lg-12">
+                                <?php if (isset($existingFiles) && !empty($existingFiles)): ?>
+                                    <div class="d-flex flex-wrap gap-2 mb-3">
+                                        <?php foreach ($existingFiles as $file): ?>
+                                            <div class="position-relative" id="file-<?= $file->id ?>" style="width: 120px;">
+                                                <?= Html::img(Url::to('@web/' . $file->file_path), ['class' => 'img-thumbnail w-100', 'style' => 'height: 100px; object-fit: cover;']) ?>
+                                                <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1 delete-file-btn" data-id="<?= $file->id ?>" title="Xóa">
+                                                    <i class="fa fa-times"></i>
+                                                </button>
+                                            </div>
+                                        <?php endforeach; ?>
+                                    </div>
+                                <?php endif; ?>
+                                <label class="form-label">Tải lên hình ảnh mới</label>
+                                <?= Html::fileInput('file_attach[]', null, ['multiple' => true, 'accept' => 'image/png, image/jpeg, image/jpg, image/gif, image/webp', 'class' => 'form-control']) ?>
+                            </div>
+                        </div>
+
+                        <!-- Tài liệu đính kèm -->
+                        <div class="row mb-3 mt-3">
+                            <div class="col-lg-12 mb-2">
+                                <h6 class="fw-bold text-primary"><i class="fa fa-paperclip me-1"></i> Tài liệu đính kèm</h6>
+                            </div>
+                            <div class="col-lg-12">
+                                <?= Html::fileInput('doc_file_attach[]', null, [
+                                    'multiple' => true, 
+                                    'class' => 'form-control',
+                                    'accept' => '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar,.7z,image/*'
+                                ]) ?>
+                                <div class="form-text text-muted">Hỗ trợ tải lên các tệp tài liệu: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT, ZIP, RAR, 7Z...</div>
+                                
+                                <?php if (isset($existingDocFiles) && !empty($existingDocFiles)): ?>
+                                    <div class="mt-3">
+                                        <label class="form-label small text-muted fw-bold">Danh sách tài liệu đã tải lên:</label>
+                                        <ul class="list-group">
+                                            <?php foreach ($existingDocFiles as $docFile): ?>
+                                                <li class="list-group-item d-flex justify-content-between align-items-center py-2" id="file-<?= $docFile->id ?>">
+                                                    <div>
+                                                        <i class="fa fa-file-alt text-primary me-2"></i>
+                                                        <a href="<?= Url::to(['download-file', 'id' => $docFile->id]) ?>" target="_blank" class="fw-semibold text-decoration-none">
+                                                            <?= Html::encode($docFile->file_name) ?>
+                                                        </a>
+                                                        <small class="text-muted ms-2">(<?= Yii::$app->formatter->asShortSize($docFile->file_size ?: 0) ?>)</small>
+                                                    </div>
+                                                    <button type="button" class="btn btn-outline-danger btn-sm border-0 delete-file-btn" data-id="<?= $docFile->id ?>" title="Xóa tài liệu">
+                                                        <i class="fa fa-times"></i>
+                                                    </button>
+                                                </li>
+                                            <?php endforeach; ?>
+                                        </ul>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <?= $form->field($model, 'ghichu')->textarea(['rows' => 3]) ?>
-                    </div> <!-- end tab-basic -->
-
-                    <div class="tab-pane" id="tab-management" role="tabpanel" aria-labelledby="management-tab">
-                        <h5 class="fw-bold text-primary mb-3"><i class="fa fa-file-signature me-1"></i> Quyết định bố trí</h5>
-                        <div class="row">
+                <!-- Card 2: Quyết định bố trí -->
+                <div class="card mb-4 border">
+                    <div class="card-header bg-light py-2">
+                        <h6 class="mb-0 fw-bold text-primary"><i class="fa fa-file-signature me-1"></i> 2. Quyết định bố trí</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
                             <div class="col-md-3">
                                 <?= $form->field($model, 'ma_qd_botri')->textInput(['maxlength' => true]) ?>
                             </div>
@@ -301,7 +332,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                 <?= $form->field($model, 'thoihan_sudung')->textInput(['maxlength' => true]) ?>
                             </div>
                         </div>
-                        <div class="row">
+                        <div class="row mb-3">
                             <div class="col-md-4">
                                 <?= $form->field($model, 'soqd_botri_bandau')->textInput(['maxlength' => true]) ?>
                             </div>
@@ -318,7 +349,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                 <?= $form->field($model, 'noiqd_botri_bandau')->textInput(['maxlength' => true]) ?>
                             </div>
                         </div>
-                        <div class="row">
+                        <div class="row mb-3">
                             <div class="col-md-4">
                                 <?= $form->field($model, 'soqd_botri_dieuchinh')->textInput(['maxlength' => true]) ?>
                             </div>
@@ -346,12 +377,20 @@ $this->params['breadcrumbs'][] = $this->title;
                                 ]); ?>
                             </div>
                         </div>
-                        <h5 class="fw-bold text-primary border-top pt-3 mt-3 mb-3"><i class="fa fa-file-contract me-1"></i> Hợp đồng & Bàn giao</h5>
+                    </div>
+                </div>
+
+                <!-- Card 3: Hợp đồng & Bàn giao -->
+                <div class="card mb-4 border">
+                    <div class="card-header bg-light py-2">
+                        <h6 class="mb-0 fw-bold text-primary"><i class="fa fa-file-contract me-1"></i> 3. Hợp đồng & Bàn giao</h6>
+                    </div>
+                    <div class="card-body">
                         <?php
                             $model->banve_raso = in_array($model->banve_raso, [true, 't', 1, '1'], true) ? 1 : 0;
                             $model->hd_tragop = in_array($model->hd_tragop, [true, 't', 1, '1'], true) ? 1 : 0;
                         ?>
-                        <div class="row">
+                        <div class="row mb-3">
                             <div class="col-md-3">
                                 <?= $form->field($model, 'so_hd')->textInput(['maxlength' => true]) ?>
                             </div>
@@ -384,7 +423,7 @@ $this->params['breadcrumbs'][] = $this->title;
                             </div>
                         </div>
 
-                        <div class="row">
+                        <div class="row mb-3">
                             <div class="col-md-4">
                                 <?= $form->field($model, 'tong_hd_bandau')->widget(NumberControl::class, [
                                     'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
@@ -403,7 +442,7 @@ $this->params['breadcrumbs'][] = $this->title;
                             </div>
                         </div>
 
-                        <div class="row">
+                        <div class="row mb-3">
                             <div class="col-md-6">
                                 <?= $form->field($model, 'tong_hd_dieuchinh_goc')->widget(NumberControl::class, [
                                     'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
@@ -416,7 +455,7 @@ $this->params['breadcrumbs'][] = $this->title;
                             </div>
                         </div>
 
-                        <div class="row">
+                        <div class="row mb-3">
                             <div class="col-md-4">
                                 <?= $form->field($model, 'so_plhd')->textInput(['maxlength' => true]) ?>
                             </div>
@@ -434,7 +473,7 @@ $this->params['breadcrumbs'][] = $this->title;
                             </div>
                         </div>
 
-                        <div class="row">
+                        <div class="row mb-3">
                             <div class="col-md-4">
                                 <?= $form->field($model, 'ngay_bbbg')->widget(DatePicker::class, [
                                     'options' => [
@@ -487,7 +526,15 @@ $this->params['breadcrumbs'][] = $this->title;
                                 ]); ?>
                             </div>
                         </div>
-                        <h5 class="fw-bold text-primary border-top pt-3 mt-3 mb-3"><i class="fa fa-users me-1"></i> Chủ hộ & Ủy quyền</h5>
+                    </div>
+                </div>
+
+                <!-- Card 4: Chủ hộ & Ủy quyền -->
+                <div class="card mb-4 border">
+                    <div class="card-header bg-light py-2">
+                        <h6 class="mb-0 fw-bold text-primary"><i class="fa fa-users me-1"></i> 4. Chủ hộ & Ủy quyền</h6>
+                    </div>
+                    <div class="card-body">
                         <div class="row">
                             <!-- Chủ hộ 1 -->
                             <div class="col-md-6 border-end">
@@ -575,7 +622,15 @@ $this->params['breadcrumbs'][] = $this->title;
                                 <?= $form->field($model, 'sdt_uyquyen')->textInput(['maxlength' => true]) ?>
                             </div>
                         </div>
-                        <h5 class="fw-bold text-primary border-top pt-3 mt-3 mb-3"><i class="fa fa-folder-open me-1"></i> Hồ sơ & Thụ lý</h5>
+                    </div>
+                </div>
+
+                <!-- Card 5: Hồ sơ & Thụ lý -->
+                <div class="card mb-4 border">
+                    <div class="card-header bg-light py-2">
+                        <h6 class="mb-0 fw-bold text-primary"><i class="fa fa-folder-open me-1"></i> 5. Hồ sơ & Thụ lý</h6>
+                    </div>
+                    <div class="card-body">
                         <div class="row">
                             <div class="col-md-4">
                                 <?= $form->field($model, 'cv_thuly')->textInput(['maxlength' => true]) ?>
@@ -587,18 +642,17 @@ $this->params['breadcrumbs'][] = $this->title;
                                 <?= $form->field($model, 'tinhtrang_hs')->textInput(['maxlength' => true]) ?>
                             </div>
                         </div>
-                    </div> <!-- end tab-management -->
-                </div> <!-- end tab-content -->
-
+                    </div>
+                </div>
 
                 <div class="row mb-3">
                     <div class="col-lg-12">
                         <?= Html::submitButton(
-                            "<i class='fa fa-save'></i> Lưu",
+                            "<i class='fa fa-save me-1'></i> Lưu thông tin",
                             ['class' => 'btn btn-primary float-start']
                         ) ?>
                         <?= Html::a(
-                            "<i class='fa fa-angle-left'></i> Quay lại danh sách " . $controller->title,
+                            "<i class='fa fa-arrow-left me-1'></i> Quay lại danh sách " . $controller->title,
                             Url::to(['index']),
                             ['class' => 'btn btn-outline-secondary float-end']
                         ) ?>
@@ -716,6 +770,22 @@ $js = <<<JS
                 });
             }
         });
+    });
+
+    $(document).on('change', 'input[type="file"][name^="file_attach"]', function() {
+        var allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg'];
+        var invalidFiles = [];
+        for (var i = 0; i < this.files.length; i++) {
+            var file = this.files[i];
+            var ext = file.name.split('.').pop().toLowerCase();
+            if (allowedExtensions.indexOf(ext) === -1 || (file.type && file.type.indexOf('image/') !== 0)) {
+                invalidFiles.push(file.name);
+            }
+        }
+        if (invalidFiles.length > 0) {
+            alert('Hệ thống chỉ chấp nhận tải lên các tệp tin dạng HÌNH ẢNH (jpg, jpeg, png, gif, webp)!\\n\\nCác file không hợp lệ: ' + invalidFiles.join(', '));
+            this.value = '';
+        }
     });
 JS;
 $this->registerJs($js);

@@ -25,6 +25,12 @@ $images = SysFiles::find()->where([
     'object_type' => NenDat::class,
     'group_code' => 'NEN_DAT_HINHANH'
 ])->all();
+
+$docFiles = SysFiles::find()->where([
+    'object_id' => $model->id,
+    'object_type' => NenDat::class,
+    'group_code' => 'NEN_DAT_TAILIEU'
+])->all();
 ?>
 <style>
     .view-label {
@@ -49,31 +55,29 @@ $images = SysFiles::find()->where([
                 <h3 class="block-title">Thông tin chi tiết: <?= Html::encode($model->nd_madinhdanh ?: $model->sohieu_can ?: $model->id) ?></h3>
             </div>
             <div class="block-content">
-                <div id="map" style="width:100%;height:300px;margin-bottom:20px;border:1px solid #ccc;"></div>
 
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <div class="view-label"><?= $model->getAttributeLabel('lat') ?></div>
-                        <div class="view-value" id="view-lat"><?= Html::encode($model->lat) ?></div>
+                <!-- Card 1: Thông tin cơ bản & Vị trí -->
+                <div class="card mb-4 border">
+                    <div class="card-header bg-light py-2">
+                        <h6 class="mb-0 fw-bold text-primary"><i class="fa fa-info-circle me-1"></i> 1. Thông tin cơ bản & Vị trí</h6>
                     </div>
-                    <div class="col-md-6">
-                        <div class="view-label"><?= $model->getAttributeLabel('long') ?></div>
-                        <div class="view-value" id="view-long"><?= Html::encode($model->long) ?></div>
-                    </div>
-                </div>
+                    <div class="card-body">
+                        <!-- Bản đồ Leaflet -->
+                        <div id="map" style="width:100%;height:300px;margin-bottom:20px;border:1px solid #ccc;"></div>
 
-                <hr>
-                <ul class="nav nav-tabs nav-tabs-alt mb-3" role="tablist">
-                    <li class="nav-item">
-                        <button class="nav-link active" id="basic-tab" data-bs-toggle="tab" data-bs-target="#tab-basic" type="button" role="tab" aria-controls="tab-basic" aria-selected="true"><i class="fa fa-info-circle me-1"></i> Thông tin cơ bản</button>
-                    </li>
-                    <li class="nav-item">
-                        <button class="nav-link" id="management-tab" data-bs-toggle="tab" data-bs-target="#tab-management" type="button" role="tab" aria-controls="tab-management" aria-selected="false"><i class="fa fa-tasks me-1"></i> Quyết định, hợp đồng & thụ lý</button>
-                    </li>
-                </ul>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="view-label"><?= $model->getAttributeLabel('lat') ?></div>
+                                <div class="view-value" id="view-lat"><?= Html::encode($model->lat) ?></div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="view-label"><?= $model->getAttributeLabel('long') ?></div>
+                                <div class="view-value" id="view-long"><?= Html::encode($model->long) ?></div>
+                            </div>
+                        </div>
 
-                <div class="tab-content pt-2">
-                    <div class="tab-pane active" id="tab-basic" role="tabpanel" aria-labelledby="basic-tab">
+                        <hr>
+
                         <div class="row mb-3">
                             <div class="col-lg-6">
                                 <div class="view-label"><?= $model->getAttributeLabel('khu_tdc_id') ?></div>
@@ -91,6 +95,10 @@ $images = SysFiles::find()->where([
 
                         <div class="row mb-3">
                             <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('trangthai_dacbiet') ?></div>
+                                <div class="view-value"><?= $model->trangthai_dacbiet ? 'Có' : 'Không' ?></div>
+                            </div>
+                            <div class="col-md-3">
                                 <div class="view-label"><?= $model->getAttributeLabel('trangthaiphaply_id') ?></div>
                                 <div class="view-value"><?= Html::encode($model->trangthaiphaply ? $model->trangthaiphaply->ten : '') ?></div>
                             </div>
@@ -98,7 +106,7 @@ $images = SysFiles::find()->where([
                                 <div class="view-label"><?= $model->getAttributeLabel('tiendo_id') ?></div>
                                 <div class="view-value"><?= Html::encode(isset($model->tiendo) ? $model->tiendo->ten : '') ?></div>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-3">
                                 <div class="view-label"><?= $model->getAttributeLabel('trangthai_boctham') ?></div>
                                 <div class="view-value"><?= ($model->trangthai_boctham == 1 || $model->trangthai_boctham === 't' || $model->trangthai_boctham === true) ? 'Đã bốc thăm' : 'Chưa bốc thăm' ?></div>
                             </div>
@@ -124,6 +132,10 @@ $images = SysFiles::find()->where([
                                 <div class="view-label"><?= $model->getAttributeLabel('rong') ?></div>
                                 <div class="view-value"><?= Html::encode($model->rong) ? Html::encode($model->rong) . ' m' : '' ?></div>
                             </div>
+                            <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('quyetdinh') ?></div>
+                                <div class="view-value"><?= Html::encode($model->quyetdinh) ?></div>
+                            </div>
                         </div>
 
                         <div class="row">
@@ -135,33 +147,29 @@ $images = SysFiles::find()->where([
                                 <div class="view-label"><?= $model->getAttributeLabel('ngay_bangiao') ?></div>
                                 <div class="view-value"><?= $model->ngay_bangiao ? Yii::$app->formatter->asDate($model->ngay_bangiao, 'php:d/m/Y') : '' ?></div>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-6">
                                 <div class="view-label"><?= $model->getAttributeLabel('trangthai_capgiay') ?></div>
                                 <div class="view-value"><?= ($model->trangthai_capgiay == 1 || $model->trangthai_capgiay === 't' || $model->trangthai_capgiay === true) ? 'Đã cấp' : 'Chưa cấp' ?></div>
                             </div>
                         </div>
 
                         <div class="row">
-                            <div class="col-md-3">
+                            <div class="col-md-4">
                                 <div class="view-label"><?= $model->getAttributeLabel('giatri_hd') ?></div>
                                 <div class="view-value"><?= is_numeric($model->giatri_hd) ? number_format($model->giatri_hd, 0, ',', '.') . ' đ' : Html::encode($model->giatri_hd) ?></div>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-4">
                                 <div class="view-label"><?= $model->getAttributeLabel('d_sotien_thu') ?></div>
                                 <div class="view-value"><?= is_numeric($model->d_sotien_thu) ? number_format($model->d_sotien_thu, 0, ',', '.') . ' đ' : Html::encode($model->d_sotien_thu) ?></div>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-4">
                                 <div class="view-label"><?= $model->getAttributeLabel('d_sotien_conlai') ?></div>
                                 <div class="view-value"><?= is_numeric($model->d_sotien_conlai) ? number_format($model->d_sotien_conlai, 0, ',', '.') . ' đ' : Html::encode($model->d_sotien_conlai) ?></div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="view-label"><?= $model->getAttributeLabel('quyetdinh') ?></div>
-                                <div class="view-value"><?= Html::encode($model->quyetdinh) ?></div>
                             </div>
                         </div>
 
                         <div class="row">
-                           <div class="col-md-3">
+                            <div class="col-md-3">
                                 <div class="view-label"><?= $model->getAttributeLabel('dv_quanly') ?></div>
                                 <div class="view-value"><?= Html::encode($model->dv_quanly) ?></div>
                             </div>
@@ -188,8 +196,8 @@ $images = SysFiles::find()->where([
 
                         <?php if (!empty($images)): ?>
                         <hr>
-                        <h5 class="fw-bold mb-3"><i class="fa fa-images me-1"></i> Hình ảnh thực tế</h5>
-                        <div class="row mb-4">
+                        <h6 class="fw-bold text-primary mb-3"><i class="fa fa-images me-1"></i> Hình ảnh đính kèm</h6>
+                        <div class="row">
                             <?php foreach ($images as $img): ?>
                                 <div class="col-md-2 mb-3">
                                     <a href="javascript:void(0)" class="image-lightbox" data-bs-toggle="modal" data-bs-target="#lightboxModal" data-src="<?= Url::to('@web/' . $img->file_path) ?>">
@@ -215,10 +223,36 @@ $images = SysFiles::find()->where([
                             </div>
                         </div>
                         <?php endif; ?>
-                    </div> <!-- end tab-basic -->
 
-                    <div class="tab-pane" id="tab-management" role="tabpanel" aria-labelledby="management-tab">
-                        <h5 class="fw-bold text-primary mb-3"><i class="fa fa-file-signature me-1"></i> Quyết định bố trí</h5>
+                        <?php if (!empty($docFiles)): ?>
+                        <hr>
+                        <h6 class="fw-bold text-primary mb-3"><i class="fa fa-paperclip me-1"></i> Danh sách tài liệu đính kèm</h6>
+                        <ul class="list-group">
+                            <?php foreach ($docFiles as $doc): ?>
+                                <li class="list-group-item d-flex justify-content-between align-items-center py-2">
+                                    <div>
+                                        <i class="fa fa-file-alt text-primary me-2"></i>
+                                        <a href="<?= Url::to(['download-file', 'id' => $doc->id]) ?>" target="_blank" class="fw-semibold text-decoration-none">
+                                            <?= Html::encode($doc->file_name) ?>
+                                        </a>
+                                        <small class="text-muted ms-2">(<?= Yii::$app->formatter->asShortSize($doc->file_size ?: 0) ?>)</small>
+                                    </div>
+                                    <a href="<?= Url::to(['download-file', 'id' => $doc->id]) ?>" class="btn btn-sm btn-outline-primary" target="_blank">
+                                        <i class="fa fa-download me-1"></i> Tải về
+                                    </a>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <!-- Card 2: Quyết định bố trí -->
+                <div class="card mb-4 border">
+                    <div class="card-header bg-light py-2">
+                        <h6 class="mb-0 fw-bold text-primary"><i class="fa fa-file-signature me-1"></i> 2. Quyết định bố trí</h6>
+                    </div>
+                    <div class="card-body">
                         <div class="row">
                             <div class="col-md-3">
                                 <div class="view-label"><?= $model->getAttributeLabel('ma_qd_botri') ?></div>
@@ -271,7 +305,15 @@ $images = SysFiles::find()->where([
                                 <div class="view-value"><?= $model->ngay_hethan_botri ? Yii::$app->formatter->asDate($model->ngay_hethan_botri, 'php:d/m/Y') : '' ?></div>
                             </div>
                         </div>
-                        <h5 class="fw-bold text-primary border-top pt-3 mt-3 mb-3"><i class="fa fa-file-contract me-1"></i> Hợp đồng & Bàn giao</h5>
+                    </div>
+                </div>
+
+                <!-- Card 3: Hợp đồng & Bàn giao -->
+                <div class="card mb-4 border">
+                    <div class="card-header bg-light py-2">
+                        <h6 class="mb-0 fw-bold text-primary"><i class="fa fa-file-contract me-1"></i> 3. Hợp đồng & Bàn giao</h6>
+                    </div>
+                    <div class="card-body">
                         <div class="row">
                             <div class="col-md-3">
                                 <div class="view-label"><?= $model->getAttributeLabel('so_hd') ?></div>
@@ -368,7 +410,15 @@ $images = SysFiles::find()->where([
                                 <div class="view-value"><?= $model->ngay_bbtl_huy ? Yii::$app->formatter->asDate($model->ngay_bbtl_huy, 'php:d/m/Y') : '' ?></div>
                             </div>
                         </div>
-                        <h5 class="fw-bold text-primary border-top pt-3 mt-3 mb-3"><i class="fa fa-users me-1"></i> Chủ hộ & Ủy quyền</h5>
+                    </div>
+                </div>
+
+                <!-- Card 4: Chủ hộ & Ủy quyền -->
+                <div class="card mb-4 border">
+                    <div class="card-header bg-light py-2">
+                        <h6 class="mb-0 fw-bold text-primary"><i class="fa fa-users me-1"></i> 4. Chủ hộ & Ủy quyền</h6>
+                    </div>
+                    <div class="card-body">
                         <div class="row">
                             <!-- Chủ hộ 1 -->
                             <div class="col-md-6 border-end">
@@ -445,7 +495,15 @@ $images = SysFiles::find()->where([
                                 <div class="view-value"><?= Html::encode($model->sdt_uyquyen) ?></div>
                             </div>
                         </div>
-                        <h5 class="fw-bold text-primary border-top pt-3 mt-3 mb-3"><i class="fa fa-folder-open me-1"></i> Hồ sơ & Thụ lý</h5>
+                    </div>
+                </div>
+
+                <!-- Card 5: Hồ sơ & Thụ lý -->
+                <div class="card mb-4 border">
+                    <div class="card-header bg-light py-2">
+                        <h6 class="mb-0 fw-bold text-primary"><i class="fa fa-folder-open me-1"></i> 5. Hồ sơ & Thụ lý</h6>
+                    </div>
+                    <div class="card-body">
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="view-label"><?= $model->getAttributeLabel('cv_thuly') ?></div>
@@ -460,37 +518,34 @@ $images = SysFiles::find()->where([
                                 <div class="view-value"><?= Html::encode($model->tinhtrang_hs) ?></div>
                             </div>
                         </div>
-                    </div> <!-- end tab-management -->
-                </div> <!-- end tab-content -->
-                
+                    </div>
+                </div>
 
-
-
+                <!-- Audit info -->
                 <div class="row">
                     <div class="col-md-3">
                         <div class="view-label">Người tạo</div>
-                        <div class="view-value" style="min-height:60px;"><?= Html::encode($model->createdUser ? $model->createdUser->username : $model->created_by) ?></div>
+                        <div class="view-value"><?= Html::encode($model->createdUser ? $model->createdUser->username : $model->created_by) ?></div>
                     </div>
                     <div class="col-md-3">
                         <div class="view-label">Ngày tạo</div>
-                        <div class="view-value" style="min-height:60px;"><?= $model->created_at ? Yii::$app->formatter->asDate($model->created_at, 'php:d/m/Y H:i:s') : '' ?></div>
+                        <div class="view-value"><?= $model->created_at ? Yii::$app->formatter->asDate($model->created_at, 'php:d/m/Y H:i:s') : '' ?></div>
                     </div>
                     <div class="col-md-3">
                         <div class="view-label">Người sửa</div>
-                        <div class="view-value" style="min-height:60px;"><?= Html::encode($model->updatedUser ? $model->updatedUser->username : $model->updated_by) ?></div>
+                        <div class="view-value"><?= Html::encode($model->updatedUser ? $model->updatedUser->username : $model->updated_by) ?></div>
                     </div>
                     <div class="col-md-3">
                         <div class="view-label">Ngày sửa</div>
-                        <div class="view-value" style="min-height:60px;"><?= $model->updated_at ? Yii::$app->formatter->asDate($model->updated_at, 'php:d/m/Y H:i:s') : '' ?></div>
+                        <div class="view-value"><?= $model->updated_at ? Yii::$app->formatter->asDate($model->updated_at, 'php:d/m/Y H:i:s') : '' ?></div>
                     </div>
                 </div>
 
                 <div class="row mb-3 mt-3">
                     <div class="col-lg-12">
                         <?php if (!Yii::$app->request->isAjax){ ?>
-                            
-                            <?= Html::a('<i class="fa fa-pen"></i> Cập nhật', ['update', 'id' => $model->id], ['class' => 'btn btn-primary float-start']) ?>
-                            <?= Html::a('<i class="fa fa-angle-left"></i> Quay lại', ['index'], ['class' => 'btn btn-outline-secondary float-end']) ?>
+                            <?= Html::a('<i class="fa fa-pen me-1"></i> Cập nhật', ['update', 'id' => $model->id], ['class' => 'btn btn-primary float-start']) ?>
+                            <?= Html::a('<i class="fa fa-arrow-left me-1"></i> Quay lại', ['index'], ['class' => 'btn btn-outline-secondary float-end']) ?>
                         <?php } ?>
                     </div>
                 </div>

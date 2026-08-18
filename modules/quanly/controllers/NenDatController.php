@@ -32,7 +32,7 @@ class NenDatController extends BaseController
                 'class' => \yii\filters\AccessControl::class,
                 'rules' => [
                     [
-                        'actions' => ['index', 'view'],
+                        'actions' => ['index', 'view', 'download-file'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
@@ -178,11 +178,17 @@ class NenDatController extends BaseController
         $request = Yii::$app->request;
         $model = $this->findModel($id);
         
-        $existingFiles = SysFiles::find()->where([
-            'object_id' => $id,
-            'object_type' => NenDat::class,
-            'group_code' => 'NEN_DAT_HINHANH'
-        ])->all();
+        $existingFiles = SysFiles::find()
+            ->where(['object_id' => $id])
+            ->andWhere(['object_type' => [NenDat::class, 'app\modules\quanly\models\NenDat', 'NenDat']])
+            ->andWhere(['or', ['group_code' => 'NEN_DAT_HINHANH'], ['group_code' => null], ['group_code' => '']])
+            ->all();
+
+        $existingDocFiles = SysFiles::find()
+            ->where(['object_id' => $id])
+            ->andWhere(['object_type' => [NenDat::class, 'app\modules\quanly\models\NenDat', 'NenDat']])
+            ->andWhere(['group_code' => 'NEN_DAT_TAILIEU'])
+            ->all();
 
         if($request->isAjax){
             Yii::$app->response->format = Response::FORMAT_JSON;
@@ -192,6 +198,7 @@ class NenDatController extends BaseController
                     'content'=>$this->renderAjax('update', [
                         'model' => $model,
                         'existingFiles' => $existingFiles,
+                        'existingDocFiles' => $existingDocFiles,
                     ]),
                     'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
                             Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
@@ -213,6 +220,7 @@ class NenDatController extends BaseController
                     'content'=>$this->renderAjax('update', [
                         'model' => $model,
                         'existingFiles' => $existingFiles,
+                        'existingDocFiles' => $existingDocFiles,
                     ]),
                     'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
                             Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
@@ -226,6 +234,7 @@ class NenDatController extends BaseController
                 return $this->render('update', [
                     'model' => $model,
                     'existingFiles' => $existingFiles,
+                    'existingDocFiles' => $existingDocFiles,
                 ]);
             }
         }
@@ -270,6 +279,9 @@ class NenDatController extends BaseController
             $files = UploadedFile::getInstances($model, 'file_attach');
         }
 
+        $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg'];
+        $rejectedFiles = [];
+
         if (!empty($files)) {
             $path = 'uploads/nen-dat/' . $model->id . '/';
             if (!is_dir($path)) {
@@ -277,7 +289,15 @@ class NenDatController extends BaseController
             }
             
             foreach ($files as $file) {
-                $fileName = time() . '_' . $file->baseName . '.' . $file->extension;
+                $ext = strtolower($file->extension);
+                $isImageMime = empty($file->type) || strpos(strtolower($file->type), 'image/') === 0;
+
+                if (!in_array($ext, $allowedExtensions) || !$isImageMime) {
+                    $rejectedFiles[] = $file->name;
+                    continue;
+                }
+
+                $fileName = time() . '_' . rand(100, 999) . '_' . $file->baseName . '.' . $ext;
                 if ($file->saveAs($path . $fileName)) {
                     $sysFile = new SysFiles();
                     $sysFile->object_id = $model->id;
@@ -285,7 +305,43 @@ class NenDatController extends BaseController
                     $sysFile->group_code = 'NEN_DAT_HINHANH';
                     $sysFile->file_name = $file->name;
                     $sysFile->file_path = $path . $fileName;
-                    $sysFile->file_ext = $file->extension;
+                    $sysFile->file_ext = $ext;
+                    $sysFile->file_mime = $file->type;
+                    $sysFile->file_size = $file->size;
+                    $sysFile->created_at = date('Y-m-d H:i:s');
+                    $sysFile->created_by = Yii::$app->user->id ?? null;
+                    $sysFile->save();
+                }
+            }
+
+            if (!empty($rejectedFiles)) {
+                Yii::$app->session->setFlash('warning', 'Các file không đúng định dạng hình ảnh đã bị từ chối: ' . implode(', ', $rejectedFiles));
+            }
+        }
+
+        // Upload tài liệu đính kèm (pdf, doc, docx, xls, xlsx, zip...)
+        $docFiles = UploadedFile::getInstances($model, 'doc_file_attach');
+        if (empty($docFiles)) {
+            $docFiles = UploadedFile::getInstancesByName('doc_file_attach');
+        }
+
+        if (!empty($docFiles)) {
+            $docPath = 'uploads/nen-dat/' . $model->id . '/docs/';
+            if (!is_dir($docPath)) {
+                mkdir($docPath, 0777, true);
+            }
+
+            foreach ($docFiles as $file) {
+                $ext = strtolower($file->extension);
+                $fileName = time() . '_' . rand(100, 999) . '_' . $file->baseName . '.' . $ext;
+                if ($file->saveAs($docPath . $fileName)) {
+                    $sysFile = new SysFiles();
+                    $sysFile->object_id = $model->id;
+                    $sysFile->object_type = NenDat::class;
+                    $sysFile->group_code = 'NEN_DAT_TAILIEU';
+                    $sysFile->file_name = $file->name;
+                    $sysFile->file_path = $docPath . $fileName;
+                    $sysFile->file_ext = $ext;
                     $sysFile->file_mime = $file->type;
                     $sysFile->file_size = $file->size;
                     $sysFile->created_at = date('Y-m-d H:i:s');
@@ -294,6 +350,21 @@ class NenDatController extends BaseController
                 }
             }
         }
+    }
+
+    public function actionDownloadFile($id)
+    {
+        $file = SysFiles::findOne($id);
+        if ($file) {
+            $absoluteFilePath = Yii::getAlias('@webroot') . '/' . $file->file_path;
+            if (file_exists($absoluteFilePath)) {
+                return Yii::$app->response->sendFile($absoluteFilePath, $file->file_name);
+            }
+            if (file_exists($file->file_path)) {
+                return Yii::$app->response->sendFile($file->file_path, $file->file_name);
+            }
+        }
+        throw new NotFoundHttpException('File không tồn tại hoặc đã bị xóa.');
     }
 
     public function actionDeleteFile($id)

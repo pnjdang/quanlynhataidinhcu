@@ -110,50 +110,112 @@ class DuanDtcSearch extends DuanDtc
                 'class' => 'kartik\grid\SerialColumn',
             ],
             'id',
-             [
-                'attribute' => 'ten',
-                'label' => 'Tên dự án',
-            ],
-            'ma',
-            'theotuyen',
-            'truonghop_dacbiet',
-            'chudautu',
             [
-                
+                'attribute' => 'ma',
+                'label' => 'Mã dự án',
+            ],
+            [
+                'attribute' => 'ten',
+                'label' => 'Tên dự án có nhu cầu TĐC',
+            ],
+            [
+                'attribute' => 'chudautu',
+                'label' => 'Chủ đầu tư',
+            ],
+            [
+                'attribute' => 'phuongxa',
+                'label' => 'Phường/Xã',
                 'value' => function($model) {
                     return implode(', ', \yii\helpers\ArrayHelper::getColumn($model->phuongxas, 'ten'));
                 },
-                'label' => 'Phường xã',
             ],
-            'diachi',
-            'diadiem_phanbo',
-            'nguonvon_dautu',
-            'tien_do',
-            'soho_anhhuong',
-            'ngay_khoicong',
-            'ngay_hoanthanh',
-            'lat',
-            'long',
-            'ghichu',
-
-
-            
-            
-            'so_qd_phaply',
-            
-            'tyle_hoanthanh',
-            'hinhanh',
-            'status',
-            'created_by',
-            'created_at',
-            'updated_at',
-            'updated_by',
-            
-            
-            
-            'geom_geojson',
-            'diachi_full',
-            'geom',        
+            [
+                'attribute' => 'diachi',
+                'label' => 'Địa chỉ dự án',
+            ],
+            [
+                'attribute' => 'diadiem_phanbo',
+                'label' => 'Địa điểm phân bổ',
+            ],
+            [
+                'attribute' => 'soho_anhhuong',
+                'label' => 'Tổng số trường hợp bị ảnh hưởng',
+            ],
+            [
+                'attribute' => 'nhucau_canho',
+                'label' => 'Số căn hộ TĐC dự kiến cần',
+            ],
+            [
+                'attribute' => 'nhucau_nendat',
+                'label' => 'Số nền đất TĐC dự kiến cần',
+            ],
+            [
+                'attribute' => 'trong_diem',
+                'label' => 'Dự án trọng điểm/cấp bách',
+                'value' => function($model) {
+                    return $model->trong_diem ? 'Có' : 'Không';
+                }
+            ],
+            [
+                'attribute' => 'theotuyen',
+                'label' => 'Dự án theo tuyến',
+                'value' => function($model) {
+                    return $model->theotuyen ? 'Có' : 'Không';
+                }
+            ],
+            [
+                'attribute' => 'truonghop_dacbiet',
+                'label' => 'Trường hợp đặc biệt',
+                'value' => function($model) {
+                    return $model->truonghop_dacbiet ? 'Có' : 'Không';
+                }
+            ],
+            [
+                'attribute' => 'nguonvon_dautu',
+                'label' => 'Nguồn vốn đầu tư',
+            ],
+            [
+                'attribute' => 'so_qd_phaply',
+                'label' => 'Số QĐ phê duyệt dự án',
+            ],
+            [
+                'attribute' => 'ngay_khoicong',
+                'label' => 'Ngày khởi công',
+            ],
+            [
+                'attribute' => 'ngay_hoanthanh',
+                'label' => 'Ngày dự kiến hoàn thành',
+            ],
+            [
+                'attribute' => 'tyle_hoanthanh',
+                'label' => '% tiến độ',
+                'value' => function($model) {
+                    return $model->tyle_hoanthanh !== null ? $model->tyle_hoanthanh . '%' : '';
+                }
+            ],
+            [
+                'attribute' => 'tien_do',
+                'label' => 'Mô tả tiến độ',
+            ],
+            [
+                'attribute' => 'tiendos',
+                'label' => 'Tiến độ dự án',
+                'value' => function($model) {
+                    return implode(', ', \yii\helpers\ArrayHelper::getColumn($model->tiendos, 'ten'));
+                }
+            ],
+            [
+                'attribute' => 'lat',
+                'label' => 'Vĩ độ (Lat)',
+            ],
+            [
+                'attribute' => 'long',
+                'label' => 'Kinh độ (Long)',
+            ],
+            [
+                'attribute' => 'ghichu',
+                'label' => 'Ghi chú',
+            ],
         ];
     }
 }

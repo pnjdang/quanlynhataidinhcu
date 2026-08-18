@@ -190,7 +190,8 @@ class NenDatSearch extends NenDat
                 'class' => 'kartik\grid\SerialColumn',
             ],
             'id',
-             [
+            // 1. Thông tin cơ bản & Vị trí
+            [
                 'attribute' => 'nd_madinhdanh',
                 'label' => 'Mã định danh nền đất',
             ],
@@ -198,37 +199,83 @@ class NenDatSearch extends NenDat
                 'attribute' => 'khuTdc.ma_dinhdanh',
                 'label' => 'Mã định danh khu TĐC',
             ],
-             [
+            [
                 'attribute' => 'khuTdc.phuongxa.ten',
-                'label' => 'Phường xã',
+                'label' => 'Phường/Xã',
             ],
             [
                 'attribute' => 'khuTdc.ten_khu',
-                'label' => 'Tên khu TĐC',
+                'label' => 'Khu hạ tầng kỹ thuật',
             ],
             [
                 'attribute' => 'khuTdc.diachi',
                 'label' => 'Địa chỉ khu TĐC',
             ],
             [
-                'attribute' => 'lat',
-                'label' => 'Vĩ độ',
-            ],
-            [
-                'attribute' => 'long',
-                'label' => 'Kinh độ',
-            ],
-            [
                 'attribute' => 'sohieu_can',
                 'label' => 'Mã nền đất',
             ],
             [
-                'attribute' => 'dientich',
-                'label' => 'Diện tích (m2)',
+                'attribute' => 'diachi',
+                'label' => 'Địa chỉ nền đất',
             ],
             [
-                'attribute' => 'ngay_tiepnhan',
-                'label' => 'Ngày tiếp nhận',
+                'attribute' => 'soto_bando',
+                'label' => 'Số tờ bản đồ',
+            ],
+            [
+                'attribute' => 'sothua',
+                'label' => 'Số thửa đất',
+            ],
+            [
+                'attribute' => 'dientich',
+                'label' => 'Diện tích (m²)',
+            ],
+            [
+                'attribute' => 'dai',
+                'label' => 'Chiều dài (m)',
+            ],
+            [
+                'attribute' => 'rong',
+                'label' => 'Chiều rộng (m)',
+            ],
+            [
+                'attribute' => 'lat',
+                'label' => 'Vĩ độ (Lat)',
+            ],
+            [
+                'attribute' => 'long',
+                'label' => 'Kinh độ (Long)',
+            ],
+            [
+                'attribute' => 'hientrang',
+                'label' => 'Hiện trạng HTKT',
+            ],
+            [
+                'attribute' => 'trangthai_dacbiet',
+                'label' => 'Trường hợp đặc biệt',
+                'value' => function($model) {
+                    return $model->trangthai_dacbiet ? 'Có' : 'Không';
+                }
+            ],
+            [
+                'attribute' => 'trangthai_boctham',
+                'label' => 'Tình trạng bốc thăm',
+                'value' => function($model) {
+                    return ($model->trangthai_boctham == 1 || $model->trangthai_boctham === 't' || $model->trangthai_boctham === true) ? 'Đã bốc thăm' : 'Chưa bốc thăm';
+                }
+            ],
+            [
+                'attribute' => 'trangthaiphaply.ten',
+                'label' => 'Trạng thái pháp lý',
+            ],
+            [
+                'attribute' => 'trangthaisudung.ten',
+                'label' => 'Trạng thái sử dụng',
+            ],
+            [
+                'attribute' => 'tiendo.ten',
+                'label' => 'Tiến độ bố trí',
             ],
             [
                 'attribute' => 'phap_ly_giao_quan_ly',
@@ -239,58 +286,298 @@ class NenDatSearch extends NenDat
                 'label' => 'Đơn vị được giao quản lý',
             ],
             [
+                'attribute' => 'ngay_tiepnhan',
+                'label' => 'Ngày tiếp nhận',
+                'value' => function($model) {
+                    return NenDat::formatDateDisplay($model->ngay_tiepnhan);
+                }
+            ],
+            [
                 'attribute' => 'dv_quanly',
-                'label' => 'Đơn vị quản lý',
-            ],
-             [
-                'attribute' => 'quyetdinh',
-                'label' => 'Quyết định',
-            ],
-            [
-                'attribute' => 'trangthaisudung.ten',
-                'label' => 'Trạng thái sử dụng',
-            ],
-            [
-                'attribute' => 'trangthaiphaply.ten',
-                'label' => 'Trạng thái pháp lý',
-            ],
-            [
-                'attribute' => 'tiendo.ten',
-                'label' => 'Tiến độ bố trí',
-            ],
-            [
-                'attribute' => 'giatri_hd',
-                'label' => 'Giá trị hợp đồng',
-            ],
-            [
-                'attribute' => 'hinhanh',
-                'label' => 'Ảnh thực tế',
+                'label' => 'Đơn vị hiện đang quản lý',
             ],
             [
                 'attribute' => 'ngay_bangiao',
                 'label' => 'Ngày bàn giao',
+                'value' => function($model) {
+                    return NenDat::formatDateDisplay($model->ngay_bangiao);
+                }
+            ],
+            [
+                'attribute' => 'dv_bangiao',
+                'label' => 'Đơn vị bàn giao',
+            ],
+            [
+                'attribute' => 'quyetdinh',
+                'label' => 'Quyết định bố trí TĐC',
             ],
             [
                 'attribute' => 'trangthai_capgiay',
                 'label' => 'Cấp giấy CNQSDĐ',
+                'value' => function($model) {
+                    return $model->trangthai_capgiay ? 'Đã cấp' : 'Chưa cấp';
+                }
             ],
             [
                 'attribute' => 'trangthai_noptien',
                 'label' => 'Tình trạng nộp tiền',
+                'value' => function($model) {
+                    return $model->trangthai_noptien ? 'Đã nộp' : 'Chưa nộp';
+                }
+            ],
+
+            // 2. Quyết định bố trí
+            [
+                'attribute' => 'ma_qd_botri',
+                'label' => 'Mã nền đất theo QĐ bố trí',
             ],
             [
-                'attribute' => 'trangthai_dacbiet',
-                'label' => 'Trường hợp đặc biệt',
+                'attribute' => 'da_boithuong',
+                'label' => 'Dự án bồi thường',
             ],
             [
-                'attribute' => 'trangthai_boctham',
-                'label' => 'Tình trạng bốc thăm',
+                'attribute' => 'hinhthuc_botri',
+                'label' => 'Hình thức bố trí',
             ],
-             [
+            [
+                'attribute' => 'thoihan_sudung',
+                'label' => 'Thời hạn sử dụng/tạm cư',
+            ],
+            [
+                'attribute' => 'ngay_hethan_botri',
+                'label' => 'Ngày hết hạn bố trí',
+                'value' => function($model) {
+                    return NenDat::formatDateDisplay($model->ngay_hethan_botri);
+                }
+            ],
+            [
+                'attribute' => 'soqd_botri_bandau',
+                'label' => 'Số QĐ bố trí ban đầu',
+            ],
+            [
+                'attribute' => 'ngayqd_botri_bandau',
+                'label' => 'Ngày QĐ bố trí ban đầu',
+                'value' => function($model) {
+                    return NenDat::formatDateDisplay($model->ngayqd_botri_bandau);
+                }
+            ],
+            [
+                'attribute' => 'noiqd_botri_bandau',
+                'label' => 'Nơi cấp QĐ ban đầu',
+            ],
+            [
+                'attribute' => 'soqd_botri_dieuchinh',
+                'label' => 'Số QĐ bố trí điều chỉnh',
+            ],
+            [
+                'attribute' => 'ngayqd_botri_dieuchinh',
+                'label' => 'Ngày QĐ bố trí điều chỉnh',
+                'value' => function($model) {
+                    return NenDat::formatDateDisplay($model->ngayqd_botri_dieuchinh);
+                }
+            ],
+            [
+                'attribute' => 'noiqd_botri_dieuchinh',
+                'label' => 'Nơi cấp QĐ điều chỉnh',
+            ],
+
+            // 3. Hợp đồng & Bàn giao
+            [
+                'attribute' => 'so_hd',
+                'label' => 'Số Hợp đồng',
+            ],
+            [
+                'attribute' => 'ngay_hd',
+                'label' => 'Ngày ký Hợp đồng',
+                'value' => function($model) {
+                    return NenDat::formatDateDisplay($model->ngay_hd);
+                }
+            ],
+            [
+                'attribute' => 'giatri_hd',
+                'label' => 'Giá trị Hợp đồng',
+            ],
+            [
+                'attribute' => 'tong_hd_bandau',
+                'label' => 'Tổng HĐ ban đầu',
+            ],
+            [
+                'attribute' => 'tong_hd_dieuchinh_goc',
+                'label' => 'Tổng HĐ điều chỉnh theo giá gốc',
+            ],
+            [
+                'attribute' => 'tong_hd_dieuchinh_lai',
+                'label' => 'Tổng HĐ điều chỉnh có lãi',
+            ],
+            [
+                'attribute' => 'd_sotien_thu',
+                'label' => 'Số tiền đã thu',
+            ],
+            [
+                'attribute' => 'd_sotien_conlai',
+                'label' => 'Số tiền còn lại',
+            ],
+            [
+                'attribute' => 'tien_hd_landau',
+                'label' => 'Đã thu lần đầu theo HĐ',
+            ],
+            [
+                'attribute' => 'tien_hd_conlai',
+                'label' => 'Còn lại theo HĐ',
+            ],
+            [
+                'attribute' => 'banve_raso',
+                'label' => 'Bản vẽ ra sổ',
+                'value' => function($model) {
+                    return $model->banve_raso ? 'Đã nộp' : 'Chưa nộp';
+                }
+            ],
+            [
+                'attribute' => 'hd_tragop',
+                'label' => 'HĐ tạm cư sang trả góp',
+                'value' => function($model) {
+                    return $model->hd_tragop ? 'Có' : 'Không';
+                }
+            ],
+            [
+                'attribute' => 'so_plhd',
+                'label' => 'Số phụ lục HĐ',
+            ],
+            [
+                'attribute' => 'ngay_plhd',
+                'label' => 'Ngày ký phụ lục HĐ',
+                'value' => function($model) {
+                    return NenDat::formatDateDisplay($model->ngay_plhd);
+                }
+            ],
+            [
+                'attribute' => 'so_bbbg',
+                'label' => 'Số biên bản bàn giao',
+            ],
+            [
+                'attribute' => 'ngay_bbbg',
+                'label' => 'Ngày ký biên bản bàn giao',
+                'value' => function($model) {
+                    return NenDat::formatDateDisplay($model->ngay_bbbg);
+                }
+            ],
+            [
+                'attribute' => 'so_bbtl',
+                'label' => 'Số biên bản thanh lý',
+            ],
+            [
+                'attribute' => 'ngay_bbtl',
+                'label' => 'Ngày ký biên bản thanh lý',
+                'value' => function($model) {
+                    return NenDat::formatDateDisplay($model->ngay_bbtl);
+                }
+            ],
+            [
+                'attribute' => 'so_hd_huy',
+                'label' => 'Số HĐ đã hủy',
+            ],
+            [
+                'attribute' => 'ngay_hd_huy',
+                'label' => 'Ngày ký HĐ đã hủy',
+                'value' => function($model) {
+                    return NenDat::formatDateDisplay($model->ngay_hd_huy);
+                }
+            ],
+            [
+                'attribute' => 'so_bbtl_huy',
+                'label' => 'Số BBTL đã hủy',
+            ],
+            [
+                'attribute' => 'ngay_bbtl_huy',
+                'label' => 'Ngày ký BBTL đã hủy',
+                'value' => function($model) {
+                    return NenDat::formatDateDisplay($model->ngay_bbtl_huy);
+                }
+            ],
+
+            // 4. Chủ hộ & Ủy quyền
+            [
+                'attribute' => 'chuho_1',
+                'label' => 'Họ tên Chủ hộ 1',
+            ],
+            [
+                'attribute' => 'sdt_ch1',
+                'label' => 'SĐT Chủ hộ 1',
+            ],
+            [
+                'attribute' => 'ngaysinh_ch1',
+                'label' => 'Ngày sinh CH1',
+                'value' => function($model) {
+                    return NenDat::formatDateDisplay($model->ngaysinh_ch1);
+                }
+            ],
+            [
+                'attribute' => 'cccd_ch1',
+                'label' => 'Số CCCD CH1',
+            ],
+            [
+                'attribute' => 'cccd_ngaycap_ch1',
+                'label' => 'Ngày cấp CCCD CH1',
+                'value' => function($model) {
+                    return NenDat::formatDateDisplay($model->cccd_ngaycap_ch1);
+                }
+            ],
+            [
+                'attribute' => 'cccd_noicap_ch1',
+                'label' => 'Nơi cấp CCCD CH1',
+            ],
+            [
+                'attribute' => 'chuho_2',
+                'label' => 'Họ tên Chủ hộ 2',
+            ],
+            [
+                'attribute' => 'ngaysinh_ch2',
+                'label' => 'Ngày sinh CH2',
+                'value' => function($model) {
+                    return NenDat::formatDateDisplay($model->ngaysinh_ch2);
+                }
+            ],
+            [
+                'attribute' => 'cccd_ch2',
+                'label' => 'Số CCCD CH2',
+            ],
+            [
+                'attribute' => 'cccd_ngaycap_ch2',
+                'label' => 'Ngày cấp CCCD CH2',
+                'value' => function($model) {
+                    return NenDat::formatDateDisplay($model->cccd_ngaycap_ch2);
+                }
+            ],
+            [
+                'attribute' => 'cccd_noicap_ch2',
+                'label' => 'Nơi cấp CCCD CH2',
+            ],
+            [
+                'attribute' => 'nguoi_uyquyen',
+                'label' => 'Người được ủy quyền',
+            ],
+            [
+                'attribute' => 'sdt_uyquyen',
+                'label' => 'SĐT người ủy quyền',
+            ],
+
+            // 5. Hồ sơ & Thụ lý
+            [
+                'attribute' => 'cv_thuly',
+                'label' => 'Chuyên viên thụ lý',
+            ],
+            [
+                'attribute' => 'cv_giu_hs',
+                'label' => 'Chuyên viên giữ hồ sơ',
+            ],
+            [
+                'attribute' => 'tinhtrang_hs',
+                'label' => 'Tình trạng hồ sơ',
+            ],
+            [
                 'attribute' => 'ghichu',
                 'label' => 'Ghi chú',
             ],
-           
         ];
     }
 }

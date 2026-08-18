@@ -112,11 +112,19 @@ class KhuTdcSearch extends KhuTdc
             ],
             [
                 'attribute' => 'ten_khu',
-                'label' => 'Tên khu',
+                'label' => 'Tên khu hạ tầng kỹ thuật',
+            ],
+            [
+                'attribute' => 'duan.ten',
+                'label' => 'Dự án TĐC',
             ],
             [
                 'attribute' => 'phuongxa.ten',
-                'label' => 'Phường xã',
+                'label' => 'Phường/Xã',
+            ],
+            [
+                'attribute' => 'so_nha',
+                'label' => 'Số nhà',
             ],
             [
                 'attribute' => 'ten_duong',
@@ -127,8 +135,16 @@ class KhuTdcSearch extends KhuTdc
                 'label' => 'Địa chỉ',
             ],
             [
-                'attribute' => 'phuongxa.ten',
-                'label' => 'Phường xã',
+                'attribute' => 'diachi_full',
+                'label' => 'Địa chỉ đầy đủ',
+            ],
+            [
+                'attribute' => 'block',
+                'label' => 'Block / Lô / Khối',
+            ],
+            [
+                'attribute' => 'sotang',
+                'label' => 'Số tầng',
             ],
             [
                 'attribute' => 'ten_px_cu',
@@ -143,32 +159,72 @@ class KhuTdcSearch extends KhuTdc
                 'label' => 'Tên thành phố cũ',
             ],
             [
-                'attribute' => 'duan.ten',
-                'label' => 'Dự án TĐC',
+                'attribute' => 'quan_cu',
+                'label' => 'Quận cũ',
             ],
             [
-                'attribute' => 'nguonvon.ten',
-                'label' => 'Nguồn vốn',
+                'attribute' => 'donvi_quanly',
+                'label' => 'Cơ quan, đơn vị quản lý vận hành',
             ],
             [
-                'attribute' => 'tongSoNenDatThucTe',
+                'attribute' => 'nam_bangiao',
+                'label' => 'Năm hoàn thành/bàn giao',
+            ],
+            [
+                'attribute' => 'tongso_can',
                 'label' => 'Tổng số nền đất',
             ],
             [
+                'attribute' => 'tong_qm',
+                'label' => 'Tổng quy mô nền đất',
+            ],
+            [
+                'attribute' => 'tong_tdc',
+                'label' => 'Tổng số lượng nền đất phục vụ TĐC',
+            ],
+            [
+                'attribute' => 'botri',
+                'label' => 'Số đã bố trí',
+            ],
+            [
+                'attribute' => 'sl_trong',
+                'label' => 'Số nền đất TĐC còn trống',
+            ],
+            [
+                'attribute' => 'sl_qd',
+                'label' => 'Số nền đất đã có QĐ bố trí',
+            ],
+            [
+                'attribute' => 'sl_chua_qd',
+                'label' => 'Số nền đất chưa có QĐ bố trí',
+            ],
+            [
+                'attribute' => 'tongSoNenDatThucTe',
+                'label' => 'Tổng số nền đất thực tế',
+            ],
+            [
                 'attribute' => 'soNenDatConTrongThucTe',
-                'label' => 'Còn trống',
+                'label' => 'Số nền còn trống thực tế',
+            ],
+            [
+                'attribute' => 'nguonvon.ten',
+                'label' => 'Nguồn vốn hình thành',
+            ],
+            [
+                'attribute' => 'tienich',
+                'label' => 'Tiện ích',
+            ],
+            [
+                'attribute' => 'lat',
+                'label' => 'Vĩ độ (Lat)',
+            ],
+            [
+                'attribute' => 'long',
+                'label' => 'Kinh độ (Long)',
             ],
             [
                 'attribute' => 'ghichu',
                 'label' => 'Ghi chú',
-            ],
-            [
-                'attribute' => 'lat',
-                'label' => 'Vĩ độ',
-            ],
-            [
-                'attribute' => 'long',
-                'label' => 'Kinh độ',
             ],
         ];
     }

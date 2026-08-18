@@ -34,7 +34,7 @@ class CanHoController extends BaseController
                 'class' => \yii\filters\AccessControl::class,
                 'rules' => [
                     [
-                        'actions' => ['index', 'view'],
+                        'actions' => ['index', 'view', 'download-file'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
@@ -201,11 +201,17 @@ class CanHoController extends BaseController
         $model = $this->findModel($id);
         $danhmuc = DanhmucServices::getDanhmuc();
 
-        $existingFiles = SysFiles::find()->where([
-            'object_id' => $model->id,
-            'object_type' => CanHo::class,
-            'group_code' => 'CAN_HO_HINHANH'
-        ])->all();
+        $existingFiles = SysFiles::find()
+            ->where(['object_id' => $model->id])
+            ->andWhere(['object_type' => [CanHo::class, 'app\modules\quanly\models\CanHo', 'CanHo']])
+            ->andWhere(['or', ['group_code' => 'CAN_HO_HINHANH'], ['group_code' => null], ['group_code' => '']])
+            ->all();
+
+        $existingDocFiles = SysFiles::find()
+            ->where(['object_id' => $model->id])
+            ->andWhere(['object_type' => [CanHo::class, 'app\modules\quanly\models\CanHo', 'CanHo']])
+            ->andWhere(['group_code' => 'CAN_HO_TAILIEU'])
+            ->all();
 
         if($request->isAjax){
             /*
@@ -219,6 +225,7 @@ class CanHoController extends BaseController
                         'model' => $model,
                         'danhmuc' => $danhmuc,
                         'existingFiles' => $existingFiles,
+                        'existingDocFiles' => $existingDocFiles,
                     ]),
                     'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
                             Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
@@ -241,6 +248,7 @@ class CanHoController extends BaseController
                         'model' => $model,
                         'danhmuc' => $danhmuc,
                         'existingFiles' => $existingFiles,
+                        'existingDocFiles' => $existingDocFiles,
                     ]),
                     'footer'=> Html::button('Lưu',['class'=>'btn btn-primary float-start','type'=>"submit"]).
                             Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
@@ -258,6 +266,7 @@ class CanHoController extends BaseController
                     'model' => $model,
                     'danhmuc' => $danhmuc,
                     'existingFiles' => $existingFiles,
+                    'existingDocFiles' => $existingDocFiles,
                 ]);
             }
         }
@@ -442,6 +451,13 @@ class CanHoController extends BaseController
     private function handleUpload($model)
     {
         $files = UploadedFile::getInstances($model, 'file_attach');
+        if (empty($files)) {
+            $files = UploadedFile::getInstancesByName('file_attach');
+        }
+
+        $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg'];
+        $rejectedFiles = [];
+
         if (!empty($files)) {
             $path = 'uploads/can-ho/' . $model->id . '/';
             if (!is_dir($path)) {
@@ -449,7 +465,15 @@ class CanHoController extends BaseController
             }
             
             foreach ($files as $file) {
-                $fileName = time() . '_' . $file->baseName . '.' . $file->extension;
+                $ext = strtolower($file->extension);
+                $isImageMime = empty($file->type) || strpos(strtolower($file->type), 'image/') === 0;
+
+                if (!in_array($ext, $allowedExtensions) || !$isImageMime) {
+                    $rejectedFiles[] = $file->name;
+                    continue;
+                }
+
+                $fileName = time() . '_' . rand(100, 999) . '_' . $file->baseName . '.' . $ext;
                 if ($file->saveAs($path . $fileName)) {
                     $sysFile = new SysFiles();
                     $sysFile->object_id = $model->id;
@@ -457,7 +481,43 @@ class CanHoController extends BaseController
                     $sysFile->group_code = 'CAN_HO_HINHANH';
                     $sysFile->file_name = $file->name;
                     $sysFile->file_path = $path . $fileName;
-                    $sysFile->file_ext = $file->extension;
+                    $sysFile->file_ext = $ext;
+                    $sysFile->file_mime = $file->type;
+                    $sysFile->file_size = $file->size;
+                    $sysFile->created_at = date('Y-m-d H:i:s');
+                    $sysFile->created_by = Yii::$app->user->id ?? null;
+                    $sysFile->save();
+                }
+            }
+
+            if (!empty($rejectedFiles)) {
+                Yii::$app->session->setFlash('warning', 'Các file không đúng định dạng hình ảnh đã bị từ chối: ' . implode(', ', $rejectedFiles));
+            }
+        }
+
+        // Upload tài liệu đính kèm (pdf, doc, docx, xls, xlsx, zip...)
+        $docFiles = UploadedFile::getInstances($model, 'doc_file_attach');
+        if (empty($docFiles)) {
+            $docFiles = UploadedFile::getInstancesByName('doc_file_attach');
+        }
+
+        if (!empty($docFiles)) {
+            $docPath = 'uploads/can-ho/' . $model->id . '/docs/';
+            if (!is_dir($docPath)) {
+                mkdir($docPath, 0777, true);
+            }
+
+            foreach ($docFiles as $file) {
+                $ext = strtolower($file->extension);
+                $fileName = time() . '_' . rand(100, 999) . '_' . $file->baseName . '.' . $ext;
+                if ($file->saveAs($docPath . $fileName)) {
+                    $sysFile = new SysFiles();
+                    $sysFile->object_id = $model->id;
+                    $sysFile->object_type = CanHo::class;
+                    $sysFile->group_code = 'CAN_HO_TAILIEU';
+                    $sysFile->file_name = $file->name;
+                    $sysFile->file_path = $docPath . $fileName;
+                    $sysFile->file_ext = $ext;
                     $sysFile->file_mime = $file->type;
                     $sysFile->file_size = $file->size;
                     $sysFile->created_at = date('Y-m-d H:i:s');
@@ -466,6 +526,21 @@ class CanHoController extends BaseController
                 }
             }
         }
+    }
+
+    public function actionDownloadFile($id)
+    {
+        $file = SysFiles::findOne($id);
+        if ($file) {
+            $absoluteFilePath = Yii::getAlias('@webroot') . '/' . $file->file_path;
+            if (file_exists($absoluteFilePath)) {
+                return Yii::$app->response->sendFile($absoluteFilePath, $file->file_name);
+            }
+            if (file_exists($file->file_path)) {
+                return Yii::$app->response->sendFile($file->file_path, $file->file_name);
+            }
+        }
+        throw new NotFoundHttpException('File không tồn tại hoặc đã bị xóa.');
     }
 
     public function actionDeleteFile($id)

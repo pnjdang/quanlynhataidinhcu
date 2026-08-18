@@ -35,7 +35,7 @@ class ChungCuController extends BaseController
                 'class' => \yii\filters\AccessControl::class,
                 'rules' => [
                     [
-                        'actions' => ['index', 'view', 'list'],
+                        'actions' => ['index', 'view', 'list', 'download-file'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
@@ -241,9 +241,16 @@ class ChungCuController extends BaseController
         }
     }
 
-    private function handleUpload($model)
+    protected function uploadFiles($model)
     {
-        $files = UploadedFile::getInstances($model, 'file_attach');
+        $files = UploadedFile::getInstancesByName('file_attach');
+        if (empty($files)) {
+            $files = UploadedFile::getInstances($model, 'file_attach');
+        }
+
+        $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg'];
+        $rejectedFiles = [];
+
         if (!empty($files)) {
             $path = 'uploads/chung-cu/' . $model->id . '/';
             if (!is_dir($path)) {
@@ -251,7 +258,15 @@ class ChungCuController extends BaseController
             }
             
             foreach ($files as $file) {
-                $fileName = time() . '_' . $file->baseName . '.' . $file->extension;
+                $ext = strtolower($file->extension);
+                $isImageMime = empty($file->type) || strpos(strtolower($file->type), 'image/') === 0;
+
+                if (!in_array($ext, $allowedExtensions) || !$isImageMime) {
+                    $rejectedFiles[] = $file->name;
+                    continue;
+                }
+
+                $fileName = time() . '_' . rand(100, 999) . '_' . $file->baseName . '.' . $ext;
                 if ($file->saveAs($path . $fileName)) {
                     $sysFile = new SysFiles();
                     $sysFile->object_id = $model->id;
@@ -259,13 +274,17 @@ class ChungCuController extends BaseController
                     $sysFile->group_code = 'CHUNG_CU_HINHANH';
                     $sysFile->file_name = $file->name;
                     $sysFile->file_path = $path . $fileName;
-                    $sysFile->file_ext = $file->extension;
+                    $sysFile->file_ext = $ext;
                     $sysFile->file_mime = $file->type;
                     $sysFile->file_size = $file->size;
                     $sysFile->created_at = date('Y-m-d H:i:s');
                     $sysFile->created_by = Yii::$app->user->id ?? null;
                     $sysFile->save();
                 }
+            }
+
+            if (!empty($rejectedFiles)) {
+                Yii::$app->session->setFlash('warning', 'Các file không đúng định dạng hình ảnh đã bị từ chối: ' . implode(', ', $rejectedFiles));
             }
         }
     }
