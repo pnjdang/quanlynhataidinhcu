@@ -17,6 +17,9 @@ class NenDatSearch extends NenDat
     public $dientich_to;
     public $khu_tdc_name;
     public $nendat_ma_dinhdanh;
+    public $ngay_hd_type;
+    public $ngay_hd_year_from;
+    public $ngay_hd_year_to;
 
     /**
      * @inheritdoc
@@ -24,7 +27,7 @@ class NenDatSearch extends NenDat
     public function rules()
     {
         return [
-            [['id', 'khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'is_selected'], 'integer'],
+            [['id', 'khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'is_selected', 'ngay_hd_type', 'ngay_hd_year_from', 'ngay_hd_year_to'], 'integer'],
             [['sohieu_can', 'hinhanh', 'ghichu', 'created_at', 'updated_at','ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'nd_madinhdanh', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly','tiendo_id', 'nendat_ma_dinhdanh', 'ma_qd_botri', 'da_boithuong', 'soqd_botri_bandau', 'ngayqd_botri_bandau', 'noiqd_botri_bandau', 'soqd_botri_dieuchinh', 'ngayqd_botri_dieuchinh', 'noiqd_botri_dieuchinh', 'thoihan_sudung', 'ngay_hethan_botri', 'hinhthuc_botri', 'so_hd', 'ngay_hd', 'chuho_1', 'sdt_ch1', 'ngaysinh_ch1', 'cccd_ch1', 'cccd_ngaycap_ch1', 'cccd_noicap_ch1', 'chuho_2', 'ngaysinh_ch2', 'cccd_ch2', 'cccd_ngaycap_ch2', 'cccd_noicap_ch2', 'nguoi_uyquyen', 'sdt_uyquyen', 'so_plhd', 'ngay_plhd', 'so_bbtl', 'ngay_bbtl', 'cv_thuly', 'cv_giu_hs', 'tinhtrang_hs', 'so_hd_huy', 'ngay_hd_huy', 'so_bbtl_huy', 'ngay_bbtl_huy', 'so_bbbg', 'ngay_bbbg'], 'safe'],
             [['dientich', 'giatri_hd', 'dientich_from', 'dientich_to', 'd_sotien_thu', 'd_sotien_conlai', 'tong_hd_bandau', 'tong_hd_dieuchinh_goc', 'tong_hd_dieuchinh_lai', 'tien_hd_landau', 'tien_hd_conlai'], 'number'],
             [[ 'trangthai_capgiay', 'trangthai_noptien', 'trangthai_dacbiet', 'trangthai_boctham', 'banve_raso', 'hd_tragop'], 'boolean'],
@@ -70,17 +73,19 @@ class NenDatSearch extends NenDat
             return $dataProvider;
         }
 
-        foreach (['ngayqd_botri_bandau', 'ngayqd_botri_dieuchinh', 'ngay_hethan_botri', 'ngay_hd', 'ngaysinh_ch1', 'cccd_ngaycap_ch1', 'ngaysinh_ch2', 'cccd_ngaycap_ch2', 'ngay_plhd', 'ngay_bbtl', 'ngay_hd_huy', 'ngay_bbtl_huy', 'ngay_bbbg', 'ngay_tiepnhan', 'ngay_bangiao'] as $dateAttr) {
+        $parsedDates = [];
+        $dateAttrs = ['ngayqd_botri_bandau', 'ngayqd_botri_dieuchinh', 'ngay_hethan_botri', 'ngay_hd', 'ngaysinh_ch1', 'cccd_ngaycap_ch1', 'ngaysinh_ch2', 'cccd_ngaycap_ch2', 'ngay_plhd', 'ngay_bbtl', 'ngay_hd_huy', 'ngay_bbtl_huy', 'ngay_bbbg', 'ngay_tiepnhan', 'ngay_bangiao'];
+        foreach ($dateAttrs as $dateAttr) {
+            $parsedDates[$dateAttr] = null;
             if (!empty($this->$dateAttr)) {
-                if (is_string($this->$dateAttr) && strpos($this->$dateAttr, '/') !== false) {
-                    $parts = explode('/', $this->$dateAttr);
+                $val = $this->$dateAttr;
+                if (is_string($val) && strpos($val, '/') !== false) {
+                    $parts = explode('/', $val);
                     if (count($parts) === 3 && checkdate((int)$parts[1], (int)$parts[0], (int)$parts[2])) {
-                        $this->$dateAttr = sprintf('%04d-%02d-%02d', (int)$parts[2], (int)$parts[1], (int)$parts[0]);
-                    } else {
-                        $this->$dateAttr = null;
+                        $parsedDates[$dateAttr] = sprintf('%04d-%02d-%02d', (int)$parts[2], (int)$parts[1], (int)$parts[0]);
                     }
-                } elseif (is_string($this->$dateAttr) && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $this->$dateAttr)) {
-                    $this->$dateAttr = null;
+                } elseif (is_string($val) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $val)) {
+                    $parsedDates[$dateAttr] = $val;
                 }
             }
         }
@@ -96,8 +101,8 @@ class NenDatSearch extends NenDat
             'nen_dat.created_at' => $this->created_at,
             'nen_dat.updated_at' => $this->updated_at,
             'nen_dat.updated_by' => $this->updated_by,
-            'nen_dat.ngay_tiepnhan' => $this->ngay_tiepnhan,
-            'nen_dat.ngay_bangiao' => $this->ngay_bangiao,
+            'nen_dat.ngay_tiepnhan' => $parsedDates['ngay_tiepnhan'],
+            'nen_dat.ngay_bangiao' => $parsedDates['ngay_bangiao'],
             'nen_dat.d_sotien_thu' => $this->d_sotien_thu,
             'nen_dat.d_sotien_conlai' => $this->d_sotien_conlai,
             'nen_dat.trangthai_capgiay' => $this->trangthai_capgiay,
@@ -112,20 +117,30 @@ class NenDatSearch extends NenDat
             'nen_dat.tien_hd_conlai' => $this->tien_hd_conlai,
             'nen_dat.banve_raso' => $this->banve_raso,
             'nen_dat.hd_tragop' => $this->hd_tragop,
-            'nen_dat.ngayqd_botri_bandau' => $this->ngayqd_botri_bandau,
-            'nen_dat.ngayqd_botri_dieuchinh' => $this->ngayqd_botri_dieuchinh,
-            'nen_dat.ngay_hethan_botri' => $this->ngay_hethan_botri,
-            'nen_dat.ngay_hd' => $this->ngay_hd,
-            'nen_dat.ngaysinh_ch1' => $this->ngaysinh_ch1,
-            'nen_dat.cccd_ngaycap_ch1' => $this->cccd_ngaycap_ch1,
-            'nen_dat.ngaysinh_ch2' => $this->ngaysinh_ch2,
-            'nen_dat.cccd_ngaycap_ch2' => $this->cccd_ngaycap_ch2,
-            'nen_dat.ngay_plhd' => $this->ngay_plhd,
-            'nen_dat.ngay_bbtl' => $this->ngay_bbtl,
-            'nen_dat.ngay_hd_huy' => $this->ngay_hd_huy,
-            'nen_dat.ngay_bbtl_huy' => $this->ngay_bbtl_huy,
-            'nen_dat.ngay_bbbg' => $this->ngay_bbbg,
+            'nen_dat.ngayqd_botri_bandau' => $parsedDates['ngayqd_botri_bandau'],
+            'nen_dat.ngayqd_botri_dieuchinh' => $parsedDates['ngayqd_botri_dieuchinh'],
+            'nen_dat.ngay_hethan_botri' => $parsedDates['ngay_hethan_botri'],
+            'nen_dat.ngaysinh_ch1' => $parsedDates['ngaysinh_ch1'],
+            'nen_dat.cccd_ngaycap_ch1' => $parsedDates['cccd_ngaycap_ch1'],
+            'nen_dat.ngaysinh_ch2' => $parsedDates['ngaysinh_ch2'],
+            'nen_dat.cccd_ngaycap_ch2' => $parsedDates['cccd_ngaycap_ch2'],
+            'nen_dat.ngay_plhd' => $parsedDates['ngay_plhd'],
+            'nen_dat.ngay_bbtl' => $parsedDates['ngay_bbtl'],
+            'nen_dat.ngay_hd_huy' => $parsedDates['ngay_hd_huy'],
+            'nen_dat.ngay_bbtl_huy' => $parsedDates['ngay_bbtl_huy'],
+            'nen_dat.ngay_bbbg' => $parsedDates['ngay_bbbg'],
         ]);
+
+        if ($this->ngay_hd_type == 2 || (!empty($this->ngay_hd_year_from) || !empty($this->ngay_hd_year_to))) {
+            if (!empty($this->ngay_hd_year_from)) {
+                $query->andFilterWhere(['>=', 'nen_dat.ngay_hd', $this->ngay_hd_year_from . '-01-01']);
+            }
+            if (!empty($this->ngay_hd_year_to)) {
+                $query->andFilterWhere(['<=', 'nen_dat.ngay_hd', $this->ngay_hd_year_to . '-12-31']);
+            }
+        } else {
+            $query->andFilterWhere(['nen_dat.ngay_hd' => $parsedDates['ngay_hd']]);
+        }
 
         if (is_string($this->tiendo_id) && strpos($this->tiendo_id, ',') !== false) {
             $query->andFilterWhere(['nen_dat.tiendo_id' => explode(',', $this->tiendo_id)]);

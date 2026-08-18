@@ -8,6 +8,7 @@ use app\widgets\crud\CrudAsset;
 use app\widgets\export\ExportMenu;
 use app\widgets\gridview\GridView;
 use kartik\select2\Select2;
+use kartik\date\DatePicker;
 use yii\widgets\ActiveForm;
 use app\modules\danhmuc\models\DmTiendobotri;
 use yii\helpers\ArrayHelper;
@@ -228,7 +229,10 @@ $trangthaisudungList = ArrayHelper::map($danhmuc['trangthaisudung'], 'id', 'ten'
 
                         <!-- Ngày QĐ ban đầu -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngayqd_botri_bandau">
-                            <?= $form->field($searchModel, 'ngayqd_botri_bandau')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày QĐ ban đầu') ?>
+                            <?= $form->field($searchModel, 'ngayqd_botri_bandau')->widget(DatePicker::class, [
+                                'options' => ['placeholder' => 'dd/mm/yyyy...'],
+                                'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
+                            ])->label('Ngày QĐ ban đầu') ?>
                         </div>
 
                         <!-- Nơi QĐ ban đầu -->
@@ -243,7 +247,10 @@ $trangthaisudungList = ArrayHelper::map($danhmuc['trangthaisudung'], 'id', 'ten'
 
                         <!-- Ngày QĐ điều chỉnh -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngayqd_botri_dieuchinh">
-                            <?= $form->field($searchModel, 'ngayqd_botri_dieuchinh')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày QĐ điều chỉnh') ?>
+                            <?= $form->field($searchModel, 'ngayqd_botri_dieuchinh')->widget(DatePicker::class, [
+                                'options' => ['placeholder' => 'dd/mm/yyyy...'],
+                                'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
+                            ])->label('Ngày QĐ điều chỉnh') ?>
                         </div>
 
                         <!-- Nơi QĐ điều chỉnh -->
@@ -253,7 +260,10 @@ $trangthaisudungList = ArrayHelper::map($danhmuc['trangthaisudung'], 'id', 'ten'
 
                         <!-- Ngày hết hạn bố trí -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngay_hethan_botri">
-                            <?= $form->field($searchModel, 'ngay_hethan_botri')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày hết hạn bố trí') ?>
+                            <?= $form->field($searchModel, 'ngay_hethan_botri')->widget(DatePicker::class, [
+                                'options' => ['placeholder' => 'dd/mm/yyyy...'],
+                                'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
+                            ])->label('Ngày hết hạn bố trí') ?>
                         </div>
                     </div>
                 </div>
@@ -274,8 +284,35 @@ $trangthaisudungList = ArrayHelper::map($danhmuc['trangthaisudung'], 'id', 'ten'
                         </div>
 
                         <!-- Ngày ký Hợp đồng -->
-                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngay_hd">
-                            <?= $form->field($searchModel, 'ngay_hd')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày ký Hợp đồng') ?>
+                        <div class="col-md-6 mb-3 search-field-col d-none" data-field-key="ngay_hd">
+                            <label class="form-label fw-semibold mb-1">Ngày ký Hợp đồng</label>
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <div class="form-check form-check-inline m-0">
+                                    <input class="form-check-input ngay-hd-type-radio" type="radio" name="NenDatSearch[ngay_hd_type]" id="nendat_ngay_hd_type_1" value="1" <?= ($searchModel->ngay_hd_type != 2) ? 'checked' : '' ?>>
+                                    <label class="form-check-label small" for="nendat_ngay_hd_type_1">Chính xác ngày</label>
+                                </div>
+                                <div class="form-check form-check-inline m-0">
+                                    <input class="form-check-input ngay-hd-type-radio" type="radio" name="NenDatSearch[ngay_hd_type]" id="nendat_ngay_hd_type_2" value="2" <?= ($searchModel->ngay_hd_type == 2) ? 'checked' : '' ?>>
+                                    <label class="form-check-label small" for="nendat_ngay_hd_type_2">Theo khoảng năm</label>
+                                </div>
+                            </div>
+
+                            <!-- Mode 1: Exact Date -->
+                            <div class="ngay-hd-exact-block <?= ($searchModel->ngay_hd_type == 2) ? 'd-none' : '' ?>">
+                                <?= $form->field($searchModel, 'ngay_hd')->widget(DatePicker::class, [
+                                    'options' => ['placeholder' => 'dd/mm/yyyy...'],
+                                    'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
+                                ])->label(false) ?>
+                            </div>
+
+                            <!-- Mode 2: Year Range -->
+                            <div class="ngay-hd-year-block <?= ($searchModel->ngay_hd_type == 2) ? '' : 'd-none' ?>">
+                                <div class="input-group">
+                                    <?= Html::activeTextInput($searchModel, 'ngay_hd_year_from', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Từ năm (VD: 2020)']) ?>
+                                    <span class="input-group-text">-</span>
+                                    <?= Html::activeTextInput($searchModel, 'ngay_hd_year_to', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Đến năm (VD: 2025)']) ?>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Đã nộp bản vẽ ra sổ -->
@@ -303,7 +340,10 @@ $trangthaisudungList = ArrayHelper::map($danhmuc['trangthaisudung'], 'id', 'ten'
 
                         <!-- Ngày ký phụ lục HĐ -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngay_plhd">
-                            <?= $form->field($searchModel, 'ngay_plhd')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày ký phụ lục HĐ') ?>
+                            <?= $form->field($searchModel, 'ngay_plhd')->widget(DatePicker::class, [
+                                'options' => ['placeholder' => 'dd/mm/yyyy...'],
+                                'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
+                            ])->label('Ngày ký phụ lục HĐ') ?>
                         </div>
 
                         <!-- Số BB bàn giao -->
@@ -313,7 +353,10 @@ $trangthaisudungList = ArrayHelper::map($danhmuc['trangthaisudung'], 'id', 'ten'
 
                         <!-- Ngày ký BBBG -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngay_bbbg">
-                            <?= $form->field($searchModel, 'ngay_bbbg')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày ký BB bàn giao') ?>
+                            <?= $form->field($searchModel, 'ngay_bbbg')->widget(DatePicker::class, [
+                                'options' => ['placeholder' => 'dd/mm/yyyy...'],
+                                'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
+                            ])->label('Ngày ký BB bàn giao') ?>
                         </div>
 
                         <!-- Số BB thanh lý -->
@@ -323,7 +366,10 @@ $trangthaisudungList = ArrayHelper::map($danhmuc['trangthaisudung'], 'id', 'ten'
 
                         <!-- Ngày ký BBTL -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngay_bbtl">
-                            <?= $form->field($searchModel, 'ngay_bbtl')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày ký BB thanh lý') ?>
+                            <?= $form->field($searchModel, 'ngay_bbtl')->widget(DatePicker::class, [
+                                'options' => ['placeholder' => 'dd/mm/yyyy...'],
+                                'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
+                            ])->label('Ngày ký BB thanh lý') ?>
                         </div>
 
                         <!-- Số HĐ đã hủy -->
@@ -333,7 +379,10 @@ $trangthaisudungList = ArrayHelper::map($danhmuc['trangthaisudung'], 'id', 'ten'
 
                         <!-- Ngày HĐ đã hủy -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngay_hd_huy">
-                            <?= $form->field($searchModel, 'ngay_hd_huy')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày HĐ đã hủy') ?>
+                            <?= $form->field($searchModel, 'ngay_hd_huy')->widget(DatePicker::class, [
+                                'options' => ['placeholder' => 'dd/mm/yyyy...'],
+                                'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
+                            ])->label('Ngày HĐ đã hủy') ?>
                         </div>
 
                         <!-- Số BBTL đã hủy -->
@@ -343,7 +392,10 @@ $trangthaisudungList = ArrayHelper::map($danhmuc['trangthaisudung'], 'id', 'ten'
 
                         <!-- Ngày BBTL đã hủy -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngay_bbtl_huy">
-                            <?= $form->field($searchModel, 'ngay_bbtl_huy')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày BBTL đã hủy') ?>
+                            <?= $form->field($searchModel, 'ngay_bbtl_huy')->widget(DatePicker::class, [
+                                'options' => ['placeholder' => 'dd/mm/yyyy...'],
+                                'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
+                            ])->label('Ngày BBTL đã hủy') ?>
                         </div>
                     </div>
                 </div>
@@ -370,7 +422,10 @@ $trangthaisudungList = ArrayHelper::map($danhmuc['trangthaisudung'], 'id', 'ten'
 
                         <!-- Ngày sinh CH1 -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngaysinh_ch1">
-                            <?= $form->field($searchModel, 'ngaysinh_ch1')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày sinh CH1') ?>
+                            <?= $form->field($searchModel, 'ngaysinh_ch1')->widget(DatePicker::class, [
+                                'options' => ['placeholder' => 'dd/mm/yyyy...'],
+                                'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
+                            ])->label('Ngày sinh CH1') ?>
                         </div>
 
                         <!-- CCCD CH1 -->
@@ -380,7 +435,10 @@ $trangthaisudungList = ArrayHelper::map($danhmuc['trangthaisudung'], 'id', 'ten'
 
                         <!-- Ngày cấp CCCD CH1 -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="cccd_ngaycap_ch1">
-                            <?= $form->field($searchModel, 'cccd_ngaycap_ch1')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày cấp CCCD CH1') ?>
+                            <?= $form->field($searchModel, 'cccd_ngaycap_ch1')->widget(DatePicker::class, [
+                                'options' => ['placeholder' => 'dd/mm/yyyy...'],
+                                'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
+                            ])->label('Ngày cấp CCCD CH1') ?>
                         </div>
 
                         <!-- Nơi cấp CCCD CH1 -->
@@ -395,7 +453,10 @@ $trangthaisudungList = ArrayHelper::map($danhmuc['trangthaisudung'], 'id', 'ten'
 
                         <!-- Ngày sinh CH2 -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngaysinh_ch2">
-                            <?= $form->field($searchModel, 'ngaysinh_ch2')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày sinh CH2') ?>
+                            <?= $form->field($searchModel, 'ngaysinh_ch2')->widget(DatePicker::class, [
+                                'options' => ['placeholder' => 'dd/mm/yyyy...'],
+                                'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
+                            ])->label('Ngày sinh CH2') ?>
                         </div>
 
                         <!-- CCCD CH2 -->
@@ -405,7 +466,10 @@ $trangthaisudungList = ArrayHelper::map($danhmuc['trangthaisudung'], 'id', 'ten'
 
                         <!-- Ngày cấp CCCD CH2 -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="cccd_ngaycap_ch2">
-                            <?= $form->field($searchModel, 'cccd_ngaycap_ch2')->textInput(['placeholder' => 'dd/mm/yyyy...'])->label('Ngày cấp CCCD CH2') ?>
+                            <?= $form->field($searchModel, 'cccd_ngaycap_ch2')->widget(DatePicker::class, [
+                                'options' => ['placeholder' => 'dd/mm/yyyy...'],
+                                'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
+                            ])->label('Ngày cấp CCCD CH2') ?>
                         </div>
 
                         <!-- Nơi cấp CCCD CH2 -->
@@ -550,7 +614,7 @@ $trangthaisudungList = ArrayHelper::map($danhmuc['trangthaisudung'], 'id', 'ten'
     ',
 ]); ?>
 <div class="mb-3 d-flex flex-wrap gap-2 align-items-center justify-content-between border-bottom pb-2">
-    <div class="text-muted small">Tích chọn các trường thông tin bạn muốn hiển thị để tìm kiếm (phân loại theo Card tương ứng):</div>
+    <div class="text-muted small">Tích chọn các trường thông tin bạn muốn hiển thị để tìm kiếm (phân loại theo Nhóm tương ứng):</div>
     <div>
         <button type="button" class="btn btn-sm btn-outline-primary me-1 py-1 px-2" id="btn-select-all-fields">
             <i class="fa fa-check-square me-1"></i> Chọn tất cả
@@ -989,6 +1053,24 @@ $js = <<<JS
             var isDefault = $(this).data('default') == 1;
             $(this).prop('checked', isDefault);
         });
+    });
+
+    $(document).on('change', '.ngay-hd-type-radio', function() {
+        var val = $(this).val();
+        var container = $(this).closest('[data-field-key="ngay_hd"]');
+        if (val == '2') {
+            container.find('.ngay-hd-exact-block').addClass('d-none');
+            container.find('.ngay-hd-year-block').removeClass('d-none');
+            var exactInput = container.find('.ngay-hd-exact-block input');
+            exactInput.val('');
+            if (exactInput.data('kvDatepicker')) {
+                exactInput.kvDatepicker('update', '');
+            }
+        } else {
+            container.find('.ngay-hd-exact-block').removeClass('d-none');
+            container.find('.ngay-hd-year-block').addClass('d-none');
+            container.find('.ngay-hd-year-block input').val('');
+        }
     });
 })();
 JS;
