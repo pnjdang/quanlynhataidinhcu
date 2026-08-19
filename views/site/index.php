@@ -153,12 +153,12 @@ function initDashboardCharts() {
 
     // 1. Biểu đồ Tình trạng phân bổ Quỹ (Stacked Bar)
     const optionPhanBo = {
-        title: { text: 'Tình trạng Quỹ nhà/đất', left: 'center', textStyle: { fontSize: 18, fontWeight: 'bold', color: '#1e293b' } },
+        title: { text: 'Tình trạng Quỹ nhà/đất', left: 'center', textStyle: { fontSize: 25, fontWeight: 'bold', color: '#1e293b' } },
         tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-        legend: { bottom: 0 },
+        legend: { bottom: 0, textStyle: { fontSize: 16 } },
         grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },
-        xAxis: { type: 'category', data: ['Căn hộ', 'Nền đất'] },
-        yAxis: { type: 'value' },
+        xAxis: { type: 'category', data: ['Căn hộ', 'Nền đất'], axisLabel: { fontSize: 16 } },
+        yAxis: { type: 'value', axisLabel: { fontSize: 16 } },
         series: [
             { name: 'Đã bàn giao', type: 'bar', stack: 'total', barWidth: '40%', itemStyle: { color: '#3b82f6' }, data: [canHoData.daBanGiao, nenDatData.daBanGiao] },
             { name: 'Đã có QĐ bố trí', type: 'bar', stack: 'total', barWidth: '40%', itemStyle: { color: '#10b981' }, data: [canHoData.daBoTri, nenDatData.daBoTri] },
@@ -168,9 +168,9 @@ function initDashboardCharts() {
 
     // 2. Biểu đồ Trạng thái Hồ sơ (Donut Pie)
     const optionHoSo = {
-        title: { text: 'Tiến độ xử lý Hồ sơ TĐC', left: 'center', textStyle: { fontSize: 18, fontWeight: 'bold', color: '#1e293b' } },
+        title: { text: 'Tiến độ xử lý Hồ sơ TĐC', left: 'center', textStyle: { fontSize: 25, fontWeight: 'bold', color: '#1e293b' } },
         tooltip: { trigger: 'item', formatter: '{a} <br/>{b}: {c} ({d}%)' },
-        legend: { bottom: 0 },
+        legend: { bottom: 0, textStyle: { fontSize: 16 } },
         series: [{
             name: 'Hồ sơ',
             type: 'pie',
@@ -193,12 +193,12 @@ function initDashboardCharts() {
 
     // 3. Biểu đồ Nhu cầu vs Khả năng đáp ứng (Grouped Bar)
     const optionNhuCau = {
-        title: { text: 'Nhu cầu dự kiến vs Quỹ hiện có', left: 'center', textStyle: { fontSize: 18, fontWeight: 'bold', color: '#1e293b' } },
+        title: { text: 'Nhu cầu dự kiến vs Quỹ hiện có', left: 'center', textStyle: { fontSize: 25, fontWeight: 'bold', color: '#1e293b' } },
         tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-        legend: { bottom: 0 },
+        legend: { bottom: 0, textStyle: { fontSize: 16 } },
         grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },
-        xAxis: { type: 'category', data: ['Căn hộ', 'Nền đất'] },
-        yAxis: { type: 'value' },
+        xAxis: { type: 'category', data: ['Căn hộ', 'Nền đất'], axisLabel: { fontSize: 16 } },
+        yAxis: { type: 'value', axisLabel: { fontSize: 16 } },
         series: [
             { 
                 name: 'Nhu cầu dự kiến', 
@@ -212,7 +212,7 @@ function initDashboardCharts() {
                 type: 'bar', 
                 itemStyle: { color: '#8b5cf6', borderRadius: [4, 4, 0, 0] }, 
                 data: [nhuCauData.tongCanHo, nhuCauData.tongNenDat] 
-                }
+            }
         ]
     };
 

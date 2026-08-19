@@ -17,6 +17,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 use app\modules\services\AuthService;
 use app\modules\commons\models\SysFiles;
 use app\modules\services\DanhmucServices;
+use app\modules\services\ExportService;
 
 /**
  * CanHoController implements the CRUD actions for CanHo model.
@@ -34,7 +35,7 @@ class CanHoController extends BaseController
                 'class' => \yii\filters\AccessControl::class,
                 'rules' => [
                     [
-                        'actions' => ['index', 'view', 'download-file'],
+                        'actions' => ['index', 'view', 'download-file', 'export'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
@@ -90,6 +91,28 @@ class CanHoController extends BaseController
         ]);
     }
 
+    /**
+     * Xuất dữ liệu Căn hộ siêu tốc (Stream CSV UTF-8) hỗ trợ > 10.000 dòng
+     */
+    public function actionExport()
+    {
+        $searchModel = new CanHoSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+
+        if (!AuthService::isAdmin() && AuthService::isPhuongxa()) {
+            $phuongxaId = AuthService::getPhuongxaId();
+            if ($phuongxaId) {
+                $dataProvider->query->joinWith(['chungcu']);
+                $dataProvider->query->andWhere(['chung_cu.phuongxa_id' => $phuongxaId]);
+            }
+        }
+
+        return ExportService::streamExportCsv(
+            $dataProvider->query,
+            $searchModel->getExportColumns(),
+            'Danh_sach_can_ho'
+        );
+    }
 
     /**
      * Displays a single CanHo model.

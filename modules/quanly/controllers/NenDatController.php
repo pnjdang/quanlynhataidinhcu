@@ -15,6 +15,8 @@ use app\modules\services\AuthService;
 use app\modules\commons\models\SysFiles;
 use yii\web\UploadedFile;
 
+use app\modules\services\ExportService;
+
 /**
  * NenDatController implements the CRUD actions for NenDat model.
  */
@@ -32,7 +34,7 @@ class NenDatController extends BaseController
                 'class' => \yii\filters\AccessControl::class,
                 'rules' => [
                     [
-                        'actions' => ['index', 'view', 'download-file'],
+                        'actions' => ['index', 'view', 'download-file', 'export'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
@@ -88,6 +90,28 @@ class NenDatController extends BaseController
             'dataProvider' => $dataProvider,
             'const' => $this->const,
         ]);
+    }
+
+    /**
+     * Xuất dữ liệu Nền đất siêu tốc (Stream CSV UTF-8) hỗ trợ > 10.000 dòng
+     */
+    public function actionExport()
+    {
+        $searchModel = new NenDatSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+
+        if (!AuthService::isAdmin() && AuthService::isPhuongxa()) {
+            $phuongxaId = AuthService::getPhuongxaId();
+            if ($phuongxaId) {
+                $dataProvider->query->andWhere(['nen_dat.phuongxa_id' => $phuongxaId]);
+            }
+        }
+
+        return ExportService::streamExportCsv(
+            $dataProvider->query,
+            $searchModel->getExportColumns(),
+            'Danh_sach_nen_dat'
+        );
     }
 
     /**

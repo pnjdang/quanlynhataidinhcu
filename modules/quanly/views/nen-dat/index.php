@@ -30,6 +30,7 @@ $tiendoList = ArrayHelper::map($danhmuc['tiendo_botri'], 'id', 'ten');
 $phuongxaList = ArrayHelper::map($danhmuc['phuongxa'], 'id', 'ten');
 $phaplyList = ArrayHelper::map($danhmuc['phaply'], 'id', 'ten');
 $trangthaisudungList = ArrayHelper::map($danhmuc['trangthaisudung'], 'id', 'ten');
+$duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where(['status' => 1])->orderBy(['ten' => SORT_ASC])->all(), 'id', 'ten');
 
 ?>
 <div class="nen-dat-index block">
@@ -66,6 +67,20 @@ $trangthaisudungList = ArrayHelper::map($danhmuc['trangthaisudung'], 'id', 'ten'
                         <!-- Khu hạ tầng kỹ thuật (Default) -->
                         <div class="col-md-6 mb-3 search-field-col" data-field-key="khu_tdc_name">
                             <?= $form->field($searchModel, 'khu_tdc_name')->textInput(['placeholder' => 'Tên khu hạ tầng kỹ thuật...'])->label('Khu hạ tầng kỹ thuật') ?>
+                        </div>
+
+                        <!-- Dự án có nhu cầu tái định cư (Multi-Select) (Default) -->
+                        <div class="col-md-6 mb-3 search-field-col" data-field-key="duan_dtc_ids">
+                            <?= $form->field($searchModel, 'duan_dtc_ids')->widget(Select2::class, [
+                                'data' => $duanDtcList,
+                                'options' => [
+                                    'placeholder' => '-- Chọn dự án có nhu cầu tái định cư --',
+                                    'multiple' => true,
+                                ],
+                                'pluginOptions' => [
+                                    'allowClear' => true,
+                                ],
+                            ])->label('Dự án có nhu cầu tái định cư') ?>
                         </div>
 
                         <!-- Mã định danh nền đất (Default) -->
@@ -538,6 +553,9 @@ $trangthaisudungList = ArrayHelper::map($danhmuc['trangthaisudung'], 'id', 'ten'
             'dataProvider' => $dataProvider,
             'columns' => $searchModel->getExportColumns(),
             'target' => ExportMenu::TARGET_BLANK,
+            'batchSize' => 500,
+            'enableAutoFormat' => false,
+            'autoWidth' => false,
             'pjaxContainerId' => 'kv-pjax-container',
             'exportContainer' => [
                 'class' => 'btn-group me-2'
@@ -570,6 +588,12 @@ $trangthaisudungList = ArrayHelper::map($danhmuc['trangthaisudung'], 'id', 'ten'
             'columns' => require(__DIR__.'/_columns.php'),
             'export' => false,
             'toolbar'=> [
+                Html::a('<i class="fa fa-file-excel me-1"></i> XUẤT EXCEL (10.000+ DÒNG)', Url::to(array_merge(['export'], Yii::$app->request->queryParams)), [
+                    'class' => 'btn btn-success me-2',
+                    'title' => 'Xuất file Excel/CSV siêu tốc không giới hạn số dòng (hỗ trợ >10.000 dòng)',
+                    'data-pjax' => 0,
+                    'target' => '_blank'
+                ]),
                 $fullExportMenu,
                 ['content'=>
                     Html::a('Thêm mới', ['create'], ['data-pjax'=>0,'title'=> 'Thêm mới','class'=>'btn btn-success'])
@@ -643,6 +667,10 @@ $trangthaisudungList = ArrayHelper::map($danhmuc['trangthaisudung'], 'id', 'ten'
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_khu_tdc_name" data-field-key="khu_tdc_name" data-default="1" checked>
                     <label class="form-check-label fw-semibold" for="chk_khu_tdc_name">Khu hạ tầng kỹ thuật <span class="badge bg-secondary ms-1">Mặc định</span></label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_duan_dtc_ids" data-field-key="duan_dtc_ids" data-default="1" checked>
+                    <label class="form-check-label fw-semibold" for="chk_duan_dtc_ids">Dự án có nhu cầu TĐC <span class="badge bg-secondary ms-1">Mặc định</span></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_nendat_ma_dinhdanh" data-field-key="nendat_ma_dinhdanh" data-default="1" checked>
@@ -934,7 +962,7 @@ $trangthaisudungList = ArrayHelper::map($danhmuc['trangthaisudung'], 'id', 'ten'
 $js = <<<JS
 (function() {
     var STORAGE_KEY = 'nendat_search_visible_fields';
-    var DEFAULT_FIELDS = ['nd_madinhdanh', 'khu_tdc_name', 'nendat_ma_dinhdanh', 'sohieu_can', 'phuongxa_id', 'tiendo_id', 'dientich', 'trangthai_dacbiet'];
+    var DEFAULT_FIELDS = ['nd_madinhdanh', 'khu_tdc_name', 'duan_dtc_ids', 'nendat_ma_dinhdanh', 'sohieu_can', 'phuongxa_id', 'tiendo_id', 'dientich', 'trangthai_dacbiet'];
 
     function getActiveFieldsFromParams() {
         var activeFields = [];

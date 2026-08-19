@@ -431,7 +431,7 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
                         
                         <div class="col-lg-6">
                             <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
-                                <h5 style="margin: 0 0 15px 0;">Biểu đồ so sánh Nhu cầu dự kiến và Khả năng phân bổ TĐC</h5>
+                                <h4 style="margin: 0 0 15px 0; text-align: center;">Biểu đồ so sánh Nhu cầu dự kiến và Khả năng phân bổ TĐC</h5>
                                 <div id="duan-dtc-chart-4metrics" class="chart-container" style="min-height: 320px;"></div>
                             </div>
                         </div>
@@ -647,7 +647,7 @@ $js = <<<JS
 
         const optionCanho = {
             tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-            legend: { data: ['Nhu cầu', 'Đã chọn', 'Chưa chọn'], bottom: 0 },
+            legend: { data: ['Nhu cầu', 'Đã chọn', 'Chưa chọn'], bottom: 0, textStyle: { fontSize: 16 } },
             grid: { left: '3%', right: '4%', bottom: '25%', containLabel: true },
             dataZoom: [
                 {
@@ -665,8 +665,8 @@ $js = <<<JS
                     end: 20
                 }
             ],
-            xAxis: { type: 'category', data: wards, axisLabel: { interval: 0, rotate: 15, fontSize: 11 } },
-            yAxis: { type: 'value' },
+            xAxis: { type: 'category', data: wards, axisLabel: { interval: 0, rotate: 15, fontSize: 16 } },
+            yAxis: { type: 'value', axisLabel: { fontSize: 16 } },
             series: [
                 { name: 'Nhu cầu', type: 'bar', barGap: '10%', itemStyle: { color: '#2a5298' }, data: nhucauCanho },
                 { name: 'Đã chọn', type: 'bar', stack: 'PhanBo', itemStyle: { color: '#d9534f' }, data: dachonCanho },
@@ -676,7 +676,7 @@ $js = <<<JS
 
         const optionNendat = {
             tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-            legend: { data: ['Nhu cầu', 'Đã chọn', 'Chưa chọn'], bottom: 0 },
+            legend: { data: ['Nhu cầu', 'Đã chọn', 'Chưa chọn'], bottom: 0, textStyle: { fontSize: 16 }},
             grid: { left: '3%', right: '4%', bottom: '25%', containLabel: true },
             dataZoom: [
                 {
@@ -694,8 +694,8 @@ $js = <<<JS
                     end: 15
                 }
             ],
-            xAxis: { type: 'category', data: wards, axisLabel: { interval: 0, rotate: 15, fontSize: 11 } },
-            yAxis: { type: 'value' },
+            xAxis: { type: 'category', data: wards, axisLabel: { interval: 0, rotate: 15, fontSize: 16 } },
+            yAxis: { type: 'value', axisLabel: { fontSize: 16 } },
             series: [
                 { name: 'Nhu cầu', type: 'bar', barGap: '10%', itemStyle: { color: '#2a5298' }, data: nhucauNendat },
                 { name: 'Đã chọn', type: 'bar', stack: 'PhanBo', itemStyle: { color: '#d9534f' }, data: dachonNendat },
@@ -724,22 +724,22 @@ $js = <<<JS
             tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
             legend: {
                 data: ['Nhu cầu dự kiến', 'Đã chọn', 'Chưa chọn'],
-                bottom: 0
+                bottom: 0, textStyle: { fontSize: 16 }
             },
             grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },
             xAxis: {
                 type: 'category',
                 data: ['Căn hộ', 'Nền đất'],
-                axisLabel: { fontSize: 14, fontWeight: 'bold' }
+                axisLabel: { fontSize: 16, fontWeight: 'bold' }
             },
-            yAxis: { type: 'value' },
+            yAxis: { type: 'value', axisLabel: { fontSize: 16 } },
             series: [
                 {
                     name: 'Nhu cầu dự kiến',
                     type: 'bar',
                     barGap: '10%',
                     itemStyle: { color: '#2a5298' }, // Xanh dương
-                    label: { show: true, position: 'top' },
+                    label: { show: true, position: 'top', fontSize: 16 },
                     data: [$nhucauCanho, $nhucauNendat]
                 },
                 {
@@ -747,7 +747,7 @@ $js = <<<JS
                     type: 'bar',
                     stack: 'PhanBo',
                     itemStyle: { color: '#d9534f' },
-                    label: { show: true, position: 'inside' },
+                    label: { show: true, position: 'inside', fontSize: 16 },
                     data: [$dachonCanho, $dachonNendat]
                 },
                 {
@@ -762,7 +762,8 @@ $js = <<<JS
                             return params.dataIndex === 0 ? $phucvuCanho : $phucvuNendat;
                         },
                         color: '#000',
-                        fontWeight: 'bold'
+                        fontWeight: 'bold',
+                        fontSize: 16
                     },
                     data: [$chuachonCanho, $chuachonNendat]
                 }

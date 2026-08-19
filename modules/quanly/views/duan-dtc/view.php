@@ -127,8 +127,10 @@ $this->params['breadcrumbs'][] = $this->title;
                                     ->innerJoin('dot_dangky dd', 'dd.id = dc.dot_id')
                                     ->where([
                                         'dd.duan_id' => $model->id,
-                                        'dd.status' => '1',
-                                        'dc.status' => '1'
+                                        'dd.status' => 1,
+                                        'dc.status' => 1,
+                                        'ch.status' => 1,
+                                        'cc.status' => 1,
                                     ])
                                     ->groupBy('cc.id, cc.ten_chungcu')
                                     ->all();
@@ -151,7 +153,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                             <?php foreach ($canhoQuery as $item): ?>
                                                 <?php $totalCanho += (int)$item['count']; ?>
                                                 <tr>
-                                                    <td><?= Html::a(Html::encode($item['ten_chungcu']), ['/quanly/chung-cu/view', 'id' => $item['id']], ['target' => '_blank', 'data-pjax' => 0]) ?></td>
+                                                    <td><?= Html::a(Html::encode($item['ten_chungcu']), ['/quanly/can-ho/index', 'CanHoSearch[chungcu_id]' => $item['ten_chungcu'], 'CanHoSearch[duan_dtc_ids][]' => $model->id], ['target' => '_blank', 'data-pjax' => 0]) ?></td>
                                                     <td class="text-center fw-semibold text-primary"><?= number_format($item['count']) ?></td>
                                                 </tr>
                                             <?php endforeach; ?>
@@ -186,8 +188,10 @@ $this->params['breadcrumbs'][] = $this->title;
                                     ->innerJoin('dot_dangky dd', 'dd.id = dn.dot_id')
                                     ->where([
                                         'dd.duan_id' => $model->id,
-                                        'dd.status' => '1',
-                                        'dn.status' => '1'
+                                        'dd.status' => 1,
+                                        'dn.status' => 1,
+                                        'nd.status' => 1,
+                                        'kt.status' => 1,
                                     ])
                                     ->groupBy('kt.id, kt.ten_khu')
                                     ->all();

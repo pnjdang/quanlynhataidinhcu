@@ -49,14 +49,48 @@
         /* Bubble chat bo góc */
         .bubble-user { border-radius: 1rem; border-top-right-radius: 0; background-color: var(--bs-ai-purple); color: white;}
         .bubble-ai { border-radius: 1rem; border-top-left-radius: 0; background-color: white; border: 1px solid #dee2e6;}
+
+        /* CSS Chế độ Phóng to Chatbot (Height max, width mặc định 25vw, cho phép kéo giãn chiều rộng) */
+        #ai-chat-box.chat-expanded {
+            min-width: 320px !important;
+            max-width: 85vw !important;
+            height: calc(100vh - 100px) !important;
+            overflow: hidden !important;
+        }
+        #ai-chat-box.chat-expanded #chat-messages {
+            height: 100% !important;
+            max-height: none !important;
+            flex: 1 1 auto !important;
+        }
+
+        /* Cạnh kéo giãn chiều rộng bên trái */
+        .chat-resize-handle-left {
+            position: absolute;
+            top: 0;
+            left: -4px;
+            width: 8px;
+            height: 100%;
+            cursor: ew-resize;
+            z-index: 1060;
+            user-select: none;
+            transition: background-color 0.2s;
+        }
+        .chat-resize-handle-left:hover,
+        .chat-resize-handle-left.active {
+            background: rgba(139, 92, 246, 0.4);
+            border-radius: 4px;
+        }
     </style>
 
 
 <!-- FLOATING AI CHAT WIDGET FOR CITIZENS -->
     <div class="position-fixed bottom-0 end-0 p-4" style="z-index: 1050; display: flex; flex-direction: column; align-items: flex-end;">
         
-        <div id="ai-chat-box" class="d-none bg-white rounded-4 shadow-lg border mb-3 d-flex flex-column" style="width: 360px; max-width: 90vw; transition: all 0.3s;">
+        <div id="ai-chat-box" class="d-none bg-white rounded-4 shadow-lg border mb-3 d-flex flex-column position-relative" style="width: 400px; max-width: 90vw; transition: width 0.1s ease-out;">
             
+            <!-- Thanh kéo giãn độ rộng bên trái -->
+            <div id="chat-resize-handle-left" class="chat-resize-handle-left" title="Rê chuột & kéo sang trái/phải để đổi độ rộng"></div>
+
             <div class="ai-gradient-bg p-3 text-white d-flex justify-content-between align-items-center" style="border-top-left-radius: 1rem; border-top-right-radius: 1rem;">
                 <div class="d-flex align-items-center">
                     <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; background: rgba(255,255,255,0.2);">
@@ -67,9 +101,17 @@
                         <small class="text-white-50" style="font-size: 0.75rem;">Sẵn sàng giải đáp 24/7</small>
                     </div>
                 </div>
-                <button onclick="toggleChat()" class="btn btn-sm text-white border-0 shadow-none">
-                    <i class="fas fa-times fs-5"></i>
-                </button>
+                <div class="d-flex align-items-center">
+                    <button onclick="toggleExpandChat()" class="btn btn-sm text-white-50 border-0 shadow-none me-1" title="Phóng to / Thu nhỏ">
+                        <i id="chat-expand-icon" class="fas fa-expand-alt text-white fs-6"></i>
+                    </button>
+                    <button onclick="clearChatHistory()" class="btn btn-sm text-white-50 border-0 shadow-none me-1" title="Làm mới cuộc trò chuyện">
+                        <i class="fas fa-rotate-right fs-6 text-white"></i>
+                    </button>
+                    <button onclick="toggleChat()" class="btn btn-sm text-white border-0 shadow-none" title="Đóng">
+                        <i class="fas fa-times fs-5"></i>
+                    </button>
+                </div>
             </div>
             
             <div id="chat-messages" class="p-3 bg-light overflow-y-auto d-flex flex-column gap-3" style="height: 300px;">
@@ -102,6 +144,156 @@
     <!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script> -->
 
     <script>
+        // --- LƯU TRỮ LỊCH SỬ CHAT TRÊN BROWSER ---
+        const CHAT_STORAGE_KEY = 'gemini_chat_history_v1';
+
+        function getSavedHistory() {
+            try {
+                return JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY)) || [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveMessageToStorage(sender, text) {
+            const history = getSavedHistory();
+            history.push({ sender, text });
+            if (history.length > 50) history.shift(); // Lưu tối đa 50 tin gần nhất
+            localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(history));
+        }
+
+        function loadChatHistory() {
+            const history = getSavedHistory();
+            if (history && history.length > 0) {
+                const chatMessages = document.getElementById('chat-messages');
+                chatMessages.innerHTML = '';
+                history.forEach(item => {
+                    appendMessage(item.sender, item.text, false);
+                });
+            }
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            const chatMessages = document.getElementById('chat-messages');
+            if (chatMessages) {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                setTimeout(() => {
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }, 100);
+            }
+        }
+
+        function restoreChatState() {
+            const isOpen = localStorage.getItem('gemini_chat_is_open') === 'true';
+            const isExpanded = localStorage.getItem('gemini_chat_is_expanded') === 'true';
+            const savedWidth = localStorage.getItem('gemini_chat_box_width');
+            
+            const chatBox = document.getElementById('ai-chat-box');
+            const expandIcon = document.getElementById('chat-expand-icon');
+
+            if (chatBox) {
+                if (isOpen) {
+                    chatBox.classList.remove('d-none');
+                } else {
+                    chatBox.classList.add('d-none');
+                }
+
+                if (isExpanded) {
+                    chatBox.classList.add('chat-expanded');
+                    if (expandIcon) expandIcon.className = 'fas fa-compress-alt text-white fs-6';
+                } else {
+                    chatBox.classList.remove('chat-expanded');
+                    if (expandIcon) expandIcon.className = 'fas fa-expand-alt text-white fs-6';
+                }
+
+                if (savedWidth) {
+                    chatBox.style.width = savedWidth;
+                } else if (isExpanded) {
+                    chatBox.style.width = '25vw';
+                } else {
+                    chatBox.style.width = '400px';
+                }
+            }
+
+            scrollToBottom();
+        }
+
+        function clearChatHistory() {
+            if (confirm("Bạn có chắc muốn xóa lịch sử trò chuyện và bắt đầu cuộc thoại mới?")) {
+                localStorage.removeItem(CHAT_STORAGE_KEY);
+                const chatMessages = document.getElementById('chat-messages');
+                chatMessages.innerHTML = `
+                    <div class="d-flex align-items-start">
+                        <div class="rounded-circle bg-ai-light text-ai d-flex align-items-center justify-content-center flex-shrink-0 me-2" style="width: 32px; height: 32px;">
+                            <i class="fas fa-robot small"></i>
+                        </div>
+                        <div class="bubble-ai p-3 shadow-sm small">
+                            Chào bạn! Tôi là Trợ lý AI của Hệ thống Tái định cư. Bạn cần hỗ trợ tra cứu hồ sơ, tìm hiểu thủ tục pháp lý hay chính sách phân bổ căn hộ?
+                        </div>
+                    </div>
+                `;
+                scrollToBottom();
+            }
+        }
+
+        function initLeftResize() {
+            const chatBox = document.getElementById('ai-chat-box');
+            const handle = document.getElementById('chat-resize-handle-left');
+            if (!chatBox || !handle) return;
+
+            let isResizing = false;
+            let startX = 0;
+            let startWidth = 0;
+
+            handle.addEventListener('mousedown', function (e) {
+                isResizing = true;
+                startX = e.clientX;
+                startWidth = chatBox.offsetWidth;
+                handle.classList.add('active');
+                document.body.style.cursor = 'ew-resize';
+                document.body.style.userSelect = 'none';
+                e.preventDefault();
+            });
+
+            document.addEventListener('mousemove', function (e) {
+                if (!isResizing) return;
+                
+                // Rê chuột sang trái (e.clientX nhỏ hơn startX) -> TĂNG độ rộng cửa sổ
+                const deltaX = startX - e.clientX;
+                const newWidth = Math.max(320, Math.min(window.innerWidth * 0.85, startWidth + deltaX));
+                
+                chatBox.style.width = newWidth + 'px';
+                scrollToBottom();
+            });
+
+            document.addEventListener('mouseup', function () {
+                if (isResizing) {
+                    isResizing = false;
+                    handle.classList.remove('active');
+                    document.body.style.cursor = '';
+                    document.body.style.userSelect = '';
+                    
+                    if (chatBox.style.width) {
+                        localStorage.setItem('gemini_chat_box_width', chatBox.style.width);
+                    }
+                }
+            });
+        }
+
+        // Tự động load lịch sử trò chuyện và khôi phục trạng thái cửa sổ khi mở trang
+        function initChatWidget() {
+            loadChatHistory();
+            restoreChatState();
+            initLeftResize();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initChatWidget);
+        } else {
+            initChatWidget();
+        }
+
         // --- CẤU HÌNH GEMINI API ---
         const apiKey = ""; // API Key được cung cấp bởi môi trường runtime
 
@@ -122,7 +314,6 @@
 
        // Hàm tương tác với Gemini thông qua Backend Proxy của bạn
         async function callGemini(prompt, systemInstruction = "") {
-            // Thay đổi URL này trỏ đến file PHP hoặc Route Yii2 của bạn
             const proxyUrl = '<?= Yii::$app->urlManager->createUrl(['gemini/proxy']) ?>';
             
             const payload = {
@@ -137,15 +328,12 @@
                     body: JSON.stringify(payload)
                 });
                 
-                // Kiểm tra nếu Backend trả về lỗi (ví dụ: Sai API Key, Lỗi mạng Google)
                 if (result.error) {
                     console.error("Gemini API Error:", result);
                     return "⚠️ Lỗi hệ thống: " + (result.message || "Không xác định");
                 }
 
-                 // Trích xuất văn bản từ kết quả trả về của Google (đã qua PHP)
                 let text = result.candidates?.[0]?.content?.parts?.[0]?.text || "Không thể lấy dữ liệu từ AI lúc này.";
-                // Format markdown cơ bản
                 text = text.replace(/\*\*(.*?)\*\*/g, '<strong class="text-ai">$1</strong>');
                 text = text.replace(/\n/g, '<br>');
                 return text;
@@ -162,14 +350,12 @@
             const resultDiv = document.getElementById('ai-result');
             const placeholder = document.getElementById('ai-placeholder');
 
-            // Cập nhật giao diện
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Đang xử lý...';
             placeholder.classList.add('d-none');
             resultDiv.classList.add('d-none');
             loading.classList.remove('d-none');
 
-            // Lấy dữ liệu trên màn hình để làm Context cho AI
             const stats = document.querySelectorAll('#dashboard-stats .fw-bold.text-dark');
             const data = {
                 tongDuAn: stats[0].getAttribute('data-value'),
@@ -191,7 +377,6 @@
 
             const aiResponse = await callGemini(prompt);
 
-            // Hiển thị kết quả
             loading.classList.add('d-none');
             resultDiv.innerHTML = aiResponse;
             resultDiv.classList.remove('d-none');
@@ -204,9 +389,49 @@
         function toggleChat() {
             const chatBox = document.getElementById('ai-chat-box');
             chatBox.classList.toggle('d-none');
+            const isOpen = !chatBox.classList.contains('d-none');
+            localStorage.setItem('gemini_chat_is_open', isOpen);
+            if (isOpen) {
+                scrollToBottom();
+            }
         }
 
-        function appendMessage(sender, text) {
+        function toggleExpandChat() {
+            const chatBox = document.getElementById('ai-chat-box');
+            const expandIcon = document.getElementById('chat-expand-icon');
+            
+            // Mở chat box nếu đang đóng
+            if (chatBox.classList.contains('d-none')) {
+                chatBox.classList.remove('d-none');
+                localStorage.setItem('gemini_chat_is_open', true);
+            }
+
+            chatBox.classList.toggle('chat-expanded');
+            const isExpanded = chatBox.classList.contains('chat-expanded');
+            localStorage.setItem('gemini_chat_is_expanded', isExpanded);
+            
+            if (isExpanded) {
+                expandIcon.className = 'fas fa-compress-alt text-white fs-6';
+                const savedWidth = localStorage.getItem('gemini_chat_box_width');
+                if (savedWidth) {
+                    chatBox.style.width = savedWidth;
+                } else {
+                    chatBox.style.width = '25vw';
+                }
+            } else {
+                expandIcon.className = 'fas fa-expand-alt text-white fs-6';
+                const savedWidth = localStorage.getItem('gemini_chat_box_width');
+                if (savedWidth) {
+                    chatBox.style.width = savedWidth;
+                } else {
+                    chatBox.style.width = '400px';
+                }
+            }
+
+            scrollToBottom();
+        }
+
+        function appendMessage(sender, text, shouldSave = true) {
             const chatMessages = document.getElementById('chat-messages');
             const msgDiv = document.createElement('div');
             
@@ -230,6 +455,10 @@
             }
             chatMessages.appendChild(msgDiv);
             chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            if (shouldSave) {
+                saveMessageToStorage(sender, text);
+            }
         }
 
         async function handleChatSubmit(event) {
@@ -240,8 +469,8 @@
             
             if (!userText) return;
 
-            // 1. Hiện tin nhắn user
-            appendMessage('user', userText);
+            // 1. Hiện tin nhắn user và lưu trữ
+            appendMessage('user', userText, true);
             inputField.value = '';
             
             // 2. Hiện loading indicator của AI
@@ -263,22 +492,12 @@
             chatMessages.appendChild(loadingDiv);
             chatMessages.scrollTop = chatMessages.scrollHeight;
 
-            // 3. Gọi Gemini API (ĐÃ SỬA CÁCH TRUYỀN PROMPT ĐỂ TRÁNH LỖI API NHẠI LẠI TEXT)
-            const personaText = `Bạn là Trợ lý AI chuyên nghiệp của Sở Xây dựng và hệ thống Quản lý Tái định cư.
-            - Nhiệm vụ: Trả lời câu hỏi của người dân về thủ tục pháp lý, cách tra cứu hồ sơ giải tỏa, quy trình phân bổ căn hộ tái định cư.
-            - Hướng dẫn cơ bản: Người dân tra cứu bằng cách nhập "Mã Định Danh" (Ví dụ: ABCDXYZ) trên website. Nếu hồ sơ hợp lệ, hệ thống sẽ hiển thị vị trí căn hộ hoặc nền đất được cấp phát.
-            - Thái độ: Lịch sự, ân cần, rõ ràng, hành chính nhà nước nhưng dễ hiểu. Không được bịa đặt dữ liệu cá nhân. Trả lời ngắn gọn dưới 100 chữ.`;
+            // 3. Gọi Gemini API với câu hỏi của người dùng
+            const aiResponse = await callGemini(userText);
 
-            // Gộp hướng dẫn (Persona) và Câu hỏi (User Text) thành 1 đoạn văn bản duy nhất
-            // Điều này giúp máy chủ AI ở proxy chắc chắn hiểu đây là một đoạn hội thoại cần xử lý, không phải là đoạn text cần viết tiếp.
-            const finalPrompt = `*** HƯỚNG DẪN DÀNH CHO BẠN ***\n${personaText}\n\n*** KẾT THÚC HƯỚNG DẪN ***\n\nCâu hỏi của người dân: "${userText}"\n\nHãy trả lời câu hỏi trên dựa theo hướng dẫn.`;
-
-            // Bây giờ ta chỉ cần truyền finalPrompt, bỏ qua tham số systemInstruction thứ 2
-            const aiResponse = await callGemini(finalPrompt);
-
-            // 4. Xóa loading và hiện kết quả
+            // 4. Xóa loading và hiện kết quả, đồng thời lưu lịch sử
             document.getElementById('temp-typing').remove();
-            appendMessage('ai', aiResponse);
+            appendMessage('ai', aiResponse, true);
             
             submitBtn.disabled = false;
             submitBtn.innerHTML = '<i class="fas fa-paper-plane small"></i>';
