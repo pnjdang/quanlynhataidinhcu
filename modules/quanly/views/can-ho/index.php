@@ -322,25 +322,42 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                             <label class="form-label fw-semibold mb-1">Ngày ký Hợp đồng</label>
                             <div class="d-flex align-items-center gap-3 mb-2">
                                 <div class="form-check form-check-inline m-0">
-                                    <input class="form-check-input ngay-hd-type-radio" type="radio" name="CanHoSearch[ngay_hd_type]" id="canho_ngay_hd_type_1" value="1" <?= ($searchModel->ngay_hd_type != 2) ? 'checked' : '' ?>>
-                                    <label class="form-check-label small" for="canho_ngay_hd_type_1">Chính xác ngày</label>
+                                    <input class="form-check-input ngay-hd-type-radio" type="radio" name="CanHoSearch[ngay_hd_type]" id="canho_ngay_hd_type_1" value="1" <?= ($searchModel->ngay_hd_type == 1 || empty($searchModel->ngay_hd_type)) ? 'checked' : '' ?>>
+                                    <label class="form-check-label small" for="canho_ngay_hd_type_1">Theo ngày</label>
                                 </div>
                                 <div class="form-check form-check-inline m-0">
                                     <input class="form-check-input ngay-hd-type-radio" type="radio" name="CanHoSearch[ngay_hd_type]" id="canho_ngay_hd_type_2" value="2" <?= ($searchModel->ngay_hd_type == 2) ? 'checked' : '' ?>>
-                                    <label class="form-check-label small" for="canho_ngay_hd_type_2">Theo khoảng năm</label>
+                                    <label class="form-check-label small" for="canho_ngay_hd_type_2">Theo quý</label>
+                                </div>
+                                <div class="form-check form-check-inline m-0">
+                                    <input class="form-check-input ngay-hd-type-radio" type="radio" name="CanHoSearch[ngay_hd_type]" id="canho_ngay_hd_type_3" value="3" <?= ($searchModel->ngay_hd_type == 3) ? 'checked' : '' ?>>
+                                    <label class="form-check-label small" for="canho_ngay_hd_type_3">Theo năm</label>
                                 </div>
                             </div>
 
-                            <!-- Mode 1: Exact Date -->
-                            <div class="ngay-hd-exact-block <?= ($searchModel->ngay_hd_type == 2) ? 'd-none' : '' ?>">
+                            <!-- Mode 1: Theo ngày -->
+                            <div class="ngay-hd-exact-block <?= ($searchModel->ngay_hd_type == 1 || empty($searchModel->ngay_hd_type)) ? '' : 'd-none' ?>">
                                 <?= $form->field($searchModel, 'ngay_hd')->widget(DatePicker::class, [
                                     'options' => ['placeholder' => 'dd/mm/yyyy...'],
                                     'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
                                 ])->label(false) ?>
                             </div>
 
-                            <!-- Mode 2: Year Range -->
-                            <div class="ngay-hd-year-block <?= ($searchModel->ngay_hd_type == 2) ? '' : 'd-none' ?>">
+                            <!-- Mode 2: Theo quý -->
+                            <div class="ngay-hd-quarter-block <?= ($searchModel->ngay_hd_type == 2) ? '' : 'd-none' ?>">
+                                <div class="input-group">
+                                    <?= Html::activeDropDownList($searchModel, 'ngay_hd_quarter', [
+                                        1 => 'Quý 1 (Tháng 1-3)',
+                                        2 => 'Quý 2 (Tháng 4-6)',
+                                        3 => 'Quý 3 (Tháng 7-9)',
+                                        4 => 'Quý 4 (Tháng 10-12)',
+                                    ], ['class' => 'form-select', 'prompt' => '-- Chọn quý --']) ?>
+                                    <?= Html::activeTextInput($searchModel, 'ngay_hd_quarter_year', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Năm (VD: 2024)']) ?>
+                                </div>
+                            </div>
+
+                            <!-- Mode 3: Theo năm -->
+                            <div class="ngay-hd-year-block <?= ($searchModel->ngay_hd_type == 3) ? '' : 'd-none' ?>">
                                 <div class="input-group">
                                     <?= Html::activeTextInput($searchModel, 'ngay_hd_year_from', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Từ năm (VD: 2020)']) ?>
                                     <span class="input-group-text">-</span>
@@ -1159,16 +1176,29 @@ $js = <<<JS
         var val = $(this).val();
         var container = $(this).closest('[data-field-key="ngay_hd"]');
         if (val == '2') {
+            // Mode 2: Quý
             container.find('.ngay-hd-exact-block').addClass('d-none');
+            container.find('.ngay-hd-quarter-block').removeClass('d-none');
+            container.find('.ngay-hd-year-block').addClass('d-none');
+            var exactInput = container.find('.ngay-hd-exact-block input');
+            exactInput.val('');
+            if (exactInput.data('kvDatepicker')) { exactInput.kvDatepicker('update', ''); }
+            container.find('.ngay-hd-year-block input').val('');
+        } else if (val == '3') {
+            // Mode 3: Năm
+            container.find('.ngay-hd-exact-block').addClass('d-none');
+            container.find('.ngay-hd-quarter-block').addClass('d-none');
             container.find('.ngay-hd-year-block').removeClass('d-none');
             var exactInput = container.find('.ngay-hd-exact-block input');
             exactInput.val('');
-            if (exactInput.data('kvDatepicker')) {
-                exactInput.kvDatepicker('update', '');
-            }
+            if (exactInput.data('kvDatepicker')) { exactInput.kvDatepicker('update', ''); }
+            container.find('.ngay-hd-quarter-block select, .ngay-hd-quarter-block input').val('');
         } else {
+            // Mode 1: Ngày
             container.find('.ngay-hd-exact-block').removeClass('d-none');
+            container.find('.ngay-hd-quarter-block').addClass('d-none');
             container.find('.ngay-hd-year-block').addClass('d-none');
+            container.find('.ngay-hd-quarter-block select, .ngay-hd-quarter-block input').val('');
             container.find('.ngay-hd-year-block input').val('');
         }
     });

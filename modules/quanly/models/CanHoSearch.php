@@ -16,6 +16,8 @@ class CanHoSearch extends CanHo
     public $phuongxa_id;
     public $chungcu_ma_dinhdanh;
     public $ngay_hd_type;
+    public $ngay_hd_quarter;
+    public $ngay_hd_quarter_year;
     public $ngay_hd_year_from;
     public $ngay_hd_year_to;
     public $duan_dtc_ids;
@@ -26,7 +28,7 @@ class CanHoSearch extends CanHo
     public function rules()
     {
         return [
-            [['id', 'tang', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'is_selected', 'dacbiet_id', 'phuongxa_id', 'trangthai_loai', 'ngay_hd_type', 'ngay_hd_year_from', 'ngay_hd_year_to'], 'integer'],
+            [['id', 'tang', 'sophong_ngu', 'trangthaisudung_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'is_selected', 'dacbiet_id', 'phuongxa_id', 'trangthai_loai', 'ngay_hd_type', 'ngay_hd_quarter', 'ngay_hd_quarter_year', 'ngay_hd_year_from', 'ngay_hd_year_to'], 'integer'],
             [['sohieu_can', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'chungcu_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ch_madinhdanh', 'dai', 'rong', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'thoi_han_su_dung', 'tiendo_id', 'chungcu_ma_dinhdanh', 'ma_qd_botri', 'da_boithuong', 'soqd_botri_bandau', 'ngayqd_botri_bandau', 'noiqd_botri_bandau', 'soqd_botri_dieuchinh', 'ngayqd_botri_dieuchinh', 'noiqd_botri_dieuchinh', 'thoihan_sudung', 'ngay_hethan_botri', 'hinhthuc_botri', 'so_hd', 'ngay_hd', 'chuho_1', 'sdt_ch1', 'ngaysinh_ch1', 'cccd_ch1', 'cccd_ngaycap_ch1', 'cccd_noicap_ch1', 'chuho_2', 'ngaysinh_ch2', 'cccd_ch2', 'cccd_ngaycap_ch2', 'cccd_noicap_ch2', 'nguoi_uyquyen', 'sdt_uyquyen', 'so_plhd', 'ngay_plhd', 'so_bbtl', 'ngay_bbtl', 'cv_thuly', 'cv_giu_hs', 'tinhtrang_hs', 'so_hd_huy', 'ngay_hd_huy', 'so_bbtl_huy', 'ngay_bbtl_huy', 'so_bbbg', 'ngay_bbbg', 'duan_dtc_ids'], 'safe'],
             [['dientich', 'giatri_hd', 'dientich_from', 'dientich_to', 'd_sotien_thu', 'd_sotien_conlai', 'tong_hd_bandau', 'tong_hd_dieuchinh_goc', 'tong_hd_dieuchinh_lai', 'tien_hd_landau', 'tien_hd_conlai'], 'number'],
             [[ 'trangthai_capgiay', 'trangthai_noptien', 'trangthai_dacbiet','trangthai_boctham', 'banve_raso', 'hd_tragop'], 'boolean'],
@@ -140,7 +142,38 @@ class CanHoSearch extends CanHo
             'can_ho.ngay_bbbg' => $parsedDates['ngay_bbbg'],
         ]);
 
-        if ($this->ngay_hd_type == 2 || (!empty($this->ngay_hd_year_from) || !empty($this->ngay_hd_year_to))) {
+        if ($this->ngay_hd_type == 2) {
+            // Mode 2: Theo quý
+            if (!empty($this->ngay_hd_quarter_year)) {
+                $qYear = (int)$this->ngay_hd_quarter_year;
+                $qNum = (int)$this->ngay_hd_quarter;
+                switch ($qNum) {
+                    case 1:
+                        $qFrom = "{$qYear}-01-01";
+                        $qTo = "{$qYear}-03-31";
+                        break;
+                    case 2:
+                        $qFrom = "{$qYear}-04-01";
+                        $qTo = "{$qYear}-06-30";
+                        break;
+                    case 3:
+                        $qFrom = "{$qYear}-07-01";
+                        $qTo = "{$qYear}-09-30";
+                        break;
+                    case 4:
+                        $qFrom = "{$qYear}-10-01";
+                        $qTo = "{$qYear}-12-31";
+                        break;
+                    default:
+                        $qFrom = "{$qYear}-01-01";
+                        $qTo = "{$qYear}-12-31";
+                        break;
+                }
+                $query->andFilterWhere(['>=', 'can_ho.ngay_hd', $qFrom])
+                      ->andFilterWhere(['<=', 'can_ho.ngay_hd', $qTo]);
+            }
+        } elseif ($this->ngay_hd_type == 3 || (!empty($this->ngay_hd_year_from) || !empty($this->ngay_hd_year_to))) {
+            // Mode 3: Theo năm
             if (!empty($this->ngay_hd_year_from)) {
                 $query->andFilterWhere(['>=', 'can_ho.ngay_hd', $this->ngay_hd_year_from . '-01-01']);
             }
@@ -148,6 +181,7 @@ class CanHoSearch extends CanHo
                 $query->andFilterWhere(['<=', 'can_ho.ngay_hd', $this->ngay_hd_year_to . '-12-31']);
             }
         } else {
+            // Mode 1: Theo ngày (chính xác ngày)
             $query->andFilterWhere(['can_ho.ngay_hd' => $parsedDates['ngay_hd']]);
         }
 
