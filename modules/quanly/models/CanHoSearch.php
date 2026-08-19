@@ -52,6 +52,7 @@ class CanHoSearch extends CanHo
     {
         $query = CanHo::find()->where(['can_ho.status' => 1]);
         $query->joinWith(['chungcu']);
+        $query->with(['chungcu.phuongxa', 'trangthaiphaply', 'trangthaisudung', 'tiendo', 'tinhtrangvatly', 'duanDacbiet']);
 
         // add conditions that should always apply here
 
