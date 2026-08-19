@@ -323,7 +323,7 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                                         'options' => ['placeholder' => 'Từ ngày (dd/mm/yyyy)...'],
                                         'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
                                     ])->label(false) ?>
-                                    <span class="input-group-text">-</span>
+                                    <span class="p-2">-</span>
                                     <?= $form->field($searchModel, 'ngay_hd_to')->widget(DatePicker::class, [
                                         'options' => ['placeholder' => 'Đến ngày (dd/mm/yyyy)...'],
                                         'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
