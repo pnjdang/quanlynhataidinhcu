@@ -337,10 +337,17 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
 
                             <!-- Mode 1: Theo ngày -->
                             <div class="ngay-hd-exact-block <?= ($searchModel->ngay_hd_type == 1 || empty($searchModel->ngay_hd_type)) ? '' : 'd-none' ?>">
-                                <?= $form->field($searchModel, 'ngay_hd')->widget(DatePicker::class, [
-                                    'options' => ['placeholder' => 'dd/mm/yyyy...'],
-                                    'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
-                                ])->label(false) ?>
+                                <div class="input-group">
+                                    <?= $form->field($searchModel, 'ngay_hd_from')->widget(DatePicker::class, [
+                                        'options' => ['placeholder' => 'Từ ngày (dd/mm/yyyy)...'],
+                                        'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
+                                    ])->label(false) ?>
+                                    <span class="input-group-text">-</span>
+                                    <?= $form->field($searchModel, 'ngay_hd_to')->widget(DatePicker::class, [
+                                        'options' => ['placeholder' => 'Đến ngày (dd/mm/yyyy)...'],
+                                        'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
+                                    ])->label(false) ?>
+                                </div>
                             </div>
 
                             <!-- Mode 2: Theo quý -->
