@@ -568,34 +568,6 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
 
     <!-- DATATABLE GRIDVIEW -->
     <div id="ajaxCrudDatatable">
-        <?php $fullExportMenu = ExportMenu::widget([
-            'dataProvider' => $dataProvider,
-            'columns' => $searchModel->getExportColumns(),
-            'target' => ExportMenu::TARGET_BLANK,
-            'pjaxContainerId' => 'kv-pjax-container',
-            'exportContainer' => [
-                'class' => 'btn-group me-2'
-            ],
-            'exportConfig' => [
-                ExportMenu::FORMAT_TEXT => false,
-                ExportMenu::FORMAT_HTML => false,
-                ExportMenu::FORMAT_EXCEL => false,
-                ExportMenu::FORMAT_PDF => false,
-            ],
-            'columnSelectorOptions' => [
-                'class' => 'btn btn-outline-info',
-                'label' => 'Chọn cột',
-            ],
-            'columnSelectorMenuOptions' => [
-                'header' => 'Chọn tất cả',
-            ],
-            'dropdownOptions' => [
-                'label' => 'XUẤT FILE',
-                'itemsBefore' => [
-                    '<div class="dropdown-header">Xuất tất cả dữ liệu</div>',
-                ],
-            ],
-        ]) ?>
         <?=GridView::widget([
             'id'=>'crud-datatable',
             'dataProvider' => $dataProvider,
@@ -604,13 +576,24 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
             'columns' => require(__DIR__.'/_columns.php'),
             'export' => false,
             'toolbar'=> [
-                Html::a('<i class="fa fa-file-excel me-1"></i> XUẤT EXCEL (10.000+ DÒNG)', Url::to(array_merge(['export'], Yii::$app->request->queryParams)), [
-                    'class' => 'btn btn-success me-2',
-                    'title' => 'Xuất file Excel/CSV siêu tốc không giới hạn số dòng (hỗ trợ >10.000 dòng)',
-                    'data-pjax' => 0,
-                    'target' => '_blank'
-                ]),
-                $fullExportMenu,
+                '<div class="btn-group me-2">
+                    <button type="button" class="btn btn-success dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fa fa-file-excel me-1"></i> XUẤT EXCEL
+                    </button>
+                    <ul class="dropdown-menu shadow">
+                        <li>
+                            <a class="dropdown-item py-2" href="' . Url::to(array_merge(['export'], Yii::$app->request->queryParams)) . '" target="_blank" data-pjax="0">
+                                <i class="fa fa-download me-2 text-success"></i> Xuất tất cả cột (Tải ngay)
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#exportColumnModal">
+                                <i class="fa fa-sliders-h me-2 text-primary"></i> Chọn cột cần xuất...
+                            </a>
+                        </li>
+                    </ul>
+                </div>',
                 ['content'=>
                    Html::a('Thêm mới', ['create'], ['data-pjax'=>0,'title'=> 'Thêm mới','class'=>'btn btn-success'])
                 ],
@@ -974,6 +957,71 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
 </div>
 <?php Modal::end(); ?>
 
+<!-- MODAL TÙY CHỌN CỘT XUẤT EXCEL -->
+<div class="modal fade" id="exportColumnModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title text-white m-0"><i class="fa fa-file-excel me-2"></i> Tùy chọn cột xuất Excel</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="<?= Url::to(['export']) ?>" method="get" target="_blank" id="export-columns-form">
+                <?php foreach (Yii::$app->request->queryParams as $paramKey => $paramVal): ?>
+                    <?php if ($paramKey === 'export_cols') continue; ?>
+                    <?php if (is_array($paramVal)): ?>
+                        <?php foreach ($paramVal as $subKey => $subVal): ?>
+                            <?php if (is_array($subVal)): ?>
+                                <?php foreach ($subVal as $v): ?>
+                                    <input type="hidden" name="<?= Html::encode($paramKey) ?>[<?= Html::encode($subKey) ?>][]" value="<?= Html::encode($v) ?>">
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <input type="hidden" name="<?= Html::encode($paramKey) ?>[<?= Html::encode($subKey) ?>]" value="<?= Html::encode($subVal) ?>">
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <input type="hidden" name="<?= Html::encode($paramKey) ?>" value="<?= Html::encode($paramVal) ?>">
+                    <?php endif; ?>
+                <?php endforeach; ?>
+
+                <div class="modal-body py-3">
+                    <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                        <span class="fw-semibold text-muted">Chọn các cột dữ liệu muốn xuất ra file Excel:</span>
+                        <div>
+                            <button type="button" class="btn btn-sm btn-outline-primary me-1" id="btn-select-all-export-cols">Chọn tất cả</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-deselect-all-export-cols">Bỏ chọn tất cả</button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <?php 
+                        $exportCols = $searchModel->getExportColumns();
+                        foreach ($exportCols as $idx => $col): 
+                            $label = 'STT';
+                            if (is_string($col)) {
+                                $label = strtoupper($col);
+                            } elseif (is_array($col)) {
+                                $label = $col['label'] ?? ($col['attribute'] ?? "Cột " . ($idx + 1));
+                            }
+                        ?>
+                            <div class="col-md-4 mb-2">
+                                <div class="form-check">
+                                    <input class="form-check-input export-col-chk" type="checkbox" name="export_cols[]" value="<?= $idx ?>" id="exp_col_canho_<?= $idx ?>" checked>
+                                    <label class="form-check-label text-dark" for="exp_col_canho_<?= $idx ?>">
+                                        <?= Html::encode($label) ?>
+                                    </label>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light py-2">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-success"><i class="fa fa-download me-1"></i> Tải file Excel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <?php Modal::begin([
     "id"=>"ajaxCrudModal",
     "size" => Modal::SIZE_LARGE,
@@ -1123,6 +1171,16 @@ $js = <<<JS
             container.find('.ngay-hd-year-block').addClass('d-none');
             container.find('.ngay-hd-year-block input').val('');
         }
+    });
+
+    // Select all export columns
+    $(document).on('click', '#btn-select-all-export-cols', function() {
+        $('.export-col-chk').prop('checked', true);
+    });
+
+    // Deselect all export columns
+    $(document).on('click', '#btn-deselect-all-export-cols', function() {
+        $('.export-col-chk').prop('checked', false);
     });
 })();
 JS;

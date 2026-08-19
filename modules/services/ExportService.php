@@ -35,6 +35,20 @@ class ExportService
         // Write UTF-8 BOM for Microsoft Excel auto-detect UTF-8
         fwrite($out, "\xEF\xBB\xBF");
 
+        // Filter columns if user selected specific columns in export_cols
+        $selectedCols = Yii::$app->request->get('export_cols');
+        if (is_array($selectedCols) && !empty($selectedCols)) {
+            $filteredColumns = [];
+            foreach ($selectedCols as $colIdx) {
+                if (isset($columns[(int)$colIdx])) {
+                    $filteredColumns[] = $columns[(int)$colIdx];
+                }
+            }
+            if (!empty($filteredColumns)) {
+                $columns = $filteredColumns;
+            }
+        }
+
         // Build header labels and column extractors
         $headers = [];
         $columnExtractors = [];
