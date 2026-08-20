@@ -133,6 +133,11 @@ class ExportService
 
         // Data Rows
         $rowIndex = 2;
+        $colWidths = [];
+        for ($i = 0; $i < $colCount; $i++) {
+            $colWidths[$i + 1] = mb_strlen((string)$headers[$i], 'UTF-8');
+        }
+
         foreach ($query->batch(500) as $models) {
             foreach ($models as $model) {
                 $colIdx = 1;
@@ -148,6 +153,9 @@ class ExportService
 
                     if (is_int($val) || is_float($val)) {
                         $sheet->setCellValue($cellCoord, $val);
+                        if ($rowIndex <= 200) {
+                            $colWidths[$colIdx] = max($colWidths[$colIdx] ?? 0, strlen((string)$val));
+                        }
                     } else {
                         $valStr = (string)$val;
                         // Preserve leading zeros for phone numbers / CCCD / codes
@@ -155,6 +163,9 @@ class ExportService
                             $sheet->setCellValueExplicit($cellCoord, $valStr, DataType::TYPE_STRING);
                         } else {
                             $sheet->setCellValue($cellCoord, $valStr);
+                        }
+                        if ($rowIndex <= 200) {
+                            $colWidths[$colIdx] = max($colWidths[$colIdx] ?? 0, mb_strlen($valStr, 'UTF-8'));
                         }
                     }
                     $colIdx++;
@@ -181,10 +192,11 @@ class ExportService
             ]);
         }
 
-        // Set auto column width
+        // Fast column width calculation (avoids scanning 400,000+ cells font metrics)
         for ($i = 1; $i <= $colCount; $i++) {
             $colLetter = Coordinate::stringFromColumnIndex($i);
-            $sheet->getColumnDimension($colLetter)->setAutoSize(true);
+            $w = min(max(($colWidths[$i] ?? 10) + 4, 12), 50);
+            $sheet->getColumnDimension($colLetter)->setWidth($w);
         }
 
         // Set headers for file download
@@ -198,6 +210,7 @@ class ExportService
         header('Pragma: public');
 
         $writer = new Xlsx($spreadsheet);
+        $writer->setPreCalculateFormulas(false);
         $writer->save('php://output');
         exit(0);
     }
