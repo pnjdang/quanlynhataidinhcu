@@ -173,6 +173,7 @@ class ExportService
                 $sheet->getRowDimension($rowIndex)->setRowHeight(20);
                 $rowIndex++;
             }
+            unset($models);
             gc_collect_cycles();
         }
 
@@ -322,6 +323,7 @@ class ExportService
             if (function_exists('flush')) {
                 @flush();
             }
+            unset($models);
             gc_collect_cycles();
         }
 
