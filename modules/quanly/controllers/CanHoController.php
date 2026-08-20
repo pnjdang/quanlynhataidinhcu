@@ -92,7 +92,7 @@ class CanHoController extends BaseController
     }
 
     /**
-     * Xuất dữ liệu Căn hộ siêu tốc (Stream CSV UTF-8) hỗ trợ > 10.000 dòng
+     * Xuất dữ liệu Căn hộ ra file Excel (.xlsx) hoặc CSV (.csv)
      */
     public function actionExport()
     {
@@ -107,7 +107,16 @@ class CanHoController extends BaseController
             }
         }
 
-        return ExportService::streamExportCsv(
+        $type = Yii::$app->request->get('type', 'excel');
+        if ($type === 'csv') {
+            return ExportService::streamExportCsv(
+                $dataProvider->query,
+                $searchModel->getExportColumns(),
+                'Danh_sach_can_ho'
+            );
+        }
+
+        return ExportService::streamExportExcel(
             $dataProvider->query,
             $searchModel->getExportColumns(),
             'Danh_sach_can_ho'

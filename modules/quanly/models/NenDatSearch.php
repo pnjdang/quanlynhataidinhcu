@@ -60,6 +60,7 @@ class NenDatSearch extends NenDat
     {
         $query = NenDat::find()->where(['nen_dat.status' => 1]);
         $query->joinWith(['khuTdc']);
+        $query->with(['phuongxa', 'trangthaiphaply', 'trangthaisudung', 'tiendo']);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,

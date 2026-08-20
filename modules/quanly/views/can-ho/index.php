@@ -602,18 +602,23 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
             'toolbar'=> [
                 '<div class="btn-group me-2">
                     <button type="button" class="btn btn-success dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="fa fa-file-excel me-1"></i> XUẤT EXCEL
+                        <i class="fa fa-download me-1"></i> XUẤT DỮ LIỆU
                     </button>
                     <ul class="dropdown-menu shadow">
                         <li>
-                            <a class="dropdown-item py-2" href="' . Url::to(array_merge(['export'], Yii::$app->request->queryParams)) . '" target="_blank" data-pjax="0">
-                                <i class="fa fa-download me-2 text-success"></i> Xuất tất cả cột (Tải ngay)
+                            <a class="dropdown-item py-2" href="' . Url::to(array_merge(['export', 'type' => 'excel'], Yii::$app->request->queryParams)) . '" target="_blank" data-pjax="0">
+                                <i class="fa fa-file-excel me-2 text-success"></i> Xuất tất cả (File Excel .xlsx)
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item py-2" href="' . Url::to(array_merge(['export', 'type' => 'csv'], Yii::$app->request->queryParams)) . '" target="_blank" data-pjax="0">
+                                <i class="fa fa-file-csv me-2 text-primary"></i> Xuất tất cả (File CSV .csv)
                             </a>
                         </li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#exportColumnModal">
-                                <i class="fa fa-sliders-h me-2 text-primary"></i> Chọn cột cần xuất...
+                                <i class="fa fa-sliders-h me-2 text-warning"></i> Tùy chọn định dạng & cột xuất...
                             </a>
                         </li>
                     </ul>
@@ -981,17 +986,17 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
 </div>
 <?php Modal::end(); ?>
 
-<!-- MODAL TÙY CHỌN CỘT XUẤT EXCEL -->
+<!-- MODAL TÙY CHỌN XUẤT DỮ LIỆU -->
 <div class="modal fade" id="exportColumnModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title text-white m-0"><i class="fa fa-file-excel me-2"></i> Tùy chọn cột xuất Excel</h5>
+                <h5 class="modal-title text-white m-0"><i class="fa fa-download me-2"></i> Tùy chọn xuất dữ liệu</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form action="<?= Url::to(['export']) ?>" method="get" target="_blank" id="export-columns-form">
                 <?php foreach (Yii::$app->request->queryParams as $paramKey => $paramVal): ?>
-                    <?php if ($paramKey === 'export_cols') continue; ?>
+                    <?php if ($paramKey === 'export_cols' || $paramKey === 'type') continue; ?>
                     <?php if (is_array($paramVal)): ?>
                         <?php foreach ($paramVal as $subKey => $subVal): ?>
                             <?php if (is_array($subVal)): ?>
@@ -1008,8 +1013,26 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                 <?php endforeach; ?>
 
                 <div class="modal-body py-3">
+                    <div class="mb-3 p-3 bg-light rounded border">
+                        <label class="fw-bold text-dark mb-2"><i class="fa fa-file-export me-1 text-primary"></i> Định dạng file xuất:</label>
+                        <div class="d-flex gap-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="type" id="exp_type_canho_excel" value="excel" checked>
+                                <label class="form-check-label fw-semibold text-dark" for="exp_type_canho_excel">
+                                    <i class="fa fa-file-excel text-success me-1"></i> Excel (.xlsx)
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="type" id="exp_type_canho_csv" value="csv">
+                                <label class="form-check-label fw-semibold text-dark" for="exp_type_canho_csv">
+                                    <i class="fa fa-file-csv text-primary me-1"></i> CSV (.csv)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
-                        <span class="fw-semibold text-muted">Chọn các cột dữ liệu muốn xuất ra file Excel:</span>
+                        <span class="fw-semibold text-muted">Chọn các cột dữ liệu muốn xuất:</span>
                         <div>
                             <button type="button" class="btn btn-sm btn-outline-primary me-1" id="btn-select-all-export-cols">Chọn tất cả</button>
                             <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-deselect-all-export-cols">Bỏ chọn tất cả</button>
@@ -1039,7 +1062,7 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                 </div>
                 <div class="modal-footer bg-light py-2">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-success"><i class="fa fa-download me-1"></i> Tải file Excel</button>
+                    <button type="submit" class="btn btn-success"><i class="fa fa-download me-1"></i> Tải dữ liệu</button>
                 </div>
             </form>
         </div>

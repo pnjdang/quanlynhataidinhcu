@@ -93,7 +93,7 @@ class NenDatController extends BaseController
     }
 
     /**
-     * Xuất dữ liệu Nền đất siêu tốc (Stream CSV UTF-8) hỗ trợ > 10.000 dòng
+     * Xuất dữ liệu Nền đất ra file Excel (.xlsx) hoặc CSV (.csv)
      */
     public function actionExport()
     {
@@ -107,7 +107,16 @@ class NenDatController extends BaseController
             }
         }
 
-        return ExportService::streamExportCsv(
+        $type = Yii::$app->request->get('type', 'excel');
+        if ($type === 'csv') {
+            return ExportService::streamExportCsv(
+                $dataProvider->query,
+                $searchModel->getExportColumns(),
+                'Danh_sach_nen_dat'
+            );
+        }
+
+        return ExportService::streamExportExcel(
             $dataProvider->query,
             $searchModel->getExportColumns(),
             'Danh_sach_nen_dat'
