@@ -140,7 +140,7 @@ $this->registerJsVar("APP", "{}");
     }
     ?>
     <!-- Floating Chatbot AI Widget -->
-    <?php $this->render('@app/views/site/gemini_chatbot.php') ?>
+    <?php echo $this->render('@app/views/site/gemini_chatbot.php') ?>
 
     <?php $this->endBody() ?>
 </body>
