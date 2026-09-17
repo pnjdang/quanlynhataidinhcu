@@ -272,4 +272,50 @@ class NoxhController extends Controller
         $this->stdout("\nTất cả phép kiểm đạt.\n");
         return ExitCode::OK;
     }
+
+    /**
+     * Diễn tập toàn bộ migration trong một transaction rồi ROLLBACK.
+     * Chạy thật mọi câu lệnh trên DB nhưng không commit gì.
+     */
+    public function actionDryRun()
+    {
+        $file = Yii::getAlias('@app/migrations/m260917_100000_create_can_ho_noxh_table.php');
+        if (!file_exists($file)) {
+            $this->stderr("LỖI: không tìm thấy $file\n");
+            return ExitCode::NOINPUT;
+        }
+        require_once $file;
+
+        $db = Yii::$app->db;
+        $tx = $db->beginTransaction();
+        $loi = null;
+        try {
+            // compact = true để chặn Yii in một dòng "> execute SQL: ..." cho mỗi lệnh
+            $m = new \m260917_100000_create_can_ho_noxh_table(['db' => $db, 'compact' => true]);
+            $m->safeUp();
+            $this->stdout("safeUp() chạy xong.\n");
+
+            $soi = [
+                'so dong can_ho_noxh' => 'SELECT COUNT(*) FROM can_ho_noxh',
+                'trangthai_loai <> 2' => 'SELECT COUNT(*) FROM can_ho_noxh WHERE trangthai_loai IS DISTINCT FROM 2',
+                'so cot'              => "SELECT COUNT(*) FROM information_schema.columns WHERE table_name='can_ho_noxh'",
+                'so khoa ngoai'       => "SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_name='can_ho_noxh' AND constraint_type='FOREIGN KEY'",
+                'default cua id'      => "SELECT column_default FROM information_schema.columns WHERE table_name='can_ho_noxh' AND column_name='id'",
+                'can_ho con lai'      => 'SELECT COUNT(*) FROM can_ho',
+            ];
+            foreach ($soi as $ten => $sql) {
+                $this->stdout(sprintf("  %-22s %s\n", $ten, var_export($db->createCommand($sql)->queryScalar(), true)));
+            }
+
+            $m->safeDown();
+            $this->stdout("safeDown() chạy xong.\n");
+        } catch (\Throwable $e) {
+            $loi = $e->getMessage();
+            $this->stderr('NGOẠI LỆ: ' . $loi . "\n");
+        } finally {
+            $tx->rollBack();
+            $this->stdout("ĐÃ ROLLBACK — không thay đổi gì.\n");
+        }
+        return $loi === null ? ExitCode::OK : ExitCode::DATAERR;
+    }
 }
