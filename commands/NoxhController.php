@@ -126,4 +126,73 @@ class NoxhController extends Controller
         $this->stdout('Khoảng ID: ' . min($ids) . ' – ' . max($ids) . "\n");
         return ExitCode::OK;
     }
+
+    /**
+     * Đọc danh sách 953 ID đã sinh, kèm chốt chặn.
+     * @return int[]
+     */
+    private function loadIds()
+    {
+        $path = Yii::getAlias(self::IDS_FILE);
+        if (!file_exists($path)) {
+            throw new \RuntimeException("Chưa có $path — chạy: php yii noxh/gen-ids");
+        }
+        $ids = require $path;
+        if (!is_array($ids) || count($ids) !== self::EXPECTED) {
+            throw new \RuntimeException('File ID phải chứa đúng ' . self::EXPECTED . ' phần tử, đang có '
+                . (is_array($ids) ? count($ids) : 'không phải mảng'));
+        }
+        foreach ($ids as $id) {
+            if (!is_int($id)) {
+                throw new \RuntimeException('File ID chứa phần tử không phải số nguyên: ' . var_export($id, true));
+            }
+        }
+        return $ids;
+    }
+
+    /**
+     * Kết xuất dữ liệu sắp bị xoá ra file .sql (INSERT tường minh, giữ nguyên ID).
+     * @param string $outDir thư mục đích, nên đặt NGOÀI repo
+     */
+    public function actionBackup($outDir)
+    {
+        if (!is_dir($outDir) && !mkdir($outDir, 0775, true)) {
+            $this->stderr("LỖI: không tạo được thư mục $outDir\n");
+            return ExitCode::CANTCREAT;
+        }
+        $ids = $this->loadIds();
+        $in = implode(',', $ids);
+        $db = Yii::$app->db;
+        $stamp = date('Ymd_His');
+
+        $plan = [
+            ['can_ho', "SELECT * FROM can_ho WHERE id IN ($in) ORDER BY id",
+                self::EXPECTED, "can_ho_953_$stamp.sql"],
+            ['dot_canho', "SELECT * FROM dot_canho WHERE canho_id IN ($in) ORDER BY id",
+                self::EXPECTED_DOT_ROWS, "dot_canho_3812_$stamp.sql"],
+        ];
+
+        foreach ($plan as [$table, $sql, $expect, $fname]) {
+            $rows = $db->createCommand($sql)->queryAll();
+            if (count($rows) !== $expect) {
+                $this->stderr("LỖI: $table trả về " . count($rows) . " dòng, cần $expect\n");
+                return ExitCode::DATAERR;
+            }
+            $out = "-- Sao lưu $table trước khi tách bảng can_ho_noxh\n"
+                 . '-- Sinh lúc: ' . date('Y-m-d H:i:s') . ' — ' . count($rows) . " dòng\n\n";
+            $cols = array_keys($rows[0]);
+            $colList = '"' . implode('", "', $cols) . '"';
+            foreach ($rows as $r) {
+                $vals = [];
+                foreach ($cols as $c) {
+                    $vals[] = $r[$c] === null ? 'NULL' : $db->quoteValue((string)$r[$c]);
+                }
+                $out .= "INSERT INTO $table ($colList) VALUES (" . implode(', ', $vals) . ");\n";
+            }
+            $dir = rtrim($outDir, "/" . chr(92));
+            file_put_contents($dir . DIRECTORY_SEPARATOR . $fname, $out);
+            $this->stdout("$table: " . count($rows) . " dòng -> $fname\n");
+        }
+        return ExitCode::OK;
+    }
 }
