@@ -195,4 +195,81 @@ class NoxhController extends Controller
         }
         return ExitCode::OK;
     }
+
+    /**
+     * Kiểm chứng kết quả sau khi chạy migration.
+     */
+    public function actionVerify()
+    {
+        $db = Yii::$app->db;
+        $ids = $this->loadIds();
+        $in = implode(',', $ids);
+        $fail = 0;
+
+        $check = function ($ten, $thucte, $kyvong) use (&$fail) {
+            $ok = ($thucte === $kyvong);
+            if (!$ok) {
+                $fail++;
+            }
+            $this->stdout(sprintf("[%s] %-50s thực tế=%s kỳ vọng=%s\n",
+                $ok ? ' OK ' : 'HỎNG', $ten, var_export($thucte, true), var_export($kyvong, true)));
+        };
+
+        $tonTai = (int)$db->createCommand("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='public' AND table_name='can_ho_noxh'")->queryScalar();
+        $check('Bảng can_ho_noxh tồn tại', $tonTai, 1);
+        if ($tonTai !== 1) {
+            $this->stderr("Bảng chưa tồn tại — dừng kiểm chứng.\n");
+            return ExitCode::DATAERR;
+        }
+
+        $check('Số dòng can_ho_noxh',
+            (int)$db->createCommand('SELECT COUNT(*) FROM can_ho_noxh')->queryScalar(), self::EXPECTED);
+        $check('can_ho_noxh đều thuộc chung cư 85',
+            (int)$db->createCommand('SELECT COUNT(*) FROM can_ho_noxh WHERE chungcu_id <> ' . self::CHUNGCU_ID)->queryScalar(), 0);
+        $check('can_ho_noxh đều có trangthai_loai = 2',
+            (int)$db->createCommand('SELECT COUNT(*) FROM can_ho_noxh WHERE trangthai_loai IS DISTINCT FROM 2')->queryScalar(), 0);
+        $check('can_ho không còn 953 ID này',
+            (int)$db->createCommand("SELECT COUNT(*) FROM can_ho WHERE id IN ($in)")->queryScalar(), 0);
+        $check('dot_canho không còn trỏ tới 953 ID này',
+            (int)$db->createCommand("SELECT COUNT(*) FROM dot_canho WHERE canho_id IN ($in)")->queryScalar(), 0);
+        $check('resettlement_process không trỏ tới 953 ID này',
+            (int)$db->createCommand("SELECT COUNT(*) FROM resettlement_process WHERE canho_id IN ($in)")->queryScalar(), 0);
+        $check('Số cột can_ho_noxh',
+            (int)$db->createCommand("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='can_ho_noxh'")->queryScalar(), 87);
+        $check('Số khoá ngoại trên can_ho_noxh',
+            (int)$db->createCommand("SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_name='can_ho_noxh' AND constraint_type='FOREIGN KEY'")->queryScalar(), 8);
+        $check('Unique index (chungcu_id, khoi, sohieu_can)',
+            (int)$db->createCommand("SELECT COUNT(*) FROM pg_indexes WHERE tablename='can_ho_noxh' AND indexname='can_ho_noxh_khoi_sohieu_uniq'")->queryScalar(), 1);
+        $check('Sequence riêng cho can_ho_noxh.id',
+            (string)$db->createCommand("SELECT column_default FROM information_schema.columns WHERE table_name='can_ho_noxh' AND column_name='id'")->queryScalar(),
+            "nextval('can_ho_noxh_id_seq'::regclass)");
+        $check('Sequence mới nằm trên ID lớn nhất đã chuyển',
+            (int)$db->createCommand('SELECT CASE WHEN (SELECT last_value FROM can_ho_noxh_id_seq) > (SELECT MAX(id) FROM can_ho_noxh) THEN 1 ELSE 0 END')->queryScalar(), 1);
+
+        $map = [];
+        foreach ($db->createCommand('SELECT khoi, sohieu_can, dientich FROM can_ho_noxh')->queryAll() as $r) {
+            $map[trim($r['khoi']) . '|' . trim($r['sohieu_can'])] = $r['dientich'];
+        }
+        $khop = 0;
+        $lechDt = 0;
+        foreach ($this->readExcel() as $e) {
+            $k = $e['khoi'] . '|' . $e['can'];
+            if (!array_key_exists($k, $map)) {
+                continue;
+            }
+            $khop++;
+            if ($e['dientich'] !== null && abs((float)$map[$k] - (float)$e['dientich']) > 0.011) {
+                $lechDt++;
+            }
+        }
+        $check('Đối chiếu Excel: số căn khớp', $khop, self::EXPECTED);
+        $check('Đối chiếu Excel: số căn lệch diện tích', $lechDt, 0);
+
+        if ($fail > 0) {
+            $this->stderr("\n$fail phép kiểm HỎNG.\n");
+            return ExitCode::DATAERR;
+        }
+        $this->stdout("\nTất cả phép kiểm đạt.\n");
+        return ExitCode::OK;
+    }
 }
