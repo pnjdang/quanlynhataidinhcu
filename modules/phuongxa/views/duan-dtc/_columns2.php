@@ -33,13 +33,34 @@ return [
         'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'duan_id',
         'label' => 'Tên dự án',
+        'format' => 'raw',
         'value' => function($model) {
+            $duanId = null;
+            $duanTen = null;
             if (is_array($model)) {
-                if (isset($model['ten_du_an'])) return $model['ten_du_an'];
-                $duan = isset($model['duan_id']) ? \app\modules\quanly\models\DuanDtc::findOne($model['duan_id']) : null;
-                return $duan ? $duan->ten : null;
+                $duanId = $model['duan_id'] ?? null;
+                if (isset($model['ten_du_an'])) {
+                    $duanTen = $model['ten_du_an'];
+                } elseif ($duanId) {
+                    $duan = \app\modules\quanly\models\DuanDtc::findOne($duanId);
+                    $duanTen = $duan ? $duan->ten : null;
+                }
+            } else {
+                $duanId = $model->duan_id ?? null;
+                $duanTen = $model->duanDtc ? $model->duanDtc->ten : null;
             }
-            return $model->duanDtc ? $model->duanDtc->ten : null;
+            if (!$duanTen) {
+                return '-';
+            }
+            if ($duanId) {
+                return Html::a(Html::encode($duanTen), ['/quanly/duan-dtc/view', 'id' => $duanId], [
+                    'target' => '_blank',
+                    'data-pjax' => 0,
+                    'class' => 'text-decoration-none fw-semibold',
+                    'title' => 'Xem chi tiết thông tin dự án'
+                ]);
+            }
+            return Html::encode($duanTen);
         }        
     ],
     // [

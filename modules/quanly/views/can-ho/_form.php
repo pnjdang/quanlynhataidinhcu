@@ -201,7 +201,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         <div class="row mb-3">
                             <div class="col-md-3">
                                 <?= $form->field($model, 'hinhthucbotri_id')->widget(Select2::class, [
-                                    'data' => ArrayHelper::map(DmHinhthucbotri::find()->all(), 'id', 'ten'),
+                                    'data' => ArrayHelper::map(DmHinhthucbotri::find()->where(['status' => 1])->all(), 'id', 'ten'),
                                     'options' => ['placeholder' => 'Chọn hình thức bố trí...'],
                                     'pluginOptions' => [
                                         'allowClear' => true
@@ -210,7 +210,7 @@ $this->params['breadcrumbs'][] = $this->title;
                             </div>
                             <div class="col-md-3">
                                 <?= $form->field($model, 'tinhtrangvatly_id')->widget(Select2::class, [
-                                    'data' => ArrayHelper::map(DmTinhtrangVatly::find()->all(), 'id', 'ten'),
+                                    'data' => ArrayHelper::map(DmTinhtrangVatly::find()->where(['status' => 1])->all(), 'id', 'ten'),
                                     'options' => ['placeholder' => 'Chọn tình trạng...'],
                                     'pluginOptions' => [
                                         'allowClear' => true
@@ -219,7 +219,7 @@ $this->params['breadcrumbs'][] = $this->title;
                             </div>
                             <div class="col-md-3">
                                 <?= $form->field($model, 'trangthaiphaply_id')->widget(Select2::class, [
-                                    'data' => ArrayHelper::map(DmPhaply::find()->all(), 'id', 'ten'),
+                                    'data' => ArrayHelper::map(DmPhaply::find()->where(['status' => 1])->all(), 'id', 'ten'),
                                     'options' => ['placeholder' => 'Chọn pháp lý...'],
                                     'pluginOptions' => [
                                         'allowClear' => true
@@ -228,7 +228,7 @@ $this->params['breadcrumbs'][] = $this->title;
                             </div>
                             <div class="col-md-3">
                                 <?php 
-                                $tiendoData = ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten');
+                                $tiendoData = ArrayHelper::map(DmTiendobotri::find()->where(['status' => 1])->all(), 'id', 'ten');
                                 if (!$model->tiendo_id && !empty($tiendoData)) {
                                     $model->tiendo_id = key($tiendoData);
                                 }
@@ -250,7 +250,7 @@ $this->params['breadcrumbs'][] = $this->title;
                             <div class="col-md-3">
                                 <?= $form->field($model, 'don_vi_duoc_giao_quan_ly')->textInput(['maxlength' => true]) ?>
                             </div>
-                            <div class="col-md-3">
+                            <!-- <div class="col-md-3">
                                 <?php 
                                     if ($model->trangthai_capgiay === true || $model->trangthai_capgiay === 't' || $model->trangthai_capgiay == 1) {
                                         $model->trangthai_capgiay = 1;
@@ -258,14 +258,14 @@ $this->params['breadcrumbs'][] = $this->title;
                                         $model->trangthai_capgiay = 0;
                                     }
                                 ?>
-                                <?= $form->field($model, 'trangthai_capgiay')->widget(SwitchInput::class, [
+                                <?php $form->field($model, 'trangthai_capgiay')->widget(SwitchInput::class, [
                                     'options' => ['uncheck' => '0'],
                                     'pluginOptions' => [
                                         'onText' => 'Đã cấp',
                                         'offText' => 'Chưa cấp',
                                     ],
                                 ]) ?>
-                            </div>
+                            </div> -->
                         </div>
 
                         <?= $form->field($model, 'ghichu')->textarea(['rows' => 3]) ?>

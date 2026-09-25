@@ -11,6 +11,23 @@ return [
     [
         'attribute' => 'ten',
         'label' => 'Tên dự án',
+        'format' => 'raw',
+        'value' => function ($model) {
+            $id = is_array($model) ? ($model['id'] ?? null) : ($model->id ?? null);
+            $ten = is_array($model) ? ($model['ten'] ?? '') : ($model->ten ?? '');
+            if (!$ten) {
+                return '-';
+            }
+            if ($id) {
+                return Html::a(Html::encode($ten), ['/quanly/duan-dtc/view', 'id' => $id], [
+                    'target' => '_blank',
+                    'data-pjax' => 0,
+                    'class' => 'text-decoration-none fw-semibold',
+                    'title' => 'Xem chi tiết thông tin dự án'
+                ]);
+            }
+            return Html::encode($ten);
+        },
     ],
     [
         'class' => 'kartik\grid\ActionColumn',

@@ -17,13 +17,13 @@ return [
     [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'ma',
+    ],
+    [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'ten',
     ],
-    // [
-    //     'class'=>'\kartik\grid\DataColumn',
-    //     'headerOptions'=>['class' => 'text-center'],
-    //     'attribute'=>'ma',
-    // ],
     // [
     //     'class'=>'\kartik\grid\DataColumn',
     //     'headerOptions'=>['class' => 'text-center'],

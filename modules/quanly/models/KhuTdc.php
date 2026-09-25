@@ -199,6 +199,16 @@ class KhuTdc extends \app\modules\base\BaseModel
         return $this->getNenDats()->where(['status' => 1, 'tiendo_id' => [1, 4]])->count();
     }
 
+    public function getTongSoNenDatChuaBocTham()
+    {
+        return $this->getNenDats()->where(['status' => 1, 'trangthai_boctham' => false])->count();
+    }
+
+    public function getTongSoNenDatChuaCoQd()
+    {
+        return $this->getNenDats()->where(['status' => 1])->andWhere(['or', ['!=', 'tiendo_id', 3], ['tiendo_id' => null]])->count();
+    }
+
     /**
      * Gets query for [[CreatedUser]].
      *

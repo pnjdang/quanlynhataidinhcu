@@ -191,6 +191,14 @@ class KhuTdcSearch extends KhuTdc
                 'label' => 'Số nền đất TĐC còn trống',
             ],
             [
+                'attribute' => 'tongSoNenDatChuaBocTham',
+                'label' => 'SL chưa bốc thăm',
+            ],
+            [
+                'attribute' => 'tongSoNenDatChuaCoQd',
+                'label' => 'SL chưa có QĐ bố trí TĐC',
+            ],
+            [
                 'attribute' => 'sl_qd',
                 'label' => 'Số nền đất đã có QĐ bố trí',
             ],

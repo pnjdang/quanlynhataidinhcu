@@ -20,6 +20,15 @@ return [
         'client_id' => 'iOnQRA8nFYJ22FSJytVdLL8ureka',
         'client_secret' => 'xt8duhB5S8J0hQTltWaZU8RR6nAXE4ohop2cVumYFRoa'
     ],
+    'gemini' => [
+        'apiKey' => 'AIzaSyD2nLhN0IlrAWsDd-kN_GK7A51uzGyg97A',
+        'models' => [
+            'gemini-2.5-flash',
+            'gemini-1.5-flash',
+            'gemini-3.6-flash',
+            'gemini-2.0-flash-exp',
+        ],
+    ],
     // 'jwt' => [
     //     'issuer' => 'hcmgis_3030', // Configures the issuer (iss claim)
     //     'audience' => 'hcmgis_audience', // Configures the audience 

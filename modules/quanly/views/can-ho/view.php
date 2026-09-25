@@ -186,15 +186,6 @@ $docFiles = SysFiles::find()->where([
                                 <div class="view-label"><?= $model->getAttributeLabel('don_vi_duoc_giao_quan_ly') ?></div>
                                 <div class="view-value"><?= Html::encode($model->don_vi_duoc_giao_quan_ly) ?></div>
                             </div>
-                            <div class="col-md-3">
-                                <div class="view-label"><?= $model->getAttributeLabel('trangthai_capgiay') ?></div>
-                                <div class="view-value">
-                                    <?php 
-                                        if ($model->trangthai_capgiay == 1) echo 'Đã cấp';
-                                        elseif ($model->trangthai_capgiay === false || $model->trangthai_capgiay === 0) echo 'Chưa cấp';
-                                    ?>
-                                </div>
-                            </div>
                         </div>
 
                         <div class="row">

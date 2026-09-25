@@ -203,6 +203,14 @@ class ChungCuSearch extends ChungCu
                 'label' => 'Số căn còn trống thực tế',
             ],
             [
+                'attribute' => 'soCanHoChuaBocTham',
+                'label' => 'SL chưa bốc thăm',
+            ],
+            [
+                'attribute' => 'soCanHoChuaCoQd',
+                'label' => 'SL chưa có QĐ bố trí TĐC',
+            ],
+            [
                 'attribute' => 'nguonvon.ten',
                 'label' => 'Nguồn vốn',
             ],

@@ -47,8 +47,16 @@ class GeminiController extends Controller
         $prompt = $input['prompt'] ?? '';
         $systemInstructionParam = $input['systemInstruction'] ?? '';
 
-        // API Key
-        $apiKey = 'AIzaSyD2nLhN0IlrAWsDd-kN_GK7A51uzGyg97A'; 
+        // Lấy cấu hình Gemini từ params.php
+        $geminiConfig = Yii::$app->params['gemini'] ?? [];
+        $apiKey = $geminiConfig['apiKey'] ?? '';
+
+        if (empty($apiKey)) {
+            return [
+                'error' => true,
+                'message' => 'Hệ thống chưa cấu hình Gemini API Key trong config/params.php'
+            ];
+        }
 
         // Lấy dữ liệu thống kê thời gian thực từ Database
         $statsInfo = "";
@@ -230,10 +238,10 @@ DỮ LIỆU THỐNG KÊ CHÍNH THỨC CỦA HỆ THỐNG TÁI ĐỊNH CƯ (DÙNG
             ]
         ];
 
-        // Thử lần lượt các mô hình Gemini chính thức mới nhất
-        $models = [
+        // Thử lần lượt các mô hình Gemini từ params (hoặc mặc định)
+        $models = $geminiConfig['models'] ?? [
             'gemini-2.5-flash',
-    'gemini-1.5-flash',
+            'gemini-1.5-flash',
             'gemini-3.6-flash',
             'gemini-2.0-flash-exp'
         ];

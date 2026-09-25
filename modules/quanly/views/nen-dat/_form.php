@@ -109,7 +109,7 @@ $this->params['breadcrumbs'][] = $this->title;
                             </div>
                             <div class="col-md-3">
                                 <?= $form->field($model, 'trangthaiphaply_id')->widget(Select2::class, [
-                                    'data' => ArrayHelper::map(DmPhaply::find()->all(), 'id', 'ten'),
+                                    'data' => ArrayHelper::map(DmPhaply::find()->where(['status' => 1])->all(), 'id', 'ten'),
                                     'options' => ['placeholder' => 'Chọn pháp lý...'],
                                     'pluginOptions' => [
                                         'allowClear' => true
@@ -118,7 +118,7 @@ $this->params['breadcrumbs'][] = $this->title;
                             </div>
                             <div class="col-md-3">
                                 <?= $form->field($model, 'tiendo_id')->widget(Select2::class, [
-                                    'data' => ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten'),
+                                    'data' => ArrayHelper::map(DmTiendobotri::find()->where(['status' => 1])->all(), 'id', 'ten'),
                                     'options' => ['placeholder' => 'Chọn tiến độ...'],
                                     'pluginOptions' => [
                                         'allowClear' => true
@@ -201,12 +201,12 @@ $this->params['breadcrumbs'][] = $this->title;
                                     'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                                 ]); ?>
                             </div>
-                            <div class="col-md-6">
+                            <!-- <div class="col-md-6">
                                 <?php
                                     $model->trangthai_capgiay = in_array($model->trangthai_capgiay, [true, 't', 1, '1'], true) ? 1 : 0;
                                 ?>
-                                <?= $form->field($model, 'trangthai_capgiay')->radioList([0 => 'Chưa cấp', 1 => 'Đã cấp'], ['inline' => true]) ?>
-                            </div>
+                                <?php $form->field($model, 'trangthai_capgiay')->radioList([0 => 'Chưa cấp', 1 => 'Đã cấp'], ['inline' => true]) ?>
+                            </div> -->
                         </div>
 
                         <div class="row mb-3">

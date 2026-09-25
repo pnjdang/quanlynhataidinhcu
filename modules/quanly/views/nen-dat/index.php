@@ -154,13 +154,13 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                         </div>
 
                         <!-- Cấp giấy CNQSDĐ -->
-                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="trangthai_capgiay">
-                            <?= $form->field($searchModel, 'trangthai_capgiay')->widget(Select2::class, [
+                        <!-- <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="trangthai_capgiay">
+                            <?php $form->field($searchModel, 'trangthai_capgiay')->widget(Select2::class, [
                                 'data' => [1 => 'Đã cấp', 0 => 'Chưa cấp'],
                                 'options' => ['placeholder' => '-- Chọn trạng thái --'],
                                 'pluginOptions' => ['allowClear' => true],
                             ])->label('Cấp giấy CNQSDĐ') ?>
-                        </div>
+                        </div> -->
 
                         <!-- Tình trạng nộp tiền -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="trangthai_noptien">
@@ -713,10 +713,10 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_trangthaisudung_id" data-field-key="trangthaisudung_id">
                     <label class="form-check-label" for="chk_trangthaisudung_id">Trạng thái sử dụng</label>
                 </div>
-                <div class="form-check mb-2">
+                <!-- <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_trangthai_capgiay" data-field-key="trangthai_capgiay">
                     <label class="form-check-label" for="chk_trangthai_capgiay">Cấp giấy CNQSDĐ</label>
-                </div>
+                </div> -->
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_trangthai_noptien" data-field-key="trangthai_noptien">
                     <label class="form-check-label" for="chk_trangthai_noptien">Tình trạng nộp tiền</label>

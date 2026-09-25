@@ -84,6 +84,8 @@ $checkStep2 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
                     return [
                         'data-id' => $model['grid_id'],
                         'data-count' => $model['count_trong'],
+                        'data-selected' => $model['count_selected'] ?? 0,
+                        'data-mode' => $model['selection_mode'] ?? 'none',
                         'data-type' => $model['type'],
                         'data-search' => trim(($model['ten'] ?? '') . ' ' . ($model['diachi'] ?? '')),
                         'class' => 'building-row'
@@ -106,7 +108,13 @@ $checkStep2 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
                         'label' => 'Tên Chung cư/Khu TĐC',
                         'format' => 'raw',
                         'value' => function($model) {
-                            return "<strong>{$model['ten']}</strong> <span class='badge bg-secondary ms-1 badge-outside d-none'>Ngoài gợi ý</span><br><small class='text-muted'>{$model['diachi']}</small>";
+                            $badgeOutside = " <span class='badge bg-secondary ms-1 badge-outside d-none'>Ngoài gợi ý</span>";
+                            $iconToggle = "<i class='fa fa-chevron-right me-2 text-primary toggle-icon' id='icon-{$model['grid_id']}'></i>";
+                            $title = "<a href='javascript:void(0)' class='btn-toggle-units text-primary text-decoration-none fw-bold' data-id='{$model['grid_id']}' title='Click để xem danh sách chi tiết'>{$iconToggle}<strong>{$model['ten']}</strong></a>";
+                            $hint = " <span class='badge bg-light text-primary border ms-2 cursor-pointer btn-hint-units' onclick=\"$(this).closest('td').find('.btn-toggle-units').click()\"><i class='fa fa-list me-1'></i>Xem chi tiết</span>";
+                            $diachi = "<small class='text-muted d-block ps-4'>{$model['diachi']}</small>";
+                            $hiddenMode = Html::hiddenInput("building_mode[{$model['grid_id']}]", $model['selection_mode'] ?? 'none', ['id' => "mode-{$model['grid_id']}", 'class' => 'building-mode-input']);
+                            return $title . $badgeOutside . $hint . $diachi . $hiddenMode;
                         }
                     ],
                     [
@@ -121,11 +129,23 @@ $checkStep2 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
                     ],
                     [
                         'attribute' => 'count_trong',
-                        'label' => 'Số lượng trống',
+                        'label' => 'Số lượng',
                         'hAlign' => 'center',
-                        'width' => '150px',
-                        'format' => ['decimal', 0],
-                        'contentOptions' => ['class' => 'fw-bold text-primary']
+                        'width' => '180px',
+                        'format' => 'raw',
+                        'value' => function($model) {
+                            $total = (int)$model['count_trong'];
+                            $selected = (int)($model['count_selected'] ?? 0);
+                            $badgeSelected = "<div class='selected-badge-wrap mt-1'>
+                                <span class='badge bg-success badge-selected-count " . ($selected > 0 ? '' : 'd-none') . "'>
+                                    Đã chọn: <span class='sel-num'>{$selected}</span>/{$total}
+                                </span>
+                            </div>";
+                            return "<div class='unit-count-display'>
+                                        <span class='badge bg-light text-dark border'>Tổng trống: <strong class='text-primary'>{$total}</strong></span>
+                                        {$badgeSelected}
+                                    </div>";
+                        }
                     ],
                 ],
             ]); ?>
@@ -145,6 +165,7 @@ $checkStep2 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
 <?php
 $projectsJson = json_encode($allData);
 $filterUrl = Url::to(['filter-algorithm']);
+$getUnitsUrl = Url::to(['get-units']);
 $theotuyenJs = $theotuyen ? 'true' : 'false';
 $duanLatJs = $duanLat ? (float)$duanLat : 'null';
 $duanLngJs = $duanLng ? (float)$duanLng : 'null';
@@ -153,6 +174,8 @@ $dotIdJs = $model->id;
 $js = <<<JS
 $(document).ready(function() {
     var projects = $projectsJson;
+    var getUnitsUrl = '$getUnitsUrl';
+    var dotId = $dotIdJs;
     var map = L.map('map-step3').setView([10.7769, 106.7009], 10);
     var currentMarker = null;
     var markers = [];
@@ -185,6 +208,15 @@ $(document).ready(function() {
             }
             row.toggleClass('d-none', !visible);
 
+            var subRow = $('#units-subrow-' + id);
+            if (subRow.length) {
+                if (!visible) {
+                    subRow.addClass('d-none');
+                } else if (subRow.data('expanded')) {
+                    subRow.removeClass('d-none');
+                }
+            }
+
             var outside = isChecked && mapFilterActive && filteredIds.indexOf(id) === -1;
             row.toggleClass('row-outside-suggest', outside);
             row.find('.badge-outside').toggleClass('d-none', !outside);
@@ -215,8 +247,6 @@ $(document).ready(function() {
             bounds.extend([p.lat, p.long]);
         }
     });
-
-    // if (markers.length > 0) map.fitBounds(bounds, {padding: [50, 50]});
 
     // Cấu hình drawing
     var drawnItems = new L.FeatureGroup();
@@ -335,15 +365,273 @@ $(document).ready(function() {
         updateTotalTrong();
     }
 
+    // Toggle hiển thị sub-row chi tiết căn hộ / nền đất
+    $(document).on('click', '.btn-toggle-units', function(e) {
+        e.preventDefault();
+        var btn = $(this);
+        var gridId = btn.attr('data-id');
+        var parentRow = btn.closest('tr.building-row');
+        var toggleIcon = btn.find('.toggle-icon');
+        var subRow = $('#units-subrow-' + gridId);
+
+        if (subRow.length) {
+            var isHidden = subRow.hasClass('d-none');
+            subRow.toggleClass('d-none');
+            subRow.data('expanded', isHidden);
+            if (isHidden) {
+                toggleIcon.removeClass('fa-chevron-right').addClass('fa-chevron-down');
+            } else {
+                toggleIcon.removeClass('fa-chevron-down').addClass('fa-chevron-right');
+            }
+        } else {
+            toggleIcon.removeClass('fa-chevron-right').addClass('fa-spinner fa-spin');
+            var colspan = parentRow.find('td').length;
+            var placeholderRow = $('<tr class="units-subrow" id="units-subrow-' + gridId + '" data-parent-id="' + gridId + '"><td colspan="' + colspan + '" class="p-3 bg-body-light text-center text-muted"><i class="fa fa-spinner fa-spin me-2"></i>Đang tải danh sách chi tiết...</td></tr>');
+            placeholderRow.data('expanded', true);
+            parentRow.after(placeholderRow);
+
+            $.ajax({
+                url: getUnitsUrl,
+                type: 'GET',
+                data: {
+                    grid_id: gridId,
+                    dot_id: dotId
+                },
+                success: function(res) {
+                    toggleIcon.removeClass('fa-spinner fa-spin').addClass('fa-chevron-down');
+                    if (res.success) {
+                        renderUnitsSubtable(gridId, parentRow, placeholderRow, res);
+                    } else {
+                        placeholderRow.find('td').html('<div class="alert alert-danger mb-0 p-2"><i class="fa fa-exclamation-triangle me-1"></i> ' + (res.message || 'Lỗi khi tải dữ liệu') + '</div>');
+                    }
+                },
+                error: function() {
+                    toggleIcon.removeClass('fa-spinner fa-spin').addClass('fa-chevron-right');
+                    placeholderRow.find('td').html('<div class="alert alert-danger mb-0 p-2"><i class="fa fa-exclamation-triangle me-1"></i> Không thể kết nối đến máy chủ.</div>');
+                }
+            });
+        }
+    });
+
+    function renderUnitsSubtable(gridId, parentRow, subRow, res) {
+        var type = res.type;
+        var typeLabel = res.type_label;
+        var units = res.units || [];
+        var parentChecked = parentRow.find('.kv-row-checkbox').is(':checked');
+        var parentMode = parentRow.attr('data-mode') || 'none';
+
+        var inputName = (type === 'cc' ? 'canho_ids' : 'nendat_ids') + '[' + gridId + '][]';
+
+        var html = '<div class="units-container p-3 border-start border-4 border-primary rounded bg-white shadow-sm m-2">';
+        html += '  <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom flex-wrap gap-2">';
+        html += '    <div>';
+        html += '      <strong class="text-primary fs-sm"><i class="fa fa-list me-1"></i> Danh sách ' + typeLabel + ' (' + units.length + ')</strong>';
+        html += '      <small class="text-muted ms-2"><i class="fa fa-info-circle me-1"></i>Tick chọn các ' + typeLabel + ' muốn đưa vào đợt đăng ký</small>';
+        html += '    </div>';
+        html += '    <div>';
+        html += '      <button type="button" class="btn btn-sm btn-outline-primary btn-select-all-units me-1 py-1 px-2 fs-xs" data-id="' + gridId + '"><i class="fa fa-check-square me-1"></i>Chọn tất cả</button>';
+        html += '      <button type="button" class="btn btn-sm btn-outline-secondary btn-deselect-all-units py-1 px-2 fs-xs" data-id="' + gridId + '"><i class="fa fa-square me-1"></i>Bỏ chọn</button>';
+        html += '    </div>';
+        html += '  </div>';
+
+        html += '  <div class="table-responsive" style="max-height: 380px; overflow-y: auto;">';
+        html += '    <table class="table table-sm table-hover table-bordered mb-0 align-middle fs-sm">';
+        html += '      <thead class="table-light sticky-top">';
+        html += '        <tr>';
+        html += '          <th style="width: 40px;" class="text-center"><input type="checkbox" class="form-check-input check-all-units-header" data-id="' + gridId + '"></th>';
+        html += '          <th>Số hiệu / Mã</th>';
+        html += '          <th>Vị trí / Phân bổ</th>';
+        html += '          <th class="text-center">Diện tích</th>';
+        html += '          <th class="text-center">Tình trạng</th>';
+        html += '          <th class="text-end">Giá trị</th>';
+        html += '        </tr>';
+        html += '      </thead>';
+        html += '      <tbody>';
+
+        var checkedInSub = 0;
+        units.forEach(function(u) {
+            var isChecked = false;
+            if (parentChecked) {
+                if (parentMode === 'all') {
+                    isChecked = true;
+                } else if (parentMode === 'custom') {
+                    isChecked = !!u.is_selected;
+                }
+            }
+            if (isChecked) checkedInSub++;
+
+            html += '<tr>';
+            html += '  <td class="text-center"><input type="checkbox" class="form-check-input unit-checkbox" name="' + inputName + '" value="' + u.id + '" data-grid-id="' + gridId + '" data-type="' + type + '" ' + (isChecked ? 'checked' : '') + '></td>';
+            html += '  <td><strong class="text-primary">' + u.code + '</strong></td>';
+            html += '  <td><small class="text-muted">' + u.sub_info + '</small></td>';
+            html += '  <td class="text-center">' + u.dientich + '</td>';
+            html += '  <td class="text-center"><span class="badge bg-secondary">' + u.tinhtrang + '</span></td>';
+            html += '  <td class="text-end text-success fw-semibold">' + u.gia + '</td>';
+            html += '</tr>';
+        });
+
+        html += '      </tbody>';
+        html += '    </table>';
+        html += '  </div>';
+        html += '</div>';
+
+        subRow.find('td').html(html);
+
+        subRow.find('.check-all-units-header').prop('checked', units.length > 0 && checkedInSub === units.length);
+        subRow.find('.check-all-units-header').prop('indeterminate', checkedInSub > 0 && checkedInSub < units.length);
+    }
+
+    // Đồng bộ trạng thái khi checkbox con thay đổi
+    function syncUnitState(gridId) {
+        var parentRow = $('tr.building-row[data-id="' + gridId + '"]');
+        var subRow = $('#units-subrow-' + gridId);
+        var totalUnits = subRow.find('.unit-checkbox').length;
+        var checkedUnits = subRow.find('.unit-checkbox:checked').length;
+        var parentCheckbox = parentRow.find('.kv-row-checkbox');
+        var modeInput = $('#mode-' + gridId);
+
+        subRow.find('.check-all-units-header').prop('checked', totalUnits > 0 && checkedUnits === totalUnits);
+        subRow.find('.check-all-units-header').prop('indeterminate', checkedUnits > 0 && checkedUnits < totalUnits);
+
+        parentRow.attr('data-selected', checkedUnits);
+
+        if (checkedUnits === 0) {
+            parentRow.attr('data-mode', 'none');
+            modeInput.val('none');
+            parentCheckbox.prop('checked', false);
+            parentRow.find('.badge-selected-count').addClass('d-none');
+        } else if (checkedUnits === totalUnits) {
+            parentRow.attr('data-mode', 'all');
+            modeInput.val('all');
+            parentCheckbox.prop('checked', true);
+            parentRow.find('.badge-selected-count').removeClass('d-none');
+            parentRow.find('.badge-selected-count .sel-num').text(checkedUnits);
+        } else {
+            parentRow.attr('data-mode', 'custom');
+            modeInput.val('custom');
+            parentCheckbox.prop('checked', true);
+            parentRow.find('.badge-selected-count').removeClass('d-none');
+            parentRow.find('.badge-selected-count .sel-num').text(checkedUnits);
+        }
+
+        applyRowVisibility();
+        updateTotalTrong();
+    }
+
+    $(document).on('change', '.unit-checkbox', function() {
+        var gridId = $(this).attr('data-grid-id');
+        syncUnitState(gridId);
+    });
+
+    $(document).on('change', '.check-all-units-header', function() {
+        var gridId = $(this).attr('data-id');
+        var isChecked = $(this).is(':checked');
+        $('#units-subrow-' + gridId + ' .unit-checkbox').prop('checked', isChecked);
+        syncUnitState(gridId);
+    });
+
+    $(document).on('click', '.btn-select-all-units', function() {
+        var gridId = $(this).attr('data-id');
+        $('#units-subrow-' + gridId + ' .unit-checkbox').prop('checked', true);
+        syncUnitState(gridId);
+    });
+
+    $(document).on('click', '.btn-deselect-all-units', function() {
+        var gridId = $(this).attr('data-id');
+        $('#units-subrow-' + gridId + ' .unit-checkbox').prop('checked', false);
+        syncUnitState(gridId);
+    });
+
+    // Thay đổi checkbox cha (Chung cư/Khu TĐC)
+    $(document).on('change', '.kv-row-checkbox', function() {
+        var row = $(this).closest('tr.building-row');
+        var gridId = row.attr('data-id');
+        var isChecked = $(this).is(':checked');
+        var totalCount = parseInt(row.attr('data-count')) || 0;
+        var subRow = $('#units-subrow-' + gridId);
+        var modeInput = $('#mode-' + gridId);
+
+        if (isChecked) {
+            row.attr('data-mode', 'all');
+            row.attr('data-selected', totalCount);
+            modeInput.val('all');
+            row.find('.badge-selected-count').removeClass('d-none');
+            row.find('.badge-selected-count .sel-num').text(totalCount);
+            if (subRow.length) {
+                subRow.find('.unit-checkbox').prop('checked', true);
+                subRow.find('.check-all-units-header').prop('checked', true).prop('indeterminate', false);
+            }
+        } else {
+            row.attr('data-mode', 'none');
+            row.attr('data-selected', 0);
+            modeInput.val('none');
+            row.find('.badge-selected-count').addClass('d-none');
+            if (subRow.length) {
+                subRow.find('.unit-checkbox').prop('checked', false);
+                subRow.find('.check-all-units-header').prop('checked', false).prop('indeterminate', false);
+            }
+        }
+
+        applyRowVisibility();
+        updateTotalTrong();
+    });
+
+    // Chọn tất cả ở header bảng chính
+    $(document).on('change', '.select-on-check-all, .kv-all-select, thead input[name="selection_all"]', function() {
+        var isChecked = $(this).is(':checked');
+        $('.building-row').each(function() {
+            var row = $(this);
+            var gridId = row.attr('data-id');
+            var totalCount = parseInt(row.attr('data-count')) || 0;
+            var subRow = $('#units-subrow-' + gridId);
+            var modeInput = $('#mode-' + gridId);
+
+            if (isChecked) {
+                row.attr('data-mode', 'all');
+                row.attr('data-selected', totalCount);
+                modeInput.val('all');
+                row.find('.badge-selected-count').removeClass('d-none');
+                row.find('.badge-selected-count .sel-num').text(totalCount);
+                if (subRow.length) {
+                    subRow.find('.unit-checkbox').prop('checked', true);
+                    subRow.find('.check-all-units-header').prop('checked', true).prop('indeterminate', false);
+                }
+            } else {
+                row.attr('data-mode', 'none');
+                row.attr('data-selected', 0);
+                modeInput.val('none');
+                row.find('.badge-selected-count').addClass('d-none');
+                if (subRow.length) {
+                    subRow.find('.unit-checkbox').prop('checked', false);
+                    subRow.find('.check-all-units-header').prop('checked', false).prop('indeterminate', false);
+                }
+            }
+        });
+        applyRowVisibility();
+        updateTotalTrong();
+    });
+
     function updateTotalTrong() {
         var total = 0;
         var totalCanHo = 0;
         var totalNenDat = 0;
-        $('.building-row .kv-row-checkbox:checked').each(function() {
-            var row = $(this).closest('tr');
-            var count = parseInt(row.attr('data-count')) || 0;
+        $('.building-row').each(function() {
+            var row = $(this);
+            var isChecked = row.find('.kv-row-checkbox').is(':checked');
+            if (!isChecked) return;
+
+            var mode = row.attr('data-mode') || 'none';
             var type = row.attr('data-type');
-            
+            var totalCount = parseInt(row.attr('data-count')) || 0;
+            var selectedCount = parseInt(row.attr('data-selected')) || 0;
+
+            var count = 0;
+            if (mode === 'custom') {
+                count = selectedCount;
+            } else {
+                count = totalCount;
+            }
+
             total += count;
             if (type == 'Chung cư') {
                 totalCanHo += count;
@@ -355,11 +643,6 @@ $(document).ready(function() {
         $('#total-canho').text(new Intl.NumberFormat().format(totalCanHo));
         $('#total-nendat').text(new Intl.NumberFormat().format(totalNenDat));
     }
-
-    $(document).on('change', '.kv-row-checkbox, .select-on-check-all', function() {
-        applyRowVisibility();
-        updateTotalTrong();
-    });
 
     $('#building-search').on('input', function() {
         searchTerm = $(this).val();
@@ -374,7 +657,6 @@ $(document).ready(function() {
         currentMarker = L.marker([savedLat, savedLng]).addTo(drawnItems);
         filterData(savedLat, savedLng);
     } else if (!$theotuyenJs && $duanLatJs !== null && $duanLngJs !== null) {
-        // Tự động sử dụng tâm của dự án để lọc
         currentMarker = L.marker([$duanLatJs, $duanLngJs]).addTo(drawnItems);
         $('#save-lat').val($duanLatJs);
         $('#save-lng').val($duanLngJs);
@@ -394,4 +676,8 @@ $this->registerJs($js);
     #map-step3 { background: #f8f9fa; }
     .nav-pills .disabled { opacity: 0.6; cursor: not-allowed; }
     .row-outside-suggest td:first-child { box-shadow: inset 4px 0 0 #6c757d; }
+    .cursor-pointer { cursor: pointer; }
+    .units-subrow > td { background-color: #fcfcfd !important; }
+    .units-container { background: #fff; }
+    .sticky-top { top: 0; z-index: 10; }
 </style>

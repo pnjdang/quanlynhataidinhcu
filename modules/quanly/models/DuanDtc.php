@@ -21,7 +21,7 @@ use Yii;
  * @property int|null $nhucau_canho Số căn hộ TĐC dự kiến cần
  * @property int|null $nhucau_nendat Số nền đất TĐC dự kiến cần
  * @property bool|null $trong_diem Dự án trọng điểm/ cấp bách
- * @property bool|null $truonghop_dacbiet Trường hợp đặt biệt
+ * @property bool|null $truonghop_dacbiet Trường hợp đặc biệt
  * @property int|null $trangthai_id Trạng thái tổng thể
  * @property string|null $tien_do Mô tả tiến độ
  * @property string|null $so_qd_phaply Số QĐ phê duyệt dự án
@@ -98,7 +98,7 @@ class DuanDtc extends \app\modules\base\BaseModel
             'nhucau_nendat' => 'Số nền đất TĐC dự kiến cần',
             'trong_diem' => 'Dự án trọng điểm/ cấp bách',
             'theotuyen' => 'Dự án theo tuyến',
-            'truonghop_dacbiet' => 'Trường hợp đặt biệt',
+            'truonghop_dacbiet' => 'Trường hợp đặc biệt',
             'tiendo_ids' => 'Tiến độ dự án',
             'tien_do' => 'Mô tả tiến độ',
             'so_qd_phaply' => 'Số QĐ phê duyệt dự án',

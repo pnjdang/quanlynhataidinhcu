@@ -147,10 +147,6 @@ $docFiles = SysFiles::find()->where([
                                 <div class="view-label"><?= $model->getAttributeLabel('ngay_bangiao') ?></div>
                                 <div class="view-value"><?= $model->ngay_bangiao ? Yii::$app->formatter->asDate($model->ngay_bangiao, 'php:d/m/Y') : '' ?></div>
                             </div>
-                            <div class="col-md-6">
-                                <div class="view-label"><?= $model->getAttributeLabel('trangthai_capgiay') ?></div>
-                                <div class="view-value"><?= ($model->trangthai_capgiay == 1 || $model->trangthai_capgiay === 't' || $model->trangthai_capgiay === true) ? 'Đã cấp' : 'Chưa cấp' ?></div>
-                            </div>
                         </div>
 
                         <div class="row">

@@ -70,6 +70,24 @@ return [
         }
         
     ],
+    [
+        'class'=> '\kartik\grid\DataColumn',
+        'headerOptions' => ['class' => 'text-center'],
+        'contentOptions' => ['class' => 'text-center'],
+        'label' => 'SL chưa bốc thăm',
+        'value' => function ($model) {
+            return $model->getNenDats()->where(['status' => 1, 'trangthai_boctham' => false])->count();
+        }
+    ], 
+    [
+        'class'=> '\kartik\grid\DataColumn',
+        'headerOptions' => ['class' => 'text-center'],
+        'contentOptions' => ['class' => 'text-center'],
+        'label' => 'SL chưa có QĐ bố trí TĐC',
+        'value' => function ($model) {
+            return $model->getNenDats()->where(['status' => 1])->andWhere(['or', ['!=', 'tiendo_id', 3], ['tiendo_id' => null]])->count();
+        }
+    ],  
     // [
         // 'class'=>'\kartik\grid\DataColumn',
         // 'attribute'=>'diachi_full',

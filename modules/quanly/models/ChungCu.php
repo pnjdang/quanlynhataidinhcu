@@ -194,6 +194,16 @@ class ChungCu extends \app\modules\base\BaseModel
         return $this->getCanHos()->where(['status' => 1, 'tiendo_id' => [1, 4]])->count();
     }
 
+    public function getSoCanHoChuaBocTham()
+    {
+        return $this->getCanHos()->where(['status' => 1, 'trangthai_boctham' => false])->count();
+    }
+
+    public function getSoCanHoChuaCoQd()
+    {
+        return $this->getCanHos()->where(['status' => 1])->andWhere(['or', ['!=', 'tiendo_id', 3], ['tiendo_id' => null]])->count();
+    }
+
     /**
      * Load tienich_list khi update
      */

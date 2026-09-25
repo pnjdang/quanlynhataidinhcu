@@ -74,11 +74,11 @@ class menulist
                     'icon' => 'fa fa-square',
                     'url' => '/quanly/nen-dat/index',
                 ],
-                [
-                    'name' => 'Hộ dân',
-                    'icon' => 'fa fa-users',
-                    'url' => '/quanly/ho-dan/index',
-                ],
+                // [
+                //     'name' => 'Hộ dân',
+                //     'icon' => 'fa fa-users',
+                //     'url' => '/quanly/ho-dan/index',
+                // ],
             ],
         ];
 

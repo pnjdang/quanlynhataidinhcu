@@ -632,7 +632,7 @@ JS
             </div>
 
             <!-- Tab 4: Quản lý Đăng ký & Xử lý -->
-            <h4 class="section-title-modern">Quản lý Đăng ký & Quy trình xử lý</h4>
+            <!-- <h4 class="section-title-modern">Quản lý Đăng ký & Quy trình xử lý</h4>
             <div class="row g-3 mt-3">
 
                 <div class="col-md-3">
@@ -643,7 +643,7 @@ JS
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Tổng số Hồ sơ đăng ký</div>
-                            <div class="stat-value"><?= number_format($countHoSoDangKy) ?></div>
+                            <div class="stat-value"><?php number_format($countHoSoDangKy) ?></div>
                         </div>
                     </div>
                     </a>
@@ -657,7 +657,7 @@ JS
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Hồ sơ Đã phê duyệt</div>
-                            <div class="stat-value"><?= number_format($countHoSoDaPheDuyet) ?></div>
+                            <div class="stat-value"><?php number_format($countHoSoDaPheDuyet) ?></div>
                         </div>
                     </div>
                     </a>
@@ -671,7 +671,7 @@ JS
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Hồ sơ đang xử lý</div>
-                            <div class="stat-value"><?= number_format($countHoSoDangXuLy) ?></div>
+                            <div class="stat-value"><?php number_format($countHoSoDangXuLy) ?></div>
                         </div>
                     </div>
                     </a>
@@ -685,12 +685,12 @@ JS
                         </div>
                         <div class="stat-content">
                             <div class="stat-label">Từ chối/ Thiếu giấy tờ</div>
-                            <div class="stat-value"><?= number_format($countHoSoTuChoi) ?></div>
+                            <div class="stat-value"><?php number_format($countHoSoTuChoi) ?></div>
                         </div>
                     </div>
                     </a>
                 </div>
-            </div>
+            </div> -->
 
             <div id="map-container" class="mt-5" style="height: 700px; overflow: hidden;">
                 <iframe src="https://taidinhcu.hcmgis.vn/bando/quanly?embed" style="width: 100%; height: calc(100% + 0px); border: none; margin-top: 0px;" allowfullscreen></iframe>

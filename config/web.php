@@ -132,6 +132,8 @@ $config = [
                 ],
                 "GET health-check" => 'site/health-check',
                 'GET api/lopdulieu/search/<id:\d+>' => 'api/lopdulieu/search',
+                'quanly/duan-tdc/<action:\w+>' => 'quanly/duan-dtc/<action>',
+                'quanly/duan-tdc' => 'quanly/duan-dtc/index',
             ],
         ],
 
