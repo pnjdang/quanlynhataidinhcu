@@ -6,6 +6,7 @@ use app\modules\services\AuthService;
 use yii\helpers\Url;
 use app\modules\commons\models\SysFiles;
 use app\modules\danhmuc\models\DmTiendobotri;
+use app\modules\danhmuc\models\DmPhaply;
 use app\widgets\export\ExportMenu;
 use app\widgets\gridview\GridView;
 use kartik\select2\Select2;
@@ -254,6 +255,7 @@ $images = SysFiles::find()->where([
             <div class="block-content">
                 <?php 
                 $tiendoList = ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten');
+                $phaplyList = ArrayHelper::map(\app\modules\danhmuc\models\DmPhaply::find()->where(['status' => 1])->all(), 'id', 'ten');
                 $form = ActiveForm::begin([
                 'action' => ['view', 'id' => $model->id],
                 'method' => 'get',
@@ -267,7 +269,7 @@ $images = SysFiles::find()->where([
                     <?= $form->field($searchModel, 'sohieu_can')->textInput(['placeholder' => 'Mã nền đất...'])->label('Mã nền') ?>
                 </div>
                 <div class="col-md-3 mb-3">
-                    <?= $form->field($searchModel, 'ma_dinhdanh')->textInput(['placeholder' => 'Mã định danh'])->label('Mã định danh') ?>
+                    <?= $form->field($searchModel, 'nd_madinhdanh')->textInput(['placeholder' => 'Mã định danh'])->label('Mã định danh') ?>
                 </div>
                 <div class="col-md-3 mb-3">
                      <label class="control-label">Diện tích (m²)</label>
@@ -285,6 +287,27 @@ $images = SysFiles::find()->where([
                             'allowClear' => true,
                         ],
                     ])->label('Tiến độ bố trí') ?>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <?= $form->field($searchModel, 'trangthaiphaply_id')->widget(Select2::class, [
+                        'data' => $phaplyList,
+                        'options' => ['placeholder' => '-- Chọn trạng thái pháp lý --'],
+                        'pluginOptions' => ['allowClear' => true],
+                    ])->label('Trạng thái pháp lý') ?>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <?= $form->field($searchModel, 'trangthai_dacbiet')->widget(Select2::class, [
+                        'data' => [1 => 'Có', 0 => 'Không'],
+                        'options' => ['placeholder' => '-- Chọn trường hợp --'],
+                        'pluginOptions' => ['allowClear' => true],
+                    ])->label('Trường hợp đặc biệt') ?>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <?= $form->field($searchModel, 'trangthai_boctham')->widget(Select2::class, [
+                        'data' => [1 => 'Đã bốc thăm', 0 => 'Chưa bốc thăm'],
+                        'options' => ['placeholder' => '-- Chọn tình trạng --'],
+                        'pluginOptions' => ['allowClear' => true],
+                    ])->label('Bốc thăm') ?>
                 </div>
                 <div class="col-md-12 pb-3">
                     <?= Html::submitButton('<i class="fa fa-search"></i> Tìm kiếm', ['class' => 'btn btn-primary btn-sm']) ?>
@@ -305,13 +328,50 @@ $images = SysFiles::find()->where([
                         }
                     ],
                     [
-                        'attribute' => 'ma_dinhdanh',
+                        'attribute' => 'nd_madinhdanh',
                         'label' => 'Mã định danh',
                     ],
                     [
                         'attribute' => 'dientich',
                         'label' => 'Diện tích (m²)',
                         'hAlign' => 'right',
+                    ],
+                    [
+                        'attribute' => 'trangthaiphaply_id',
+                        'label' => 'Trạng thái pháp lý',
+                        'headerOptions' => ['class' => 'text-center'],
+                        'contentOptions' => ['class' => 'text-center'],
+                        'filter' => $phaplyList,
+                        'value' => function ($model) {
+                            return $model->trangthaiphaply ? $model->trangthaiphaply->ten : '';
+                        },
+                    ],
+                    [
+                        'attribute' => 'trangthai_dacbiet',
+                        'label' => 'Trường hợp đặc biệt',
+                        'format' => 'raw',
+                        'headerOptions' => ['class' => 'text-center'],
+                        'contentOptions' => ['class' => 'text-center'],
+                        'filter' => [1 => 'Có', 0 => 'Không'],
+                        'value' => function ($model) {
+                            return $model->trangthai_dacbiet 
+                                ? '<span class="badge bg-warning text-dark">Có</span>' 
+                                : '<span class="badge bg-light text-muted border">Không</span>';
+                        },
+                    ],
+                    [
+                        'attribute' => 'trangthai_boctham',
+                        'label' => 'Bốc thăm',
+                        'format' => 'raw',
+                        'headerOptions' => ['class' => 'text-center'],
+                        'contentOptions' => ['class' => 'text-center'],
+                        'filter' => [1 => 'Đã bốc thăm', 0 => 'Chưa bốc thăm'],
+                        'value' => function ($model) {
+                            $daBocTham = ($model->trangthai_boctham == 1 || $model->trangthai_boctham === 't' || $model->trangthai_boctham === true);
+                            return $daBocTham 
+                                ? '<span class="badge bg-success">Đã bốc thăm</span>' 
+                                : '<span class="badge bg-secondary">Chưa bốc thăm</span>';
+                        },
                     ],
                     [
                         'attribute' => 'tiendo_id',

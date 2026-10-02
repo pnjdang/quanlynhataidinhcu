@@ -440,4 +440,20 @@ class NenDat extends \app\modules\base\BaseModel
         return $this->hasOne(AuthUser::class, ['id' => 'updated_by']);
     }
 
+    /**
+     * Alias getter for [[nd_madinhdanh]]
+     */
+    public function getMa_dinhdanh()
+    {
+        return $this->nd_madinhdanh;
+    }
+
+    /**
+     * Alias setter for [[nd_madinhdanh]]
+     */
+    public function setMa_dinhdanh($value)
+    {
+        $this->nd_madinhdanh = $value;
+    }
+
 }
