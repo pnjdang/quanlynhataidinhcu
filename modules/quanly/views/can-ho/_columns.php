@@ -156,6 +156,15 @@ return [
      [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
+        'attribute'=>'hinhthucbotri_id',
+        'label' => 'Hình thức bố trí',
+        'value' => function ($model) {
+            return $model->hinhthucbotri ? $model->hinhthucbotri->ten : ($model->hinhthuc_botri ?: '');
+        },
+    ],
+     [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'tiendo_id',
         'value'=>'tiendo.ten',
         'label' => 'Tiến độ',

@@ -6,6 +6,7 @@ use app\assets\LeafletAsset;
 use app\modules\services\AuthService;
 use app\modules\commons\models\SysFiles;
 use app\modules\danhmuc\models\DmTiendobotri;
+use app\modules\danhmuc\models\DmHinhthucbotri;
 use app\modules\quanly\models\CanHoSearch;
 use app\widgets\gridview\GridView;
 use app\widgets\export\ExportMenu;
@@ -270,6 +271,7 @@ $images = SysFiles::find()->where([
             <div class="block-content">
                                 <?php 
                 $tiendoList = ArrayHelper::map(DmTiendobotri::find()->all(), 'id', 'ten');
+                $hinhthucbotriList = ArrayHelper::map(DmHinhthucbotri::find()->where(['status' => 1])->orderBy('ten')->all(), 'id', 'ten');
                 $form = ActiveForm::begin([
                 'action' => ['view', 'id' => $model->id],
                 'method' => 'get',
@@ -284,6 +286,16 @@ $images = SysFiles::find()->where([
                 </div>
 
                 <div class="col-md-3 mb-3">
+                    <?= $form->field($searchModel, 'hinhthucbotri_id')->widget(Select2::class, [
+                        'data' => $hinhthucbotriList,
+                        'options' => ['placeholder' => '-- Chọn hình thức --'],
+                        'pluginOptions' => [
+                            'allowClear' => true,
+                        ],
+                    ])->label('Hình thức bố trí') ?>
+                </div>
+
+                <div class="col-md-3 mb-3">
                     <?= $form->field($searchModel, 'tiendo_id')->widget(Select2::class, [
                         'data' => $tiendoList,
                         'options' => ['placeholder' => '-- Chọn tiến độ --'],
@@ -293,7 +305,7 @@ $images = SysFiles::find()->where([
                     ])->label('Tiến độ bố trí') ?>
                 </div>
 
-                <div class="col-md-6 mb-3">
+                <div class="col-md-3 mb-3">
                      <label class="control-label">Diện tích (m²)</label>
                     <div class="input-group">
                         <?= Html::activeTextInput($searchModel, 'dientich_from', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Từ']) ?>
@@ -342,6 +354,17 @@ $images = SysFiles::find()->where([
                         'label' => 'Diện tích (m²)',
                         'hAlign' => 'right',
                     ],
+                    [   
+                        'attribute' => 'hinhthucbotri_id',
+                        'label' => 'Hình thức bố trí',
+                        'headerOptions' => ['class' => 'text-center'],
+                        'contentOptions' => ['class' => 'text-center'],
+                        'filter' => $hinhthucbotriList,
+                        'value' => function ($model) {
+                            return $model->hinhthucbotri ? $model->hinhthucbotri->ten : ($model->hinhthuc_botri ?: '');
+                        }
+                    ],
+                    
                     [
                         'attribute' => 'tiendo_id',
                         'label' => 'Tiến độ',
