@@ -30,7 +30,7 @@ class CanHoSearch extends CanHo
     public function rules()
     {
         return [
-            [['id', 'tang', 'sophong_ngu', 'trangthaisudung_id', 'hinhthucbotri_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'is_selected', 'dacbiet_id', 'phuongxa_id', 'trangthai_loai', 'ngay_hd_type', 'ngay_hd_quarter', 'ngay_hd_quarter_year', 'ngay_hd_year_from', 'ngay_hd_year_to'], 'integer'],
+            [['id', 'tang', 'sophong_ngu', 'trangthaisudung_id', 'hinhthucbotri_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'is_selected', 'dacbiet_id', 'phuongxa_id', 'trangthai_loai', 'ngay_hd_type', 'ngay_hd_quarter', 'ngay_hd_quarter_year', 'ngay_hd_year_from', 'ngay_hd_year_to', 'da_boithuong_id'], 'integer'],
             [['sohieu_can', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'chungcu_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ch_madinhdanh', 'dai', 'rong', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'thoi_han_su_dung', 'tiendo_id', 'chungcu_ma_dinhdanh', 'ma_qd_botri', 'da_boithuong', 'soqd_botri_bandau', 'ngayqd_botri_bandau', 'noiqd_botri_bandau', 'soqd_botri_dieuchinh', 'ngayqd_botri_dieuchinh', 'noiqd_botri_dieuchinh', 'thoihan_sudung', 'ngay_hethan_botri', 'hinhthuc_botri', 'so_hd', 'ngay_hd', 'ngay_hd_from', 'ngay_hd_to', 'chuho_1', 'sdt_ch1', 'ngaysinh_ch1', 'cccd_ch1', 'cccd_ngaycap_ch1', 'cccd_noicap_ch1', 'chuho_2', 'ngaysinh_ch2', 'cccd_ch2', 'cccd_ngaycap_ch2', 'cccd_noicap_ch2', 'nguoi_uyquyen', 'sdt_uyquyen', 'so_plhd', 'ngay_plhd', 'so_bbtl', 'ngay_bbtl', 'cv_thuly', 'cv_giu_hs', 'tinhtrang_hs', 'so_hd_huy', 'ngay_hd_huy', 'so_bbtl_huy', 'ngay_bbtl_huy', 'so_bbbg', 'ngay_bbbg', 'duan_dtc_ids'], 'safe'],
             [['dientich', 'giatri_hd', 'dientich_from', 'dientich_to', 'd_sotien_thu', 'd_sotien_conlai', 'tong_hd_bandau', 'tong_hd_dieuchinh_goc', 'tong_hd_dieuchinh_lai', 'tien_hd_landau', 'tien_hd_conlai'], 'number'],
             [[ 'trangthai_capgiay', 'trangthai_noptien', 'trangthai_dacbiet','trangthai_boctham', 'banve_raso', 'hd_tragop'], 'boolean'],
@@ -57,7 +57,7 @@ class CanHoSearch extends CanHo
     {
         $query = CanHo::find()->where(['can_ho.status' => 1]);
         $query->joinWith(['chungcu']);
-        $query->with(['chungcu.phuongxa', 'trangthaiphaply', 'trangthaisudung', 'tiendo', 'tinhtrangvatly', 'duanDacbiet', 'hinhthucbotri']);
+        $query->with(['chungcu.phuongxa', 'trangthaiphaply', 'trangthaisudung', 'tiendo', 'tinhtrangvatly', 'duanDacbiet', 'hinhthucbotri', 'duanBoithuong']);
 
         // add conditions that should always apply here
 
@@ -123,6 +123,7 @@ class CanHoSearch extends CanHo
             'can_ho.trangthai_loai' => $this->trangthai_loai,
             'can_ho.trangthai_dacbiet' => $this->trangthai_dacbiet,
             'can_ho.dacbiet_id' => $this->dacbiet_id,
+            'can_ho.da_boithuong_id' => $this->da_boithuong_id,
             'chung_cu.phuongxa_id' => $this->phuongxa_id,
             'can_ho.tong_hd_bandau' => $this->tong_hd_bandau,
             'can_ho.tong_hd_dieuchinh_goc' => $this->tong_hd_dieuchinh_goc,
@@ -248,6 +249,9 @@ class CanHoSearch extends CanHo
                 }
 
                 // c. Tên dự án bồi thường / Tên chung cư chứa tên dự án
+                // c0. Căn hộ liên kết trực tiếp dự án bồi thường (can_ho.da_boithuong_id)
+                $orConditions[] = ['in', 'can_ho.da_boithuong_id', $selectedIds];
+
                 if (!empty($projectNames)) {
                     foreach ($projectNames as $pName) {
                         $orConditions[] = ['ilike', 'can_ho.da_boithuong', $pName];
@@ -335,6 +339,9 @@ class CanHoSearch extends CanHo
                 'attribute' => 'duan_dtc_ten',
                 'label' => 'Dự án tái định cư',
                 'value' => function($model) {
+                    if ($model->duanBoithuong) {
+                        return $model->duanBoithuong->ten;
+                    }
                     return !empty($model->da_boithuong) 
                         ? $model->da_boithuong 
                         : (($model->chungcu && $model->chungcu->duan) ? $model->chungcu->duan->ten : '');
@@ -482,8 +489,11 @@ class CanHoSearch extends CanHo
                 'label' => 'Mã căn hộ theo QĐ bố trí',
             ],
             [
-                'attribute' => 'da_boithuong',
-                'label' => 'Dự án tái định cư',
+                'attribute' => 'da_boithuong_id',
+                'label' => 'Dự án bồi thường',
+                'value' => function($model) {
+                    return $model->duanBoithuong ? $model->duanBoithuong->ten : $model->da_boithuong;
+                }
             ],
             [
                 'attribute' => 'hinhthuc_botri',

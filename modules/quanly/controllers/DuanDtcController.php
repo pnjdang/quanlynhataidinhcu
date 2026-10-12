@@ -32,7 +32,7 @@ class DuanDtcController extends BaseController
                 'class' => \yii\filters\AccessControl::class,
                 'rules' => [
                     [
-                        'actions' => ['index', 'view', 'download-file'],
+                        'actions' => ['index', 'view', 'download-file', 'list'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
@@ -223,6 +223,28 @@ class DuanDtcController extends BaseController
         } else {
             return $this->redirect(['index']);
         }
+    }
+
+    /**
+     * AJAX select2 search for Dự án (duan_dtc)
+     * @param string|null $q
+     * @return array
+     */
+    public function actionList($q = null)
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $out = ['results' => []];
+        if (!is_null($q)) {
+            $out['results'] = DuanDtc::find()
+                ->select(["id", "concat(ten, CASE WHEN ma IS NOT NULL AND ma <> '' THEN concat(' (', ma, ')') ELSE '' END) AS text"])
+                ->where(['or', ['ilike', 'ten', $q], ['ilike', 'ma', $q]])
+                ->andWhere(['status' => 1])
+                ->orderBy(['ten' => SORT_ASC])
+                ->limit(20)
+                ->asArray()
+                ->all();
+        }
+        return $out;
     }
 
     private function handleUpload($model)

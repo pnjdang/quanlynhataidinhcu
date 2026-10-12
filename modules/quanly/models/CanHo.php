@@ -56,6 +56,7 @@ use Yii;
  * @property int|null $dacbiet_id Dự án đặc biệt (dm_duan_dacbiet)
  * @property string|null $ma_qd_botri Mã căn hộ theo QĐ bố trí
  * @property string|null $da_boithuong Dự án bồi thường
+ * @property int|null $da_boithuong_id Dự án bồi thường (duan_dtc.id)
  * @property string|null $soqd_botri_bandau Số Quyết định bố trí ban đầu
  * @property string|null $ngayqd_botri_bandau Ngày Quyết định bố trí ban đầu
  * @property string|null $noiqd_botri_bandau Ủy ban Quận/phường bố trí ban đầu
@@ -109,6 +110,7 @@ use Yii;
  * @property DmPhaply $trangthaiphaply
  * @property DmTrangthaisudung $trangthaisudung
  * @property DmDuanDacbiet $duanDacbiet
+ * @property DuanDtc $duanBoithuong
  */
 class CanHo extends \app\modules\base\BaseModel
 {
@@ -136,8 +138,8 @@ class CanHo extends \app\modules\base\BaseModel
             [['chungcu_id'], 'required', 'when' => function($model) { return $model->isNewRecord; }, 'message' => 'Vui lòng chọn Chung cư.'],
             [['sohieu_can'], 'required'],
             [['chungcu_id', 'sohieu_can', 'tang', 'dientich', 'sophong_ngu', 'trangthaisudung_id','hinhthucbotri_id','trangthaiphaply_id', 'giatri_hd', 'nguoidan_id', 'hinhanh', 'ghichu', 'status', 'created_by', 'created_at', 'updated_at', 'updated_by', 'tinhtrangvatly_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ch_madinhdanh', 'dai', 'rong', 'd_sotien_thu', 'd_sotien_conlai', 'trangthai_capgiay', 'trangthai_noptien', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'thoi_han_su_dung', 'tiendo_id', 'trangthai_loai', 'trangthai_dacbiet', 'dacbiet_id','trangthai_boctham', 'ma_qd_botri', 'da_boithuong', 'soqd_botri_bandau', 'ngayqd_botri_bandau', 'noiqd_botri_bandau', 'soqd_botri_dieuchinh', 'ngayqd_botri_dieuchinh', 'noiqd_botri_dieuchinh', 'thoihan_sudung', 'ngay_hethan_botri', 'hinhthuc_botri', 'so_hd', 'ngay_hd', 'tong_hd_bandau', 'tong_hd_dieuchinh_goc', 'tong_hd_dieuchinh_lai', 'tien_hd_landau', 'tien_hd_conlai', 'banve_raso', 'hd_tragop', 'chuho_1', 'sdt_ch1', 'ngaysinh_ch1', 'cccd_ch1', 'cccd_ngaycap_ch1', 'cccd_noicap_ch1', 'chuho_2', 'ngaysinh_ch2', 'cccd_ch2', 'cccd_ngaycap_ch2', 'cccd_noicap_ch2', 'nguoi_uyquyen', 'sdt_uyquyen', 'so_plhd', 'ngay_plhd', 'so_bbtl', 'ngay_bbtl', 'cv_thuly', 'cv_giu_hs', 'tinhtrang_hs', 'so_hd_huy', 'ngay_hd_huy', 'so_bbtl_huy', 'ngay_bbtl_huy', 'so_bbbg', 'ngay_bbbg'], 'default', 'value' => null],
-            [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'hinhthucbotri_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'tiendo_id', 'dacbiet_id', 'trangthai_loai'], 'default', 'value' => null],
-            [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'hinhthucbotri_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'tiendo_id', 'dacbiet_id', 'trangthai_loai'], 'integer'],
+            [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'hinhthucbotri_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'tiendo_id', 'dacbiet_id', 'trangthai_loai', 'da_boithuong_id'], 'default', 'value' => null],
+            [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'hinhthucbotri_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'tiendo_id', 'dacbiet_id', 'trangthai_loai', 'da_boithuong_id'], 'integer'],
             [['dientich', 'giatri_hd', 'd_sotien_thu', 'd_sotien_conlai', 'tong_hd_bandau', 'tong_hd_dieuchinh_goc', 'tong_hd_dieuchinh_lai', 'tien_hd_landau', 'tien_hd_conlai'], 'number'],
             [['hinhanh', 'ghichu', 'geom', 'dv_bangiao'], 'string'],
             [['created_at', 'updated_at'], 'safe'],
@@ -169,6 +171,7 @@ class CanHo extends \app\modules\base\BaseModel
             [['hinhthucbotri_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmHinhthucbotri::class, 'targetAttribute' => ['hinhthucbotri_id' => 'id']],
             [['nguoidan_id'], 'exist', 'skipOnError' => true, 'targetClass' => HoDan::class, 'targetAttribute' => ['nguoidan_id' => 'id']],
             [['dacbiet_id'], 'exist', 'skipOnError' => true, 'skipOnEmpty' => true, 'targetClass' => DmDuanDacbiet::class, 'targetAttribute' => ['dacbiet_id' => 'id']],
+            [['da_boithuong_id'], 'exist', 'skipOnError' => true, 'skipOnEmpty' => true, 'targetClass' => DuanDtc::class, 'targetAttribute' => ['da_boithuong_id' => 'id']],
         ];
     }
 
@@ -246,7 +249,7 @@ class CanHo extends \app\modules\base\BaseModel
             'dv_quanly' => 'Đơn vị hiện đang quản lý',
             'quyetdinh' => 'Quyết định bố trí TĐC/tạm cư',
             'geom' => 'Geom',
-            'dv_bangiao' => 'Đơn vị bàn giao',
+            'dv_bangiao' => 'Đơn vị bàn giao cho người dân',
             'ch_madinhdanh' => 'Mã định danh căn hộ',
             'dai' => 'Chiều dài',
             'rong' => 'Chiều rộng',
@@ -256,7 +259,7 @@ class CanHo extends \app\modules\base\BaseModel
             'trangthai_noptien' => 'Nộp tiền (Chưa nộp/ Đã nộp)',
             'phap_ly_giao_quan_ly' => 'Pháp lý giao quản lý',
             'don_vi_duoc_giao_quan_ly' => 'Đơn vị được giao quản lý',
-            'thoi_han_su_dung' => 'Thời hạn sử dụng',
+            'thoi_han_su_dung' => 'Thời hạn sử dụng/ trả góp/tạm cư',
             'tiendo_id' => 'Tiến độ bố trí',
             'trangthai_loai' => 'Loại hình',
             'hinhthucbotri_id' => 'Hình thức bố trí',
@@ -265,6 +268,7 @@ class CanHo extends \app\modules\base\BaseModel
             'dacbiet_id' => 'Dự án đặc thù',
             'ma_qd_botri' => 'Mã căn hộ theo QĐ bố trí',
             'da_boithuong' => 'Dự án bồi thường',
+            'da_boithuong_id' => 'Dự án bồi thường',
             'soqd_botri_bandau' => 'Số Quyết định bố trí ban đầu',
             'ngayqd_botri_bandau' => 'Ngày Quyết định bố trí ban đầu',
             'noiqd_botri_bandau' => 'Ủy ban Quận/phường bố trí ban đầu',
@@ -452,6 +456,16 @@ class CanHo extends \app\modules\base\BaseModel
     public function getDuanDacbiet()
     {
         return $this->hasOne(DmDuanDacbiet::class, ['id' => 'dacbiet_id']);
+    }
+
+    /**
+     * Gets query for [[DuanBoithuong]] (duan_dtc).
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDuanBoithuong()
+    {
+        return $this->hasOne(DuanDtc::class, ['id' => 'da_boithuong_id']);
     }
 
     /**

@@ -113,25 +113,22 @@ $this->params['breadcrumbs'][] = $this->title;
                         </div>
 
                         <div class="row mb-3">
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <?= $form->field($model, 'ch_madinhdanh')->textInput(['maxlength' => true, 'placeholder' => 'Nhập mã định danh...'])->label('Mã định danh căn hộ') ?>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <?= $form->field($model, 'khoi')->textInput(['maxlength' => true]) ?>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <?= $form->field($model, 'tang')->textInput(['maxlength' => true]) ?>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <?= $form->field($model, 'sohieu_can')->textInput(['maxlength' => true]) ?>
                             </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <?= $form->field($model, 'sophong_ngu')->textInput(['type' => 'number']) ?>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <?= $form->field($model, 'dientich')->widget(NumberControl::class, [
                                     'maskedInputOptions' => [
                                         'suffix' => ' m²',
@@ -140,15 +137,14 @@ $this->params['breadcrumbs'][] = $this->title;
                                     ],
                                 ]) ?>
                             </div>
+                        </div>
+                        <div class="row mb-3">
                             <div class="col-md-3">
                                 <?= $form->field($model, 'dv_quanly')->textInput(['maxlength' => true]) ?>
                             </div>
                             <div class="col-md-3">
-                                <?= $form->field($model, 'quyetdinh')->textInput(['maxlength' => true]) ?>
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
+                                <?= $form->field($model, 'dv_bangiao')->textInput(['maxlength' => true]) ?>
+                            </div>                        
                             <div class="col-md-3">
                                 <?= $form->field($model, 'ngay_tiepnhan')->widget(DatePicker::class, [
                                     'options' => [
@@ -167,47 +163,12 @@ $this->params['breadcrumbs'][] = $this->title;
                                     'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                                 ]); ?>
                             </div>
-                            <div class="col-md-6">
-                                <?= $form->field($model, 'thoi_han_su_dung')->textInput(['maxlength' => true]) ?>
-                            </div>
                         </div>
 
-                        <div class="row mb-3">
-                            <div class="col-md-4">
-                                <?= $form->field($model, 'giatri_hd')->widget(NumberControl::class, [
-                                    'maskedInputOptions' => [
-                                        'prefix' => 'đ ',
-                                        'groupSeparator' => '.',
-                                        'radixPoint' => ',',
-                                        'allowMinus' => false,
-                                        'rightAlign' => false,
-                                    ],
-                                ]) ?>
-                            </div>
-
-                            <div class="col-md-4">
-                                <?= $form->field($model, 'd_sotien_thu')->widget(NumberControl::class, [
-                                    'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
-                                ]) ?>
-                            </div>
-                            <div class="col-md-4">
-                                <?= $form->field($model, 'd_sotien_conlai')->widget(NumberControl::class, [
-                                    'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
-                                    'displayOptions' => ['readonly' => true],
-                                ]) ?>
-                            </div>
-                        </div>
+                        
 
                         <div class="row mb-3">
-                            <div class="col-md-3">
-                                <?= $form->field($model, 'hinhthucbotri_id')->widget(Select2::class, [
-                                    'data' => ArrayHelper::map(DmHinhthucbotri::find()->where(['status' => 1])->all(), 'id', 'ten'),
-                                    'options' => ['placeholder' => 'Chọn hình thức bố trí...'],
-                                    'pluginOptions' => [
-                                        'allowClear' => true
-                                    ],
-                                ]) ?>
-                            </div>
+                            
                             <div class="col-md-3">
                                 <?= $form->field($model, 'tinhtrangvatly_id')->widget(Select2::class, [
                                     'data' => ArrayHelper::map(DmTinhtrangVatly::find()->where(['status' => 1])->all(), 'id', 'ten'),
@@ -228,7 +189,7 @@ $this->params['breadcrumbs'][] = $this->title;
                             </div>
                             <div class="col-md-3">
                                 <?php 
-                                $tiendoData = ArrayHelper::map(DmTiendobotri::find()->where(['status' => 1])->all(), 'id', 'ten');
+                                $tiendoData = ArrayHelper::map(DmTiendobotri::find()->where(['status' => 1])->orderBy(['id' => SORT_ASC])->all(), 'id', 'ten');
                                 if (!$model->tiendo_id && !empty($tiendoData)) {
                                     $model->tiendo_id = key($tiendoData);
                                 }
@@ -241,9 +202,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         </div>
 
                         <div class="row mb-3">
-                            <div class="col-md-3">
-                                <?= $form->field($model, 'dv_bangiao')->textInput(['maxlength' => true]) ?>
-                            </div>
+                            
                             <div class="col-md-3">
                                 <?= $form->field($model, 'phap_ly_giao_quan_ly')->textInput(['maxlength' => true]) ?>
                             </div>
@@ -345,20 +304,45 @@ $this->params['breadcrumbs'][] = $this->title;
                                 <?= $form->field($model, 'ma_qd_botri')->textInput(['maxlength' => true]) ?>
                             </div>
                             <div class="col-md-3">
-                                <?= $form->field($model, 'da_boithuong')->textInput(['maxlength' => true]) ?>
+                                <?= $form->field($model, 'da_boithuong_id')->widget(Select2::class, [
+                                    'options' => ['placeholder' => 'Chọn dự án bồi thường...'],
+                                    'pluginOptions' => [
+                                        'allowClear' => true,
+                                        'minimumInputLength' => 2,
+                                        'ajax' => [
+                                            'url' => Url::to(['duan-dtc/list']),
+                                            'dataType' => 'json',
+                                            'delay' => 250,
+                                            'data' => new \yii\web\JsExpression('function(params){return {q:params.term};}')
+                                        ],
+                                        'escapeMarkup' => new \yii\web\JsExpression('function(markup){return markup;}'),
+                                        'templateResult' => new \yii\web\JsExpression('function(data){return data.text;}'),
+                                        'templateSelection' => new \yii\web\JsExpression('function(data){return data.text;}'),
+                                    ],
+                                    'initValueText' => $model->duanBoithuong ? str_replace(["\r", "\n", "'", '"'], [' ', ' ', '’', '”'], $model->duanBoithuong->ten . ($model->duanBoithuong->ma ? ' (' . $model->duanBoithuong->ma . ')' : '')) : ''
+                                ]) ?>
                             </div>
                             <div class="col-md-3">
-                                <?= $form->field($model, 'hinhthuc_botri')->textInput(['maxlength' => true]) ?>
+                                <?= $form->field($model, 'hinhthucbotri_id')->widget(Select2::class, [
+                                    'data' => ArrayHelper::map(DmHinhthucbotri::find()->where(['status' => 1])->all(), 'id', 'ten'),
+                                    'options' => ['placeholder' => 'Chọn hình thức bố trí...'],
+                                    'pluginOptions' => [
+                                        'allowClear' => true
+                                    ],
+                                ]) ?>
                             </div>
-                            <div class="col-md-3">
-                                <?= $form->field($model, 'thoihan_sudung')->textInput(['maxlength' => true]) ?>
+                             <div class="col-md-3">
+                                <?= $form->field($model, 'thoi_han_su_dung')->textInput(['maxlength' => true]) ?>
                             </div>
                         </div>
                         <div class="row mb-3">
-                            <div class="col-md-4">
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'quyetdinh')->textInput(['maxlength' => true]) ?>
+                            </div>
+                            <div class="col-md-3">
                                 <?= $form->field($model, 'soqd_botri_bandau')->textInput(['maxlength' => true]) ?>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <?= $form->field($model, 'ngayqd_botri_bandau')->widget(DatePicker::class, [
                                     'options' => [
                                         'placeholder' => 'Chọn ngày...',
@@ -367,15 +351,15 @@ $this->params['breadcrumbs'][] = $this->title;
                                     'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                                 ]); ?>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <?= $form->field($model, 'noiqd_botri_bandau')->textInput(['maxlength' => true]) ?>
                             </div>
                         </div>
                         <div class="row mb-3">
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <?= $form->field($model, 'soqd_botri_dieuchinh')->textInput(['maxlength' => true]) ?>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <?= $form->field($model, 'ngayqd_botri_dieuchinh')->widget(DatePicker::class, [
                                     'options' => [
                                         'placeholder' => 'Chọn ngày...',
@@ -384,12 +368,10 @@ $this->params['breadcrumbs'][] = $this->title;
                                     'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                                 ]); ?>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <?= $form->field($model, 'noiqd_botri_dieuchinh')->textInput(['maxlength' => true]) ?>
                             </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <?= $form->field($model, 'ngay_hethan_botri')->widget(DatePicker::class, [
                                     'options' => [
                                         'placeholder' => 'Chọn ngày...',
@@ -447,17 +429,24 @@ $this->params['breadcrumbs'][] = $this->title;
 
                         <div class="row mb-3">
                             <div class="col-md-4">
-                                <?= $form->field($model, 'tong_hd_bandau')->widget(NumberControl::class, [
+                                <?= $form->field($model, 'giatri_hd')->widget(NumberControl::class, [
+                                    'maskedInputOptions' => [
+                                        'prefix' => 'đ ',
+                                        'groupSeparator' => '.',
+                                        'radixPoint' => ',',
+                                        'allowMinus' => false,
+                                        'rightAlign' => false,
+                                    ],
+                                ]) ?>
+                            </div>
+
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'd_sotien_thu')->widget(NumberControl::class, [
                                     'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
                                 ]) ?>
                             </div>
                             <div class="col-md-4">
-                                <?= $form->field($model, 'tien_hd_landau')->widget(NumberControl::class, [
-                                    'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
-                                ]) ?>
-                            </div>
-                            <div class="col-md-4">
-                                <?= $form->field($model, 'tien_hd_conlai')->widget(NumberControl::class, [
+                                <?= $form->field($model, 'd_sotien_conlai')->widget(NumberControl::class, [
                                     'maskedInputOptions' => ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false],
                                     'displayOptions' => ['readonly' => true],
                                 ]) ?>
