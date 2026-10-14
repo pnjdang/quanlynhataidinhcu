@@ -54,7 +54,7 @@ $statusOptions = [
                         'hAlign' => 'center',
                         'filter' => Html::activeTextInput($searchModelCanho, 'search_ma_dinhdanh', ['class' => 'form-control form-control-sm', 'placeholder' => 'Mã định danh...']),
                         'value' => function ($model) {
-                            return ($model->canho) ? $model->canho->ma_dinhdanh : '-';
+                            return ($model->canho) ? ($model->canho->ch_madinhdanh ?: $model->canho->ma_dinhdanh) : '-';
                         }
                     ],
                     [
@@ -296,7 +296,7 @@ $statusOptions = [
                         'hAlign' => 'center',
                         'filter' => Html::activeTextInput($searchModelNendat, 'search_ma_dinhdanh', ['class' => 'form-control form-control-sm', 'placeholder' => 'Mã định danh...']),
                         'value' => function ($model) {
-                            return ($model->nendat) ? $model->nendat->ma_dinhdanh : '-';
+                            return ($model->nendat) ? ($model->nendat->nd_madinhdanh ?: $model->nendat->ma_dinhdanh) : '-';
                         }
                     ],
                     [
@@ -328,7 +328,7 @@ $statusOptions = [
                         'format' => 'raw',
                         'filter' => Html::activeTextInput($searchModelNendat, 'search_nendat', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc nền đất...']),
                         'value' => function ($model) {
-                            return $model->nendat ? Html::a($model->nendat->ma_dinhdanh, ['/quanly/nen-dat/view', 'id' => $model->nendat_id], ['target' => '_blank', 'data-pjax' => 0]) : '-';
+                            return $model->nendat ? Html::a($model->nendat->sohieu_can ?: ($model->nendat->nd_madinhdanh ?: '-'), ['/quanly/nen-dat/view', 'id' => $model->nendat_id], ['target' => '_blank', 'data-pjax' => 0]) : '-';
                         }
                     ],
                     [

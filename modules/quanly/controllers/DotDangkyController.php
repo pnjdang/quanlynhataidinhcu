@@ -43,7 +43,7 @@ class DotDangkyController extends BaseController
                 'class' => \yii\filters\AccessControl::class,
                 'rules' => [
                     [
-                        'actions' => ['index', 'view', 'create', 'select-hodan', 'preview-import', 'save-select-hodan', 'select-ccktdc', 'filter-algorithm', 'get-units', 'save-select-ccktdc', 'step4', 'update', 'delete', 'download-file', 'delete-file', 'import-ho-dan', 'save-import-direct', 'delete-hodan-from-dot', 'get-hodan-list', 'cap-ma-dinh-danh', 'select-hodan-modal', 'add-hodan-to-dot'], // Thêm 'download-file' và các action khác
+                        'actions' => ['index', 'view', 'create', 'select-hodan', 'preview-import', 'save-select-hodan', 'select-ccktdc', 'filter-algorithm', 'get-units', 'save-select-ccktdc', 'step4', 'update', 'delete', 'download-file', 'delete-file', 'import-ho-dan', 'save-import-direct', 'delete-hodan-from-dot', 'get-hodan-list', 'cap-ma-dinh-danh', 'select-hodan-modal', 'add-hodan-to-dot', 'select-boctham', 'update-canho', 'boctham-canho', 'boctham-nendat', 'delete-unit-from-dot', 'toggle-boctham'], // Thêm 'download-file' và các action khác
                         'allow' => true,
                         'roles' => ['@'], // Yêu cầu người dùng phải đăng nhập
                         'matchCallback' => function ($rule, $action) {
@@ -54,7 +54,7 @@ class DotDangkyController extends BaseController
                         }
                     ],
                     [
-                        'actions' => ['create', 'select-hodan', 'preview-import', 'save-select-hodan', 'select-ccktdc', 'filter-by-circle', 'get-units', 'save-select-ccktdc', 'step4', 'update', 'delete', 'delete-file', 'import-ho-dan', 'save-import-direct', 'delete-hodan-from-dot', 'cap-ma-dinh-danh', 'select-hodan-modal', 'add-hodan-to-dot'],
+                        'actions' => ['create', 'select-hodan', 'preview-import', 'save-select-hodan', 'select-ccktdc', 'filter-by-circle', 'get-units', 'save-select-ccktdc', 'step4', 'update', 'delete', 'delete-file', 'import-ho-dan', 'save-import-direct', 'delete-hodan-from-dot', 'cap-ma-dinh-danh', 'select-hodan-modal', 'add-hodan-to-dot', 'select-boctham', 'update-canho', 'boctham-canho', 'boctham-nendat', 'delete-unit-from-dot', 'toggle-boctham'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
@@ -109,19 +109,60 @@ class DotDangkyController extends BaseController
             throw new NotFoundHttpException('The requested page does not exist.');
         }
 
-        $query = HoDan::find()
-            ->innerJoin('dot_hodan', 'dot_hodan.hodan_id = ho_dan.id')
-            ->where(['dot_hodan.dot_id' => $id]);
+        $canHos = CanHo::find()
+            ->alias('ch')
+            ->innerJoin('dot_canho dc', 'dc.canho_id = ch.id')
+            ->with(['chungcu'])
+            ->where(['dc.dot_id' => $id])
+            ->orderBy(['ch.chungcu_id' => SORT_ASC, 'ch.khoi' => SORT_ASC, 'ch.tang' => SORT_ASC, 'ch.sohieu_can' => SORT_ASC])
+            ->all();
 
-        $dataProvider = new ActiveDataProvider([
-            'query' => $query,
-            'pagination' => [
-                'pageSize' => 20,
-            ],
-        ]);
+        $nenDats = NenDat::find()
+            ->alias('nd')
+            ->innerJoin('dot_nendat dn', 'dn.nendat_id = nd.id')
+            ->with(['khuTdc'])
+            ->where(['dn.dot_id' => $id])
+            ->orderBy(['nd.khu_tdc_id' => SORT_ASC, 'nd.sohieu_can' => SORT_ASC])
+            ->all();
+
+        $units = [];
+        foreach ($canHos as $ch) {
+            $units[] = [
+                'type' => 'canho',
+                'id' => $ch->id,
+                'code' => $ch->sohieu_can ?: ('Căn #' . $ch->id),
+                'building' => $ch->chungcu ? $ch->chungcu->ten_chungcu : '-',
+                'sub_info' => 'Khối ' . ($ch->khoi ?: '-') . ' / Tầng ' . ($ch->tang ?: '-'),
+                'dientich' => $ch->dientich,
+                'giatri_hd' => $ch->giatri_hd,
+                'chuho' => $ch->chuho_1,
+                'is_boctham' => self::toBool($ch->trangthai_boctham),
+                'view_url' => \yii\helpers\Url::to(['/quanly/can-ho/view', 'id' => $ch->id]),
+            ];
+        }
+        foreach ($nenDats as $nd) {
+            $subInfo = [];
+            if (!empty($nd->khoi)) $subInfo[] = 'Khối ' . $nd->khoi;
+            if (!empty($nd->soto_bando) || !empty($nd->sothua)) {
+                $subInfo[] = 'Thửa ' . ($nd->sothua ?: '-') . '/Tờ ' . ($nd->soto_bando ?: '-');
+            }
+            $units[] = [
+                'type' => 'nendat',
+                'id' => $nd->id,
+                'code' => $nd->sohieu_can ?: ('Nền #' . $nd->id),
+                'building' => $nd->khuTdc ? $nd->khuTdc->ten_khu : '-',
+                'sub_info' => !empty($subInfo) ? implode(' - ', $subInfo) : '-',
+                'dientich' => $nd->dientich,
+                'giatri_hd' => $nd->giatri_hd,
+                'chuho' => $nd->chuho_1,
+                'is_boctham' => self::toBool($nd->trangthai_boctham),
+                'view_url' => \yii\helpers\Url::to(['/quanly/nen-dat/view', 'id' => $nd->id]),
+            ];
+        }
+
         return $this->render('view', [
             'model' => $model,
-            'dataProvider' => $dataProvider,
+            'units' => $units,
         ]);
     }
 
@@ -412,6 +453,7 @@ class DotDangkyController extends BaseController
             ->from('can_ho')
             ->where(['tiendo_id' => 1, 'status' => 1])
             ->andWhere('trangthai_dacbiet IS NOT TRUE')
+            ->andWhere('trangthai_boctham IS NOT TRUE')
             ->groupBy('chungcu_id');
 
         $chungCus = ChungCu::find()
@@ -435,6 +477,8 @@ class DotDangkyController extends BaseController
             ->select(['khu_tdc_id', 'COUNT(*) as count_trong'])
             ->from('nen_dat')
             ->where(['tiendo_id' => 1, 'status' => 1])
+            ->andWhere('trangthai_dacbiet IS NOT TRUE')
+            ->andWhere('trangthai_boctham IS NOT TRUE')
             ->groupBy('khu_tdc_id');
 
         $khuTdcs = KhuTdc::find()
@@ -563,6 +607,7 @@ class DotDangkyController extends BaseController
                     ['id' => $selectedCanhoIds]
                 ])
                 ->andWhere('trangthai_dacbiet IS NOT TRUE')
+                ->andWhere('trangthai_boctham IS NOT TRUE')
                 ->orderBy(['khoi' => SORT_ASC, 'tang' => SORT_ASC, 'sohieu_can' => SORT_ASC])
                 ->asArray()
                 ->all();
@@ -607,6 +652,8 @@ class DotDangkyController extends BaseController
                     ['tiendo_id' => 1],
                     ['id' => $selectedNendatIds]
                 ])
+                ->andWhere('trangthai_dacbiet IS NOT TRUE')
+                ->andWhere('trangthai_boctham IS NOT TRUE')
                 ->orderBy(['sohieu_can' => SORT_ASC])
                 ->asArray()
                 ->all();
@@ -684,7 +731,9 @@ class DotDangkyController extends BaseController
                 INNER JOIN (
                     SELECT chungcu_id, COUNT(*) as count_trong 
                     FROM can_ho 
-                    WHERE tiendo_id = 1 AND status = 1 AND trangthai_dacbiet IS NOT TRUE 
+                    WHERE tiendo_id = 1 AND status = 1 
+                      AND trangthai_dacbiet IS NOT TRUE 
+                      AND trangthai_boctham IS NOT TRUE 
                     GROUP BY chungcu_id
                 ) sq ON sq.chungcu_id = cc.id
                 WHERE cc.status = 1
@@ -706,6 +755,8 @@ class DotDangkyController extends BaseController
                     SELECT khu_tdc_id, COUNT(*) as count_trong 
                     FROM nen_dat 
                     WHERE tiendo_id = 1 AND status = 1 
+                      AND trangthai_dacbiet IS NOT TRUE 
+                      AND trangthai_boctham IS NOT TRUE 
                     GROUP BY khu_tdc_id
                 ) sq ON sq.khu_tdc_id = kt.id
                 WHERE kt.status = 1
@@ -893,7 +944,8 @@ class DotDangkyController extends BaseController
                                  FROM can_ho 
                                  WHERE chungcu_id IN (" . implode(',', array_map('intval', $allCcIds)) . ")
                                  AND tiendo_id = 1 AND status = 1 
-                                 AND trangthai_dacbiet IS NOT TRUE ";
+                                 AND trangthai_dacbiet IS NOT TRUE 
+                                 AND trangthai_boctham IS NOT TRUE ";
                     Yii::$app->db->createCommand($sqlCanHo, [':dot_id' => $id])->execute();
                 }
 
@@ -912,7 +964,9 @@ class DotDangkyController extends BaseController
                                   SELECT :dot_id, id, 1, NOW()
                                   FROM nen_dat 
                                   WHERE khu_tdc_id IN (" . implode(',', array_map('intval', $allKtIds)) . ")
-                                  AND tiendo_id = 1 AND status = 1 ";
+                                  AND tiendo_id = 1 AND status = 1 
+                                  AND trangthai_dacbiet IS NOT TRUE 
+                                  AND trangthai_boctham IS NOT TRUE ";
                     Yii::$app->db->createCommand($sqlNenDat, [':dot_id' => $id])->execute();
                 }
 
@@ -932,7 +986,7 @@ class DotDangkyController extends BaseController
                     return $this->redirect(['view', 'id' => $id]);
                 } else {
                     Yii::$app->session->setFlash('success', 'Đã lưu danh mục căn hộ/nền đất được chọn.');
-                    return $this->redirect(['select-hodan', 'id' => $id]);
+                    return $this->redirect(['select-boctham', 'id' => $id]);
                 }
             } catch (\Exception $e) {
                 $transaction->rollBack();
@@ -941,6 +995,432 @@ class DotDangkyController extends BaseController
             }
         }
         return $this->redirect(['select-ccktdc', 'id' => $id]);
+    }
+
+    /**
+     * Bước 3: Danh sách căn hộ / nền đất đã chọn ở Bước 2 để tiến hành bốc thăm.
+     */
+    public function actionSelectBoctham($id)
+    {
+        $model = $this->findModel($id);
+
+        $canHos = CanHo::find()
+            ->alias('ch')
+            ->innerJoin('dot_canho dc', 'dc.canho_id = ch.id')
+            ->with(['chungcu'])
+            ->where(['dc.dot_id' => $id])
+            ->orderBy(['ch.chungcu_id' => SORT_ASC, 'ch.khoi' => SORT_ASC, 'ch.tang' => SORT_ASC, 'ch.sohieu_can' => SORT_ASC])
+            ->all();
+
+        $nenDats = NenDat::find()
+            ->alias('nd')
+            ->innerJoin('dot_nendat dn', 'dn.nendat_id = nd.id')
+            ->with(['khuTdc'])
+            ->where(['dn.dot_id' => $id])
+            ->orderBy(['nd.khu_tdc_id' => SORT_ASC, 'nd.sohieu_can' => SORT_ASC])
+            ->all();
+
+        $units = [];
+        foreach ($canHos as $ch) {
+            $units[] = [
+                'type' => 'canho',
+                'id' => $ch->id,
+                'code' => $ch->sohieu_can ?: ('Căn #' . $ch->id),
+                'building' => $ch->chungcu ? $ch->chungcu->ten_chungcu : '-',
+                'sub_info' => 'Khối ' . ($ch->khoi ?: '-') . ' / Tầng ' . ($ch->tang ?: '-'),
+                'dientich' => $ch->dientich,
+                'giatri_hd' => $ch->giatri_hd,
+                'chuho' => $ch->chuho_1,
+                'is_boctham' => self::toBool($ch->trangthai_boctham),
+                'trangthai_dacbiet' => self::toBool($ch->trangthai_dacbiet),
+            ];
+        }
+        foreach ($nenDats as $nd) {
+            $subInfo = [];
+            if (!empty($nd->khoi)) $subInfo[] = 'Khối ' . $nd->khoi;
+            if (!empty($nd->soto_bando) || !empty($nd->sothua)) {
+                $subInfo[] = 'Thửa ' . ($nd->sothua ?: '-') . '/Tờ ' . ($nd->soto_bando ?: '-');
+            }
+            $units[] = [
+                'type' => 'nendat',
+                'id' => $nd->id,
+                'code' => $nd->sohieu_can ?: ('Nền #' . $nd->id),
+                'building' => $nd->khuTdc ? $nd->khuTdc->ten_khu : '-',
+                'sub_info' => !empty($subInfo) ? implode(' - ', $subInfo) : '-',
+                'dientich' => $nd->dientich,
+                'giatri_hd' => $nd->giatri_hd,
+                'chuho' => $nd->chuho_1,
+                'is_boctham' => self::toBool($nd->trangthai_boctham),
+                'trangthai_dacbiet' => self::toBool($nd->trangthai_dacbiet),
+            ];
+        }
+
+        return $this->render('select_boctham', [
+            'model' => $model,
+            'units' => $units,
+        ]);
+    }
+
+    /**
+     * Modal bốc thăm: GET trả về form (update_canho), POST lưu và đánh dấu trangthai_boctham = 1.
+     */
+    public function actionUpdateCanho($id, $dot_id = null, $type = 'canho')
+    {
+        if ($dot_id) {
+            $dot = $this->findModel($dot_id);
+            $this->ensureUnitInDot($type, $id, $dot->id);
+        } else {
+            $dotRecord = (new \yii\db\Query())
+                ->select('dot_id')
+                ->from($type === 'nendat' ? 'dot_nendat' : 'dot_canho')
+                ->where([($type === 'nendat' ? 'nendat_id' : 'canho_id') => $id])
+                ->one();
+            $dot = $dotRecord ? $this->findModel($dotRecord['dot_id']) : null;
+        }
+
+        if ($type === 'nendat') {
+            $model = NenDat::findOne($id);
+            if (!$model) throw new NotFoundHttpException('Nền đất không tồn tại.');
+            $folder = 'nen-dat';
+            $imageGroup = 'NEN_DAT_HINHANH';
+            $docGroup = 'NEN_DAT_TAILIEU';
+        } else {
+            $model = CanHo::findOne($id);
+            if (!$model) throw new NotFoundHttpException('Căn hộ không tồn tại.');
+            $folder = 'can-ho';
+            $imageGroup = 'CAN_HO_HINHANH';
+            $docGroup = 'CAN_HO_TAILIEU';
+        }
+
+        $request = Yii::$app->request;
+        if ($request->isPost) {
+            return $this->saveBoctham($model, $folder, $imageGroup, $docGroup);
+        }
+
+        $existingFiles = SysFiles::find()
+            ->where(['object_id' => $model->id])
+            ->andWhere(['object_type' => [get_class($model), $type === 'nendat' ? 'NenDat' : 'CanHo']])
+            ->andWhere(['or', ['group_code' => $imageGroup], ['group_code' => null], ['group_code' => '']])
+            ->all();
+        $existingDocFiles = SysFiles::find()
+            ->where(['object_id' => $model->id])
+            ->andWhere(['object_type' => [get_class($model), $type === 'nendat' ? 'NenDat' : 'CanHo']])
+            ->andWhere(['group_code' => $docGroup])
+            ->all();
+
+        $this->disableLayoutAssets();
+        return $this->renderAjax('update_canho', [
+            'model' => $model,
+            'dot' => $dot,
+            'existingFiles' => $existingFiles,
+            'existingDocFiles' => $existingDocFiles,
+        ]);
+    }
+
+    /**
+     * Modal bốc thăm căn hộ: GET trả về form (update_canho), POST lưu và đánh dấu đã bốc thăm.
+     */
+    public function actionBocthamCanho($id, $dot_id)
+    {
+        $dot = $this->findModel($dot_id);
+        $this->ensureUnitInDot('canho', $id, $dot->id);
+
+        $model = CanHo::findOne($id);
+        if (!$model) {
+            throw new NotFoundHttpException('Căn hộ không tồn tại.');
+        }
+
+        $request = Yii::$app->request;
+        if ($request->isPost) {
+            return $this->saveBoctham($model, 'can-ho', 'CAN_HO_HINHANH', 'CAN_HO_TAILIEU');
+        }
+
+        $existingFiles = SysFiles::find()
+            ->where(['object_id' => $model->id])
+            ->andWhere(['object_type' => [CanHo::class, 'CanHo']])
+            ->andWhere(['or', ['group_code' => 'CAN_HO_HINHANH'], ['group_code' => null], ['group_code' => '']])
+            ->all();
+        $existingDocFiles = SysFiles::find()
+            ->where(['object_id' => $model->id])
+            ->andWhere(['object_type' => [CanHo::class, 'CanHo']])
+            ->andWhere(['group_code' => 'CAN_HO_TAILIEU'])
+            ->all();
+
+        $this->disableLayoutAssets();
+        return $this->renderAjax('update_canho', [
+            'model' => $model,
+            'dot' => $dot,
+            'existingFiles' => $existingFiles,
+            'existingDocFiles' => $existingDocFiles,
+        ]);
+    }
+
+    /**
+     * Modal bốc thăm nền đất: GET trả về form (update_nendat), POST lưu và đánh dấu đã bốc thăm.
+     */
+    public function actionBocthamNendat($id, $dot_id)
+    {
+        $dot = $this->findModel($dot_id);
+        $this->ensureUnitInDot('nendat', $id, $dot->id);
+
+        $model = NenDat::findOne($id);
+        if (!$model) {
+            throw new NotFoundHttpException('Nền đất không tồn tại.');
+        }
+
+        $request = Yii::$app->request;
+        if ($request->isPost) {
+            return $this->saveBoctham($model, 'nen-dat', 'NEN_DAT_HINHANH', 'NEN_DAT_TAILIEU');
+        }
+
+        $existingFiles = SysFiles::find()
+            ->where(['object_id' => $model->id])
+            ->andWhere(['object_type' => [NenDat::class, 'NenDat']])
+            ->andWhere(['or', ['group_code' => 'NEN_DAT_HINHANH'], ['group_code' => null], ['group_code' => '']])
+            ->all();
+        $existingDocFiles = SysFiles::find()
+            ->where(['object_id' => $model->id])
+            ->andWhere(['object_type' => [NenDat::class, 'NenDat']])
+            ->andWhere(['group_code' => 'NEN_DAT_TAILIEU'])
+            ->all();
+
+        $this->disableLayoutAssets();
+        return $this->renderAjax('update_nendat', [
+            'model' => $model,
+            'dot' => $dot,
+            'existingFiles' => $existingFiles,
+            'existingDocFiles' => $existingDocFiles,
+        ]);
+    }
+
+    /**
+     * Xóa một căn hộ / nền đất khỏi đợt đăng ký.
+     */
+    public function actionDeleteUnitFromDot()
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $request = Yii::$app->request;
+        if (!$request->isPost) {
+            return ['success' => false, 'message' => 'Yêu cầu không hợp lệ.'];
+        }
+
+        $dotId = (int)$request->post('dot_id');
+        $type = $request->post('type');
+        $unitId = (int)$request->post('unit_id');
+        if (!$dotId || !$unitId || !in_array($type, ['canho', 'nendat'], true)) {
+            return ['success' => false, 'message' => 'Thiếu dữ liệu.'];
+        }
+
+        $this->findModel($dotId);
+        try {
+            if ($type === 'canho') {
+                $deleted = Yii::$app->db->createCommand()
+                    ->delete('dot_canho', ['dot_id' => $dotId, 'canho_id' => $unitId])
+                    ->execute();
+                if ($deleted > 0) {
+                    Yii::$app->db->createCommand()
+                        ->update('can_ho', ['trangthai_boctham' => false], ['id' => $unitId])
+                        ->execute();
+                }
+            } else {
+                $deleted = Yii::$app->db->createCommand()
+                    ->delete('dot_nendat', ['dot_id' => $dotId, 'nendat_id' => $unitId])
+                    ->execute();
+                if ($deleted > 0) {
+                    Yii::$app->db->createCommand()
+                        ->update('nen_dat', ['trangthai_boctham' => false], ['id' => $unitId])
+                        ->execute();
+                }
+            }
+            return ['success' => $deleted > 0, 'message' => $deleted > 0 ? 'Đã xóa khỏi đợt đăng ký và chuyển về Chưa bốc thăm.' : 'Không tìm thấy dữ liệu cần xóa.'];
+        } catch (\Exception $e) {
+            return ['success' => false, 'message' => $e->getMessage()];
+        }
+    }
+
+    /**
+     * Bấm nút thay đổi trạng thái bốc thăm (Chưa bốc thăm <-> Đã bốc thăm).
+     */
+    public function actionToggleBoctham()
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $request = Yii::$app->request;
+        if (!$request->isPost) {
+            return ['success' => false, 'message' => 'Yêu cầu không hợp lệ.'];
+        }
+
+        $type = $request->post('type');
+        $unitId = (int)$request->post('unit_id');
+
+        if (!$unitId || !in_array($type, ['canho', 'nendat'], true)) {
+            return ['success' => false, 'message' => 'Thiếu thông tin căn hộ / nền đất.'];
+        }
+
+        try {
+            $tableName = ($type === 'canho') ? 'can_ho' : 'nen_dat';
+            $record = (new \yii\db\Query())
+                ->select(['trangthai_boctham'])
+                ->from($tableName)
+                ->where(['id' => $unitId])
+                ->one();
+
+            if (!$record) {
+                return ['success' => false, 'message' => 'Không tìm thấy thông tin căn hộ/nền đất.'];
+            }
+
+            $currentStatus = self::toBool($record['trangthai_boctham']);
+            $newStatus = !$currentStatus;
+
+            Yii::$app->db->createCommand()
+                ->update($tableName, ['trangthai_boctham' => $newStatus], ['id' => $unitId])
+                ->execute();
+
+            return [
+                'success' => true,
+                'is_boctham' => $newStatus,
+                'message' => 'Đã chuyển sang trạng thái: ' . ($newStatus ? 'Đã bốc thăm' : 'Chưa bốc thăm'),
+            ];
+        } catch (\Exception $e) {
+            return ['success' => false, 'message' => $e->getMessage()];
+        }
+    }
+
+    /**
+     * Lưu form cập nhật (căn hộ / nền đất) mà KHÔNG thay đổi trangthai_boctham.
+     * @param CanHo|NenDat $model
+     */
+    private function saveBoctham($model, $folder, $imageGroup, $docGroup)
+    {
+        $request = Yii::$app->request;
+        $originalBoctham = $model->trangthai_boctham;
+        $model->load($request->post());
+        // Giữ nguyên trạng thái bốc thăm hiện tại, không tự ý thay đổi
+        $model->trangthai_boctham = $originalBoctham;
+
+        if ($model->save()) {
+            $this->handleUnitUpload($model, $folder, $imageGroup, $docGroup);
+            if ($request->isAjax) {
+                Yii::$app->response->format = Response::FORMAT_JSON;
+                return ['success' => true, 'message' => 'Lưu thông tin thành công.'];
+            }
+            Yii::$app->session->setFlash('success', 'Lưu thông tin thành công.');
+            return $this->redirect(['select-boctham', 'id' => $request->get('dot_id')]);
+        }
+
+        if ($request->isAjax) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            $errors = [];
+            foreach ($model->getErrors() as $attribute => $messages) {
+                $errors[Html::getInputId($model, $attribute)] = $messages;
+            }
+            return [
+                'success' => false,
+                'message' => implode("\n", $model->getFirstErrors()) ?: 'Không thể lưu dữ liệu.',
+                'errors' => $errors,
+            ];
+        }
+
+        Yii::$app->session->setFlash('error', implode("\n", $model->getFirstErrors()) ?: 'Không thể lưu dữ liệu.');
+        return $this->redirect(['select-boctham', 'id' => $request->get('dot_id')]);
+    }
+
+    /**
+     * Upload hình ảnh / tài liệu đính kèm cho căn hộ / nền đất.
+     * @param CanHo|NenDat $model
+     */
+    private function handleUnitUpload($model, $folder, $imageGroup, $docGroup)
+    {
+        $objectType = get_class($model);
+
+        $files = UploadedFile::getInstances($model, 'file_attach');
+        if (empty($files)) {
+            $files = UploadedFile::getInstancesByName('file_attach');
+        }
+        $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg'];
+        if (!empty($files)) {
+            $path = 'uploads/' . $folder . '/' . $model->id . '/';
+            if (!is_dir($path)) mkdir($path, 0777, true);
+            foreach ($files as $file) {
+                $ext = strtolower($file->extension);
+                $isImageMime = empty($file->type) || strpos(strtolower($file->type), 'image/') === 0;
+                if (!in_array($ext, $allowedExtensions) || !$isImageMime) continue;
+                $fileName = time() . '_' . rand(100, 999) . '_' . $file->baseName . '.' . $ext;
+                if ($file->saveAs($path . $fileName)) {
+                    $this->createSysFile($model->id, $objectType, $imageGroup, $file, $path . $fileName, $ext);
+                }
+            }
+        }
+
+        $docFiles = UploadedFile::getInstances($model, 'doc_file_attach');
+        if (empty($docFiles)) {
+            $docFiles = UploadedFile::getInstancesByName('doc_file_attach');
+        }
+        if (!empty($docFiles)) {
+            $docPath = 'uploads/' . $folder . '/' . $model->id . '/docs/';
+            if (!is_dir($docPath)) mkdir($docPath, 0777, true);
+            foreach ($docFiles as $file) {
+                $ext = strtolower($file->extension);
+                $fileName = time() . '_' . rand(100, 999) . '_' . $file->baseName . '.' . $ext;
+                if ($file->saveAs($docPath . $fileName)) {
+                    $this->createSysFile($model->id, $objectType, $docGroup, $file, $docPath . $fileName, $ext);
+                }
+            }
+        }
+    }
+
+    private function createSysFile($objectId, $objectType, $groupCode, $file, $filePath, $ext)
+    {
+        $sysFile = new SysFiles();
+        $sysFile->object_id = $objectId;
+        $sysFile->object_type = $objectType;
+        $sysFile->group_code = $groupCode;
+        $sysFile->file_name = $file->name;
+        $sysFile->file_path = $filePath;
+        $sysFile->file_ext = $ext;
+        $sysFile->file_mime = $file->type;
+        $sysFile->file_size = $file->size;
+        $sysFile->created_at = date('Y-m-d H:i:s');
+        $sysFile->created_by = Yii::$app->user->id ?? null;
+        $sysFile->save();
+    }
+
+    /**
+     * Đảm bảo căn hộ / nền đất thuộc đợt đăng ký.
+     */
+    private function ensureUnitInDot($type, $unitId, $dotId)
+    {
+        $exists = (new \yii\db\Query())
+            ->from($type === 'canho' ? 'dot_canho' : 'dot_nendat')
+            ->where([
+                'dot_id' => $dotId,
+                ($type === 'canho' ? 'canho_id' : 'nendat_id') => $unitId,
+            ])
+            ->exists();
+        if (!$exists) {
+            throw new NotFoundHttpException('Căn hộ/nền đất không thuộc đợt đăng ký này.');
+        }
+    }
+
+    /**
+     * Khi render form vào modal (renderAjax), không nạp lại các asset đã có sẵn trên trang chính
+     * (jQuery, yii.js, Bootstrap) để tránh ghi đè các plugin đang chạy.
+     */
+    private function disableLayoutAssets()
+    {
+        $am = Yii::$app->assetManager;
+        foreach ([
+            'yii\web\JqueryAsset',
+            'yii\web\YiiAsset',
+            'yii\bootstrap5\BootstrapAsset',
+            'yii\bootstrap5\BootstrapPluginAsset',
+        ] as $bundle) {
+            $am->bundles[$bundle] = false;
+        }
+    }
+
+    private static function toBool($value)
+    {
+        return in_array($value, [true, 1, '1', 't', 'true'], true);
     }
 
     public function actionStep4($id)

@@ -515,8 +515,8 @@ JS
                             <i class="fa fa-building"></i>
                         </div>
                         <div class="stat-content">
-                            <div class="stat-label">Tổng số dự án đầu tư công có nhu cầu</div>
-                            <div class="stat-value"><?= number_format($countDuanDtc) ?></div>
+                            <div class="stat-label">Tổng số dự án đầu tư công có nhu cầu/Đã phân bổ</div>
+                            <div class="stat-value"><?= number_format($countDuanDtc) ?>/<?= number_format($countDuanDtcDaPhanBo) ?></div>
                         </div>
                     </div>
                     </a>
@@ -593,8 +593,8 @@ JS
                             <i class="fa fa-home"></i>
                         </div>
                         <div class="stat-content">
-                            <div class="stat-label">Nhu cầu căn hộ hiện hữu</div>
-                            <div class="stat-value">0</div>
+                            <div class="stat-label">Tổng số dự án đầu tư công <br>có nhu cầu/Đã phân bổ</div>
+                            <div class="stat-value"><?= number_format($countDuanDtc) ?>/<?= number_format($countDuanDtcDaPhanBo) ?></div>
                         </div>
                     </div>
                     </a>
@@ -608,8 +608,8 @@ JS
                             <i class="fa fa-square"></i>
                         </div>
                         <div class="stat-content">
-                            <div class="stat-label">Nhu cầu nền đất hiện hữu</div>
-                            <div class="stat-value">0</div>
+                            <div class="stat-label">Tổng nhu cầu TĐC dự kiến</div>
+                            <div class="stat-value"><?= number_format($sumNhuCauCanHo + $sumNhuCauNenDat) ?></div>
                         </div>
                     </div>
                     </a>

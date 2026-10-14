@@ -488,4 +488,20 @@ class CanHo extends \app\modules\base\BaseModel
         return $this->hasOne(AuthUser::class, ['id' => 'updated_by']);
     }
 
+    /**
+     * Alias getter for [[ch_madinhdanh]]
+     */
+    public function getMa_dinhdanh()
+    {
+        return $this->ch_madinhdanh;
+    }
+
+    /**
+     * Alias setter for [[ch_madinhdanh]]
+     */
+    public function setMa_dinhdanh($value)
+    {
+        $this->ch_madinhdanh = $value;
+    }
+
 }

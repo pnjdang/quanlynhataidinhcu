@@ -77,7 +77,10 @@ class HopDongSearch extends ResettlementProcess
             $query->andFilterWhere(['ilike', 'canho.d_hinhthuc_hd', $this->search_hinhthuc_hd]);
         }
         if ($this->search_ma_dinhdanh) {
-            $query->andFilterWhere(['ilike', 'canho.ma_dinhdanh', $this->search_ma_dinhdanh]);
+            $query->andFilterWhere(['or',
+                ['ilike', 'canho.ch_madinhdanh', $this->search_ma_dinhdanh],
+                ['ilike', 'can_ho.ch_madinhdanh', $this->search_ma_dinhdanh],
+            ]);
         }
         if ($this->search_phuong_xa) {
             $query->andFilterWhere(['ilike', 'phuongxa.ten', $this->search_phuong_xa]);
@@ -154,13 +157,22 @@ class HopDongSearch extends ResettlementProcess
             $query->andFilterWhere(['ilike', 'khu_tdc.ten_khu', $this->search_khu_tdc]);
         }
         if ($this->search_nendat) {
-            $query->andFilterWhere(['ilike', 'nen_dat.ma_dinhdanh', $this->search_nendat]);
+            $query->andFilterWhere(['or',
+                ['ilike', 'nendat.sohieu_can', $this->search_nendat],
+                ['ilike', 'nen_dat.sohieu_can', $this->search_nendat],
+            ]);
         }
         if ($this->search_hinhthuc_hd) {
-            $query->andFilterWhere(['ilike', 'nen_dat.d_hinhthuc_hd', $this->search_hinhthuc_hd]);
+            $query->andFilterWhere(['or',
+                ['ilike', 'nendat.d_hinhthuc_hd', $this->search_hinhthuc_hd],
+                ['ilike', 'nen_dat.d_hinhthuc_hd', $this->search_hinhthuc_hd],
+            ]);
         }
         if ($this->search_ma_dinhdanh) {
-            $query->andFilterWhere(['ilike', 'nen_dat.ma_dinhdanh', $this->search_ma_dinhdanh]);
+            $query->andFilterWhere(['or',
+                ['ilike', 'nendat.nd_madinhdanh', $this->search_ma_dinhdanh],
+                ['ilike', 'nen_dat.nd_madinhdanh', $this->search_ma_dinhdanh],
+            ]);
         }
         if ($this->search_phuong_xa) {
             $query->andFilterWhere(['ilike', 'phuongxa.ten', $this->search_phuong_xa]);
