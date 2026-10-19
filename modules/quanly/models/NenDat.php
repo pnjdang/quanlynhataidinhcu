@@ -281,7 +281,7 @@ class NenDat extends \app\modules\base\BaseModel
             'tien_hd_landau' => 'Đã thu lần đầu theo Hợp đồng (ban đầu)',
             'tien_hd_conlai' => 'Số tiền còn lại theo hợp đồng (ban đầu)',
             'banve_raso' => 'Đã có/Người dân đã nộp bản vẽ để ra sổ',
-            'hd_tragop' => 'HĐ chuyển từ hình thức tạm cư sang trả góp',
+            'hd_tragop' => 'Thay đổi hình thức bố trí',
             'chuho_1' => 'Chủ hộ 1',
             'sdt_ch1' => 'Số điện thoại',
             'ngaysinh_ch1' => 'Ngày sinh',
