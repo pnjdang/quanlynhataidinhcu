@@ -101,16 +101,6 @@ class DuanDtcController extends BaseController
         $searchModel = new DuanDtcSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
-        // Danh sách chỉ hiển thị dự án nào chưa tạo đợt, loại bỏ dự án nào đã có đợt đăng ký
-        $dataProvider->query->andWhere([
-            'not exists',
-            (new \yii\db\Query())
-                ->select(new \yii\db\Expression('1'))
-                ->from('dot_dangky')
-                ->where('dot_dangky.duan_id = duan_dtc.id')
-                ->andWhere(['or', ['dot_dangky.status' => 1], ['is', 'dot_dangky.status', null]])
-        ]);
-
         // Nếu là tài khoản Phường/Xã, chỉ hiển thị dữ liệu thuộc phường xã đó. Admin thấy tất cả.
         $phuongId = AuthService::getPhuongxaId();
         if (!$phuongId) {
@@ -174,8 +164,14 @@ class DuanDtcController extends BaseController
             ->where(['dot_id' => $dotIds])
             ->column());
 
-        // Các dự án đã có đợt đăng ký (dùng cho _columns1)
-        $duanCoDot = array_flip(array_filter(\yii\helpers\ArrayHelper::getColumn($models2, 'duan_id')));
+        // Các dự án đã có đợt đăng ký (dùng cho _columns1), không phụ thuộc ô tìm kiếm đợt
+        $duanIdsTrang = \yii\helpers\ArrayHelper::getColumn($dataProvider->getModels(), 'id');
+        $duanCoDot = empty($duanIdsTrang) ? [] : array_flip((new Query())
+            ->select('duan_id')
+            ->distinct()
+            ->from('dot_dangky')
+            ->where(['duan_id' => $duanIdsTrang, 'status' => 1])
+            ->column());
 
         $data2 = [];
         foreach ($models2 as $m) {
@@ -302,22 +298,33 @@ class DuanDtcController extends BaseController
             ->groupBy('khu_tdc_id')
             ->all(), 'khu_tdc_id');
 
-        // $models2 đã là toàn bộ đợt đăng ký (cùng điều kiện lọc) nên cộng trực tiếp, không cần query SUM
-        $totalNhucauCanho = (float) array_sum(\yii\helpers\ArrayHelper::getColumn($models2, 'nhucau_canho'));
-        $totalNhucauNendat = (float) array_sum(\yii\helpers\ArrayHelper::getColumn($models2, 'nhucau_nendat'));
+        // Thống kê tổng cho toàn bộ đợt của phường (không phụ thuộc ô tìm kiếm)
+        $allDotQuery = (new Query())->from('dot_dangky')->where(['dot_dangky.status' => 1]);
+        if ($phuongId && $phuongId > 0) {
+            $allDotQuery->innerJoin('duantdc_px', 'duantdc_px.duan_id = dot_dangky.duan_id')
+                ->andWhere(['duantdc_px.phuongxa_id' => $phuongId])
+                ->andWhere(['duantdc_px.status' => 1]);
+        }
 
-        // Overall stats for all dots in this ward regardless of search filter
-        $allDotIds = $dotStatsQuery()->select('dot_dangky.id')->column();
-        $totalCanhoDachon = empty($allDotIds) ? 0 : (int) (new Query())
+        $nhucau = (clone $allDotQuery)
+            ->select([
+                'nhucau_canho' => 'SUM(dot_dangky.nhucau_canho)',
+                'nhucau_nendat' => 'SUM(dot_dangky.nhucau_nendat)',
+            ])
+            ->one();
+        $totalNhucauCanho = (float) ($nhucau['nhucau_canho'] ?? 0);
+        $totalNhucauNendat = (float) ($nhucau['nhucau_nendat'] ?? 0);
+
+        $dachon = (new Query())
+            ->select([
+                'canho' => 'COUNT(*) FILTER (WHERE canho_id IS NOT NULL)',
+                'nendat' => 'COUNT(*) FILTER (WHERE nendat_id IS NOT NULL)',
+            ])
             ->from('resettlement_process')
-            ->where(['dot_id' => $allDotIds, 'status' => 'awaitingApproval'])
-            ->andWhere(['is not', 'canho_id', null])
-            ->count();
-        $totalNendatDachon = empty($allDotIds) ? 0 : (int) (new Query())
-            ->from('resettlement_process')
-            ->where(['dot_id' => $allDotIds, 'status' => 'awaitingApproval'])
-            ->andWhere(['is not', 'nendat_id', null])
-            ->count();
+            ->where(['status' => 'awaitingApproval', 'dot_id' => (clone $allDotQuery)->select('dot_dangky.id')])
+            ->one();
+        $totalCanhoDachon = (int) ($dachon['canho'] ?? 0);
+        $totalNendatDachon = (int) ($dachon['nendat'] ?? 0);
 
         $canhoPhucvuQuery = (new Query())
             ->from('dot_canho')

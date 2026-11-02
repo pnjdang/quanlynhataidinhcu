@@ -6,13 +6,13 @@ use yii\helpers\ArrayHelper;
 use app\modules\quanly\models\DuanDtc;
 use app\modules\services\AuthService;
 
-$projectQuery = DuanDtc::find()->where(['status' => 1]);
+$projectQuery = DuanDtc::find()->where(['duan_dtc.status' => 1]);
 $phuongId = AuthService::getPhuongxaId() ?: Yii::$app->request->get('phuongxa_id');
 if ($phuongId && $phuongId > 0) {
     $projectQuery->innerJoin('duantdc_px', 'duantdc_px.duan_id = duan_dtc.id')
         ->andWhere(['duantdc_px.phuongxa_id' => $phuongId, 'duantdc_px.status' => 1]);
 }
-$projectList = ArrayHelper::map($projectQuery->orderBy(['ten' => SORT_ASC])->all(), 'id', 'ten');
+$projectList = ArrayHelper::map($projectQuery->orderBy(['duan_dtc.ten' => SORT_ASC])->all(), 'id', 'ten');
 
 return [
     [

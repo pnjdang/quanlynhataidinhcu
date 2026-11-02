@@ -452,6 +452,7 @@ $countNenDatDaBoTri = (int) ($nenDatByTiendo[3] ?? 0);
             <?= GridView::widget([
                 'dataProvider' => $dataProvider,
                 'filterModel' => $searchModel,
+                'filterUrl' => Url::current(['page' => null]),
                 'columns' => require(__DIR__ . '/_columns1.php'),
                 'striped' => true,
                 'condensed' => true,
@@ -490,6 +491,7 @@ $countNenDatDaBoTri = (int) ($nenDatByTiendo[3] ?? 0);
                 'id' => 'grid-dot-dangky',
                 'dataProvider' => $dataProvider2,
                 'filterModel' => $searchModelDot,
+                'filterUrl' => Url::current(['page-dot' => null]),
                 'pjax' => true,
                 'pjaxSettings' => [
                     'neverTimeout' => true,
@@ -543,6 +545,7 @@ $countNenDatDaBoTri = (int) ($nenDatByTiendo[3] ?? 0);
                             'id' => 'grid-chungcu',
                             'dataProvider' => $dataProviderChungCu,
                             'filterModel' => $searchModelChungCu,
+                            'filterUrl' => Url::current(['page-cc' => null]),
                             'pjax' => true,
                             'pjaxSettings' => [
                                 'neverTimeout' => true,
@@ -632,6 +635,7 @@ $countNenDatDaBoTri = (int) ($nenDatByTiendo[3] ?? 0);
                             'id' => 'grid-khutdc',
                             'dataProvider' => $dataProviderKhuTdc,
                             'filterModel' => $searchModelKhuTdc,
+                            'filterUrl' => Url::current(['page-ktdc' => null]),
                             'pjax' => true,
                             'pjaxSettings' => [
                                 'neverTimeout' => true,
