@@ -197,6 +197,9 @@ class DuanDtc extends \app\modules\base\BaseModel
     {
         parent::afterSave($insert, $changedAttributes);
 
+        if ((int)$this->status === 0) {
+            return;
+        }
         DuantdcPx::deleteAll(['duan_id' => $this->id]);
 
         if (!empty($this->phuongxa_ids)) {

@@ -9,6 +9,7 @@ use yii\widgets\Pjax;
 use app\modules\commons\models\SysFiles;
 use app\modules\commons\models\ResettlementProcess;
 use app\modules\services\QuytrinhService;
+use app\modules\services\AuthService;
 use yii\helpers\Url;
 
 /* @var $this yii\web\View */
@@ -169,6 +170,9 @@ foreach ($statuses as $status) {
                         'format' => 'raw',
                         'width' => '180px',
                         'value' => function ($model) {
+                            if (AuthService::isKhach()) {
+                                return '-';
+                            }
                             if ($model->status !== 'awaitingApproval') {
                                 $btnApprove = Html::button('<i class="fa fa-check-square"></i>', [
                                     'class' => 'btn btn-sm btn-secondary',

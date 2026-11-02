@@ -44,6 +44,29 @@ return [
         'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'sohieu_can',
         'label'=>'Mã nền đất',
+        'format' => 'raw',
+        'value' => function($model) {
+            $val = Html::encode($model->sohieu_can);
+            $isDacBiet = ($model->trangthai_dacbiet === true || $model->trangthai_dacbiet === 't' || $model->trangthai_dacbiet == 1 || $model->trangthai_dacbiet === '1');
+            if ($isDacBiet) {
+                $val .= ' <span class="badge bg-warning text-dark border ms-1" title="Trường hợp đặc biệt"><i class="fa fa-star text-danger"></i> Đặc biệt</span>';
+            }
+            return $val;
+        },
+    ],
+    [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'contentOptions'=>['class' => 'text-center'],
+        'attribute'=>'trangthai_dacbiet',
+        'label'=>'Đặc biệt',
+        'format'=>'raw',
+        'value'=>function($model) {
+            $isDacBiet = ($model->trangthai_dacbiet === true || $model->trangthai_dacbiet === 't' || $model->trangthai_dacbiet == 1 || $model->trangthai_dacbiet === '1');
+            return $isDacBiet
+                ? '<span class="badge bg-warning text-dark px-2 py-1"><i class="fa fa-star me-1 text-danger"></i>Đặc biệt</span>'
+                : '<span class="text-muted">-</span>';
+        },
     ],
     [
         'class'=>'\kartik\grid\DataColumn',
@@ -132,8 +155,8 @@ return [
         'dropdown' => false,
         'header' => 'Thao tác',
         'vAlign'=>'middle',
-        'width' => '180px',
-         'template' => '{view} {update} {delete}',
+        'width' => AuthService::isKhach() ? '80px' : '180px',
+        'template' => AuthService::isKhach() ? '{view}' : '{view} {update} {delete}',
         'urlCreator' => function($action, $model, $key, $index) {
                 return Url::to([$action,'id'=>$key]);
         },

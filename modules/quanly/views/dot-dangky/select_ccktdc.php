@@ -49,7 +49,12 @@ $checkStep2 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
 
     <div class="block block-themed">
         <div class="block-header">
-            <h3 class="block-title">Danh sách Chung cư/Khu TĐC có quỹ trống</h3>
+            <h3 class="block-title">
+                Danh sách Chung cư/Khu TĐC có quỹ trống
+                <?php if (!empty($isDuanDacBiet)): ?>
+                    <span class="badge bg-danger ms-2"><i class="fa fa-star me-1"></i>Dự án đặc biệt</span>
+                <?php endif; ?>
+            </h3>
             <div class="block-options d-flex align-items-center">
                 <div class="me-3 border-end pe-3">
                     <span><i class="fa fa-bullseye me-1"></i> Nhu cầu dự kiến:</span>
@@ -63,6 +68,13 @@ $checkStep2 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
                 </div>
             </div>
         </div>
+
+        <?php if (!empty($isDuanDacBiet)): ?>
+            <div class="alert alert-warning py-2 px-3 m-3 mb-0 d-flex align-items-center">
+                <i class="fa fa-star text-warning fs-5 me-2"></i>
+                <div><strong>Dự án đặc biệt:</strong> Khi chuyển sang bước bốc thăm, các căn hộ và nền đất được chọn sẽ được <strong>ưu tiên duy nhất</strong> cho dự án này (cập nhật trạng thái <strong>Đặc biệt</strong>, tự động loại bỏ khỏi các đợt đăng ký khác và không hiển thị cho các đợt khác lựa chọn).</div>
+            </div>
+        <?php endif; ?>
         
         <?= Html::beginForm(['save-select-ccktdc', 'id' => $model->id], 'post', ['id' => 'form-step3']) ?>
         <?= Html::hiddenInput('lat', $model->filter_lat, ['id' => 'save-lat']) ?>

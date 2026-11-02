@@ -24,17 +24,36 @@ $label = $controller->label;
 $this->title = $label[$requestedAction->id] . ' ' . $controller->title;
 $this->params['breadcrumbs'][] = ['label' => $label['index'] . ' ' . $controller->title, 'url' => Url::to(['index'])];
 $this->params['breadcrumbs'][] = $this->title;
+
+$isDacBiet = ($model->trangthai_dacbiet === true || $model->trangthai_dacbiet === 't' || $model->trangthai_dacbiet == 1 || $model->trangthai_dacbiet === '1');
 ?>
 
 <div class="row">
     <div class="col-lg-12">
         <?php $form = ActiveForm::begin(['id' => 'dynamic-form','options' => ['enctype' => 'multipart/form-data']]); ?>
 
-        <div class="block block-themed">
-            <div class="block-header">
-                <h5 class="mb-0"><?= $label[$requestedAction->id] ?> <?= $controller->title ?></h5>
+        <div class="block block-themed <?= $isDacBiet ? 'border border-warning' : '' ?>">
+            <div class="block-header <?= $isDacBiet ? 'bg-warning bg-opacity-25 text-dark' : '' ?>">
+                <h5 class="mb-0 <?= $isDacBiet ? 'text-dark fw-bold' : '' ?>">
+                    <?= $label[$requestedAction->id] ?> <?= $controller->title ?>
+                    <?php if ($isDacBiet): ?>
+                        <span class="badge bg-warning text-dark border ms-2 fs-6"><i class="fa fa-star me-1 text-danger"></i>Trường hợp đặc biệt</span>
+                    <?php endif; ?>
+                </h5>
             </div>
             <div class="block-content">
+
+                <?php if ($isDacBiet): ?>
+                    <div class="alert alert-warning border-start border-warning border-4 shadow-sm mb-3 d-flex align-items-center">
+                        <div class="me-3 fs-3 text-warning">
+                            <i class="fa fa-star"></i>
+                        </div>
+                        <div>
+                            <h6 class="alert-heading mb-1 fw-bold text-dark"><i class="fa fa-exclamation-triangle text-warning me-1"></i> Nền đất thuộc trường hợp ĐẶC BIỆT</h6>
+                            <p class="mb-0 text-muted small">Nền đất này đã được chọn phục vụ cho dự án tái định cư đặc biệt. Trạng thái đặc biệt được quản lý tự động theo quy trình đợt đăng ký.</p>
+                        </div>
+                    </div>
+                <?php endif; ?>
 
                 <!-- Card 1: Thông tin cơ bản & Vị trí -->
                 <div class="card mb-4 border">
@@ -92,22 +111,6 @@ $this->params['breadcrumbs'][] = $this->title;
 
                         <div class="row mb-3">
                             <div class="col-md-3">
-                                <?php
-                                    if ($model->trangthai_dacbiet === true || $model->trangthai_dacbiet === 't' || $model->trangthai_dacbiet == 1) {
-                                        $model->trangthai_dacbiet = 1;
-                                    } elseif ($model->trangthai_dacbiet === false || $model->trangthai_dacbiet === 'f' || $model->trangthai_dacbiet === 0 || $model->trangthai_dacbiet === '0') {
-                                        $model->trangthai_dacbiet = 0;
-                                    }
-                                ?>
-                                <?= $form->field($model, 'trangthai_dacbiet')->widget(SwitchInput::class, [
-                                    'options' => ['uncheck' => '0'],
-                                    'pluginOptions' => [
-                                        'onText' => 'Có',
-                                        'offText' => 'Không',
-                                    ],
-                                ]) ?>
-                            </div>
-                            <div class="col-md-3">
                                 <?= $form->field($model, 'trangthaiphaply_id')->widget(Select2::class, [
                                     'data' => ArrayHelper::map(DmPhaply::find()->where(['status' => 1])->all(), 'id', 'ten'),
                                     'options' => ['placeholder' => 'Chọn pháp lý...'],
@@ -122,22 +125,6 @@ $this->params['breadcrumbs'][] = $this->title;
                                     'options' => ['placeholder' => 'Chọn tiến độ...'],
                                     'pluginOptions' => [
                                         'allowClear' => true
-                                    ],
-                                ]) ?>
-                            </div>
-                            <div class="col-md-3">
-                                <?php 
-                                    if ($model->trangthai_boctham === true || $model->trangthai_boctham === 't' || $model->trangthai_boctham == 1) {
-                                        $model->trangthai_boctham = 1;
-                                    } elseif ($model->trangthai_boctham === false || $model->trangthai_boctham === 'f' || $model->trangthai_boctham === 0 || $model->trangthai_boctham === '0') {
-                                        $model->trangthai_boctham = 0;
-                                    }
-                                ?>
-                                <?= $form->field($model, 'trangthai_boctham')->widget(SwitchInput::class, [
-                                    'options' => ['uncheck' => '0'],
-                                    'pluginOptions' => [
-                                        'onText' => 'Đã bốc thăm',
-                                        'offText' => 'Chưa bốc thăm',
                                     ],
                                 ]) ?>
                             </div>
@@ -192,15 +179,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                     'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                                 ]); ?>
                             </div>
-                            <div class="col-md-3">
-                                <?= $form->field($model, 'ngay_bangiao')->widget(DatePicker::class, [
-                                    'options' => [
-                                        'placeholder' => 'Chọn ngày...',
-                                        'value' => $model::formatDateDisplay($model->ngay_bangiao)
-                                    ],
-                                    'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
-                                ]); ?>
-                            </div>
+                           
                             <!-- <div class="col-md-6">
                                 <?php
                                     $model->trangthai_capgiay = in_array($model->trangthai_capgiay, [true, 't', 1, '1'], true) ? 1 : 0;
@@ -391,14 +370,23 @@ $this->params['breadcrumbs'][] = $this->title;
                             $model->hd_tragop = in_array($model->hd_tragop, [true, 't', 1, '1'], true) ? 1 : 0;
                         ?>
                         <div class="row mb-3">
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <?= $form->field($model, 'so_hd')->textInput(['maxlength' => true]) ?>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <?= $form->field($model, 'ngay_hd')->widget(DatePicker::class, [
                                     'options' => [
                                         'placeholder' => 'Chọn ngày...',
                                         'value' => $model::formatDateDisplay($model->ngay_hd)
+                                    ],
+                                    'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
+                                ]); ?>
+                            </div>
+                             <div class="col-md-2">
+                                <?= $form->field($model, 'ngay_bangiao')->widget(DatePicker::class, [
+                                    'options' => [
+                                        'placeholder' => 'Chọn ngày...',
+                                        'value' => $model::formatDateDisplay($model->ngay_bangiao)
                                     ],
                                     'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                                 ]); ?>
@@ -644,6 +632,13 @@ $this->params['breadcrumbs'][] = $this->title;
                         </div>
                     </div>
                 </div>
+
+                <!-- ============ Bảng dự án chọn & bốc thăm / bố trí ============ -->
+                <?= $this->render('@app/modules/quanly/views/common/_duan_selection_table', [
+                    'model' => $model,
+                    'type' => 'nendat',
+                    'isView' => false,
+                ]) ?>
 
                 <div class="row mb-3">
                     <div class="col-lg-12">

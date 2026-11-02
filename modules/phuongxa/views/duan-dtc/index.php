@@ -17,6 +17,10 @@ use yii\helpers\ArrayHelper;
 
 /* @var $this yii\web\View */
 /* @var $dataProvider yii\data\ActiveDataProvider */
+/* @var $searchModel app\modules\quanly\models\DuanDtcSearch */
+/* @var $dataProvider2 yii\data\ArrayDataProvider */
+/* @var $searchModelDot app\modules\quanly\models\DotDangkySearch */
+/* @var $searchDot string */
 /* @var $totalNhucauCanho float */
 /* @var $totalNhucauNendat float */
 /* @var $totalCanhoPhucvu int */
@@ -25,7 +29,11 @@ use yii\helpers\ArrayHelper;
 /* @var $totalNendatDachon int */
 /* @var $chartDataByWard array */
 /* @var $dataProviderChungCu yii\data\ActiveDataProvider */
+/* @var $searchModelChungCu app\modules\quanly\models\ChungCuSearch */
+/* @var $searchChungCu string */
 /* @var $dataProviderKhuTdc yii\data\ActiveDataProvider */
+/* @var $searchModelKhuTdc app\modules\quanly\models\KhuTdcSearch */
+/* @var $searchKhuTdc string */
 
 $this->title = (isset($const['title'])) ? $const['title'] : 'Phường xã';
 $this->params['breadcrumbs'][] = $this->title;
@@ -35,6 +43,10 @@ EChartAsset::register($this);
 
 $userPhuongId = AuthService::getPhuongxaId();
 $phuongId = $userPhuongId ? $userPhuongId : Yii::$app->request->get('phuongxa_id');
+
+$searchDot = $searchDot ?? Yii::$app->request->get('search_dot', '');
+$searchChungCu = $searchChungCu ?? Yii::$app->request->get('search_chungcu', '');
+$searchKhuTdc = $searchKhuTdc ?? Yii::$app->request->get('search_khutdc', '');
 
 $tenPhuong = 'Tổng hợp'; // Giá trị mặc định cho Admin hoặc khi không có ID
 if ($phuongId && ($modelPhuong = Phuongxa::findOne($phuongId))) {
@@ -473,9 +485,19 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
             ]) ?>
         </div>
 
-        <div class="dangky-list-index">
+        <div class="dangky-list-index mb-4" id="section-dangky">
             <?= GridView::widget([
+                'id' => 'grid-dot-dangky',
                 'dataProvider' => $dataProvider2,
+                'filterModel' => $searchModelDot,
+                'pjax' => true,
+                'pjaxSettings' => [
+                    'neverTimeout' => true,
+                    'options' => [
+                        'id' => 'pjax-dot-dangky',
+                        'enablePushState' => false,
+                    ],
+                ],
                 'columns' => require(__DIR__ . '/_columns2.php'),
                 'striped' => true,
                 'condensed' => true,
@@ -484,17 +506,51 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
                 'panel' => [
                     'type' => ' block-themed',
                     'headingOptions' => ['class' => 'block-header d-block'],
-                    'heading' => '<i class="fa fa-list"></i> ' .  'Danh sách đợt đăng ký tái định cư',
-                    'footerOptions' => ['class' => 'ps-4 pb-3']
+                    'heading' => '<i class="fa fa-list me-2"></i> ' .  'Danh sách đợt đăng ký tái định cư (' . number_format($dataProvider2->getTotalCount()) . ')',
+                    'footerOptions' => ['class' => 'ps-4 pb-3'],
+                    'before' => '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-1">' .
+                        '<form method="get" action="' . Url::to(['index', '#' => 'section-dangky']) . '" class="search-form-ajax search-form-dot d-flex align-items-center gap-2 mb-0">' .
+                            ($phuongId ? Html::hiddenInput('phuongxa_id', $phuongId) : '') .
+                            (!empty($searchChungCu) ? Html::hiddenInput('search_chungcu', $searchChungCu) : '') .
+                            (!empty($searchKhuTdc) ? Html::hiddenInput('search_khutdc', $searchKhuTdc) : '') .
+                            '<div class="input-group input-group-sm" style="min-width: 300px; max-width: 440px;">' .
+                                '<span class="input-group-text bg-white text-muted"><i class="fa fa-search"></i></span>' .
+                                Html::textInput('search_dot', $searchDot, [
+                                    'class' => 'form-control',
+                                    'placeholder' => 'Tìm tên đợt, tên dự án...',
+                                    'autocomplete' => 'off',
+                                ]) .
+                                (!empty($searchDot) ? Html::a('<i class="fa fa-times"></i>', Url::to(['index', 'phuongxa_id' => $phuongId, '#' => 'section-dangky']), [
+                                    'class' => 'btn btn-outline-secondary btn-reset-search',
+                                    'title' => 'Xóa tìm kiếm'
+                                ]) : '') .
+                                '<button type="submit" class="btn btn-primary"><i class="fa fa-search me-1"></i> Tìm kiếm</button>' .
+                            '</div>' .
+                            (!empty($searchDot) ? '<span class="badge bg-info text-dark"><i class="fa fa-filter me-1"></i> Đang lọc: "' . Html::encode($searchDot) . '"</span>' : '') .
+                        '</form>' .
+                        '<div class="text-muted small">' .
+                            'Tổng số: <strong>' . number_format($dataProvider2->getTotalCount()) . '</strong> đợt' .
+                        '</div>' .
+                    '</div>'
                 ]
             ]) ?>
         </div>
 
         <div class="row mb-4">
                 <div class="col-lg-6"> 
-                    <div class="chungcu-list-index mb-4">
+                    <div class="chungcu-list-index mb-4" id="section-chungcu">
                         <?= GridView::widget([
+                            'id' => 'grid-chungcu',
                             'dataProvider' => $dataProviderChungCu,
+                            'filterModel' => $searchModelChungCu,
+                            'pjax' => true,
+                            'pjaxSettings' => [
+                                'neverTimeout' => true,
+                                'options' => [
+                                    'id' => 'pjax-chungcu',
+                                    'enablePushState' => false,
+                                ],
+                            ],
                             'columns' => [
                                 ['class' => 'kartik\grid\SerialColumn'],
                                 [
@@ -508,6 +564,7 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
                                 [
                                     'label' => 'Tổng số căn',
                                     'hAlign' => 'center',
+                                    'filter' => false,
                                     'value' => function ($model) {
                                         return $model->getCanHos()->where(['status' => 1])->count();
                                     }
@@ -515,6 +572,7 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
                                 [
                                     'label' => 'Còn trống',
                                     'hAlign' => 'center',
+                                    'filter' => false,
                                     'value' => function ($model) {
                                         $canHoDaBoTri = $model->getCanHos()->where(['status' => 1, 'tiendo_id' => 3])->count();
                                         $canHoChuaBoTri = $model->getCanHos()->where(['status' => 1, 'tiendo_id' => [1, 4]])->count();
@@ -544,68 +602,120 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
                             'panel' => [
                                 'type' => ' block-themed',
                                 'headingOptions' => ['class' => 'block-header d-block bg-primary-dark'],
-                                'heading' => '<i class="fa fa-building me-2"></i> Danh sách Chung cư (' . number_format($countChungCu) . ')',
-                                'footerOptions' => ['class' => 'ps-4 pb-3']
+                                'heading' => '<i class="fa fa-building me-2"></i> Danh sách Chung cư (' . number_format($dataProviderChungCu->getTotalCount()) . ')',
+                                'footerOptions' => ['class' => 'ps-4 pb-3'],
+                                'before' => '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-1">' .
+                                    '<form method="get" action="' . Url::to(['index', '#' => 'section-chungcu']) . '" class="search-form-ajax search-form-cc d-flex align-items-center gap-2 mb-0 w-100">' .
+                                        ($phuongId ? Html::hiddenInput('phuongxa_id', $phuongId) : '') .
+                                        (!empty($searchDot) ? Html::hiddenInput('search_dot', $searchDot) : '') .
+                                        (!empty($searchKhuTdc) ? Html::hiddenInput('search_khutdc', $searchKhuTdc) : '') .
+                                        '<div class="input-group input-group-sm flex-grow-1">' .
+                                            '<span class="input-group-text bg-white text-muted"><i class="fa fa-search"></i></span>' .
+                                            Html::textInput('search_chungcu', $searchChungCu, [
+                                                'class' => 'form-control',
+                                                'placeholder' => 'Tìm tên chung cư, địa chỉ...',
+                                                'autocomplete' => 'off',
+                                            ]) .
+                                            (!empty($searchChungCu) ? Html::a('<i class="fa fa-times"></i>', Url::to(['index', 'phuongxa_id' => $phuongId, '#' => 'section-chungcu']), [
+                                                'class' => 'btn btn-outline-secondary btn-reset-search',
+                                                'title' => 'Xóa tìm kiếm'
+                                            ]) : '') .
+                                            '<button type="submit" class="btn btn-primary"><i class="fa fa-search me-1"></i> Tìm</button>' .
+                                        '</div>' .
+                                    '</form>' .
+                                '</div>'
                             ]
                         ]) ?>
                     </div>
                 </div>
                 <div class="col-lg-6">
-                    <div class="khutdc-list-index mb-4">
+                    <div class="khutdc-list-index mb-4" id="section-khutdc">
                         <?= GridView::widget([
-                        'dataProvider' => $dataProviderKhuTdc,
-                        'columns' => [
-                            ['class' => 'kartik\grid\SerialColumn'],
-                            [
-                                'attribute' => 'ten_khu',
-                                'label' => 'Tên Khu hạ tầng kỹ thuật',
+                            'id' => 'grid-khutdc',
+                            'dataProvider' => $dataProviderKhuTdc,
+                            'filterModel' => $searchModelKhuTdc,
+                            'pjax' => true,
+                            'pjaxSettings' => [
+                                'neverTimeout' => true,
+                                'options' => [
+                                    'id' => 'pjax-khutdc',
+                                    'enablePushState' => false,
+                                ],
                             ],
-                            [
-                                'attribute' => 'diachi',
-                                'label' => 'Địa chỉ',
-                            ],
-                            [
-                                'label' => 'Tổng số nền',
-                                'hAlign' => 'center',
-                                'value' => function ($model) {
-                                    return $model->getNenDats()->where(['status' => 1])->count();
-                                }
-                            ],
-                            [
-                                'label' => 'Còn trống',
-                                'hAlign' => 'center',
-                                'value' => function ($model) {
-                                    $nenDatDaBoTri = $model->getNenDats()->where(['status' => 1, 'tiendo_id' => 3])->count();
-                                    $nenDatChuaBoTri = $model->getNenDats()->where(['status' => 1, 'tiendo_id' => [1, 4]])->count();
-                                    return $nenDatDaBoTri + $nenDatChuaBoTri;
-                                }
-                            ],
-                            [
-                                'class' => 'kartik\grid\ActionColumn',
-                                'template' => '{view}',
-                                'width' => '100px',
-                                'buttons' => [
-                                    'view' => function ($url, $model) {
-                                        return Html::a('<i class="fa fa-eye"></i>', ['/quanly/khu-tdc/view', 'id' => $model->id], [
-                                            'class' => 'btn btn-sm btn-info',
-                                            'title' => 'Xem chi tiết',
-                                            'target' => '_blank',
-                                            'data-pjax' => 0
-                                        ]);
+                            'columns' => [
+                                ['class' => 'kartik\grid\SerialColumn'],
+                                [
+                                    'attribute' => 'ten_khu',
+                                    'label' => 'Tên Khu hạ tầng kỹ thuật',
+                                ],
+                                [
+                                    'attribute' => 'diachi',
+                                    'label' => 'Địa chỉ',
+                                ],
+                                [
+                                    'label' => 'Tổng số nền',
+                                    'hAlign' => 'center',
+                                    'filter' => false,
+                                    'value' => function ($model) {
+                                        return $model->getNenDats()->where(['status' => 1])->count();
                                     }
+                                ],
+                                [
+                                    'label' => 'Còn trống',
+                                    'hAlign' => 'center',
+                                    'filter' => false,
+                                    'value' => function ($model) {
+                                        $nenDatDaBoTri = $model->getNenDats()->where(['status' => 1, 'tiendo_id' => 3])->count();
+                                        $nenDatChuaBoTri = $model->getNenDats()->where(['status' => 1, 'tiendo_id' => [1, 4]])->count();
+                                        return $nenDatDaBoTri + $nenDatChuaBoTri;
+                                    }
+                                ],
+                                [
+                                    'class' => 'kartik\grid\ActionColumn',
+                                    'template' => '{view}',
+                                    'width' => '100px',
+                                    'buttons' => [
+                                        'view' => function ($url, $model) {
+                                            return Html::a('<i class="fa fa-eye"></i>', ['/quanly/khu-tdc/view', 'id' => $model->id], [
+                                                'class' => 'btn btn-sm btn-info',
+                                                'title' => 'Xem chi tiết',
+                                                'target' => '_blank',
+                                                'data-pjax' => 0
+                                            ]);
+                                        }
+                                    ]
                                 ]
+                            ],
+                            'striped' => true,
+                            'condensed' => true,
+                            'responsive' => false,
+                            'panelPrefix' => 'block ',
+                            'panel' => [
+                                'type' => ' block-themed',
+                                'headingOptions' => ['class' => 'block-header d-block bg-warning'],
+                                'heading' => '<i class="fa fa-map me-2"></i> Danh sách Khu hạ tầng kỹ thuật (' . number_format($dataProviderKhuTdc->getTotalCount()) . ')',
+                                'footerOptions' => ['class' => 'ps-4 pb-3'],
+                                'before' => '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-1">' .
+                                    '<form method="get" action="' . Url::to(['index', '#' => 'section-khutdc']) . '" class="search-form-ajax search-form-ktdc d-flex align-items-center gap-2 mb-0 w-100">' .
+                                        ($phuongId ? Html::hiddenInput('phuongxa_id', $phuongId) : '') .
+                                        (!empty($searchDot) ? Html::hiddenInput('search_dot', $searchDot) : '') .
+                                        (!empty($searchChungCu) ? Html::hiddenInput('search_chungcu', $searchChungCu) : '') .
+                                        '<div class="input-group input-group-sm flex-grow-1">' .
+                                            '<span class="input-group-text bg-white text-muted"><i class="fa fa-search"></i></span>' .
+                                            Html::textInput('search_khutdc', $searchKhuTdc, [
+                                                'class' => 'form-control',
+                                                'placeholder' => 'Tìm tên khu TĐC, địa chỉ...',
+                                                'autocomplete' => 'off',
+                                            ]) .
+                                            (!empty($searchKhuTdc) ? Html::a('<i class="fa fa-times"></i>', Url::to(['index', 'phuongxa_id' => $phuongId, '#' => 'section-khutdc']), [
+                                                'class' => 'btn btn-outline-secondary btn-reset-search',
+                                                'title' => 'Xóa tìm kiếm'
+                                            ]) : '') .
+                                            '<button type="submit" class="btn btn-primary"><i class="fa fa-search me-1"></i> Tìm</button>' .
+                                        '</div>' .
+                                    '</form>' .
+                                '</div>'
                             ]
-                        ],
-                        'striped' => true,
-                        'condensed' => true,
-                        'responsive' => false,
-                        'panelPrefix' => 'block ',
-                        'panel' => [
-                            'type' => ' block-themed',
-                            'headingOptions' => ['class' => 'block-header d-block bg-warning'],
-                            'heading' => '<i class="fa fa-map me-2"></i> Danh sách Khu hạ tầng kỹ thuật (' . number_format($countKhuTdc) . ')',
-                            'footerOptions' => ['class' => 'ps-4 pb-3']
-                        ]
                         ]) ?>
                     </div>
                 </div>
@@ -777,6 +887,110 @@ $js = <<<JS
             myChart.resize();
         });
     }
+
+    // Auto-scroll to target section on full page reload
+    function scrollToSearchTarget() {
+        var hash = window.location.hash;
+        var target = null;
+        if (hash && $(hash).length) {
+            target = $(hash);
+        } else {
+            var params = new URLSearchParams(window.location.search);
+            if (params.has('search_dot') || params.has('DotDangkySearch') || params.has('page-dot')) {
+                target = $('#section-dangky');
+            } else if (params.has('search_chungcu') || params.has('ChungCuSearch') || params.has('page-cc')) {
+                target = $('#section-chungcu');
+            } else if (params.has('search_khutdc') || params.has('KhuTdcSearch') || params.has('page-ktdc')) {
+                target = $('#section-khutdc');
+            }
+        }
+
+        if (target && target.length) {
+            setTimeout(function() {
+                $('html, body').animate({
+                    scrollTop: Math.max(0, target.offset().top - 80)
+                }, 350);
+            }, 150);
+        }
+    }
+
+    $(document).ready(function() {
+        scrollToSearchTarget();
+    });
+
+    // Handle AJAX search without reloading the page
+    $(document).on('submit', '.search-form-ajax', function(e) {
+        e.preventDefault();
+        var form = $(this);
+        var targetId = 'pjax-dot-dangky';
+        var hashTarget = 'section-dangky';
+        if (form.hasClass('search-form-cc')) {
+            targetId = 'pjax-chungcu';
+            hashTarget = 'section-chungcu';
+        } else if (form.hasClass('search-form-ktdc')) {
+            targetId = 'pjax-khutdc';
+            hashTarget = 'section-khutdc';
+        }
+
+        var actionUrl = form.attr('action') || window.location.href;
+        var urlClean = actionUrl.split('#')[0];
+
+        if (window.history && window.history.replaceState) {
+            var newSearch = form.serialize();
+            var newUrl = window.location.pathname + '?' + newSearch + '#' + hashTarget;
+            window.history.replaceState(null, '', newUrl);
+        }
+
+        if (typeof $.pjax !== 'undefined') {
+            $.pjax({
+                url: urlClean,
+                data: form.serialize(),
+                container: '#' + targetId,
+                push: false,
+                replace: false,
+                timeout: 8000,
+                scrollTo: false
+            });
+        } else {
+            form.off('submit').submit();
+        }
+    });
+
+    // Handle AJAX reset button click
+    $(document).on('click', '.search-form-ajax .btn-reset-search', function(e) {
+        e.preventDefault();
+        var link = $(this);
+        var form = link.closest('.search-form-ajax');
+        var targetId = 'pjax-dot-dangky';
+        var hashTarget = 'section-dangky';
+        if (form.hasClass('search-form-cc')) {
+            targetId = 'pjax-chungcu';
+            hashTarget = 'section-chungcu';
+        } else if (form.hasClass('search-form-ktdc')) {
+            targetId = 'pjax-khutdc';
+            hashTarget = 'section-khutdc';
+        }
+
+        var targetUrl = link.attr('href') || window.location.href;
+        var urlClean = targetUrl.split('#')[0];
+
+        if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', targetUrl);
+        }
+
+        if (typeof $.pjax !== 'undefined') {
+            $.pjax({
+                url: urlClean,
+                container: '#' + targetId,
+                push: false,
+                replace: false,
+                timeout: 8000,
+                scrollTo: false
+            });
+        } else {
+            window.location.href = targetUrl;
+        }
+    });
 JS;
 $this->registerJs($js);
 ?>

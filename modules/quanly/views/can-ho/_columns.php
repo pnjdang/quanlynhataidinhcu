@@ -46,6 +46,20 @@ return [
         'attribute'=>'sohieu_can',
         'label'=>'Mã căn hộ',
     ],
+    [
+        'class'=>'\kartik\grid\DataColumn',
+        'headerOptions'=>['class' => 'text-center'],
+        'contentOptions'=>['class' => 'text-center'],
+        'attribute'=>'trangthai_dacbiet',
+        'label'=>'Đặc biệt',
+        'format'=>'raw',
+        'value'=>function($model) {
+            $isDacBiet = ($model->trangthai_dacbiet === true || $model->trangthai_dacbiet === 't' || $model->trangthai_dacbiet == 1 || $model->trangthai_dacbiet === '1');
+            return $isDacBiet
+                ? '<span class="badge bg-warning text-dark px-2 py-1"><i class="fa fa-star me-1 text-danger"></i>Đặc biệt</span>'
+                : '<span class="text-muted">-</span>';
+        },
+    ],
      [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
@@ -63,28 +77,28 @@ return [
         'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'dientich',
     ],
-     [
-        'class'=>'\kartik\grid\DataColumn',
-        'headerOptions'=>['class' => 'text-center'],
-        'attribute'=>'ngay_tiepnhan',
-        'label' => 'Ngày tiếp nhận',
-        'format' => ['date', 'php:d/m/Y'],
-    ],
-     [
-        'class'=>'\kartik\grid\DataColumn',
-        'headerOptions'=>['class' => 'text-center'],
-        'attribute'=>'phap_ly_giao_quan_ly',
-    ],
-     [
-        'class'=>'\kartik\grid\DataColumn',
-        'headerOptions'=>['class' => 'text-center'],
-        'attribute'=>'don_vi_duoc_giao_quan_ly',
-    ],
-     [
-        'class'=>'\kartik\grid\DataColumn',
-        'headerOptions'=>['class' => 'text-center'],
-        'attribute'=>'dv_quanly',
-    ],
+    //  [
+    //     'class'=>'\kartik\grid\DataColumn',
+    //     'headerOptions'=>['class' => 'text-center'],
+    //     'attribute'=>'ngay_tiepnhan',
+    //     'label' => 'Ngày tiếp nhận',
+    //     'format' => ['date', 'php:d/m/Y'],
+    // ],
+    //  [
+    //     'class'=>'\kartik\grid\DataColumn',
+    //     'headerOptions'=>['class' => 'text-center'],
+    //     'attribute'=>'phap_ly_giao_quan_ly',
+    // ],
+    //  [
+    //     'class'=>'\kartik\grid\DataColumn',
+    //     'headerOptions'=>['class' => 'text-center'],
+    //     'attribute'=>'don_vi_duoc_giao_quan_ly',
+    // ],
+    //  [
+    //     'class'=>'\kartik\grid\DataColumn',
+    //     'headerOptions'=>['class' => 'text-center'],
+    //     'attribute'=>'dv_quanly',
+    // ],
      [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
@@ -102,11 +116,11 @@ return [
         'label' => 'Ngày bàn giao',
         'format' => ['date', 'php:d/m/Y'],
     ],
-     [
-        'class'=>'\kartik\grid\DataColumn',
-        'headerOptions'=>['class' => 'text-center'],
-        'attribute'=>'dv_bangiao',
-    ],
+    //  [
+    //     'class'=>'\kartik\grid\DataColumn',
+    //     'headerOptions'=>['class' => 'text-center'],
+    //     'attribute'=>'dv_bangiao',
+    // ],
      [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
@@ -184,8 +198,8 @@ return [
         'dropdown' => false,
         'header' => 'Thao tác',
         'vAlign'=>'middle',
-        'width' => '180px',
-        'template' => '{view} {update} {delete}',
+        'width' => AuthService::isKhach() ? '80px' : '180px',
+        'template' => AuthService::isKhach() ? '{view}' : '{view} {update} {delete}',
         'urlCreator' => function($action, $model, $key, $index) {
                 return Url::to([$action,'id'=>$key]);
         },

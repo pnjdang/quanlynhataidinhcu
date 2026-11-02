@@ -4,6 +4,7 @@ use yii\helpers\Html;
 use yii\helpers\Url;
 use app\modules\commons\models\SysFiles;
 use app\modules\commons\models\ResettlementProcess;
+use app\modules\services\AuthService;
 
 return [
     [
@@ -92,6 +93,9 @@ return [
         'hAlign' => 'center',
         'contentOptions' => ['class' => 'text-center'],
         'value' => function ($model) {
+            if (AuthService::isKhach()) {
+                return '-';
+            }
             // Vì danh sách này chỉ lọc awaitingApproval nên luôn hiện nút edit
             return Html::a('<i class="fa fa-edit"></i>', ['approve-process', 'id' => $model->id], [
                 'class' => 'btn btn-sm btn-primary',

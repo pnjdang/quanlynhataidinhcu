@@ -6,6 +6,7 @@ use app\widgets\crud\CrudAsset;
 use app\widgets\export\ExportMenu;
 use app\widgets\gridview\GridView;
 use yii\web\View;
+use app\modules\services\AuthService;
 
 /* @var $this yii\web\View */
 /* @var $searchModel app\modules\quanly\models\DotDangkySearch */
@@ -56,7 +57,7 @@ CrudAsset::register($this);
             'export' => false,
             'toolbar'=> [
                 $fullExportMenu,
-                ['content'=>
+                AuthService::isKhach() ? '' : ['content'=>
                     Html::a('Thêm mới', ['create'],
                     ['data-pjax'=>0,'title'=> 'Thêm mới Đợt đăng ký','class'=>'btn btn-success'])
                 ],

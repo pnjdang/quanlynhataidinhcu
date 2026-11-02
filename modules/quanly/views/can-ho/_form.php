@@ -96,6 +96,14 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
             </div>
             <div class="block-content pb-0">
 
+
+                <!-- Thông tin dự án lựa chọn & bố trí tái định cư -->
+                <?= $this->render('@app/modules/quanly/views/common/_duan_selection_table', [
+                    'model' => $model,
+                    'type' => 'canho',
+                    'isView' => true,
+                ]) ?>
+
                 <!-- ============ 1. Thông tin căn hộ ============ -->
                 <div class="card form-card">
                     <div class="card-header">
@@ -170,12 +178,6 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                                     'options' => ['placeholder' => 'Chọn tiến độ...'],
                                 ]) ?>
                             </div>
-                            <div class="col-md-6 col-lg-2">
-                                <?= $form->field($model, 'trangthai_dacbiet')->widget(SwitchInput::class, $switchOptions('Có', 'Không')) ?>
-                            </div>
-                            <div class="col-md-6 col-lg-2">
-                                <?= $form->field($model, 'trangthai_boctham')->widget(SwitchInput::class, $switchOptions('Đã bốc thăm', 'Chưa bốc thăm')) ?>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -187,7 +189,7 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                     </div>
                     <div class="card-body">
                         <div class="row">
-                            <div class="col-md-6 col-lg-3">
+                            <div class="col-md-6 col-lg-6">
                                 <?= $form->field($model, 'dv_quanly')->textInput(['maxlength' => true]) ?>
                             </div>
                             <div class="col-md-6 col-lg-3">
@@ -196,17 +198,16 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                             <div class="col-md-6 col-lg-3">
                                 <?= $form->field($model, 'dv_bangiao')->textInput(['maxlength' => true]) ?>
                             </div>
-                            <div class="col-md-6 col-lg-3">
-                                <?= $form->field($model, 'ngay_bangiao')->widget(DatePicker::class, $dateOptions('ngay_bangiao')) ?>
-                            </div>
+                            
                         </div>
                         <div class="row">
-                            <div class="col-md-6">
-                                <?= $form->field($model, 'phap_ly_giao_quan_ly')->textInput(['maxlength' => true]) ?>
-                            </div>
-                            <div class="col-md-6">
+                            <div class="col-md-6 col-lg-6">
                                 <?= $form->field($model, 'don_vi_duoc_giao_quan_ly')->textInput(['maxlength' => true]) ?>
                             </div>
+                            <div class="col-md-6 col-lg-3">
+                                <?= $form->field($model, 'phap_ly_giao_quan_ly')->textInput(['maxlength' => true]) ?>
+                            </div>
+                            
                             <!-- <div class="col-md-3">
                                 <?php 
                                     if ($model->trangthai_capgiay === true || $model->trangthai_capgiay === 't' || $model->trangthai_capgiay == 1) {
@@ -259,6 +260,9 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                             </div>
                             <div class="col-md-4 col-lg-3">
                                 <?= $form->field($model, 'ngay_hethan_botri')->widget(DatePicker::class, $dateOptions('ngay_hethan_botri')) ?>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <?= $form->field($model, 'ngay_bangiao')->widget(DatePicker::class, $dateOptions('ngay_bangiao')) ?>
                             </div>
                         </div>
 

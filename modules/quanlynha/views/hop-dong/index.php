@@ -2,6 +2,7 @@
 
 use app\modules\commons\models\ResettlementProcess;
 use app\modules\commons\models\SysFiles;
+use app\modules\services\AuthService;
 use yii\helpers\Html;
 use yii\helpers\Url;
 use kartik\grid\GridView;
@@ -255,7 +256,7 @@ $statusOptions = [
                     ],
                     [
                         'class' => 'kartik\grid\ActionColumn',
-                        'template' => '{update}',
+                        'template' => AuthService::isKhach() ? '' : '{update}',
                         'buttons' => [
                             'update' => function ($url, $model) {
                                 return Html::a('<i class="fa fa-edit"></i>', ['update', 'id' => $model->id], [
@@ -476,7 +477,7 @@ $statusOptions = [
                     ],
                     [
                         'class' => 'kartik\grid\ActionColumn',
-                        'template' => '{update}',
+                        'template' => AuthService::isKhach() ? '' : '{update}',
                         'buttons' => [
                             'update' => function ($url, $model) {
                                 return Html::a('<i class="fa fa-edit"></i>', ['update', 'id' => $model->id], [

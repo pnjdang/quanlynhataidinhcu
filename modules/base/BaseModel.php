@@ -49,12 +49,70 @@ class BaseModel extends ActiveRecord
 
     public function afterSave($insert, $changedAttributes)
     {
-        if ($this->hasAttribute('geom') && !empty($this->long)  && !empty($this->lat)) {
+        parent::afterSave($insert, $changedAttributes);
+
+        if ($this->hasAttribute('geom') && !empty($this->long) && !empty($this->lat)) {
             $tableName = $this->tableName();
             \Yii::$app->db->createCommand("UPDATE $tableName SET geom = ST_GeomFromText('POINT($this->long $this->lat)',4326) WHERE id=:id")
                 ->bindValue(':id', $this->id)
                 ->execute();
-            parent::afterSave($insert, $changedAttributes);
+        }
+
+        try {
+            if (class_exists('gitc\version\models\Version')) {
+                // Kiểm tra Soft Delete (status chuyển từ khác 0 về 0 / INACTIVE)
+                $isSoftDelete = (!$insert 
+                    && isset($changedAttributes['status']) 
+                    && $this->hasAttribute('status') 
+                    && (int)$this->status === 0 
+                    && (int)$changedAttributes['status'] !== 0);
+
+                if ($isSoftDelete) {
+                    $attrs = $this->getAttributes();
+                    if (isset($attrs['geom'])) {
+                        unset($attrs['geom']);
+                    }
+                    $version = new \gitc\version\models\Version([
+                        'object_type' => $this->tableName(),
+                        'object_id' => $this->getPrimaryKey(),
+                        'action' => \gitc\version\models\Version::ACTION_DELETE,
+                        'data' => json_encode($attrs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                        'username' => (\Yii::$app->has('user') && !\Yii::$app->user->isGuest && \Yii::$app->user->identity && isset(\Yii::$app->user->identity->username)) ? (string)\Yii::$app->user->identity->username : 'Guest',
+                        'created_at' => date('Y-m-d H:i:s'),
+                    ]);
+                    $version->save(false);
+                } else {
+                    $action = $insert ? \gitc\version\models\Version::ACTION_CREATE : \gitc\version\models\Version::ACTION_UPDATE;
+                    \gitc\version\services\VersionService::saveVersion($this, $action, $changedAttributes);
+                }
+            }
+        } catch (\Throwable $e) {
+            \Yii::error("Lỗi lưu version: " . $e->getMessage(), __METHOD__);
+        }
+    }
+
+    public function afterDelete()
+    {
+        parent::afterDelete();
+
+        try {
+            if (class_exists('gitc\version\models\Version')) {
+                $attrs = $this->getAttributes();
+                if (isset($attrs['geom'])) {
+                    unset($attrs['geom']);
+                }
+                $version = new \gitc\version\models\Version([
+                    'object_type' => $this->tableName(),
+                    'object_id' => $this->getPrimaryKey(),
+                    'action' => \gitc\version\models\Version::ACTION_DELETE,
+                    'data' => json_encode($attrs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    'username' => (\Yii::$app->has('user') && !\Yii::$app->user->isGuest && \Yii::$app->user->identity && isset(\Yii::$app->user->identity->username)) ? (string)\Yii::$app->user->identity->username : 'Guest',
+                    'created_at' => date('Y-m-d H:i:s'),
+                ]);
+                $version->save(false);
+            }
+        } catch (\Throwable $e) {
+            \Yii::error("Lỗi lưu version delete: " . $e->getMessage(), __METHOD__);
         }
     }
 

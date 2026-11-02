@@ -247,7 +247,7 @@ class NenDat extends \app\modules\base\BaseModel
             'sohieu_can' => 'Mã nền',
             'tang' => 'Tầng',
             'khoi' => 'Khối',
-            'ngay_bangiao' => 'Ngày bàn giao',
+            'ngay_bangiao' => 'Ngày bàn giao cho người dân',
             'd_hinhthuc_hd' => 'Hình thức hợp đồng',
             'ngay_tiepnhan' => 'Ngày đơn vị đang quản lý tiếp nhận',
             'dv_quanly' => 'Đơn vị hiện đang quản lý',

@@ -16,7 +16,7 @@ $this->title = 'Tạo đợt đăng ký - Bước 1: Thông tin chung';
             <ul class="nav nav-pills nav-fill bg-white p-2 rounded shadow-sm">
                 <li class="nav-item"><a class="nav-link active fw-bold" href="javascript:void(0)">1. Nhập thông tin đợt</a></li>
                 <li class="nav-item"><a class="nav-link disabled" href="javascript:void(0)">2. Chọn căn hộ/nền đất</a></li>
-                <li class="nav-item"><a class="nav-link disabled" href="javascript:void(0)">3. Nhập danh sách hộ dân</a></li>
+                <li class="nav-item"><a class="nav-link disabled" href="javascript:void(0)">3. Bốc thăm căn hộ/nền đất</a></li>
             </ul>
         </div>
     </div>

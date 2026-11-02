@@ -5,9 +5,14 @@ namespace app\modules\phuongxa\controllers;
 use Yii;
 use app\modules\base\BaseController;
 use app\modules\quanly\models\DotDangky;
+use app\modules\quanly\models\DotDangkySearch;
 use app\modules\quanly\models\DuanDtc;
 use app\modules\quanly\models\HoDan;
 use app\modules\quanly\models\DuanDtcSearch;
+use app\modules\quanly\models\ChungCu;
+use app\modules\quanly\models\ChungCuSearch;
+use app\modules\quanly\models\KhuTdc;
+use app\modules\quanly\models\KhuTdcSearch;
 use yii\data\ArrayDataProvider;
 use yii\data\ActiveDataProvider;
 use yii\web\NotFoundHttpException;
@@ -96,6 +101,16 @@ class DuanDtcController extends BaseController
         $searchModel = new DuanDtcSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
+        // Danh sách chỉ hiển thị dự án nào chưa tạo đợt, loại bỏ dự án nào đã có đợt đăng ký
+        $dataProvider->query->andWhere([
+            'not exists',
+            (new \yii\db\Query())
+                ->select(new \yii\db\Expression('1'))
+                ->from('dot_dangky')
+                ->where('dot_dangky.duan_id = duan_dtc.id')
+                ->andWhere(['or', ['dot_dangky.status' => 1], ['is', 'dot_dangky.status', null]])
+        ]);
+
         // Nếu là tài khoản Phường/Xã, chỉ hiển thị dữ liệu thuộc phường xã đó. Admin thấy tất cả.
         $phuongId = AuthService::getPhuongxaId();
         if (!$phuongId) {
@@ -107,12 +122,31 @@ class DuanDtcController extends BaseController
                 ->andWhere(['duantdc_px.status' => 1]);
         }
 
+        $searchModelDot = new DotDangkySearch();
+        $searchDot = Yii::$app->request->get('search_dot');
+        $params = Yii::$app->request->queryParams;
+        $searchModelDot->load($params);
+
         $query2 = DotDangky::find()->where(['dot_dangky.status' => 1]);
 
         if ($phuongId && $phuongId > 0) {
             $query2->innerJoin('duantdc_px', 'duantdc_px.duan_id = dot_dangky.duan_id')
                 ->andWhere(['duantdc_px.phuongxa_id' => $phuongId])
                 ->andWhere(['duantdc_px.status' => 1]);
+        }
+
+        if (!empty($searchDot)) {
+            $query2->joinWith('duanDtc');
+            $query2->andWhere(['or',
+                ['ilike', 'dot_dangky.ten', $searchDot],
+                ['ilike', 'duan_dtc.ten', $searchDot]
+            ]);
+        }
+        if (!empty($searchModelDot->ten)) {
+            $query2->andWhere(['ilike', 'dot_dangky.ten', $searchModelDot->ten]);
+        }
+        if (!empty($searchModelDot->duan_id)) {
+            $query2->andWhere(['dot_dangky.duan_id' => $searchModelDot->duan_id]);
         }
 
         $models2 = $query2->with('duanDtc')->all();
@@ -151,6 +185,11 @@ class DuanDtcController extends BaseController
             'allModels' => $data2,
             'pagination' => [
                 'pageSize' => 10,
+                'pageParam' => 'page-dot',
+            ],
+            'sort' => [
+                'sortParam' => 'sort-dot',
+                'attributes' => ['ten', 'created_at', 'thoihan', 'canho_phucvu', 'canho_dachon', 'nendat_phucvu', 'nendat_dachon'],
             ],
         ]);
 
@@ -173,24 +212,60 @@ class DuanDtcController extends BaseController
         ]);
 
         // Add DataProviders for Chung Cu and Khu TDC
-        $queryChungCuList = \app\modules\quanly\models\ChungCu::find()->where(['status' => 1]);
-        $queryKhuTdcList = \app\modules\quanly\models\KhuTdc::find()->where(['status' => 1]);
+        $searchModelChungCu = new ChungCuSearch();
+        $searchChungCu = Yii::$app->request->get('search_chungcu');
+        $searchModelChungCu->load($params);
 
+        $queryChungCuList = ChungCu::find()->where(['status' => 1]);
         if ($phuongId && $phuongId > 0) {
             $queryChungCuList->andWhere(['phuongxa_id' => $phuongId]);
-            $queryKhuTdcList->andWhere(['phuongxa_id' => $phuongId]);
+        }
+        if (!empty($searchChungCu)) {
+            $queryChungCuList->andWhere(['or',
+                ['ilike', 'ten_chungcu', $searchChungCu],
+                ['ilike', 'diachi', $searchChungCu],
+                ['ilike', 'ma_dinhdanh', $searchChungCu],
+            ]);
+        }
+        if (!empty($searchModelChungCu->ten_chungcu)) {
+            $queryChungCuList->andWhere(['ilike', 'ten_chungcu', $searchModelChungCu->ten_chungcu]);
+        }
+        if (!empty($searchModelChungCu->diachi)) {
+            $queryChungCuList->andWhere(['ilike', 'diachi', $searchModelChungCu->diachi]);
         }
 
         $dataProviderChungCu = new ActiveDataProvider([
             'query' => $queryChungCuList,
-            'pagination' => ['pageSize' => 10],
-            'sort' => ['defaultOrder' => ['id' => SORT_DESC]],
+            'pagination' => ['pageSize' => 10, 'pageParam' => 'page-cc'],
+            'sort' => ['defaultOrder' => ['id' => SORT_DESC], 'sortParam' => 'sort-cc'],
         ]);
+
+        $searchModelKhuTdc = new KhuTdcSearch();
+        $searchKhuTdc = Yii::$app->request->get('search_khutdc');
+        $searchModelKhuTdc->load($params);
+
+        $queryKhuTdcList = KhuTdc::find()->where(['status' => 1]);
+        if ($phuongId && $phuongId > 0) {
+            $queryKhuTdcList->andWhere(['phuongxa_id' => $phuongId]);
+        }
+        if (!empty($searchKhuTdc)) {
+            $queryKhuTdcList->andWhere(['or',
+                ['ilike', 'ten_khu', $searchKhuTdc],
+                ['ilike', 'diachi', $searchKhuTdc],
+                ['ilike', 'ma_dinhdanh', $searchKhuTdc],
+            ]);
+        }
+        if (!empty($searchModelKhuTdc->ten_khu)) {
+            $queryKhuTdcList->andWhere(['ilike', 'ten_khu', $searchModelKhuTdc->ten_khu]);
+        }
+        if (!empty($searchModelKhuTdc->diachi)) {
+            $queryKhuTdcList->andWhere(['ilike', 'diachi', $searchModelKhuTdc->diachi]);
+        }
 
         $dataProviderKhuTdc = new ActiveDataProvider([
             'query' => $queryKhuTdcList,
-            'pagination' => ['pageSize' => 10],
-            'sort' => ['defaultOrder' => ['id' => SORT_DESC]],
+            'pagination' => ['pageSize' => 10, 'pageParam' => 'page-ktdc'],
+            'sort' => ['defaultOrder' => ['id' => SORT_DESC], 'sortParam' => 'sort-ktdc'],
         ]);
 
         $dotStatsQuery = function () use ($phuongId) {
@@ -204,6 +279,19 @@ class DuanDtcController extends BaseController
         };
         $totalNhucauCanho = (float) ($dotStatsQuery()->sum('dot_dangky.nhucau_canho') ?: 0);
         $totalNhucauNendat = (float) ($dotStatsQuery()->sum('dot_dangky.nhucau_nendat') ?: 0);
+
+        // Overall stats for all dots in this ward regardless of search filter
+        $allDotIds = $dotStatsQuery()->select('dot_dangky.id')->column();
+        $totalCanhoDachon = empty($allDotIds) ? 0 : (int) (new Query())
+            ->from('resettlement_process')
+            ->where(['dot_id' => $allDotIds, 'status' => 'awaitingApproval'])
+            ->andWhere(['is not', 'canho_id', null])
+            ->count();
+        $totalNendatDachon = empty($allDotIds) ? 0 : (int) (new Query())
+            ->from('resettlement_process')
+            ->where(['dot_id' => $allDotIds, 'status' => 'awaitingApproval'])
+            ->andWhere(['is not', 'nendat_id', null])
+            ->count();
 
         $canhoPhucvuQuery = (new Query())
             ->from('dot_canho')
@@ -228,9 +316,6 @@ class DuanDtcController extends BaseController
                 ->andWhere(['duantdc_px.status' => 1]);
         }
         $totalNendatPhucvu = (int) $nendatPhucvuQuery->count();
-
-        $totalCanhoDachon = array_sum($statsCanho);
-        $totalNendatDachon = array_sum($statsNendat);
 
         $chartDataByWard = [];
         if (!$phuongId) {
@@ -298,9 +383,15 @@ class DuanDtcController extends BaseController
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
+            'searchModelDot' => $searchModelDot,
+            'searchDot' => $searchDot,
             'dataProvider2' => $dataProvider2,
             'dataProviderApproval' => $dataProviderApproval,
+            'searchModelChungCu' => $searchModelChungCu,
+            'searchChungCu' => $searchChungCu,
             'dataProviderChungCu' => $dataProviderChungCu,
+            'searchModelKhuTdc' => $searchModelKhuTdc,
+            'searchKhuTdc' => $searchKhuTdc,
             'dataProviderKhuTdc' => $dataProviderKhuTdc,
             'const' => $this->const,
             'totalNhucauCanho' => $totalNhucauCanho,

@@ -27,7 +27,8 @@
     "hcmgis/yiicontrib": "^3",
     "yiisoft/yii2-httpclient": "*",
     "webonyx/graphql-php": "^15.24",
-    "kartik-v/yii2-number": "@dev"
+    "kartik-v/yii2-number": "@dev",
+    "gitc/version": "dev-main"
   },
   "require-dev": {
     "yiisoft/yii2-debug": "~2.1.0",
@@ -94,6 +95,10 @@
     {
       "type": "vcs",
       "url": "https://gitlab.hcmgis.vn/hmtvltk2/HCMGIS_YiiContrib.git"
+    },
+    {
+      "type": "vcs",
+      "url": "https://gitlab.hcmgis.vn/hcmgis/gitc_version.git"
     }
   ]
 }
