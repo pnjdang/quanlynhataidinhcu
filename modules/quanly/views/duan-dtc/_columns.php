@@ -40,19 +40,23 @@ return [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'canho_phanbo',
-        'label' => 'Căn hộ đã phân bổ',
+        'label' => 'Nhu cầu căn hộ thực tế',
         'value' => function ($model, $key, $index, $column) {
             static $counts = null; // Khởi tạo biến lưu tạm
             if ($counts === null) {
                 // Lấy tất cả ID dự án trên trang hiện tại của GridView
                 $models = $column->grid->dataProvider->getModels();
                 $ids = \yii\helpers\ArrayHelper::getColumn($models, 'id');
-                
-                // Gom thành 1 câu truy vấn nhóm theo duan_id
+
+                // Nhu cầu thực tế = (Số căn hộ P-X đã chọn) - (Số căn hộ đã bốc thăm), gom 1 câu truy vấn theo duan_id
                 $counts = empty($ids) ? [] : (new \yii\db\Query())
-                    ->select(['total' => 'COUNT(*)', 'duan_id' => 'dot_dangky.duan_id'])
+                    ->select([
+                        'total' => 'COUNT(*) - COUNT(CASE WHEN can_ho.trangthai_boctham IS TRUE THEN 1 END)',
+                        'duan_id' => 'dot_dangky.duan_id',
+                    ])
                     ->from('dot_canho')
                     ->innerJoin('dot_dangky', 'dot_dangky.id = dot_canho.dot_id')
+                    ->innerJoin('can_ho', 'can_ho.id = dot_canho.canho_id')
                     ->where([
                         'dot_dangky.duan_id' => $ids, 
                         'dot_dangky.status' => '1',
@@ -69,17 +73,22 @@ return [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'nendat_phanbo',
-        'label' => 'Nền đất đã phân bổ',
+        'label' => 'Nhu cầu nền đất thực tế',
         'value' => function ($model, $key, $index, $column) {
             static $counts = null;
             if ($counts === null) {
                 $models = $column->grid->dataProvider->getModels();
                 $ids = \yii\helpers\ArrayHelper::getColumn($models, 'id');
-                
+
+                // Nhu cầu thực tế = (Số nền đất P-X đã chọn) - (Số nền đất đã bốc thăm)
                 $counts = empty($ids) ? [] : (new \yii\db\Query())
-                    ->select(['total' => 'COUNT(*)', 'duan_id' => 'dot_dangky.duan_id'])
+                    ->select([
+                        'total' => 'COUNT(*) - COUNT(CASE WHEN nen_dat.trangthai_boctham IS TRUE THEN 1 END)',
+                        'duan_id' => 'dot_dangky.duan_id',
+                    ])
                     ->from('dot_nendat')
                     ->innerJoin('dot_dangky', 'dot_dangky.id = dot_nendat.dot_id')
+                    ->innerJoin('nen_dat', 'nen_dat.id = dot_nendat.nendat_id')
                     ->where([
                         'dot_dangky.duan_id' => $ids, 
                         'dot_dangky.status' => '1',
