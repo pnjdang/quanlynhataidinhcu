@@ -12,6 +12,7 @@ $config = [
     'aliases' => [
         '@bower' => '@vendor/bower-asset',
         '@npm'   => '@vendor/npm-asset',
+        '@gitc/version' => '@vendor/gitc/version',
     ],
     'defaultRoute' => 'site/index',
     'components' => [
@@ -181,6 +182,9 @@ $config = [
         ],
         'nguoidan' => [
             'class' => 'app\modules\nguoidan\Module'
+        ],
+        'version' => [
+            'class' => 'gitc\version\Module',
         ],
     ],
     'layout' => '@app/views/layouts/topmenu/main'

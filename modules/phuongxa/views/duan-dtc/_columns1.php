@@ -2,11 +2,12 @@
 
 use yii\helpers\Html;
 use yii\helpers\Url;
+use app\modules\services\AuthService;
 
 return [
     [
         'class' => 'kartik\grid\SerialColumn',
-        'width' => '10%',
+        'width' => '50px',
     ],
     [
         'attribute' => 'ten',
@@ -34,16 +35,37 @@ return [
         },
     ],
     [
+        'class' => '\kartik\grid\DataColumn',
+        'attribute' => 'truonghop_dacbiet',
+        'label' => 'Dự án đặc biệt',
+        'format' => 'raw',
+        'headerOptions' => ['class' => 'text-center', 'style' => 'width: 170px;'],
+        'contentOptions' => ['class' => 'text-center align-middle'],
+        'filter' => [
+            1 => 'Đặc biệt',
+            0 => 'Bình thường',
+        ],
+        'filterInputOptions' => ['class' => 'form-select form-select-sm', 'prompt' => 'Tất cả'],
+        'value' => function ($model) {
+            $val = is_array($model) ? ($model['truonghop_dacbiet'] ?? null) : ($model->truonghop_dacbiet ?? null);
+            $isDacBiet = ($val === true || $val === 't' || $val == 1 || $val === '1');
+            return $isDacBiet
+                ? '<span class="badge bg-danger">Đặc biệt</span>'
+                : '<span class="badge bg-secondary">Bình thường</span>';
+        },
+    ],
+    [
         'class' => 'kartik\grid\ActionColumn',
         'dropdown' => false,
         'vAlign' => 'middle',
-        'width' => '200px',
-        'template' => '{tao-dot-dang-ky}',
+        'width' => AuthService::isKhach() ? '0px' : '200px',
+        'template' => AuthService::isKhach() ? '' : '{tao-dot-dang-ky}',
         'buttons' => [
             'tao-dot-dang-ky' => function ($url, $model, $key) {
+                $id = is_array($model) ? ($model['id'] ?? null) : ($model->id ?? null);
                 return Html::a(
                     'Tạo đợt đăng ký TĐC',
-                    ['/quanly/dot-dangky/create', 'duan_id' => $model->id],
+                    ['/quanly/dot-dangky/create', 'duan_id' => $id],
                     [
                         'class' => 'btn btn-primary btn-sm',
                         'data-pjax' => 0,

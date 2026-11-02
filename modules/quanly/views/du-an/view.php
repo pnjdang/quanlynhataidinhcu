@@ -36,6 +36,9 @@ $files = SysFiles::find()->where([
             <div class="block block-themed mb-4">
                 <div class="block-header bg-primary">
                     <h3 class="block-title"><i class="fa fa-info-circle me-1"></i> Thông tin chung</h3>
+                    <div class="block-options">
+                        <?= Html::a('<i class="fa fa-history me-1"></i> Lịch sử thay đổi', ['/version/index', 'table' => $model::tableName(), 'id' => $model->id], ['class' => 'btn btn-sm btn-alt-info text-white']) ?>
+                    </div>
                 </div>
                 <div class="block-content p-0">
                     <table class="table table-borderless table-striped table-vcenter mb-0">
@@ -248,7 +251,10 @@ $files = SysFiles::find()->where([
             <?php if (!Yii::$app->request->isAjax): ?>
                 <div class="mb-4">
                     <?= Html::a('<i class="fa fa-angle-left me-1"></i> Quay lại', ['index'], ['class' => 'btn btn-secondary']) ?>
-                    <?= Html::a('<i class="fa fa-pen me-1"></i> Cập nhật', ['update', 'id' => $model->id], ['class' => 'btn btn-warning float-end']) ?>
+                    <?= Html::a('<i class="fa fa-history me-1"></i> Lịch sử thay đổi', ['/version/index', 'table' => $model::tableName(), 'id' => $model->id], ['class' => 'btn btn-info text-white ms-2']) ?>
+                    <?php if (!AuthService::isKhach()): ?>
+                        <?= Html::a('<i class="fa fa-pen me-1"></i> Cập nhật', ['update', 'id' => $model->id], ['class' => 'btn btn-warning float-end']) ?>
+                    <?php endif; ?>
                 </div>
             <?php endif; ?>
         </div>

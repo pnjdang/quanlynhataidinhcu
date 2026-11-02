@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a03aa4302b6951d221921fe9bda3770a",
+    "content-hash": "526ac386d5018601d70a248c15d04a97",
     "packages": [
         {
             "name": "bower-asset/inputmask",
@@ -473,6 +473,29 @@
                 "source": "https://github.com/ezyang/htmlpurifier/tree/v4.19.0"
             },
             "time": "2025-10-17T16:34:55+00:00"
+        },
+        {
+            "name": "gitc/version",
+            "version": "dev-main",
+            "source": {
+                "type": "git",
+                "url": "https://gitlab.hcmgis.vn/hcmgis/gitc_version.git",
+                "reference": "a5ec57ce045a6c39ad65c05d60198541ac1581be"
+            },
+            "require": {
+                "php": ">=8.2.0",
+                "yiisoft/yii2": "~2.0.14"
+            },
+            "default-branch": true,
+            "type": "yii2-extension",
+            "autoload": {
+                "psr-4": {
+                    "gitc\\version\\": ""
+                }
+            },
+            "description": "GITC Version Data",
+            "homepage": "http://gitc.com.vn/",
+            "time": "2026-10-01T02:39:36+00:00"
         },
         {
             "name": "hcmgis/user",
@@ -8914,6 +8937,7 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
+        "gitc/version": 20,
         "kartik-v/yii2-bootstrap5-dropdown": 20,
         "kartik-v/yii2-detail-view": 20,
         "kartik-v/yii2-export": 20,

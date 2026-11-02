@@ -2,6 +2,17 @@
 
 use yii\helpers\Html;
 use yii\helpers\Url;
+use yii\helpers\ArrayHelper;
+use app\modules\quanly\models\DuanDtc;
+use app\modules\services\AuthService;
+
+$projectQuery = DuanDtc::find()->where(['status' => 1]);
+$phuongId = AuthService::getPhuongxaId() ?: Yii::$app->request->get('phuongxa_id');
+if ($phuongId && $phuongId > 0) {
+    $projectQuery->innerJoin('duantdc_px', 'duantdc_px.duan_id = duan_dtc.id')
+        ->andWhere(['duantdc_px.phuongxa_id' => $phuongId, 'duantdc_px.status' => 1]);
+}
+$projectList = ArrayHelper::map($projectQuery->orderBy(['ten' => SORT_ASC])->all(), 'id', 'ten');
 
 return [
     [
@@ -20,6 +31,7 @@ return [
         'label'=>'Ngày tạo',
         'format' => ['date', 'php:d/m/Y' ],
         'headerOptions'=>['class' => 'text-center'],
+        'filter' => false,
     ],
     [
         'class'=>'\kartik\grid\DataColumn',
@@ -27,6 +39,7 @@ return [
         'attribute'=>'thoihan',
         'label' => 'Thời hạn',
         'format' => ['date', 'php:d/m/Y' ],
+        'filter' => false,
     ],
     [
         'class'=>'\kartik\grid\DataColumn',
@@ -34,6 +47,8 @@ return [
         'attribute'=>'duan_id',
         'label' => 'Tên dự án',
         'format' => 'raw',
+        'filter' => $projectList,
+        'filterInputOptions' => ['class' => 'form-select form-select-sm', 'prompt' => 'Tất cả dự án'],
         'value' => function($model) {
             $duanId = null;
             $duanTen = null;
@@ -42,7 +57,7 @@ return [
                 if (isset($model['ten_du_an'])) {
                     $duanTen = $model['ten_du_an'];
                 } elseif ($duanId) {
-                    $duan = \app\modules\quanly\models\DuanDtc::findOne($duanId);
+                    $duan = DuanDtc::findOne($duanId);
                     $duanTen = $duan ? $duan->ten : null;
                 }
             } else {
@@ -75,6 +90,7 @@ return [
         'attribute'=>'canho_phucvu',
         'label' => 'SL căn hộ đã phân bổ',
         'format' => ['decimal', 0],
+        'filter' => false,
         'value' => function ($model) {
             return is_array($model) ? ($model['canho_phucvu'] ?? 0) : ($model->canho_phucvu ?? 0);
         },
@@ -85,6 +101,7 @@ return [
         'attribute'=>'canho_dachon',
         'label' => 'SL căn hộ đã chọn',
         'format' => ['decimal', 0],
+        'filter' => false,
         'value' => function ($model) {
             return is_array($model) ? ($model['canho_dachon'] ?? 0) : ($model->canho_dachon ?? 0);
         },
@@ -95,6 +112,7 @@ return [
         'attribute'=>'canho_chuachon',
         'label' => 'SL căn hộ chưa chọn',
         'format' => ['decimal', 0],
+        'filter' => false,
         'value' => function ($model) {
             $canho_phucvu = (int) (is_array($model) ? ($model['canho_phucvu'] ?? 0) : ($model->canho_phucvu ?? 0));
             $canho_dachon = (int) (is_array($model) ? ($model['canho_dachon'] ?? 0) : ($model->canho_dachon ?? 0));
@@ -113,6 +131,7 @@ return [
         'attribute'=>'nendat_phucvu',
         'label' => 'SL nền đất đã phân bổ',
         'format' => ['decimal', 0],
+        'filter' => false,
         'value' => function ($model) {
             return is_array($model) ? ($model['nendat_phucvu'] ?? 0) : ($model->nendat_phucvu ?? 0);
         },
@@ -123,6 +142,7 @@ return [
         'attribute'=>'nendat_dachon',
         'label' => 'SL nền đất đã chọn',
         'format' => ['decimal', 0],
+        'filter' => false,
         'value' => function ($model) {
             return is_array($model) ? ($model['nendat_dachon'] ?? 0) : ($model->nendat_dachon ?? 0);
         },
@@ -133,6 +153,7 @@ return [
         'attribute'=>'nendat_chuachon',
         'label' => 'SL nền đất chưa chọn',
         'format' => ['decimal', 0],
+        'filter' => false,
         'value' => function ($model) {
             $nendat_phucvu = (int) (is_array($model) ? ($model['nendat_phucvu'] ?? 0) : ($model->nendat_phucvu ?? 0));
             $nendat_dachon = (int) (is_array($model) ? ($model['nendat_dachon'] ?? 0) : ($model->nendat_dachon ?? 0));
@@ -153,12 +174,12 @@ return [
         'class' => 'kartik\grid\ActionColumn',
         'dropdown' => false,
         'vAlign' => 'middle',
-        'width' => '180px',
+        'width' => AuthService::isKhach() ? '80px' : '180px',
         'urlCreator' => function ($action, $model, $key, $index) {
             $id = is_array($model) ? $model['id'] : $model->id;
             return Url::to(['/phuongxa/duan-dtc/' . $action, 'id' => $id]);
         },
-        'template' => '<div class="btn-group btn-group-sm" role="group">{view} {update} {approve}</div>',
+        'template' => AuthService::isKhach() ? '<div class="btn-group btn-group-sm" role="group">{view}</div>' : '<div class="btn-group btn-group-sm" role="group">{view} {update} {approve}</div>',
         'buttons' => [
             'view' => function ($url, $model, $key) {
                 return Html::a('<span class="fa fa-info"></span>', $url, ['class' => 'btn btn-info btn-sm action-button', 'data-pjax' => 0, 'title' => 'Xem chi tiết']);

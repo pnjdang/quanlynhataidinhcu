@@ -94,6 +94,11 @@ class menulist
                         'url' => '/auth/user/index'
                     ],
                     [
+                        'name' => 'Lịch sử thay đổi dữ liệu',
+                        'icon' => 'fa fa-history',
+                        'url' => '/auth/history/index'
+                    ],
+                    [
                         'name' => 'divider'
                     ],
                     [

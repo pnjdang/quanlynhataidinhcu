@@ -45,7 +45,7 @@ class KhuTdcController extends BaseController
                         }
                     ],
                     [
-                        'actions' => ['create', 'update', 'delete'],
+                        'actions' => ['create', 'update', 'delete', 'delete-file'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
@@ -243,7 +243,7 @@ class KhuTdcController extends BaseController
             Yii::$app->response->format = Response::FORMAT_JSON;
             if ($request->isPost) {
                 $model->status = 0;
-                $model->save();
+                $model->save(false);
                 return [
                     'forcedClose' => true,
                     'redirect' => Url::to(['index'])

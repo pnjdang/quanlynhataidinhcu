@@ -222,6 +222,10 @@ class DuanDtc extends \app\modules\base\BaseModel
     {
         parent::afterSave($insert, $changedAttributes);
 
+        if ((int)$this->status === 0) {
+            return;
+        }
+
         // Đọc trước khi deleteAll để getter lazy không load ra danh sách rỗng
         $phuongxaIds = $this->phuongxa_ids;
         $tiendoIds = $this->tiendo_ids;

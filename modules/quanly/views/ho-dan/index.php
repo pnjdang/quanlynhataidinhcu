@@ -62,7 +62,7 @@ CrudAsset::register($this);
             'export' => false,
             'toolbar'=> [
                 $fullExportMenu,
-                ['content'=>
+                AuthService::isKhach() ? '' : ['content'=>
                     Html::a('Thêm mới', ['create'], ['data-pjax'=>0,'title'=> 'Thêm mới','class'=>'btn btn-success'])
                 ],
             ],       

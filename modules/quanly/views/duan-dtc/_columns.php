@@ -97,8 +97,8 @@ return [
         'dropdown' => false,
         'header' => 'Thao tác',
         'vAlign'=>'middle',
-        'width' => '180px',
-         'template' => '{view} {update} {delete}',
+        'width' => AuthService::isKhach() ? '80px' : '180px',
+        'template' => AuthService::isKhach() ? '{view}' : '{view} {update} {delete}',
         'urlCreator' => function($action, $model, $key, $index) {
                 return Url::to([$action,'id'=>$key]);
         },

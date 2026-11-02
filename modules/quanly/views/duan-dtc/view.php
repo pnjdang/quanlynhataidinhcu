@@ -33,6 +33,9 @@ $this->params['breadcrumbs'][] = $this->title;
         <div class="block block-themed">
             <div class="block-header">
                 <h3 class="block-title">Thông tin chi tiết: <?= Html::encode($model->ten) ?></h3>
+                <div class="block-options">
+                    <?= Html::a('<i class="fa fa-history me-1"></i> Lịch sử thay đổi', ['/version/index', 'table' => $model::tableName(), 'id' => $model->id], ['class' => 'btn btn-sm btn-alt-info']) ?>
+                </div>
             </div>
             <div class="block-content">
                 
@@ -233,8 +236,10 @@ $this->params['breadcrumbs'][] = $this->title;
                 <div class="row mb-3 mt-3">
                     <div class="col-lg-12">
                         <?php if (!Yii::$app->request->isAjax){ ?>
-                            
-                            <?= Html::a('<i class="fa fa-pen"></i> Cập nhật', ['update', 'id' => $model->id], ['class' => 'btn btn-primary float-start']) ?>                            
+                            <?php if (!AuthService::isKhach()): ?>
+                                <?= Html::a('<i class="fa fa-pen"></i> Cập nhật', ['update', 'id' => $model->id], ['class' => 'btn btn-primary float-start']) ?>                            
+                            <?php endif; ?>
+                            <?= Html::a('<i class="fa fa-history me-1"></i> Lịch sử thay đổi', ['/version/index', 'table' => $model::tableName(), 'id' => $model->id], ['class' => 'btn btn-info text-white float-start ms-2']) ?>
                             <?= Html::a('<i class="fa fa-angle-left"></i> Quay lại', ['index'], ['class' => 'btn btn-outline-secondary float-end']) ?>
                         <?php } ?>
                     </div>

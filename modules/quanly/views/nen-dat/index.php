@@ -578,6 +578,13 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
             'dataProvider' => $dataProvider,
             //'filterModel' => $searchModel,
             'pjax'=>true,
+            'rowOptions' => function($model) {
+                $isDacBiet = ($model->trangthai_dacbiet === true || $model->trangthai_dacbiet === 't' || $model->trangthai_dacbiet == 1 || $model->trangthai_dacbiet === '1');
+                if ($isDacBiet) {
+                    return ['class' => 'table-warning', 'title' => 'Nền đất thuộc trường hợp đặc biệt'];
+                }
+                return [];
+            },
             'columns' => require(__DIR__.'/_columns.php'),
             'export' => false,
             'toolbar'=> [
@@ -604,7 +611,7 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                         </li>
                     </ul>
                 </div>',
-                ['content'=>
+                AuthService::isKhach() ? '' : ['content'=>
                     Html::a('Thêm mới', ['create'], ['data-pjax'=>0,'title'=> 'Thêm mới','class'=>'btn btn-success'])
                 ],
             ],        

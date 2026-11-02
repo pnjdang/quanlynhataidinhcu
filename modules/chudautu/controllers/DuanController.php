@@ -6,6 +6,8 @@ use Yii;
 use app\modules\base\BaseController;
 use yii\data\ArrayDataProvider;
 
+use app\modules\services\AuthService;
+
 /**
  * DuanController implements the CRUD actions for Duan model.
  */
@@ -13,6 +15,34 @@ class DuanController extends BaseController
 {
 
     public $const;
+
+    public function behaviors()
+    {
+        return [
+            'access' => [
+                'class' => \yii\filters\AccessControl::class,
+                'rules' => [
+                    [
+                        'actions' => ['index'],
+                        'allow' => true,
+                        'roles' => ['@'],
+                    ],
+                    [
+                        'actions' => ['create'],
+                        'allow' => true,
+                        'roles' => ['@'],
+                        'matchCallback' => function ($rule, $action) {
+                            return AuthService::isAdmin() || AuthService::isChudautu();
+                        }
+                    ],
+                ],
+                'denyCallback' => function ($rule, $action) {
+                    Yii::$app->session->setFlash('danger', 'Bạn không có quyền truy cập vào chức năng này.');
+                    return $action->controller->redirect(Yii::$app->request->referrer ?: Yii::$app->homeUrl);
+                }
+            ],
+        ];
+    }
 
     public function init()
     {

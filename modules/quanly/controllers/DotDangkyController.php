@@ -43,23 +43,30 @@ class DotDangkyController extends BaseController
                 'class' => \yii\filters\AccessControl::class,
                 'rules' => [
                     [
-                        'actions' => ['index', 'view', 'create', 'select-hodan', 'preview-import', 'save-select-hodan', 'select-ccktdc', 'filter-algorithm', 'get-units', 'save-select-ccktdc', 'step4', 'update', 'delete', 'download-file', 'delete-file', 'import-ho-dan', 'save-import-direct', 'delete-hodan-from-dot', 'get-hodan-list', 'cap-ma-dinh-danh', 'select-hodan-modal', 'add-hodan-to-dot', 'select-boctham', 'update-canho', 'boctham-canho', 'boctham-nendat', 'delete-unit-from-dot', 'toggle-boctham'], // Thêm 'download-file' và các action khác
-                        'allow' => true,
-                        'roles' => ['@'], // Yêu cầu người dùng phải đăng nhập
-                        'matchCallback' => function ($rule, $action) {
-                            // Cho phép nếu là Admin hoặc tài khoản Phường/Xã (hàm này đã bao gồm check admin)
-                            return AuthService::isAdmin() || 
-                            AuthService::isDonviquanly() || //thêm quyền
-                            AuthService::isPhuongxa() || AuthService::isKhach();
-                        }
-                    ],
-                    [
-                        'actions' => ['create', 'select-hodan', 'preview-import', 'save-select-hodan', 'select-ccktdc', 'filter-by-circle', 'get-units', 'save-select-ccktdc', 'step4', 'update', 'delete', 'delete-file', 'import-ho-dan', 'save-import-direct', 'delete-hodan-from-dot', 'cap-ma-dinh-danh', 'select-hodan-modal', 'add-hodan-to-dot', 'select-boctham', 'update-canho', 'boctham-canho', 'boctham-nendat', 'delete-unit-from-dot', 'toggle-boctham'],
+                        'actions' => ['index', 'view', 'download-file', 'get-units', 'get-hodan-list'],
                         'allow' => true,
                         'roles' => ['@'],
                         'matchCallback' => function ($rule, $action) {
                             return AuthService::isAdmin() || 
-                            AuthService::isDonviquanly() || //thêm quyền
+                            AuthService::isDonviquanly() || 
+                            AuthService::isPhuongxa() || AuthService::isKhach();
+                        }
+                    ],
+                    [
+                        'actions' => [
+                            'create', 'select-hodan', 'preview-import', 'save-select-hodan', 
+                            'select-ccktdc', 'filter-algorithm', 'filter-by-circle', 'save-select-ccktdc', 
+                            'step4', 'update', 'delete', 'delete-file', 'import-ho-dan', 
+                            'save-import-direct', 'delete-hodan-from-dot', 'cap-ma-dinh-danh', 
+                            'select-hodan-modal', 'add-hodan-to-dot', 'select-boctham', 
+                            'update-canho', 'boctham-canho', 'boctham-nendat', 'delete-unit-from-dot', 
+                            'toggle-boctham'
+                        ],
+                        'allow' => true,
+                        'roles' => ['@'],
+                        'matchCallback' => function ($rule, $action) {
+                            return AuthService::isAdmin() || 
+                            AuthService::isDonviquanly() || 
                             AuthService::isPhuongxa();
                         }
                     ],
@@ -446,15 +453,32 @@ class DotDangkyController extends BaseController
     public function actionSelectCcktdc($id)
     {
         $model = $this->findModel($id);
+        $duan = $model->duanDtc;
+        $isDuanDacBiet = $duan && ($duan->truonghop_dacbiet === true || $duan->truonghop_dacbiet === 't' || $duan->truonghop_dacbiet == 1 || $duan->truonghop_dacbiet === '1');
+
+        $currentDotCanhoSubQuery = (new \yii\db\Query())
+            ->select('canho_id')
+            ->from('dot_canho')
+            ->where(['dot_id' => $id]);
+
+        $currentDotNendatSubQuery = (new \yii\db\Query())
+            ->select('nendat_id')
+            ->from('dot_nendat')
+            ->where(['dot_id' => $id]);
 
         // Lấy danh sách Chung cư có căn hộ trống (tối ưu hóa INNER JOIN Group By)
         $subQueryCanHo = (new \yii\db\Query())
             ->select(['chungcu_id', 'COUNT(*) as count_trong'])
             ->from('can_ho')
             ->where(['tiendo_id' => 1, 'status' => 1])
-            ->andWhere('trangthai_dacbiet IS NOT TRUE')
-            ->andWhere('trangthai_boctham IS NOT TRUE')
-            ->groupBy('chungcu_id');
+            ->andWhere('trangthai_boctham IS NOT TRUE');
+
+        $subQueryCanHo->andWhere([
+            'OR',
+            new \yii\db\Expression('trangthai_dacbiet IS NOT TRUE'),
+            ['id' => $currentDotCanhoSubQuery]
+        ]);
+        $subQueryCanHo->groupBy('chungcu_id');
 
         $chungCus = ChungCu::find()
             ->select([
@@ -477,9 +501,14 @@ class DotDangkyController extends BaseController
             ->select(['khu_tdc_id', 'COUNT(*) as count_trong'])
             ->from('nen_dat')
             ->where(['tiendo_id' => 1, 'status' => 1])
-            ->andWhere('trangthai_dacbiet IS NOT TRUE')
-            ->andWhere('trangthai_boctham IS NOT TRUE')
-            ->groupBy('khu_tdc_id');
+            ->andWhere('trangthai_boctham IS NOT TRUE');
+
+        $subQueryNenDat->andWhere([
+            'OR',
+            new \yii\db\Expression('trangthai_dacbiet IS NOT TRUE'),
+            ['id' => $currentDotNendatSubQuery]
+        ]);
+        $subQueryNenDat->groupBy('khu_tdc_id');
 
         $khuTdcs = KhuTdc::find()
             ->select([
@@ -548,7 +577,6 @@ class DotDangkyController extends BaseController
             ],
         ]);
 
-        $duan = $model->duanDtc;
         $theotuyen = $duan ? (bool)$duan->theotuyen : false;
         $duanLat = $duan ? $duan->lat : null;
         $duanLng = $duan ? $duan->long : null;
@@ -573,6 +601,7 @@ class DotDangkyController extends BaseController
             'theotuyen' => $theotuyen,
             'duanLat' => $duanLat,
             'duanLng' => $duanLng,
+            'isDuanDacBiet' => $isDuanDacBiet,
         ]);
     }
 
@@ -582,6 +611,10 @@ class DotDangkyController extends BaseController
     public function actionGetUnits($grid_id, $dot_id)
     {
         Yii::$app->response->format = Response::FORMAT_JSON;
+
+        $model = $this->findModel($dot_id);
+        $duan = $model->duanDtc;
+        $isDuanDacBiet = $duan && ($duan->truonghop_dacbiet === true || $duan->truonghop_dacbiet === 't' || $duan->truonghop_dacbiet == 1 || $duan->truonghop_dacbiet === '1');
 
         $prefix = substr($grid_id, 0, 3);
         $buildingId = (int)substr($grid_id, 3);
@@ -594,7 +627,7 @@ class DotDangkyController extends BaseController
                 ->column();
             $selectedMap = array_flip($selectedCanhoIds);
 
-            $units = CanHo::find()
+            $query = CanHo::find()
                 ->select([
                     'id', 'sohieu_can', 'khoi', 'tang', 'dientich', 
                     'giatri_hd', 'tinhtrangvatly_id'
@@ -606,8 +639,15 @@ class DotDangkyController extends BaseController
                     ['tiendo_id' => 1],
                     ['id' => $selectedCanhoIds]
                 ])
-                ->andWhere('trangthai_dacbiet IS NOT TRUE')
-                ->andWhere('trangthai_boctham IS NOT TRUE')
+                ->andWhere('trangthai_boctham IS NOT TRUE');
+
+            $query->andWhere([
+                'OR',
+                new \yii\db\Expression('trangthai_dacbiet IS NOT TRUE'),
+                ['id' => $selectedCanhoIds]
+            ]);
+
+            $units = $query
                 ->orderBy(['khoi' => SORT_ASC, 'tang' => SORT_ASC, 'sohieu_can' => SORT_ASC])
                 ->asArray()
                 ->all();
@@ -640,7 +680,7 @@ class DotDangkyController extends BaseController
                 ->column();
             $selectedMap = array_flip($selectedNendatIds);
 
-            $units = NenDat::find()
+            $query = NenDat::find()
                 ->select([
                     'id', 'sohieu_can', 'soto_bando', 'sothua', 'khoi',
                     'dientich', 'giatri_hd', 'trangthaiphaply_id'
@@ -652,8 +692,15 @@ class DotDangkyController extends BaseController
                     ['tiendo_id' => 1],
                     ['id' => $selectedNendatIds]
                 ])
-                ->andWhere('trangthai_dacbiet IS NOT TRUE')
-                ->andWhere('trangthai_boctham IS NOT TRUE')
+                ->andWhere('trangthai_boctham IS NOT TRUE');
+
+            $query->andWhere([
+                'OR',
+                new \yii\db\Expression('trangthai_dacbiet IS NOT TRUE'),
+                ['id' => $selectedNendatIds]
+            ]);
+
+            $units = $query
                 ->orderBy(['sohieu_can' => SORT_ASC])
                 ->asArray()
                 ->all();
@@ -705,6 +752,8 @@ class DotDangkyController extends BaseController
         if (!$dot) {
             return ['success' => false, 'message' => 'Đợt đăng ký không tồn tại'];
         }
+        $duan = $dot->duanDtc;
+        $isDuanDacBiet = $duan && ($duan->truonghop_dacbiet === true || $duan->truonghop_dacbiet === 't' || $duan->truonghop_dacbiet == 1 || $duan->truonghop_dacbiet === '1');
 
         $nhucauCanHo = (int)$dot->nhucau_canho;
         $nhucauNenDat = (int)$dot->nhucau_nendat;
@@ -723,6 +772,7 @@ class DotDangkyController extends BaseController
 
         try {
             // Lấy Chung cư có quỹ trống (cần count_trong và distance)
+            $dacBietFilterCanHo = "AND (trangthai_dacbiet IS NOT TRUE OR id IN (SELECT canho_id FROM dot_canho WHERE dot_id = " . (int)$dotId . "))";
             $sqlCanHo = "
                 SELECT cc.id, 'Chung cư' as type, 'cc_' as prefix,
                        sq.count_trong,
@@ -732,7 +782,7 @@ class DotDangkyController extends BaseController
                     SELECT chungcu_id, COUNT(*) as count_trong 
                     FROM can_ho 
                     WHERE tiendo_id = 1 AND status = 1 
-                      AND trangthai_dacbiet IS NOT TRUE 
+                      {$dacBietFilterCanHo}
                       AND trangthai_boctham IS NOT TRUE 
                     GROUP BY chungcu_id
                 ) sq ON sq.chungcu_id = cc.id
@@ -746,6 +796,7 @@ class DotDangkyController extends BaseController
             ])->queryAll();
 
             // Lấy Khu TĐC có quỹ trống
+            $dacBietFilterNenDat = "AND (trangthai_dacbiet IS NOT TRUE OR id IN (SELECT nendat_id FROM dot_nendat WHERE dot_id = " . (int)$dotId . "))";
             $sqlNenDat = "
                 SELECT kt.id, 'Khu TĐC' as type, 'kt_' as prefix,
                        sq.count_trong,
@@ -755,7 +806,7 @@ class DotDangkyController extends BaseController
                     SELECT khu_tdc_id, COUNT(*) as count_trong 
                     FROM nen_dat 
                     WHERE tiendo_id = 1 AND status = 1 
-                      AND trangthai_dacbiet IS NOT TRUE 
+                      {$dacBietFilterNenDat}
                       AND trangthai_boctham IS NOT TRUE 
                     GROUP BY khu_tdc_id
                 ) sq ON sq.khu_tdc_id = kt.id
@@ -869,6 +920,21 @@ class DotDangkyController extends BaseController
                 return $this->redirect(['select-ccktdc', 'id' => $id]);
             }
 
+            $duan = $model->duanDtc;
+            $isDuanDacBiet = $duan && ($duan->truonghop_dacbiet === true || $duan->truonghop_dacbiet === 't' || $duan->truonghop_dacbiet == 1 || $duan->truonghop_dacbiet === '1');
+
+            // Lấy danh sách căn hộ / nền đất đã chọn TRƯỚC ĐÓ trong đợt này
+            $oldCanhoIds = (new \yii\db\Query())
+                ->select('canho_id')
+                ->from('dot_canho')
+                ->where(['dot_id' => $id])
+                ->column();
+            $oldNendatIds = (new \yii\db\Query())
+                ->select('nendat_id')
+                ->from('dot_nendat')
+                ->where(['dot_id' => $id])
+                ->column();
+
             $allCcIds = [];
             $allKtIds = [];
             $finalCanhoIds = [];
@@ -926,66 +992,148 @@ class DotDangkyController extends BaseController
                 }
             }
 
-            if (empty($allCcIds) && empty($allKtIds) && empty($finalCanhoIds) && empty($finalNendatIds)) {
+            // Lấy danh sách ID căn hộ khi chọn cả chung cư (mode = all)
+            $canhoFromAllCc = [];
+            if (!empty($allCcIds)) {
+                $qCanHo = (new \yii\db\Query())
+                    ->select('id')
+                    ->from('can_ho')
+                    ->where(['chungcu_id' => $allCcIds, 'tiendo_id' => 1, 'status' => 1])
+                    ->andWhere('trangthai_boctham IS NOT TRUE');
+                $qCanHo->andWhere([
+                    'OR',
+                    new \yii\db\Expression('trangthai_dacbiet IS NOT TRUE'),
+                    ['id' => $oldCanhoIds]
+                ]);
+                $canhoFromAllCc = $qCanHo->column();
+            }
+            $newCanhoIds = array_values(array_unique(array_merge($canhoFromAllCc, $finalCanhoIds)));
+
+            // Lấy danh sách ID nền đất khi chọn cả khu TĐC (mode = all)
+            $nendatFromAllKt = [];
+            if (!empty($allKtIds)) {
+                $qNenDat = (new \yii\db\Query())
+                    ->select('id')
+                    ->from('nen_dat')
+                    ->where(['khu_tdc_id' => $allKtIds, 'tiendo_id' => 1, 'status' => 1])
+                    ->andWhere('trangthai_boctham IS NOT TRUE');
+                $qNenDat->andWhere([
+                    'OR',
+                    new \yii\db\Expression('trangthai_dacbiet IS NOT TRUE'),
+                    ['id' => $oldNendatIds]
+                ]);
+                $nendatFromAllKt = $qNenDat->column();
+            }
+            $newNendatIds = array_values(array_unique(array_merge($nendatFromAllKt, $finalNendatIds)));
+
+            if (!$isDuanDacBiet) {
+                if (!empty($newCanhoIds)) {
+                    $newCanhoIds = (new \yii\db\Query())
+                        ->select('id')
+                        ->from('can_ho')
+                        ->where(['id' => $newCanhoIds])
+                        ->andWhere('trangthai_dacbiet IS NOT TRUE')
+                        ->column();
+                }
+                if (!empty($newNendatIds)) {
+                    $newNendatIds = (new \yii\db\Query())
+                        ->select('id')
+                        ->from('nen_dat')
+                        ->where(['id' => $newNendatIds])
+                        ->andWhere('trangthai_dacbiet IS NOT TRUE')
+                        ->column();
+                }
+            }
+
+            if (empty($newCanhoIds) && empty($newNendatIds)) {
                 Yii::$app->session->setFlash('warning', 'Vui lòng chọn ít nhất một căn hộ hoặc nền đất.');
                 return $this->redirect(['select-ccktdc', 'id' => $id]);
             }
 
+            // Tìm những căn hộ / nền đất bị BỎ CHỌN (đã có trước đó nhưng đợt này không còn được chọn)
+            $deselectedCanhoIds = array_diff($oldCanhoIds, $newCanhoIds);
+            $deselectedNendatIds = array_diff($oldNendatIds, $newNendatIds);
+
             $transaction = Yii::$app->db->beginTransaction();
             try {
-                // Xóa dữ liệu cũ của đợt này
+                // 1. Cập nhật các căn hộ / nền đất bị BỎ CHỌN: đổi trangthai_dacbiet = false
+                if (!empty($deselectedCanhoIds)) {
+                    Yii::$app->db->createCommand()
+                        ->update('can_ho', ['trangthai_dacbiet' => false], ['id' => array_values($deselectedCanhoIds)])
+                        ->execute();
+                }
+                if (!empty($deselectedNendatIds)) {
+                    Yii::$app->db->createCommand()
+                        ->update('nen_dat', ['trangthai_dacbiet' => false], ['id' => array_values($deselectedNendatIds)])
+                        ->execute();
+                }
+
+                // 2. Nếu dự án là "đặc biệt":
+                // - Cập nhật trangthai_dacbiet = true cho tất cả căn hộ / nền đất được chọn
+                // - Kiểm tra và loại bỏ các vị trí này khỏi tất cả các đợt đăng ký khác (dot_id != $id)
+                //   để ưu tiên duy nhất cho dự án đặc biệt
+                $removedFromOtherDotsCount = 0;
+                if ($isDuanDacBiet) {
+                    if (!empty($newCanhoIds)) {
+                        Yii::$app->db->createCommand()
+                            ->update('can_ho', ['trangthai_dacbiet' => true], ['id' => $newCanhoIds])
+                            ->execute();
+
+                        $deletedOtherCanho = Yii::$app->db->createCommand()
+                            ->delete('dot_canho', [
+                                'and',
+                                ['!=', 'dot_id', $id],
+                                ['in', 'canho_id', $newCanhoIds]
+                            ])
+                            ->execute();
+                        $removedFromOtherDotsCount += $deletedOtherCanho;
+                    }
+                    if (!empty($newNendatIds)) {
+                        Yii::$app->db->createCommand()
+                            ->update('nen_dat', ['trangthai_dacbiet' => true], ['id' => $newNendatIds])
+                            ->execute();
+
+                        $deletedOtherNendat = Yii::$app->db->createCommand()
+                            ->delete('dot_nendat', [
+                                'and',
+                                ['!=', 'dot_id', $id],
+                                ['in', 'nendat_id', $newNendatIds]
+                            ])
+                            ->execute();
+                        $removedFromOtherDotsCount += $deletedOtherNendat;
+                    }
+                }
+
+                // 3. Xóa dữ liệu cũ của đợt này và lưu lại danh sách mới
                 Yii::$app->db->createCommand()->delete('dot_canho', ['dot_id' => $id])->execute();
                 Yii::$app->db->createCommand()->delete('dot_nendat', ['dot_id' => $id])->execute();
 
-                // 1. Lưu Căn hộ
-                if (!empty($allCcIds)) {
-                    $sqlCanHo = "INSERT INTO dot_canho (dot_id, canho_id, status, created_at) 
-                                 SELECT :dot_id, id, 1, NOW()
-                                 FROM can_ho 
-                                 WHERE chungcu_id IN (" . implode(',', array_map('intval', $allCcIds)) . ")
-                                 AND tiendo_id = 1 AND status = 1 
-                                 AND trangthai_dacbiet IS NOT TRUE 
-                                 AND trangthai_boctham IS NOT TRUE ";
-                    Yii::$app->db->createCommand($sqlCanHo, [':dot_id' => $id])->execute();
-                }
-
-                if (!empty($finalCanhoIds)) {
-                    $uniqueCanhoIds = array_unique($finalCanhoIds);
+                if (!empty($newCanhoIds)) {
                     $rowsCanHo = [];
-                    foreach ($uniqueCanhoIds as $uid) {
-                        $rowsCanHo[] = [$id, $uid, 1, new \yii\db\Expression('NOW()')];
+                    foreach ($newCanhoIds as $uid) {
+                        $rowsCanHo[] = [$id, (int)$uid, 1, new \yii\db\Expression('NOW()')];
                     }
                     Yii::$app->db->createCommand()->batchInsert('dot_canho', ['dot_id', 'canho_id', 'status', 'created_at'], $rowsCanHo)->execute();
                 }
 
-                // 2. Lưu Nền đất
-                if (!empty($allKtIds)) {
-                    $sqlNenDat = "INSERT INTO dot_nendat (dot_id, nendat_id, status, created_at) 
-                                  SELECT :dot_id, id, 1, NOW()
-                                  FROM nen_dat 
-                                  WHERE khu_tdc_id IN (" . implode(',', array_map('intval', $allKtIds)) . ")
-                                  AND tiendo_id = 1 AND status = 1 
-                                  AND trangthai_dacbiet IS NOT TRUE 
-                                  AND trangthai_boctham IS NOT TRUE ";
-                    Yii::$app->db->createCommand($sqlNenDat, [':dot_id' => $id])->execute();
-                }
-
-                if (!empty($finalNendatIds)) {
-                    $uniqueNendatIds = array_unique($finalNendatIds);
+                if (!empty($newNendatIds)) {
                     $rowsNenDat = [];
-                    foreach ($uniqueNendatIds as $uid) {
-                        $rowsNenDat[] = [$id, $uid, 1, new \yii\db\Expression('NOW()')];
+                    foreach ($newNendatIds as $uid) {
+                        $rowsNenDat[] = [$id, (int)$uid, 1, new \yii\db\Expression('NOW()')];
                     }
                     Yii::$app->db->createCommand()->batchInsert('dot_nendat', ['dot_id', 'nendat_id', 'status', 'created_at'], $rowsNenDat)->execute();
                 }
 
                 $transaction->commit();
                 $submitType = Yii::$app->request->post('submit_type', 'continue');
+                $extraMsg = $removedFromOtherDotsCount > 0 
+                    ? " (Đã tự động loại bỏ $removedFromOtherDotsCount vị trí khỏi các đợt khác để ưu tiên duy nhất cho dự án đặc biệt)" 
+                    : "";
                 if ($submitType === 'complete') {
-                    Yii::$app->session->setFlash('success', 'Đã lưu danh mục căn hộ/nền đất được chọn và hoàn tất đợt đăng ký.');
+                    Yii::$app->session->setFlash('success', 'Đã lưu danh mục căn hộ/nền đất được chọn và hoàn tất đợt đăng ký.' . $extraMsg);
                     return $this->redirect(['view', 'id' => $id]);
                 } else {
-                    Yii::$app->session->setFlash('success', 'Đã lưu danh mục căn hộ/nền đất được chọn.');
+                    Yii::$app->session->setFlash('success', 'Đã lưu danh mục căn hộ/nền đất được chọn.' . $extraMsg);
                     return $this->redirect(['select-boctham', 'id' => $id]);
                 }
             } catch (\Exception $e) {
@@ -1211,15 +1359,22 @@ class DotDangkyController extends BaseController
             return ['success' => false, 'message' => 'Thiếu dữ liệu.'];
         }
 
-        $this->findModel($dotId);
+        $dot = $this->findModel($dotId);
+        $duan = $dot->duanDtc;
+        $isDuanDacBiet = $duan && ($duan->truonghop_dacbiet === true || $duan->truonghop_dacbiet === 't' || $duan->truonghop_dacbiet == 1 || $duan->truonghop_dacbiet === '1');
+
         try {
             if ($type === 'canho') {
                 $deleted = Yii::$app->db->createCommand()
                     ->delete('dot_canho', ['dot_id' => $dotId, 'canho_id' => $unitId])
                     ->execute();
                 if ($deleted > 0) {
+                    $updateFields = ['trangthai_boctham' => false];
+                    if ($isDuanDacBiet) {
+                        $updateFields['trangthai_dacbiet'] = false;
+                    }
                     Yii::$app->db->createCommand()
-                        ->update('can_ho', ['trangthai_boctham' => false], ['id' => $unitId])
+                        ->update('can_ho', $updateFields, ['id' => $unitId])
                         ->execute();
                 }
             } else {
@@ -1227,8 +1382,12 @@ class DotDangkyController extends BaseController
                     ->delete('dot_nendat', ['dot_id' => $dotId, 'nendat_id' => $unitId])
                     ->execute();
                 if ($deleted > 0) {
+                    $updateFields = ['trangthai_boctham' => false];
+                    if ($isDuanDacBiet) {
+                        $updateFields['trangthai_dacbiet'] = false;
+                    }
                     Yii::$app->db->createCommand()
-                        ->update('nen_dat', ['trangthai_boctham' => false], ['id' => $unitId])
+                        ->update('nen_dat', $updateFields, ['id' => $unitId])
                         ->execute();
                 }
             }
@@ -1531,7 +1690,7 @@ class DotDangkyController extends BaseController
             Yii::$app->response->format = Response::FORMAT_JSON;
             if ($request->isPost) {
                 $model->status = 0;
-                $model->save();
+                $model->save(false);
                 return [
                     'forcedClose' => true,
                     'redirect' => Url::to(['index'])

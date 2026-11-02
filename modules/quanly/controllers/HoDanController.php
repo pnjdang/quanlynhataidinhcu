@@ -206,7 +206,7 @@ class HoDanController extends BaseController
             Yii::$app->response->format = Response::FORMAT_JSON;
             if ($request->isPost) {
                 $model->status = 0;
-                $model->save();
+                $model->save(false);
                 return [
                     'forcedClose' => true,
                     'redirect' => Url::to(['index'])

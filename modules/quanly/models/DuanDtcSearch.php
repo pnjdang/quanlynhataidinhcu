@@ -64,7 +64,6 @@ class DuanDtcSearch extends DuanDtc
             'nhucau_nendat' => $this->nhucau_nendat,
             'trong_diem' => $this->trong_diem,
             'theotuyen' => $this->theotuyen,
-            'truonghop_dacbiet' => $this->truonghop_dacbiet,
             'ngay_khoicong' => $this->ngay_khoicong,
             'ngay_hoanthanh' => $this->ngay_hoanthanh,
             'tyle_hoanthanh' => $this->tyle_hoanthanh,
@@ -75,6 +74,18 @@ class DuanDtcSearch extends DuanDtc
             'lat' => $this->lat,
             'long' => $this->long,
         ]);
+
+        if ($this->truonghop_dacbiet !== null && $this->truonghop_dacbiet !== '') {
+            $isSpecial = ($this->truonghop_dacbiet === true || $this->truonghop_dacbiet === '1' || $this->truonghop_dacbiet == 1);
+            if ($isSpecial) {
+                $query->andWhere(['duan_dtc.truonghop_dacbiet' => true]);
+            } else {
+                $query->andWhere(['or', 
+                    ['duan_dtc.truonghop_dacbiet' => false], 
+                    ['is', 'duan_dtc.truonghop_dacbiet', null]
+                ]);
+            }
+        }
 
         $pxIds = is_array($this->phuongxa_ids) ? array_filter($this->phuongxa_ids) : $this->phuongxa_ids;
         if (!empty($pxIds)) {

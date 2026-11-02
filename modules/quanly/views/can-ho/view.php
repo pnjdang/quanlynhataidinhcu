@@ -28,6 +28,9 @@ $docFiles = SysFiles::find()->where([
     'object_type' => app\modules\quanly\models\CanHo::class,
     'group_code' => 'CAN_HO_TAILIEU'
 ])->all();
+
+$isDacBiet = ($model->trangthai_dacbiet === true || $model->trangthai_dacbiet === 't' || $model->trangthai_dacbiet == 1 || $model->trangthai_dacbiet === '1');
+$isBocTham = ($model->trangthai_boctham === true || $model->trangthai_boctham === 't' || $model->trangthai_boctham == 1 || $model->trangthai_boctham === '1');
 ?>
 <style>
     .view-label {
@@ -47,11 +50,31 @@ $docFiles = SysFiles::find()->where([
 
 <div class="row">
     <div class="col-lg-12">
-        <div class="block block-themed">
-            <div class="block-header">
-                <h3 class="block-title">Thông tin chi tiết: <?= Html::encode($model->ch_madinhdanh ?: $model->sohieu_can ?: $model->id) ?></h3>
+        <div class="block block-themed <?= $isDacBiet ? 'border border-warning' : '' ?>">
+            <div class="block-header <?= $isDacBiet ? 'bg-warning bg-opacity-25 text-dark' : '' ?>">
+                <h3 class="block-title <?= $isDacBiet ? 'text-dark fw-bold' : '' ?>">
+                    Thông tin chi tiết: <?= Html::encode($model->ch_madinhdanh ?: $model->sohieu_can ?: $model->id) ?>
+                    <?php if ($isDacBiet): ?>
+                        <span class="badge bg-warning text-dark border ms-2 fs-6"><i class="fa fa-star me-1 text-danger"></i>Trường hợp đặc biệt</span>
+                    <?php endif; ?>
+                </h3>
+                <div class="block-options">
+                    <?= Html::a('<i class="fa fa-history me-1"></i> Lịch sử thay đổi', ['/version/index', 'table' => $model::tableName(), 'id' => $model->id], ['class' => 'btn btn-sm btn-alt-info']) ?>
+                </div>
             </div>
             <div class="block-content">
+
+                <?php if ($isDacBiet): ?>
+                    <div class="alert alert-warning border-start border-warning border-4 shadow-sm mb-4 d-flex align-items-center">
+                        <div class="me-3 fs-3 text-warning">
+                            <i class="fa fa-star"></i>
+                        </div>
+                        <div>
+                            <h6 class="alert-heading mb-1 fw-bold text-dark"><i class="fa fa-exclamation-triangle text-warning me-1"></i> Căn hộ thuộc trường hợp ĐẶC BIỆT</h6>
+                            <p class="mb-0 text-muted small">Căn hộ này đã được chọn phục vụ cho dự án tái định cư đặc biệt.</p>
+                        </div>
+                    </div>
+                <?php endif; ?>
 
                 <!-- Card 1: Thông tin cơ bản & Vị trí -->
                 <div class="card mb-4 border">
@@ -78,11 +101,19 @@ $docFiles = SysFiles::find()->where([
                             </div>
                             <div class="col-md-4">
                                 <div class="view-label"><?= $model->getAttributeLabel('trangthai_dacbiet') ?></div>
-                                <div class="view-value"><?= $model->trangthai_dacbiet ? 'Có' : 'Không' ?></div>
+                                <div class="view-value">
+                                    <?= $isDacBiet 
+                                        ? '<span class="badge bg-warning text-dark px-2 py-1"><i class="fa fa-star me-1"></i>Có (Trường hợp đặc biệt)</span>' 
+                                        : '<span class="badge bg-light text-muted border px-2 py-1">Không</span>' ?>
+                                </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="view-label"><?= $model->getAttributeLabel('trangthai_boctham') ?></div>
-                                <div class="view-value"><?= ($model->trangthai_boctham == 1 || $model->trangthai_boctham === 't' || $model->trangthai_boctham === true) ? 'Đã bốc thăm' : 'Chưa bốc thăm' ?></div>
+                                <div class="view-value">
+                                    <?= $isBocTham 
+                                        ? '<span class="badge bg-success px-2 py-1"><i class="fa fa-check-circle me-1"></i>Đã bốc thăm</span>' 
+                                        : '<span class="badge bg-secondary px-2 py-1"><i class="fa fa-clock me-1"></i>Chưa bốc thăm</span>' ?>
+                                </div>
                             </div>
                         </div>
 
@@ -522,42 +553,12 @@ $docFiles = SysFiles::find()->where([
                     </div>
                 </div>
 
-                <!-- Thông tin hộ dân được bố trí -->
-                <div class="card mb-4 border">
-                    <div class="card-header bg-light py-2">
-                        <h6 class="mb-0 fw-bold text-primary"><i class="fa fa-house-user me-1"></i> Thông tin hộ dân được bố trí</h6>
-                    </div>
-                    <div class="card-body">
-                        <?php
-                        if ($model->nguoidan_id && ($hoDan = HoDan::findOne($model->nguoidan_id))) {
-                            ?>
-                            <div class="table-responsive">
-                                <table class="table table-bordered table-striped table-vcenter">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th>Họ và tên</th>
-                                            <th>CCCD</th>
-                                            <th>Địa chỉ thường trú</th>
-                                            <th>Địa chỉ giải tỏa</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td><strong><?= Html::encode($hoDan->ten) ?></strong></td>
-                                            <td><?= Html::encode($hoDan->cccd) ?></td>
-                                            <td><?= Html::encode($hoDan->diachi_thuongtru) ?></td>
-                                            <td><?= Html::encode($hoDan->diachi_giaitoa) ?></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                            <?php
-                        } else {
-                            echo '<div class="alert alert-secondary mb-0"><i class="fa fa-info-circle me-1"></i> Chưa có thông tin người dân (Thông tin này được cập nhật ở quy trình bố trí/bốc thăm).</div>';
-                        }
-                        ?>
-                    </div>
-                </div>
+                <!-- Thông tin dự án lựa chọn & bố trí tái định cư (thay thế bảng thông tin hộ dân) -->
+                <?= $this->render('@app/modules/quanly/views/common/_duan_selection_table', [
+                    'model' => $model,
+                    'type' => 'canho',
+                    'isView' => true,
+                ]) ?>
 
                 <!-- Audit info -->
                 <div class="row">
@@ -582,7 +583,10 @@ $docFiles = SysFiles::find()->where([
                 <div class="row mb-3 mt-3">
                     <div class="col-lg-12">
                         <?php if (!Yii::$app->request->isAjax){ ?>
-                            <?= Html::a('<i class="fa fa-pen me-1"></i> Cập nhật', ['update', 'id' => $model->id], ['class' => 'btn btn-primary float-start']) ?>
+                            <?php if (!AuthService::isKhach()): ?>
+                                <?= Html::a('<i class="fa fa-pen me-1"></i> Cập nhật', ['update', 'id' => $model->id], ['class' => 'btn btn-primary float-start']) ?>
+                            <?php endif; ?>
+                            <?= Html::a('<i class="fa fa-history me-1"></i> Lịch sử thay đổi', ['/version/index', 'table' => $model::tableName(), 'id' => $model->id], ['class' => 'btn btn-info text-white float-start ms-2']) ?>
                             <?= Html::a('<i class="fa fa-arrow-left me-1"></i> Quay lại', ['index'], ['class' => 'btn btn-outline-secondary float-end']) ?>
                         <?php } ?>
                     </div>

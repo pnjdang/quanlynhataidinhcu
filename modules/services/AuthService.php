@@ -38,9 +38,9 @@ class AuthService
         // ============================================================
 
         //Nếu có user giả lập được set, trả về ngay
-        // if (self::$overrideUser !== null) {
-        //     return self::$overrideUser;
-        // }
+        if (self::$overrideUser !== null) {
+            return self::$overrideUser;
+        }
 
         if (Yii::$app->user->isGuest) {
             return null;
@@ -131,13 +131,24 @@ class AuthService
 
     /**
      * Nhóm quyền: Khách (KHACH)
-     * Tài khoản dùng để xem (Guest) với các quyền bị giới hạn (sẽ setup sau)
+     * Tài khoản dùng để xem (Guest / Read-only), chỉ được xem index/view, không có quyền thêm/sửa/xóa
      */
     public static function isKhach()
     {
-        if (self::isAdmin()) return true;
         $user = self::getUser();
         if (!$user || !$user->loaitaikhoan) return false;
         return $user->loaitaikhoan->code === self::ROLE_KHACH;
+    }
+
+    /**
+     * Kiểm tra người dùng có quyền cập nhật / chỉnh sửa / xóa dữ liệu hay không.
+     * Tài khoản Khách (KHACH) tuyệt đối không có quyền sửa đổi.
+     */
+    public static function canModify()
+    {
+        if (self::isKhach()) {
+            return false;
+        }
+        return self::isAdmin() || self::isSoxaydung() || self::isDonviquanly() || self::isPhuongxa() || self::isPhuongxaNendat() || self::isQuanlyNendat();
     }
 }
