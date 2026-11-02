@@ -12,21 +12,25 @@ return [
         'attribute' => 'ten',
         'label' => 'Tên dự án',
         'format' => 'raw',
-        'value' => function ($model) {
+        'value' => function ($model) use ($duanCoDot) {
             $id = is_array($model) ? ($model['id'] ?? null) : ($model->id ?? null);
             $ten = is_array($model) ? ($model['ten'] ?? '') : ($model->ten ?? '');
             if (!$ten) {
                 return '-';
             }
+            // Dự án chưa có đợt đăng ký thì hiển thị tên màu cam ($duanCoDot được tính sẵn ở controller)
+            $coDot = $id && isset($duanCoDot[$id]);
+            $style = $coDot ? '' : 'color: #fd7e14;';
             if ($id) {
                 return Html::a(Html::encode($ten), ['/quanly/duan-dtc/view', 'id' => $id], [
                     'target' => '_blank',
                     'data-pjax' => 0,
                     'class' => 'text-decoration-none fw-semibold',
-                    'title' => 'Xem chi tiết thông tin dự án'
+                    'style' => $style,
+                    'title' => $coDot ? 'Xem chi tiết thông tin dự án' : 'Dự án chưa có đợt đăng ký - Xem chi tiết'
                 ]);
             }
-            return Html::encode($ten);
+            return Html::tag('span', Html::encode($ten), ['style' => $style]);
         },
     ],
     [

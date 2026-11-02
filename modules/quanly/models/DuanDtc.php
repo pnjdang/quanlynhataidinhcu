@@ -49,9 +49,13 @@ use Yii;
 class DuanDtc extends \app\modules\base\BaseModel
 {
 
-    public $phuongxa_ids;
-    public $tiendo_ids;
     public $file_tailieu;
+
+    // phuongxa_ids / tiendo_ids được load lazy qua getter (tránh 4 query mỗi bản ghi trong afterFind)
+    private $_phuongxa_ids;
+    private $_phuongxa_ids_loaded = false;
+    private $_tiendo_ids;
+    private $_tiendo_ids_loaded = false;
 
 
     /**
@@ -184,23 +188,48 @@ class DuanDtc extends \app\modules\base\BaseModel
         return $this->hasMany(DmTiendoDtc::class, ['id' => 'tiendo_id'])->viaTable('duandtc_tiendo', ['duandtc_id' => 'id']);
     }
 
-    public function afterFind()
+    public function getPhuongxa_ids()
     {
-        parent::afterFind();
-        if (!$this->isNewRecord) {
-            $this->phuongxa_ids = $this->getPhuongxas()->select('id')->column();
-            $this->tiendo_ids = $this->getTiendos()->select('id')->column();
+        if (!$this->_phuongxa_ids_loaded) {
+            $this->_phuongxa_ids = $this->isNewRecord ? null : $this->getPhuongxas()->select('id')->column();
+            $this->_phuongxa_ids_loaded = true;
         }
+        return $this->_phuongxa_ids;
+    }
+
+    public function setPhuongxa_ids($value)
+    {
+        $this->_phuongxa_ids = $value;
+        $this->_phuongxa_ids_loaded = true;
+    }
+
+    public function getTiendo_ids()
+    {
+        if (!$this->_tiendo_ids_loaded) {
+            $this->_tiendo_ids = $this->isNewRecord ? null : $this->getTiendos()->select('id')->column();
+            $this->_tiendo_ids_loaded = true;
+        }
+        return $this->_tiendo_ids;
+    }
+
+    public function setTiendo_ids($value)
+    {
+        $this->_tiendo_ids = $value;
+        $this->_tiendo_ids_loaded = true;
     }
 
     public function afterSave($insert, $changedAttributes)
     {
         parent::afterSave($insert, $changedAttributes);
 
+        // Đọc trước khi deleteAll để getter lazy không load ra danh sách rỗng
+        $phuongxaIds = $this->phuongxa_ids;
+        $tiendoIds = $this->tiendo_ids;
+
         DuantdcPx::deleteAll(['duan_id' => $this->id]);
 
-        if (!empty($this->phuongxa_ids)) {
-            foreach ($this->phuongxa_ids as $phuongxa_id) {
+        if (!empty($phuongxaIds)) {
+            foreach ($phuongxaIds as $phuongxa_id) {
                 $duanPx = new DuantdcPx();
                 $duanPx->duan_id = $this->id;
                 $duanPx->phuongxa_id = $phuongxa_id;
@@ -210,8 +239,8 @@ class DuanDtc extends \app\modules\base\BaseModel
         
         DuandtcTiendo::deleteAll(['duandtc_id' => $this->id]);
         
-        if (!empty($this->tiendo_ids)) {
-            foreach ($this->tiendo_ids as $tiendo_id) {
+        if (!empty($tiendoIds)) {
+            foreach ($tiendoIds as $tiendo_id) {
                 $tiendo = new DuandtcTiendo();
                 $tiendo->duandtc_id = $this->id;
                 $tiendo->tiendo_id = $tiendo_id;

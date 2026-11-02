@@ -44,32 +44,30 @@ if ($phuongId && ($modelPhuong = Phuongxa::findOne($phuongId))) {
 $totalCanhoChuachon = max(0, $totalCanhoPhucvu - $totalCanhoDachon);
 $totalNendatChuachon = max(0, $totalNendatPhucvu - $totalNendatDachon);
 
-$queryDuanDtc = \app\modules\quanly\models\DuanDtc::find()->alias('duan_dtc')->where(['duan_dtc.status' => 1]);
-$queryChungCu = ChungCu::find()->where(['status' => 1]);
 $queryCanHo = CanHo::find()->alias('t')->where(['t.status' => 1]);
-$queryKhuTdc = KhuTdc::find()->where(['status' => 1]);
 $queryNenDat = NenDat::find()->alias('t')->where(['t.status' => 1]);
 
 if ($phuongId) {
-    $queryDuanDtc->innerJoin('duantdc_px', 'duantdc_px.duan_id = duan_dtc.id')->andWhere(['duantdc_px.phuongxa_id' => $phuongId, 'duantdc_px.status' => 1]);
-    $queryChungCu->andWhere(['phuongxa_id' => $phuongId]);
     $queryCanHo->innerJoin('chung_cu', 'chung_cu.id = t.chungcu_id')->andWhere(['chung_cu.phuongxa_id' => $phuongId]);
-    $queryKhuTdc->andWhere(['phuongxa_id' => $phuongId]);
     $queryNenDat->innerJoin('khu_tdc', 'khu_tdc.id = t.khu_tdc_id')->andWhere(['khu_tdc.phuongxa_id' => $phuongId]);
 }
 
-$countDuanDtc = $queryDuanDtc->count();
-$countChungCu = $queryChungCu->count();
-$countCanHo = (clone $queryCanHo)->count();
-$countCanHoDaBanGiao = (clone $queryCanHo)->andWhere(['t.tiendo_id' => 2])->count();
-$countCanHoChuaBoTri = (clone $queryCanHo)->andWhere(['t.tiendo_id' => 1])->count();
-$countCanHoDaBoTri = (clone $queryCanHo)->andWhere(['t.tiendo_id' => 3])->count();
+// Tổng số chung cư / khu TĐC đã có sẵn trong dataProvider (cùng điều kiện lọc)
+$countChungCu = $dataProviderChungCu->getTotalCount();
+$countKhuTdc = $dataProviderKhuTdc->getTotalCount();
 
-$countKhuTdc = $queryKhuTdc->count();
-$countNenDat = (clone $queryNenDat)->count();
-$countNenDatDaBanGiao = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 2])->count();
-$countNenDatChuaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 1])->count();
-$countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->count();
+// Đếm căn hộ / nền đất theo tiến độ bằng 1 query GROUP BY thay vì nhiều query COUNT
+$canHoByTiendo = ArrayHelper::map($queryCanHo->select(['t.tiendo_id', 'cnt' => 'COUNT(*)'])->groupBy('t.tiendo_id')->asArray()->all(), 'tiendo_id', 'cnt');
+$countCanHo = array_sum($canHoByTiendo);
+$countCanHoDaBanGiao = (int) ($canHoByTiendo[2] ?? 0);
+$countCanHoChuaBoTri = (int) ($canHoByTiendo[1] ?? 0);
+$countCanHoDaBoTri = (int) ($canHoByTiendo[3] ?? 0);
+
+$nenDatByTiendo = ArrayHelper::map($queryNenDat->select(['t.tiendo_id', 'cnt' => 'COUNT(*)'])->groupBy('t.tiendo_id')->asArray()->all(), 'tiendo_id', 'cnt');
+$countNenDat = array_sum($nenDatByTiendo);
+$countNenDatDaBanGiao = (int) ($nenDatByTiendo[2] ?? 0);
+$countNenDatChuaBoTri = (int) ($nenDatByTiendo[1] ?? 0);
+$countNenDatDaBoTri = (int) ($nenDatByTiendo[3] ?? 0);
 ?>
 
 <div class="block block-themed">
@@ -451,7 +449,9 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
                     'type' => ' block-themed',
                     'headingOptions' => ['class' => 'block-header d-block'],
                     'heading' => '<i class="fa fa-list"></i> ' .  'Danh sách dự án có nhu cầu tái định cư',
-                    'footerOptions' => ['class' => 'ps-4 pb-3']
+                    'footerOptions' => ['class' => 'ps-4 pb-3'],
+                    'before' => '<span class="me-3"><i class="fa fa-square me-1" style="color: #fd7e14;"></i>Chưa có đợt đăng ký</span>'
+                        . '<span><i class="fa fa-square me-1 text-primary"></i>Đã có đợt đăng ký</span>',
                 ]
             ]) ?>
         </div>
@@ -508,17 +508,15 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
                                 [
                                     'label' => 'Tổng số căn',
                                     'hAlign' => 'center',
-                                    'value' => function ($model) {
-                                        return $model->getCanHos()->where(['status' => 1])->count();
+                                    'value' => function ($model) use ($canhoStatsByChungCu) {
+                                        return (int) ($canhoStatsByChungCu[$model->id]['tong'] ?? 0);
                                     }
                                 ],
                                 [
                                     'label' => 'Còn trống',
                                     'hAlign' => 'center',
-                                    'value' => function ($model) {
-                                        $canHoDaBoTri = $model->getCanHos()->where(['status' => 1, 'tiendo_id' => 3])->count();
-                                        $canHoChuaBoTri = $model->getCanHos()->where(['status' => 1, 'tiendo_id' => [1, 4]])->count();
-                                        return $canHoDaBoTri + $canHoChuaBoTri;
+                                    'value' => function ($model) use ($canhoStatsByChungCu) {
+                                        return (int) ($canhoStatsByChungCu[$model->id]['con_trong'] ?? 0);
                                     }
                                 ],
                                 [
@@ -567,17 +565,15 @@ $countNenDatDaBoTri = (clone $queryNenDat)->andWhere(['t.tiendo_id' => 3])->coun
                             [
                                 'label' => 'Tổng số nền',
                                 'hAlign' => 'center',
-                                'value' => function ($model) {
-                                    return $model->getNenDats()->where(['status' => 1])->count();
+                                'value' => function ($model) use ($nendatStatsByKhuTdc) {
+                                    return (int) ($nendatStatsByKhuTdc[$model->id]['tong'] ?? 0);
                                 }
                             ],
                             [
                                 'label' => 'Còn trống',
                                 'hAlign' => 'center',
-                                'value' => function ($model) {
-                                    $nenDatDaBoTri = $model->getNenDats()->where(['status' => 1, 'tiendo_id' => 3])->count();
-                                    $nenDatChuaBoTri = $model->getNenDats()->where(['status' => 1, 'tiendo_id' => [1, 4]])->count();
-                                    return $nenDatDaBoTri + $nenDatChuaBoTri;
+                                'value' => function ($model) use ($nendatStatsByKhuTdc) {
+                                    return (int) ($nendatStatsByKhuTdc[$model->id]['con_trong'] ?? 0);
                                 }
                             ],
                             [

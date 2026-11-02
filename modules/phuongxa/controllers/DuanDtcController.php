@@ -118,28 +118,36 @@ class DuanDtcController extends BaseController
         $models2 = $query2->with('duanDtc')->all();
         $dotIds = \yii\helpers\ArrayHelper::getColumn($models2, 'id');
 
-        $statsCanhoRaw = empty($dotIds) ? [] : (new \yii\db\Query())
-            ->select(['dot_id', 'COUNT(ho_dan_id) as cnt'])
+        // Gộp thống kê căn hộ/nền đất đã chọn vào 1 query
+        $statsRaw = empty($dotIds) ? [] : (new Query())
+            ->select([
+                'dot_id',
+                'canho_cnt' => 'COUNT(ho_dan_id) FILTER (WHERE canho_id IS NOT NULL)',
+                'nendat_cnt' => 'COUNT(ho_dan_id) FILTER (WHERE nendat_id IS NOT NULL)',
+            ])
             ->from('resettlement_process')
             ->where(['dot_id' => $dotIds, 'status' => 'awaitingApproval'])
-            ->andWhere(['is not', 'canho_id', null])
             ->groupBy('dot_id')
             ->all();
-        $statsCanho = \yii\helpers\ArrayHelper::map($statsCanhoRaw, 'dot_id', 'cnt');
+        $statsCanho = \yii\helpers\ArrayHelper::map($statsRaw, 'dot_id', 'canho_cnt');
+        $statsNendat = \yii\helpers\ArrayHelper::map($statsRaw, 'dot_id', 'nendat_cnt');
 
-        $statsNendatRaw = empty($dotIds) ? [] : (new \yii\db\Query())
-            ->select(['dot_id', 'COUNT(ho_dan_id) as cnt'])
+        // Các đợt đã có hồ sơ (dùng cho nút cập nhật/phê duyệt ở _columns2), tránh query exists() từng dòng
+        $dotCoHoso = empty($dotIds) ? [] : array_flip((new Query())
+            ->select('dot_id')
+            ->distinct()
             ->from('resettlement_process')
-            ->where(['dot_id' => $dotIds, 'status' => 'awaitingApproval'])
-            ->andWhere(['is not', 'nendat_id', null])
-            ->groupBy('dot_id')
-            ->all();
-        $statsNendat = \yii\helpers\ArrayHelper::map($statsNendatRaw, 'dot_id', 'cnt');
+            ->where(['dot_id' => $dotIds])
+            ->column());
+
+        // Các dự án đã có đợt đăng ký (dùng cho _columns1)
+        $duanCoDot = array_flip(array_filter(\yii\helpers\ArrayHelper::getColumn($models2, 'duan_id')));
 
         $data2 = [];
         foreach ($models2 as $m) {
             $item = $m->attributes; // Convert sang array chứa các db column
             $item['ten_du_an'] = $m->duanDtc ? $m->duanDtc->ten : null;
+            $item['co_hoso'] = isset($dotCoHoso[$m->id]);
             $item['canho_dachon'] = (int)($statsCanho[$m->id] ?? 0);
             $item['nendat_dachon'] = (int)($statsNendat[$m->id] ?? 0);
             $item['canho_phucvu'] = $m->canho_phucvu ?? 0;
@@ -157,7 +165,8 @@ class DuanDtcController extends BaseController
         // Lấy danh sách hồ sơ chờ phê duyệt (không lọc theo đợt)
         $queryApproval = ResettlementProcess::find()
             ->where(['resettlement_process.status' => 'awaitingApproval'])
-            ->joinWith(['hoDan', 'canho.chungcu', 'nendat.khuTdc']);
+            ->joinWith(['hoDan', 'canho.chungcu', 'nendat.khuTdc'])
+            ->with('dot');
 
         if ($phuongId && $phuongId > 0) {
             $queryApproval->innerJoin('dot_dangky', 'dot_dangky.id = resettlement_process.dot_id')
@@ -193,17 +202,34 @@ class DuanDtcController extends BaseController
             'sort' => ['defaultOrder' => ['id' => SORT_DESC]],
         ]);
 
-        $dotStatsQuery = function () use ($phuongId) {
-            $q = DotDangky::find()->where(['dot_dangky.status' => 1]);
-            if ($phuongId && $phuongId > 0) {
-                $q->innerJoin('duantdc_px', 'duantdc_px.duan_id = dot_dangky.duan_id')
-                    ->andWhere(['duantdc_px.phuongxa_id' => $phuongId])
-                    ->andWhere(['duantdc_px.status' => 1]);
-            }
-            return $q;
-        };
-        $totalNhucauCanho = (float) ($dotStatsQuery()->sum('dot_dangky.nhucau_canho') ?: 0);
-        $totalNhucauNendat = (float) ($dotStatsQuery()->sum('dot_dangky.nhucau_nendat') ?: 0);
+        // Thống kê số căn hộ / nền đất theo chung cư, khu TĐC của trang hiện tại (tránh 3 query count mỗi dòng)
+        $chungCuIds = $dataProviderChungCu->getKeys();
+        $canhoStatsByChungCu = empty($chungCuIds) ? [] : \yii\helpers\ArrayHelper::index((new Query())
+            ->select([
+                'chungcu_id',
+                'tong' => 'COUNT(*)',
+                'con_trong' => 'COUNT(*) FILTER (WHERE tiendo_id IN (1, 3, 4))',
+            ])
+            ->from('can_ho')
+            ->where(['status' => 1, 'chungcu_id' => $chungCuIds])
+            ->groupBy('chungcu_id')
+            ->all(), 'chungcu_id');
+
+        $khuTdcIds = $dataProviderKhuTdc->getKeys();
+        $nendatStatsByKhuTdc = empty($khuTdcIds) ? [] : \yii\helpers\ArrayHelper::index((new Query())
+            ->select([
+                'khu_tdc_id',
+                'tong' => 'COUNT(*)',
+                'con_trong' => 'COUNT(*) FILTER (WHERE tiendo_id IN (1, 3, 4))',
+            ])
+            ->from('nen_dat')
+            ->where(['status' => 1, 'khu_tdc_id' => $khuTdcIds])
+            ->groupBy('khu_tdc_id')
+            ->all(), 'khu_tdc_id');
+
+        // $models2 đã là toàn bộ đợt đăng ký (cùng điều kiện lọc) nên cộng trực tiếp, không cần query SUM
+        $totalNhucauCanho = (float) array_sum(\yii\helpers\ArrayHelper::getColumn($models2, 'nhucau_canho'));
+        $totalNhucauNendat = (float) array_sum(\yii\helpers\ArrayHelper::getColumn($models2, 'nhucau_nendat'));
 
         $canhoPhucvuQuery = (new Query())
             ->from('dot_canho')
@@ -262,23 +288,17 @@ class DuanDtcController extends BaseController
                 ->groupBy('px.phuongxa_id')
                 ->all();
 
-            $canhoDachonRaw = (new Query())
-                ->select(['px.phuongxa_id', 'COUNT(rp.ho_dan_id) as canho_dachon'])
+            $dachonRaw = (new Query())
+                ->select([
+                    'px.phuongxa_id',
+                    'canho_dachon' => 'COUNT(rp.ho_dan_id) FILTER (WHERE rp.canho_id IS NOT NULL)',
+                    'nendat_dachon' => 'COUNT(rp.ho_dan_id) FILTER (WHERE rp.nendat_id IS NOT NULL)',
+                ])
                 ->from(['rp' => 'resettlement_process'])
                 ->innerJoin('dot_dangky dot', 'dot.id = rp.dot_id')
                 ->innerJoin('duantdc_px px', 'px.duan_id = dot.duan_id')
                 ->where(['rp.status' => 'awaitingApproval', 'px.status' => 1])
-                ->andWhere(['is not', 'rp.canho_id', null])
-                ->groupBy('px.phuongxa_id')
-                ->all();
-
-            $nendatDachonRaw = (new Query())
-                ->select(['px.phuongxa_id', 'COUNT(rp.ho_dan_id) as nendat_dachon'])
-                ->from(['rp' => 'resettlement_process'])
-                ->innerJoin('dot_dangky dot', 'dot.id = rp.dot_id')
-                ->innerJoin('duantdc_px px', 'px.duan_id = dot.duan_id')
-                ->where(['rp.status' => 'awaitingApproval', 'px.status' => 1])
-                ->andWhere(['is not', 'rp.nendat_id', null])
+                ->andWhere(['or', ['is not', 'rp.canho_id', null], ['is not', 'rp.nendat_id', null]])
                 ->groupBy('px.phuongxa_id')
                 ->all();
 
@@ -286,8 +306,7 @@ class DuanDtcController extends BaseController
             foreach ($nhucauRaw as $r) { $combined[$r['phuongxa_id']] = ['nhucau_canho' => (int)$r['nhucau_canho'], 'nhucau_nendat' => (int)$r['nhucau_nendat'], 'canho_phucvu' => 0, 'nendat_phucvu' => 0, 'canho_dachon' => 0, 'nendat_dachon' => 0]; }
             foreach ($canhoPhucvuRaw as $r) { if (!isset($combined[$r['phuongxa_id']])) $combined[$r['phuongxa_id']] = ['nhucau_canho'=>0,'nhucau_nendat'=>0,'canho_phucvu'=>0,'nendat_phucvu'=>0,'canho_dachon'=>0,'nendat_dachon'=>0]; $combined[$r['phuongxa_id']]['canho_phucvu'] = (int)$r['canho_phucvu']; }
             foreach ($nendatPhucvuRaw as $r) { if (!isset($combined[$r['phuongxa_id']])) $combined[$r['phuongxa_id']] = ['nhucau_canho'=>0,'nhucau_nendat'=>0,'canho_phucvu'=>0,'nendat_phucvu'=>0,'canho_dachon'=>0,'nendat_dachon'=>0]; $combined[$r['phuongxa_id']]['nendat_phucvu'] = (int)$r['nendat_phucvu']; }
-            foreach ($canhoDachonRaw as $r) { if (!isset($combined[$r['phuongxa_id']])) $combined[$r['phuongxa_id']] = ['nhucau_canho'=>0,'nhucau_nendat'=>0,'canho_phucvu'=>0,'nendat_phucvu'=>0,'canho_dachon'=>0,'nendat_dachon'=>0]; $combined[$r['phuongxa_id']]['canho_dachon'] = (int)$r['canho_dachon']; }
-            foreach ($nendatDachonRaw as $r) { if (!isset($combined[$r['phuongxa_id']])) $combined[$r['phuongxa_id']] = ['nhucau_canho'=>0,'nhucau_nendat'=>0,'canho_phucvu'=>0,'nendat_phucvu'=>0,'canho_dachon'=>0,'nendat_dachon'=>0]; $combined[$r['phuongxa_id']]['nendat_dachon'] = (int)$r['nendat_dachon']; }
+            foreach ($dachonRaw as $r) { if (!isset($combined[$r['phuongxa_id']])) $combined[$r['phuongxa_id']] = ['nhucau_canho'=>0,'nhucau_nendat'=>0,'canho_phucvu'=>0,'nendat_phucvu'=>0,'canho_dachon'=>0,'nendat_dachon'=>0]; $combined[$r['phuongxa_id']]['canho_dachon'] = (int)$r['canho_dachon']; $combined[$r['phuongxa_id']]['nendat_dachon'] = (int)$r['nendat_dachon']; }
 
             $danhmuc = \app\modules\services\DanhmucServices::getDanhmuc();
             $pxMap = \yii\helpers\ArrayHelper::map($danhmuc['phuongxa'] ?? [], 'id', 'ten');
@@ -310,6 +329,9 @@ class DuanDtcController extends BaseController
             'totalCanhoDachon' => $totalCanhoDachon,
             'totalNendatDachon' => $totalNendatDachon,
             'chartDataByWard' => $chartDataByWard,
+            'duanCoDot' => $duanCoDot,
+            'canhoStatsByChungCu' => $canhoStatsByChungCu,
+            'nendatStatsByKhuTdc' => $nendatStatsByKhuTdc,
         ]);
     }
 

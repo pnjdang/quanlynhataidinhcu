@@ -165,8 +165,10 @@ return [
             },
             'update' => function ($url, $model, $key) {
                 $id = is_array($model) ? $model['id'] : $model->id;
-                // check against dot_id field
-                $check = (new \yii\db\Query())->from('resettlement_process')->where(['dot_id' => $id])->exists();
+                // co_hoso được tính sẵn ở controller, fallback query nếu không có
+                $check = is_array($model) && array_key_exists('co_hoso', $model)
+                    ? $model['co_hoso']
+                    : (new \yii\db\Query())->from('resettlement_process')->where(['dot_id' => $id])->exists();
                 $icon = $check ? 'fa-user' : 'fa-pen';
                 $title = $check ? 'Nhập DS hộ dân' : 'Cập nhật';
                 $class = $check ? 'btn btn-danger btn-sm action-button' : 'btn btn-warning btn-sm action-button';
@@ -180,8 +182,10 @@ return [
             },
             'approve' => function ($url, $model, $key) {
                 $id = is_array($model) ? $model['id'] : $model->id;
-                // check against dot_id field
-                $check = (new \yii\db\Query())->from('resettlement_process')->where(['dot_id' => $id])->exists();
+                // co_hoso được tính sẵn ở controller, fallback query nếu không có
+                $check = is_array($model) && array_key_exists('co_hoso', $model)
+                    ? $model['co_hoso']
+                    : (new \yii\db\Query())->from('resettlement_process')->where(['dot_id' => $id])->exists();
                 if ($check) {
                     return Html::a('<span class="fa fa-check-square"></span>', ['/phuongxa/duan-dtc/pheduyet', 'id' => $id], [
                         'class' => 'btn btn-success btn-sm action-button',
