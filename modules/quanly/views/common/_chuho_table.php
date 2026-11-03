@@ -15,14 +15,14 @@ if (!empty($model->id)) {
     $chuHos = $model->chuHos;
 }
 
-// Mặc định luôn có ít nhất 1 dòng
-if (empty($chuHos)) {
+// Mặc định tạo 1 dòng trống khi thêm mới nếu chưa có dữ liệu
+if (empty($chuHos) && empty($model->id)) {
     $chuHos[] = new ChuHo();
 }
-$totalInitial = count($chuHos);
 ?>
 
 <div class="chuho-section">
+    <input type="hidden" name="chuho_submitted" value="1">
     <div class="d-flex justify-content-between align-items-center mb-2">
         <h6 class="fw-bold text-primary mb-0">
             <i class="fa fa-users me-1"></i> Danh sách Chủ hộ / Thành viên trong hộ
@@ -48,6 +48,11 @@ $totalInitial = count($chuHos);
                 </tr>
             </thead>
             <tbody>
+                <tr id="chuho-empty-row" style="<?= empty($chuHos) ? '' : 'display:none;' ?>">
+                    <td colspan="9" class="text-center text-muted py-3 fst-italic">
+                        <i class="fa fa-info-circle me-1"></i> Chưa có thông tin chủ hộ / thành viên trong hộ. Nhấn nút <strong>"Thêm chủ hộ / thành viên"</strong> bên dưới để thêm.
+                    </td>
+                </tr>
                 <?php foreach ($chuHos as $index => $item): ?>
                     <?php 
                         $ngaysinhDisp = ChuHo::toDisplayDate($item->ngaysinh);
@@ -111,7 +116,7 @@ $totalInitial = count($chuHos);
                         <td class="text-center">
                             <button type="button" 
                                     class="btn btn-outline-danger btn-sm btn-remove-chuho" 
-                                    <?= $totalInitial <= 1 ? 'disabled title="Phải có ít nhất 1 dòng trong danh sách"' : 'title="Xóa dòng này"' ?>>
+                                    title="Xóa dòng này">
                                 <i class="fa fa-trash"></i>
                             </button>
                         </td>
@@ -235,25 +240,16 @@ $js = <<<JS
         }
     }
 
-    // Cập nhật lại số thứ tự và trạng thái nút xóa
+    // Cập nhật lại số thứ tự và trạng thái dòng trống
     function refreshRows() {
         var rows = tableBody.querySelectorAll('tr.chuho-row');
-        var totalRows = rows.length;
+        var emptyRow = document.getElementById('chuho-empty-row');
+        if (emptyRow) {
+            emptyRow.style.display = (rows.length === 0) ? '' : 'none';
+        }
         rows.forEach(function (row, idx) {
             var sttElem = row.querySelector('.row-stt');
             if (sttElem) sttElem.textContent = idx + 1;
-
-            var btnDel = row.querySelector('.btn-remove-chuho');
-            if (btnDel) {
-                // Nếu chỉ còn duy nhất 1 dòng thì vô hiệu hóa nút xóa để đảm bảo luôn có ít nhất 1 dòng
-                if (totalRows <= 1) {
-                    btnDel.setAttribute('disabled', 'disabled');
-                    btnDel.title = 'Phải có ít nhất 1 dòng trong danh sách';
-                } else {
-                    btnDel.removeAttribute('disabled');
-                    btnDel.title = 'Xóa dòng này';
-                }
-            }
         });
     }
 
@@ -280,7 +276,7 @@ $js = <<<JS
     // Xóa dòng
     tableBody.addEventListener('click', function (e) {
         var btn = e.target.closest('.btn-remove-chuho');
-        if (!btn || btn.hasAttribute('disabled')) return;
+        if (!btn) return;
 
         var row = btn.closest('tr.chuho-row');
         if (row) {

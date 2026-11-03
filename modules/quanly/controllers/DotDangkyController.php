@@ -9,6 +9,7 @@ use app\modules\quanly\models\CanHoSearch;
 use app\modules\quanly\models\NenDatSearch;
 use app\modules\quanly\models\CanHo;
 use app\modules\quanly\models\NenDat;
+use app\modules\quanly\models\ChuHo;
 use app\modules\quanly\models\DuanDtc;
 use app\modules\quanly\models\HoDan;
 use app\modules\quanly\models\DuAn;
@@ -1155,7 +1156,7 @@ class DotDangkyController extends BaseController
         $canHos = CanHo::find()
             ->alias('ch')
             ->innerJoin('dot_canho dc', 'dc.canho_id = ch.id')
-            ->with(['chungcu'])
+            ->with(['chungcu', 'chuHos'])
             ->where(['dc.dot_id' => $id])
             ->orderBy(['ch.chungcu_id' => SORT_ASC, 'ch.khoi' => SORT_ASC, 'ch.tang' => SORT_ASC, 'ch.sohieu_can' => SORT_ASC])
             ->all();
@@ -1163,13 +1164,17 @@ class DotDangkyController extends BaseController
         $nenDats = NenDat::find()
             ->alias('nd')
             ->innerJoin('dot_nendat dn', 'dn.nendat_id = nd.id')
-            ->with(['khuTdc'])
+            ->with(['khuTdc', 'chuHos'])
             ->where(['dn.dot_id' => $id])
             ->orderBy(['nd.khu_tdc_id' => SORT_ASC, 'nd.sohieu_can' => SORT_ASC])
             ->all();
 
         $units = [];
         foreach ($canHos as $ch) {
+            $chuhoList = !empty($ch->chuHos)
+                ? array_values(array_filter(\yii\helpers\ArrayHelper::getColumn($ch->chuHos, 'hoten')))
+                : [];
+
             $units[] = [
                 'type' => 'canho',
                 'id' => $ch->id,
@@ -1178,7 +1183,8 @@ class DotDangkyController extends BaseController
                 'sub_info' => 'Khối ' . ($ch->khoi ?: '-') . ' / Tầng ' . ($ch->tang ?: '-'),
                 'dientich' => $ch->dientich,
                 'giatri_hd' => $ch->giatri_hd,
-                'chuho' => $ch->chuho_1,
+                'chuho' => implode(' ', $chuhoList),
+                'chuho_list' => $chuhoList,
                 'is_boctham' => self::toBool($ch->trangthai_boctham),
                 'trangthai_dacbiet' => self::toBool($ch->trangthai_dacbiet),
             ];
@@ -1189,6 +1195,10 @@ class DotDangkyController extends BaseController
             if (!empty($nd->soto_bando) || !empty($nd->sothua)) {
                 $subInfo[] = 'Thửa ' . ($nd->sothua ?: '-') . '/Tờ ' . ($nd->soto_bando ?: '-');
             }
+            $chuhoList = !empty($nd->chuHos)
+                ? array_values(array_filter(\yii\helpers\ArrayHelper::getColumn($nd->chuHos, 'hoten')))
+                : [];
+
             $units[] = [
                 'type' => 'nendat',
                 'id' => $nd->id,
@@ -1197,7 +1207,8 @@ class DotDangkyController extends BaseController
                 'sub_info' => !empty($subInfo) ? implode(' - ', $subInfo) : '-',
                 'dientich' => $nd->dientich,
                 'giatri_hd' => $nd->giatri_hd,
-                'chuho' => $nd->chuho_1,
+                'chuho' => implode(' ', $chuhoList),
+                'chuho_list' => $chuhoList,
                 'is_boctham' => self::toBool($nd->trangthai_boctham),
                 'trangthai_dacbiet' => self::toBool($nd->trangthai_dacbiet),
             ];
@@ -1457,6 +1468,14 @@ class DotDangkyController extends BaseController
         $model->trangthai_boctham = $originalBoctham;
 
         if ($model->save()) {
+            if ($request->post('chuho_submitted') !== null || $request->post('ChuHo') !== null) {
+                if ($model instanceof CanHo) {
+                    ChuHo::saveForCanHo($model->id, $request->post('ChuHo', []));
+                } elseif ($model instanceof NenDat) {
+                    ChuHo::saveForNenDat($model->id, $request->post('ChuHo', []));
+                }
+            }
+
             $this->handleUnitUpload($model, $folder, $imageGroup, $docGroup);
             if ($request->isAjax) {
                 Yii::$app->response->format = Response::FORMAT_JSON;

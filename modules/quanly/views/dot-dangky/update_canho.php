@@ -117,228 +117,25 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                                 ]) ?>
                             </div>
                             <div class="col-md-6 col-lg-6 col-sm-12 col-xs-12">
-                                <?= $form->field($model, 'trangthai_dacbiet')->widget(SwitchInput::class, $switchOptions('Có', 'Không')) ?>
+                                <?= $form->field($model, 'trangthaiphaply_id')->widget(Select2::class, [
+                                    'data' => ArrayHelper::map(DmPhaply::find()->where(['status' => 1])->all(), 'id', 'ten'),
+                                    'options' => ['placeholder' => 'Chọn pháp lý...'],
+                                    'pluginOptions' => ['allowClear' => true],
+                                ]) ?>
                             </div>
                         </div>
                     </div>
                 </div>
                 
 
-                <!-- ============ 2. Quyết định bố trí ============ -->
+
+                 <!-- ============ 5. Chủ hộ & Ủy quyền ============ -->
                 <div class="card form-card">
                     <div class="card-header">
-                        <h6><span class="step">2</span> Quyết định bố trí</h6>
+                        <h6><span class="step">5</span> Chủ hộ &amp; Ủy quyền</h6>
                     </div>
                     <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-6 col-lg-3">
-                                <?= $form->field($model, 'ma_qd_botri')->textInput(['maxlength' => true]) ?>
-                            </div>
-                            
-                            <div class="col-lg-9">
-                                <?php if ($isNenDat): ?>
-                                    <?= $form->field($model, 'da_boithuong')->textInput(['maxlength' => true]) ?>
-                                <?php else: ?>
-                                    <?= $form->field($model, 'da_boithuong_id')->widget(Select2::class, [
-                                        'options' => ['placeholder' => 'Chọn dự án bồi thường...'],
-                                        'pluginOptions' => $select2Ajax('duan-dtc/list'),
-                                        'initValueText' => $model->duanBoithuong ? $cleanText($model->duanBoithuong->ten . ($model->duanBoithuong->ma ? ' (' . $model->duanBoithuong->ma . ')' : '')) : ''
-                                    ]) ?>
-                                <?php endif; ?>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-4 col-lg-3">
-                                <?php if ($isNenDat): ?>
-                                    <?= $form->field($model, 'hinhthuc_botri')->textInput(['maxlength' => true]) ?>
-                                <?php else: ?>
-                                    <?= $form->field($model, 'hinhthucbotri_id')->widget(Select2::class, [
-                                        'data' => ArrayHelper::map(DmHinhthucbotri::find()->where(['status' => 1])->all(), 'id', 'ten'),
-                                        'options' => ['placeholder' => 'Chọn hình thức bố trí...'],
-                                        'pluginOptions' => ['allowClear' => true],
-                                    ]) ?>
-                                <?php endif; ?>
-                            </div>
-                            <div class="col-md-4 col-lg-3">
-                                <?= $form->field($model, $isNenDat ? 'thoihan_sudung' : 'thoi_han_su_dung')->textInput(['maxlength' => true]) ?>
-                            </div>
-                            <div class="col-md-4 col-lg-3">
-                                <?= $form->field($model, 'ngay_hethan_botri')->widget(DatePicker::class, $dateOptions('ngay_hethan_botri')) ?>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-lg-6">
-                                <div class="form-subtitle">Quyết định bố trí ban đầu</div>
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <?= $form->field($model, 'quyetdinh')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <?= $form->field($model, 'ngayqd_botri_bandau')->widget(DatePicker::class, $dateOptions('ngayqd_botri_bandau')) ?>
-                                    </div>
-                                    <div class="col-12">
-                                        <?= $form->field($model, 'noiqd_botri_bandau')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-lg-6">
-                                <div class="form-subtitle">Quyết định bố trí điều chỉnh</div>
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <?= $form->field($model, 'soqd_botri_dieuchinh')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <?= $form->field($model, 'ngayqd_botri_dieuchinh')->widget(DatePicker::class, $dateOptions('ngayqd_botri_dieuchinh')) ?>
-                                    </div>
-                                    <div class="col-12">
-                                        <?= $form->field($model, 'noiqd_botri_dieuchinh')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ============ 3. Hợp đồng & Bàn giao ============ -->
-                <div class="card form-card">
-                    <div class="card-header">
-                        <h6><span class="step">3</span> Hợp đồng &amp; Bàn giao</h6>
-                    </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-6 col-lg-3">
-                                <?= $form->field($model, 'so_hd')->textInput(['maxlength' => true]) ?>
-                            </div>
-                            <div class="col-md-6 col-lg-3">
-                                <?= $form->field($model, 'ngay_hd')->widget(DatePicker::class, $dateOptions('ngay_hd')) ?>
-                            </div>
-                            <div class="col-md-6 col-lg-3">
-                                <?= $form->field($model, 'banve_raso')->widget(SwitchInput::class, $switchOptions('Đã nộp', 'Chưa nộp')) ?>
-                            </div>
-                            <div class="col-md-6 col-lg-3">
-                                <?= $form->field($model, 'hd_tragop')->widget(SwitchInput::class, $switchOptions('Có', 'Không')) ?>
-                            </div>
-                        </div>
-
-                        <div class="form-subtitle">Giá trị &amp; thanh toán</div>
-                        <div class="row">
-                            <div class="col-md-4">
-                                <?= $form->field($model, 'giatri_hd')->widget(NumberControl::class, ['maskedInputOptions' => $moneyMask]) ?>
-                            </div>
-                            <div class="col-md-4">
-                                <?= $form->field($model, 'd_sotien_thu')->widget(NumberControl::class, ['maskedInputOptions' => $moneyMask]) ?>
-                            </div>
-                            <div class="col-md-4">
-                                <?= $form->field($model, 'd_sotien_conlai')->widget(NumberControl::class, [
-                                    'maskedInputOptions' => $moneyMask,
-                                    'displayOptions' => ['readonly' => true, 'class' => 'form-control bg-light fw-semibold'],
-                                ]) ?>
-                            </div>
-                            <div class="col-md-6">
-                                <?= $form->field($model, 'tong_hd_dieuchinh_goc')->widget(NumberControl::class, ['maskedInputOptions' => $moneyMask]) ?>
-                            </div>
-                            <div class="col-md-6">
-                                <?= $form->field($model, 'tong_hd_dieuchinh_lai')->widget(NumberControl::class, ['maskedInputOptions' => $moneyMask]) ?>
-                            </div>
-                        </div>
-
-                        <div class="form-subtitle">Phụ lục, bàn giao &amp; thanh lý</div>
-                        <div class="row">
-                            <div class="col-md-6 col-lg-2">
-                                <?= $form->field($model, 'so_plhd')->textInput(['maxlength' => true]) ?>
-                            </div>
-                            <div class="col-md-6 col-lg-2">
-                                <?= $form->field($model, 'ngay_plhd')->widget(DatePicker::class, $dateOptions('ngay_plhd')) ?>
-                            </div>
-                            <div class="col-md-6 col-lg-2">
-                                <?= $form->field($model, 'so_bbbg')->textInput(['maxlength' => true]) ?>
-                            </div>
-                            <div class="col-md-6 col-lg-2">
-                                <?= $form->field($model, 'ngay_bbbg')->widget(DatePicker::class, $dateOptions('ngay_bbbg')) ?>
-                            </div>
-                            <div class="col-md-6 col-lg-2">
-                                <?= $form->field($model, 'so_bbtl')->textInput(['maxlength' => true]) ?>
-                            </div>
-                            <div class="col-md-6 col-lg-2">
-                                <?= $form->field($model, 'ngay_bbtl')->widget(DatePicker::class, $dateOptions('ngay_bbtl')) ?>
-                            </div>
-                        </div>
-
-                        <div class="form-subtitle text-danger"><i class="fa fa-exclamation-triangle me-1"></i> Hợp đồng đã hủy / Thay thế</div>
-                        <div class="row">
-                            <div class="col-md-6 col-lg-3">
-                                <?= $form->field($model, 'so_hd_huy')->textInput(['maxlength' => true]) ?>
-                            </div>
-                            <div class="col-md-6 col-lg-3">
-                                <?= $form->field($model, 'ngay_hd_huy')->widget(DatePicker::class, $dateOptions('ngay_hd_huy')) ?>
-                            </div>
-                            <div class="col-md-6 col-lg-3">
-                                <?= $form->field($model, 'so_bbtl_huy')->textInput(['maxlength' => true]) ?>
-                            </div>
-                            <div class="col-md-6 col-lg-3">
-                                <?= $form->field($model, 'ngay_bbtl_huy')->widget(DatePicker::class, $dateOptions('ngay_bbtl_huy')) ?>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ============ 4. Chủ hộ & Ủy quyền ============ -->
-                <div class="card form-card">
-                    <div class="card-header">
-                        <h6><span class="step">4</span> Chủ hộ &amp; Ủy quyền</h6>
-                    </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <!-- Chủ hộ 1 -->
-                            <div class="col-lg-6 col-divider">
-                                <div class="form-subtitle mt-0"><i class="fa fa-user me-1"></i> Chủ hộ 1</div>
-                                <div class="row">
-                                    <div class="col-md-7">
-                                        <?= $form->field($model, 'chuho_1')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                    <div class="col-md-5">
-                                        <?= $form->field($model, 'ngaysinh_ch1')->widget(DatePicker::class, $dateOptions('ngaysinh_ch1')) ?>
-                                    </div>
-                                    <div class="col-md-7">
-                                        <?= $form->field($model, 'cccd_ch1')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                    <div class="col-md-5">
-                                        <?= $form->field($model, 'cccd_ngaycap_ch1')->widget(DatePicker::class, $dateOptions('cccd_ngaycap_ch1')) ?>
-                                    </div>
-                                    <div class="col-md-7">
-                                        <?= $form->field($model, 'cccd_noicap_ch1')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                    <div class="col-md-5">
-                                        <?= $form->field($model, 'sdt_ch1')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Chủ hộ 2 -->
-                            <div class="col-lg-6">
-                                <div class="form-subtitle mt-0"><i class="fa fa-user me-1"></i> Chủ hộ 2</div>
-                                <div class="row">
-                                    <div class="col-md-7">
-                                        <?= $form->field($model, 'chuho_2')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                    <div class="col-md-5">
-                                        <?= $form->field($model, 'ngaysinh_ch2')->widget(DatePicker::class, $dateOptions('ngaysinh_ch2')) ?>
-                                    </div>
-                                    <div class="col-md-7">
-                                        <?= $form->field($model, 'cccd_ch2')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                    <div class="col-md-5">
-                                        <?= $form->field($model, 'cccd_ngaycap_ch2')->widget(DatePicker::class, $dateOptions('cccd_ngaycap_ch2')) ?>
-                                    </div>
-                                    <div class="col-md-7">
-                                        <?= $form->field($model, 'cccd_noicap_ch2')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="form-subtitle text-success"><i class="fa fa-user-shield me-1"></i> Người được ủy quyền</div>
+                        <div class="form-subtitle text-success mt-0"><i class="fa fa-user-shield me-1"></i> Người được ủy quyền</div>
                         <div class="row">
                             <div class="col-md-6">
                                 <?= $form->field($model, 'nguoi_uyquyen')->textInput(['maxlength' => true]) ?>
@@ -347,31 +144,15 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                                 <?= $form->field($model, 'sdt_uyquyen')->textInput(['maxlength' => true]) ?>
                             </div>
                         </div>
-                    </div>
-                </div>
 
-                <!-- ============ 5. Hồ sơ & Thụ lý ============ -->
-                <div class="card form-card">
-                    <div class="card-header">
-                        <h6><span class="step">5</span> Hồ sơ &amp; Thụ lý</h6>
-                    </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-4">
-                                <?= $form->field($model, 'cv_thuly')->textInput(['maxlength' => true]) ?>
-                            </div>
-                            <div class="col-md-4">
-                                <?= $form->field($model, 'cv_giu_hs')->textInput(['maxlength' => true]) ?>
-                            </div>
-                            <div class="col-md-4">
-                                <?= $form->field($model, 'tinhtrang_hs')->textInput(['maxlength' => true]) ?>
-                            </div>
-                            <div class="col-12">
-                                <?= $form->field($model, 'ghichu')->textarea(['rows' => 3]) ?>
-                            </div>
+                        <!-- Danh sách chủ hộ / thành viên trong hộ -->
+                        <div class="mt-4 pt-3 border-top">
+                            <?= $this->render('../common/_chuho_table', ['model' => $model]) ?>
                         </div>
                     </div>
                 </div>
+
+               
 
                 <div class="form-actions d-flex justify-content-end gap-2 p-3 bg-white border-top">
                     <?php if (Yii::$app->request->isAjax): ?>

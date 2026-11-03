@@ -223,8 +223,14 @@ $percentBoctham = $totalUnits > 0 ? round(($totalDaBoctham / $totalUnits) * 100)
                                         <?= !empty($u['giatri_hd']) ? number_format($u['giatri_hd'], 0, ',', '.') . ' đ' : '-' ?>
                                     </td>
                                     <td>
-                                        <?php if (!empty($u['chuho'])): ?>
-                                             <i class="fa fa-user text-muted me-1"></i><strong><?= Html::encode($u['chuho']) ?></strong>
+                                        <?php if (!empty($u['chuho_list'])): ?>
+                                            <div class="chuho-names">
+                                                <?php foreach ($u['chuho_list'] as $name): ?>
+                                                    <div class="mb-1"><i class="fa fa-user text-muted me-1 small"></i><strong><?= Html::encode($name) ?></strong></div>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        <?php elseif (!empty($u['chuho'])): ?>
+                                            <div><i class="fa fa-user text-muted me-1 small"></i><strong><?= Html::encode($u['chuho']) ?></strong></div>
                                         <?php else: ?>
                                             <span class="text-muted fst-italic">Chưa có thông tin</span>
                                         <?php endif; ?>
@@ -473,7 +479,7 @@ $js = <<<JS
 
         bocthamModal.show();
 
-        var loadUrl = updateCanhoUrl + '?id=' + unitId + '&dot_id=' + dotId + '&type=' + unitType;
+        var loadUrl = updateCanhoUrl + '?id=' + unitId + '&dot_id=' + dotId + '&type=' + unitType + '&_t=' + new Date().getTime();
 
         // Dùng jQuery .load() để nạp nội dung Ajax và thực thi scripts Kartik widget tự động
         $('#modal-boctham-content').load(loadUrl, function(response, status, xhr) {

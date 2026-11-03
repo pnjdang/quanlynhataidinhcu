@@ -145,31 +145,6 @@ class ChuHo extends BaseModel
             $model->updated_by = $userId;
             $model->updated_at = $now;
             $model->save(false);
-
-            if ($i === 0) $firstRow = $model;
-            if ($i === 1) $secondRow = $model;
-            $i++;
-        }
-
-        // Đồng bộ dữ liệu sang chuho_1, chuho_2 trên can_ho để bảo toàn tương thích ngược
-        $canho = CanHo::findOne($canhoId);
-        if ($canho) {
-            if ($firstRow) {
-                $canho->chuho_1 = $firstRow->hoten;
-                $canho->ngaysinh_ch1 = $firstRow->ngaysinh;
-                $canho->cccd_ch1 = $firstRow->cccd;
-                $canho->cccd_ngaycap_ch1 = $firstRow->ngaycap;
-                $canho->cccd_noicap_ch1 = $firstRow->noicap;
-                $canho->sdt_ch1 = $firstRow->sdt;
-            }
-            if ($secondRow) {
-                $canho->chuho_2 = $secondRow->hoten;
-                $canho->ngaysinh_ch2 = $secondRow->ngaysinh;
-                $canho->cccd_ch2 = $secondRow->cccd;
-                $canho->cccd_ngaycap_ch2 = $secondRow->ngaycap;
-                $canho->cccd_noicap_ch2 = $secondRow->noicap;
-            }
-            $canho->save(false);
         }
     }
 
@@ -185,10 +160,6 @@ class ChuHo extends BaseModel
 
         $userId = (Yii::$app->has('user') && !Yii::$app->user->isGuest) ? Yii::$app->user->id : null;
         $now = date('Y-m-d H:i:s');
-
-        $firstRow = null;
-        $secondRow = null;
-        $i = 0;
 
         foreach ($postRows as $row) {
             $hoten = trim($row['hoten'] ?? '');
@@ -213,31 +184,6 @@ class ChuHo extends BaseModel
             $model->updated_by = $userId;
             $model->updated_at = $now;
             $model->save(false);
-
-            if ($i === 0) $firstRow = $model;
-            if ($i === 1) $secondRow = $model;
-            $i++;
-        }
-
-        // Đồng bộ dữ liệu sang chuho_1, chuho_2 trên nen_dat để bảo toàn tương thích ngược
-        $nendat = NenDat::findOne($nendatId);
-        if ($nendat) {
-            if ($firstRow) {
-                $nendat->chuho_1 = $firstRow->hoten;
-                $nendat->ngaysinh_ch1 = $firstRow->ngaysinh;
-                $nendat->cccd_ch1 = $firstRow->cccd;
-                $nendat->cccd_ngaycap_ch1 = $firstRow->ngaycap;
-                $nendat->cccd_noicap_ch1 = $firstRow->noicap;
-                $nendat->sdt_ch1 = $firstRow->sdt;
-            }
-            if ($secondRow) {
-                $nendat->chuho_2 = $secondRow->hoten;
-                $nendat->ngaysinh_ch2 = $secondRow->ngaysinh;
-                $nendat->cccd_ch2 = $secondRow->cccd;
-                $nendat->cccd_ngaycap_ch2 = $secondRow->ngaycap;
-                $nendat->cccd_noicap_ch2 = $secondRow->noicap;
-            }
-            $nendat->save(false);
         }
     }
 }
