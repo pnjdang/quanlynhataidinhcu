@@ -26,6 +26,11 @@ $this->params['breadcrumbs'][] = ['label' => $label['index'] . ' ' . $controller
 $this->params['breadcrumbs'][] = $this->title;
 
 $isDacBiet = ($model->trangthai_dacbiet === true || $model->trangthai_dacbiet === 't' || $model->trangthai_dacbiet == 1 || $model->trangthai_dacbiet === '1');
+
+$tiendoData = ArrayHelper::map(app\modules\danhmuc\models\DmTiendobotri::find()->where(['status' => 1])->orderBy(['id' => SORT_ASC])->all(), 'id', 'ten');
+if (!$model->tiendo_id && !empty($tiendoData)) {
+    $model->tiendo_id = key($tiendoData);
+}
 ?>
 
 <div class="row">
@@ -121,10 +126,13 @@ $isDacBiet = ($model->trangthai_dacbiet === true || $model->trangthai_dacbiet ==
                             </div>
                             <div class="col-md-3">
                                 <?= $form->field($model, 'tiendo_id')->widget(Select2::class, [
-                                    'data' => ArrayHelper::map(DmTiendobotri::find()->where(['status' => 1])->all(), 'id', 'ten'),
-                                    'options' => ['placeholder' => 'Chọn tiến độ...'],
+                                    'data' => $tiendoData,
+                                    'options' => [
+                                        'placeholder' => 'Chọn tiến độ...',
+                                        'required' => true,
+                                    ],
                                     'pluginOptions' => [
-                                        'allowClear' => true
+                                        'allowClear' => false,
                                     ],
                                 ]) ?>
                             </div>
@@ -524,82 +532,6 @@ $isDacBiet = ($model->trangthai_dacbiet === true || $model->trangthai_dacbiet ==
                     </div>
                     <div class="card-body">
                         <div class="row">
-                            <!-- Chủ hộ 1 -->
-                            <div class="col-md-6 border-end">
-                                <h6 class="fw-bold text-primary mb-3"><i class="fa fa-user me-1"></i> Chủ hộ 1</h6>
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <?= $form->field($model, 'chuho_1')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <?= $form->field($model, 'sdt_ch1')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <?= $form->field($model, 'ngaysinh_ch1')->widget(DatePicker::class, [
-                                            'options' => [
-                                                'placeholder' => 'Chọn ngày...',
-                                                'value' => $model::formatDateDisplay($model->ngaysinh_ch1)
-                                            ],
-                                            'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
-                                        ]); ?>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <?= $form->field($model, 'cccd_ch1')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <?= $form->field($model, 'cccd_ngaycap_ch1')->widget(DatePicker::class, [
-                                            'options' => [
-                                                'placeholder' => 'Chọn ngày...',
-                                                'value' => $model::formatDateDisplay($model->cccd_ngaycap_ch1)
-                                            ],
-                                            'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
-                                        ]); ?>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <?= $form->field($model, 'cccd_noicap_ch1')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Chủ hộ 2 -->
-                            <div class="col-md-6">
-                                <h6 class="fw-bold text-primary mb-3"><i class="fa fa-user me-1"></i> Chủ hộ 2</h6>
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <?= $form->field($model, 'chuho_2')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                    <div class="col-md-6">
-                                        &nbsp;
-                                    </div>
-                                    <div class="col-md-6">
-                                        <?= $form->field($model, 'ngaysinh_ch2')->widget(DatePicker::class, [
-                                            'options' => [
-                                                'placeholder' => 'Chọn ngày...',
-                                                'value' => $model::formatDateDisplay($model->ngaysinh_ch2)
-                                            ],
-                                            'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
-                                        ]); ?>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <?= $form->field($model, 'cccd_ch2')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <?= $form->field($model, 'cccd_ngaycap_ch2')->widget(DatePicker::class, [
-                                            'options' => [
-                                                'placeholder' => 'Chọn ngày...',
-                                                'value' => $model::formatDateDisplay($model->cccd_ngaycap_ch2)
-                                            ],
-                                            'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
-                                        ]); ?>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <?= $form->field($model, 'cccd_noicap_ch2')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row border-top pt-3 mt-3">
                             <div class="col-md-12">
                                 <h6 class="fw-bold text-success mb-3"><i class="fa fa-user-shield me-1"></i> Người được Ủy quyền</h6>
                             </div>
@@ -609,6 +541,11 @@ $isDacBiet = ($model->trangthai_dacbiet === true || $model->trangthai_dacbiet ==
                             <div class="col-md-6">
                                 <?= $form->field($model, 'sdt_uyquyen')->textInput(['maxlength' => true]) ?>
                             </div>
+                        </div>
+
+                        <!-- Danh sách chủ hộ / thành viên trong hộ -->
+                        <div class="mt-4 pt-3 border-top">
+                            <?= $this->render('../common/_chuho_table', ['model' => $model]) ?>
                         </div>
                     </div>
                 </div>

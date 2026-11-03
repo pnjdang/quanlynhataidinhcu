@@ -503,131 +503,109 @@ JS
                 </div>
             </div>
 
-            <!-- Tab 3: Quản lý Dự án Đầu tư công -->
-            <h4 class="section-title-modern">Nhu cầu Dự án đầu tư công</h4>
+            <!-- Tab 3: Quản lý nhu cầu tái định cư -->
+            <h4 class="section-title-modern">Nhu cầu Tái định cư</h4>
             <div class="row row-cols-1 row-cols-md-3 row-cols-xl-5 g-3 mt-3">
 
-                <!-- General Info Row -->
+                <!-- Tổng số DA ĐTC có nhu cầu TĐC -->
                 <div class="col">
                     <a href="<?= Url::to(['/quanly/duan-dtc/index']) ?>" target="_blank" class="text-decoration-none h-100">
-                        <div class="stat-card-modern stat-blue">
-                        <div class="stat-icon">
-                            <i class="fa fa-building"></i>
+                        <div class="stat-card-modern stat-blue h-100">
+                            <div class="stat-icon">
+                                <i class="fa fa-building"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-label">Tổng số DA ĐTC có nhu cầu TĐC</div>
+                                <div class="stat-value"><?= number_format($countDuanDtc) ?></div>
+                            </div>
                         </div>
-                        <div class="stat-content">
-                            <div class="stat-label">Tổng số dự án đầu tư công có nhu cầu/Đã phân bổ</div>
-                            <div class="stat-value"><?= number_format($countDuanDtc) ?>/<?= number_format($countDuanDtcDaPhanBo) ?></div>
-                        </div>
-                    </div>
                     </a>
                 </div>
 
+                <!-- Tổng nhu cầu TĐC dự kiến -->
                 <div class="col">
                     <a href="#?" class="text-decoration-none h-100">
-
-                        <div class="stat-card-modern stat-purple">
-                        <div class="stat-icon">
-                            <i class="fa fa-users"></i>
+                        <div class="stat-card-modern stat-indigo h-100" title="Tổng số căn hộ, nền đất phường/xã đã chọn">
+                            <div class="stat-icon">
+                                <i class="fa fa-project-diagram"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-label">Tổng nhu cầu TĐC dự kiến</div>
+                                <div class="stat-value"><?= number_format($nhuCauCanHoDuKien + $nhuCauNenDatDuKien) ?></div>
+                            </div>
                         </div>
-                        <div class="stat-content">
-                            <div class="stat-label">Tổng số trường hợp bị ảnh hưởng</div>
-                            <div class="stat-value"><?= number_format($sumSoHoAnhHuong) ?></div>
-                        </div>
-                    </div>
                     </a>
                 </div>
 
-                <!-- Needs Row -->
+                <!-- Nhu cầu căn hộ / nền đất dự kiến -->
+                <div class="col">
+                    <div class="d-flex flex-column gap-3 h-100">
+                        <a href="#?" class="text-decoration-none flex-fill">
+                            <div class="stat-card-modern stat-orange flex-fill" title="Số căn hộ phường/xã đã chọn">
+                                <div class="stat-icon" style="font-size: 1.2rem;">
+                                    <i class="fa fa-home"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-label" style="font-size: 0.85rem;">Nhu cầu căn hộ dự kiến</div>
+                                    <div class="stat-value" style="font-size: 1.2rem;"><?= number_format($nhuCauCanHoDuKien) ?></div>
+                                </div>
+                            </div>
+                        </a>
+                        <a href="#?" class="text-decoration-none flex-fill">
+                            <div class="stat-card-modern stat-green flex-fill" title="Số nền đất phường/xã đã chọn">
+                                <div class="stat-icon" style="font-size: 1.2rem;">
+                                    <i class="fa fa-map-marked-alt"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-label" style="font-size: 0.85rem;">Nhu cầu nền đất dự kiến</div>
+                                    <div class="stat-value" style="font-size: 1.2rem;"><?= number_format($nhuCauNenDatDuKien) ?></div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Tổng nhu cầu TĐC thực tế -->
                 <div class="col">
                     <a href="#?" class="text-decoration-none h-100">
-
-                        <div class="stat-card-modern stat-indigo">
-                        <div class="stat-icon">
-                            <i class="fa fa-project-diagram"></i>
+                        <div class="stat-card-modern stat-teal h-100" title="(Số căn hộ, nền đất P-X đã chọn) - (Số căn hộ, nền đất đã bốc thăm)">
+                            <div class="stat-icon">
+                                <i class="fa fa-check-circle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-label">Tổng nhu cầu TĐC thực tế</div>
+                                <div class="stat-value"><?= number_format($nhuCauCanHoThucTe + $nhuCauNenDatThucTe) ?></div>
+                            </div>
                         </div>
-                        <div class="stat-content">
-                            <div class="stat-label">Tổng nhu cầu TĐC dự kiến</div>
-                            <div class="stat-value"><?= number_format($sumNhuCauCanHo + $sumNhuCauNenDat) ?></div>
-                        </div>
-                    </div>
                     </a>
                 </div>
 
+                <!-- Nhu cầu căn hộ / nền đất thực tế -->
                 <div class="col">
-                    <a href="#?" class="text-decoration-none h-100">
-
-                        <div class="stat-card-modern stat-orange">
-                        <div class="stat-icon">
-                            <i class="fa fa-home"></i>
-                        </div>
-                        <div class="stat-content">
-                            <div class="stat-label">Nhu cầu căn hộ dự kiến</div>
-                            <div class="stat-value"><?= number_format($sumNhuCauCanHo) ?></div>
-                        </div>
+                    <div class="d-flex flex-column gap-3 h-100">
+                        <a href="#?" class="text-decoration-none flex-fill">
+                            <div class="stat-card-modern stat-yellow flex-fill" title="Số căn hộ P-X đã chọn - Số căn hộ đã bốc thăm">
+                                <div class="stat-icon" style="font-size: 1.2rem;">
+                                    <i class="fa fa-home"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-label" style="font-size: 0.85rem;">Nhu cầu căn hộ thực tế</div>
+                                    <div class="stat-value" style="font-size: 1.2rem;"><?= number_format($nhuCauCanHoThucTe) ?></div>
+                                </div>
+                            </div>
+                        </a>
+                        <a href="#?" class="text-decoration-none flex-fill">
+                            <div class="stat-card-modern stat-pink flex-fill" title="Số nền đất P-X đã chọn - Số nền đất đã bốc thăm">
+                                <div class="stat-icon" style="font-size: 1.2rem;">
+                                    <i class="fa fa-square"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-label" style="font-size: 0.85rem;">Nhu cầu nền đất thực tế</div>
+                                    <div class="stat-value" style="font-size: 1.2rem;"><?= number_format($nhuCauNenDatThucTe) ?></div>
+                                </div>
+                            </div>
+                        </a>
                     </div>
-                    </a>
-                </div>
-
-                <div class="col">
-                    <a href="#?" class="text-decoration-none h-100">
-
-                        <div class="stat-card-modern stat-green">
-                        <div class="stat-icon">
-                            <i class="fa fa-map-marked-alt"></i>
-                        </div>
-                        <div class="stat-content">
-                            <div class="stat-label">Nhu cầu nền đất dự kiến</div>
-                            <div class="stat-value"><?= number_format($sumNhuCauNenDat) ?></div>
-                        </div>
-                    </div>
-                    </a>
-                </div>
-            </div>
-
-            <div class="row row-cols-1 row-cols-md-3 g-3 mt-3">
-                <div class="col">
-                    <a href="#?" class="text-decoration-none h-100">
-
-                        <div class="stat-card-modern stat-yellow">
-                        <div class="stat-icon">
-                            <i class="fa fa-home"></i>
-                        </div>
-                        <div class="stat-content">
-                            <div class="stat-label">Tổng số dự án đầu tư công <br>có nhu cầu/Đã phân bổ</div>
-                            <div class="stat-value"><?= number_format($countDuanDtc) ?>/<?= number_format($countDuanDtcDaPhanBo) ?></div>
-                        </div>
-                    </div>
-                    </a>
-                </div>
-
-                <div class="col">
-                    <a href="#?" class="text-decoration-none h-100">
-
-                        <div class="stat-card-modern stat-pink">
-                        <div class="stat-icon">
-                            <i class="fa fa-square"></i>
-                        </div>
-                        <div class="stat-content">
-                            <div class="stat-label">Tổng nhu cầu TĐC dự kiến</div>
-                            <div class="stat-value"><?= number_format($sumNhuCauCanHo + $sumNhuCauNenDat) ?></div>
-                        </div>
-                    </div>
-                    </a>
-                </div>
-
-                <div class="col">
-                    <a href="#?" class="text-decoration-none h-100">
-
-                        <div class="stat-card-modern stat-teal" title="Số lượng dự án đầu tư công có ít nhất 1 phường xã đã chọn căn hộ hoặc nền đất cho đợt liên kết với dự án đầu tư công">
-                        <div class="stat-icon">
-                            <i class="fa fa-check-circle"></i>
-                        </div>
-                        <div class="stat-content">
-                            <div class="stat-label">Tổng dự án đầu tư công đã phân bổ</div>
-                            <div class="stat-value"><?= number_format($countDuanDtcDaPhanBo) ?></div>
-                        </div>
-                    </div>
-                    </a>
                 </div>
             </div>
 

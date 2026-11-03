@@ -175,7 +175,13 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                             <div class="col-md-4 col-lg-2">
                                 <?= $form->field($model, 'tiendo_id')->widget(Select2::class, [
                                     'data' => $tiendoData,
-                                    'options' => ['placeholder' => 'Chọn tiến độ...'],
+                                    'options' => [
+                                        'placeholder' => 'Chọn tiến độ...',
+                                        'required' => true,
+                                    ],
+                                    'pluginOptions' => [
+                                        'allowClear' => false,
+                                    ],
                                 ]) ?>
                             </div>
                         </div>
@@ -388,56 +394,7 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                         <h6><span class="step">5</span> Chủ hộ &amp; Ủy quyền</h6>
                     </div>
                     <div class="card-body">
-                        <div class="row">
-                            <!-- Chủ hộ 1 -->
-                            <div class="col-lg-6 col-divider">
-                                <div class="form-subtitle mt-0"><i class="fa fa-user me-1"></i> Chủ hộ 1</div>
-                                <div class="row">
-                                    <div class="col-md-7">
-                                        <?= $form->field($model, 'chuho_1')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                    <div class="col-md-5">
-                                        <?= $form->field($model, 'ngaysinh_ch1')->widget(DatePicker::class, $dateOptions('ngaysinh_ch1')) ?>
-                                    </div>
-                                    <div class="col-md-7">
-                                        <?= $form->field($model, 'cccd_ch1')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                    <div class="col-md-5">
-                                        <?= $form->field($model, 'cccd_ngaycap_ch1')->widget(DatePicker::class, $dateOptions('cccd_ngaycap_ch1')) ?>
-                                    </div>
-                                    <div class="col-md-7">
-                                        <?= $form->field($model, 'cccd_noicap_ch1')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                    <div class="col-md-5">
-                                        <?= $form->field($model, 'sdt_ch1')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Chủ hộ 2 -->
-                            <div class="col-lg-6">
-                                <div class="form-subtitle mt-0"><i class="fa fa-user me-1"></i> Chủ hộ 2</div>
-                                <div class="row">
-                                    <div class="col-md-7">
-                                        <?= $form->field($model, 'chuho_2')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                    <div class="col-md-5">
-                                        <?= $form->field($model, 'ngaysinh_ch2')->widget(DatePicker::class, $dateOptions('ngaysinh_ch2')) ?>
-                                    </div>
-                                    <div class="col-md-7">
-                                        <?= $form->field($model, 'cccd_ch2')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                    <div class="col-md-5">
-                                        <?= $form->field($model, 'cccd_ngaycap_ch2')->widget(DatePicker::class, $dateOptions('cccd_ngaycap_ch2')) ?>
-                                    </div>
-                                    <div class="col-md-7">
-                                        <?= $form->field($model, 'cccd_noicap_ch2')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="form-subtitle text-success"><i class="fa fa-user-shield me-1"></i> Người được ủy quyền</div>
+                        <div class="form-subtitle text-success mt-0"><i class="fa fa-user-shield me-1"></i> Người được ủy quyền</div>
                         <div class="row">
                             <div class="col-md-6">
                                 <?= $form->field($model, 'nguoi_uyquyen')->textInput(['maxlength' => true]) ?>
@@ -445,6 +402,11 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                             <div class="col-md-6">
                                 <?= $form->field($model, 'sdt_uyquyen')->textInput(['maxlength' => true]) ?>
                             </div>
+                        </div>
+
+                        <!-- Danh sách chủ hộ / thành viên trong hộ -->
+                        <div class="mt-4 pt-3 border-top">
+                            <?= $this->render('../common/_chuho_table', ['model' => $model]) ?>
                         </div>
                     </div>
                 </div>

@@ -5,6 +5,7 @@ namespace app\modules\quanly\controllers;
 use Yii;
 use app\modules\quanly\models\NenDat;
 use app\modules\quanly\models\NenDatSearch;
+use app\modules\quanly\models\ChuHo;
 use app\modules\base\BaseController;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
@@ -172,6 +173,7 @@ class NenDatController extends BaseController
                             Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
                 ];
             }else if($model->load($request->post()) && $model->save()){
+                ChuHo::saveForNenDat($model->id, $request->post('ChuHo'));
                 $this->uploadFiles($model);
                 return [
                     'forceReload'=>'#crud-datatable-pjax',
@@ -193,6 +195,7 @@ class NenDatController extends BaseController
             }
         }else{
             if ($model->load($request->post()) && $model->save()) {
+                ChuHo::saveForNenDat($model->id, $request->post('ChuHo'));
                 $this->uploadFiles($model);
                 return $this->redirect(['index']);
             } else {
@@ -237,6 +240,7 @@ class NenDatController extends BaseController
                             Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
                 ];
             }else if($model->load($request->post()) && $model->save()){
+                ChuHo::saveForNenDat($model->id, $request->post('ChuHo'));
                 $this->uploadFiles($model);
                 return [
                     'forceReload'=>'#crud-datatable-pjax',
@@ -261,6 +265,7 @@ class NenDatController extends BaseController
             }
         }else{
             if ($model->load($request->post()) && $model->save()) {
+                ChuHo::saveForNenDat($model->id, $request->post('ChuHo'));
                 $this->uploadFiles($model);
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {

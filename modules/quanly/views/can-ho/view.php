@@ -452,69 +452,6 @@ $isBocTham = ($model->trangthai_boctham === true || $model->trangthai_boctham ==
                     </div>
                     <div class="card-body">
                         <div class="row">
-                            <!-- Chủ hộ 1 -->
-                            <div class="col-md-6 border-end">
-                                <h6 class="fw-bold text-primary mb-3"><i class="fa fa-user me-1"></i> Chủ hộ 1</h6>
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="view-label"><?= $model->getAttributeLabel('chuho_1') ?></div>
-                                        <div class="view-value"><?= Html::encode($model->chuho_1) ?></div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="view-label"><?= $model->getAttributeLabel('sdt_ch1') ?></div>
-                                        <div class="view-value"><?= Html::encode($model->sdt_ch1) ?></div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="view-label"><?= $model->getAttributeLabel('ngaysinh_ch1') ?></div>
-                                        <div class="view-value"><?= $model->ngaysinh_ch1 ? Yii::$app->formatter->asDate($model->ngaysinh_ch1, 'php:d/m/Y') : '' ?></div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="view-label"><?= $model->getAttributeLabel('cccd_ch1') ?></div>
-                                        <div class="view-value"><?= Html::encode($model->cccd_ch1) ?></div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="view-label"><?= $model->getAttributeLabel('cccd_ngaycap_ch1') ?></div>
-                                        <div class="view-value"><?= $model->cccd_ngaycap_ch1 ? Yii::$app->formatter->asDate($model->cccd_ngaycap_ch1, 'php:d/m/Y') : '' ?></div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="view-label"><?= $model->getAttributeLabel('cccd_noicap_ch1') ?></div>
-                                        <div class="view-value"><?= Html::encode($model->cccd_noicap_ch1) ?></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Chủ hộ 2 -->
-                            <div class="col-md-6">
-                                <h6 class="fw-bold text-primary mb-3"><i class="fa fa-user me-1"></i> Chủ hộ 2</h6>
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="view-label"><?= $model->getAttributeLabel('chuho_2') ?></div>
-                                        <div class="view-value"><?= Html::encode($model->chuho_2) ?></div>
-                                    </div>
-                                    <div class="col-md-6 text-center">
-                                        &nbsp;
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="view-label"><?= $model->getAttributeLabel('ngaysinh_ch2') ?></div>
-                                        <div class="view-value"><?= $model->ngaysinh_ch2 ? Yii::$app->formatter->asDate($model->ngaysinh_ch2, 'php:d/m/Y') : '' ?></div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="view-label"><?= $model->getAttributeLabel('cccd_ch2') ?></div>
-                                        <div class="view-value"><?= Html::encode($model->cccd_ch2) ?></div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="view-label"><?= $model->getAttributeLabel('cccd_ngaycap_ch2') ?></div>
-                                        <div class="view-value"><?= $model->cccd_ngaycap_ch2 ? Yii::$app->formatter->asDate($model->cccd_ngaycap_ch2, 'php:d/m/Y') : '' ?></div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="view-label"><?= $model->getAttributeLabel('cccd_noicap_ch2') ?></div>
-                                        <div class="view-value"><?= Html::encode($model->cccd_noicap_ch2) ?></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row border-top pt-3 mt-3">
                             <div class="col-md-12">
                                 <h6 class="fw-bold text-success mb-3"><i class="fa fa-user-shield me-1"></i> Người được Ủy quyền</h6>
                             </div>
@@ -527,6 +464,8 @@ $isBocTham = ($model->trangthai_boctham === true || $model->trangthai_boctham ==
                                 <div class="view-value"><?= Html::encode($model->sdt_uyquyen) ?></div>
                             </div>
                         </div>
+
+                        <?= $this->render('../common/_chuho_view', ['model' => $model]) ?>
                     </div>
                 </div>
 

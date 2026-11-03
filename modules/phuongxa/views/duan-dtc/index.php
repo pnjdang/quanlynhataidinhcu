@@ -68,14 +68,22 @@ if ($phuongId) {
 $countChungCu = ChungCu::find()->where(['status' => 1])->andFilterWhere(['phuongxa_id' => $phuongId ?: null])->count();
 $countKhuTdc = KhuTdc::find()->where(['status' => 1])->andFilterWhere(['phuongxa_id' => $phuongId ?: null])->count();
 
-// Đếm căn hộ / nền đất theo tiến độ bằng 1 query GROUP BY thay vì nhiều query COUNT
-$canHoByTiendo = ArrayHelper::map($queryCanHo->select(['t.tiendo_id', 'cnt' => 'COUNT(*)'])->groupBy('t.tiendo_id')->asArray()->all(), 'tiendo_id', 'cnt');
+// Đếm căn hộ / nền đất theo tiến độ bằng 1 query GROUP BY
+$canHoByTiendo = [];
+foreach ($queryCanHo->select(['t.tiendo_id', 'cnt' => 'COUNT(*)'])->groupBy('t.tiendo_id')->asArray()->all() as $r) {
+    $tid = $r['tiendo_id'] !== null ? (int)$r['tiendo_id'] : 0;
+    $canHoByTiendo[$tid] = (int)$r['cnt'];
+}
 $countCanHo = array_sum($canHoByTiendo);
 $countCanHoDaBanGiao = (int) ($canHoByTiendo[2] ?? 0);
 $countCanHoChuaBoTri = (int) ($canHoByTiendo[1] ?? 0);
 $countCanHoDaBoTri = (int) ($canHoByTiendo[3] ?? 0);
 
-$nenDatByTiendo = ArrayHelper::map($queryNenDat->select(['t.tiendo_id', 'cnt' => 'COUNT(*)'])->groupBy('t.tiendo_id')->asArray()->all(), 'tiendo_id', 'cnt');
+$nenDatByTiendo = [];
+foreach ($queryNenDat->select(['t.tiendo_id', 'cnt' => 'COUNT(*)'])->groupBy('t.tiendo_id')->asArray()->all() as $r) {
+    $tid = $r['tiendo_id'] !== null ? (int)$r['tiendo_id'] : 0;
+    $nenDatByTiendo[$tid] = (int)$r['cnt'];
+}
 $countNenDat = array_sum($nenDatByTiendo);
 $countNenDatDaBanGiao = (int) ($nenDatByTiendo[2] ?? 0);
 $countNenDatChuaBoTri = (int) ($nenDatByTiendo[1] ?? 0);

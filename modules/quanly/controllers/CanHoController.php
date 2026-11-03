@@ -5,6 +5,7 @@ namespace app\modules\quanly\controllers;
 use Yii;
 use app\modules\quanly\models\CanHo;
 use app\modules\quanly\models\CanHoSearch;
+use app\modules\quanly\models\ChuHo;
 use app\modules\base\BaseController;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
@@ -181,6 +182,7 @@ class CanHoController extends BaseController
                             Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
                 ];
             }else if($model->load($request->post()) && $model->save()){
+                ChuHo::saveForCanHo($model->id, $request->post('ChuHo'));
                 $this->handleUpload($model);
                 return [
                     'forceReload'=>'#crud-datatable-pjax',
@@ -207,6 +209,7 @@ class CanHoController extends BaseController
             *   Process for non-ajax request
             */
             if ($model->load($request->post()) && $model->save()) {
+                ChuHo::saveForCanHo($model->id, $request->post('ChuHo'));
                 $this->handleUpload($model);
                 return $this->redirect(['index']);
             } else {
@@ -263,6 +266,7 @@ class CanHoController extends BaseController
                             Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
                 ];
             }else if($model->load($request->post()) && $model->save()){
+                ChuHo::saveForCanHo($model->id, $request->post('ChuHo'));
                 $this->handleUpload($model);
                 return [
                     'forceReload'=>'#crud-datatable-pjax',
@@ -291,6 +295,7 @@ class CanHoController extends BaseController
             *   Process for non-ajax request
             */
             if ($model->load($request->post()) && $model->save()) {
+                ChuHo::saveForCanHo($model->id, $request->post('ChuHo'));
                 $this->handleUpload($model);
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {

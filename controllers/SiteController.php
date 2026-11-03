@@ -75,13 +75,13 @@ class SiteController extends Controller
         $countChungCu = ChungCu::find()->where(['status' => 1])->count();
         $countCanHo = CanHo::find()->where(['status' => 1])->count();
         $countCanHoDaBanGiao = CanHo::find()->where(['status' => 1, 'tiendo_id' => 2])->count();
-        $countCanHoChuaBoTri = CanHo::find()->where(['status' => 1, 'tiendo_id' => [1,4]])->count();
+        $countCanHoChuaBoTri = CanHo::find()->where(['status' => 1, 'tiendo_id' => [1]])->count();
         $countCanHoDaBoTri = CanHo::find()->where(['status' => 1, 'tiendo_id' => 3])->count();
 
         $countKhuTdc = KhuTdc::find()->where(['status' => 1])->count();
-        $countNenDat = NenDat::find()->where(['status' => 1])->count();
+        $countNenDat = NenDat::find()->where(['status' => 1])->andWhere(['is not', 'tiendo_id', null])->count();
         $countNenDatDaBanGiao = NenDat::find()->where(['status' => 1, 'tiendo_id' => 2])->count();
-        $countNenDatChuaBoTri = NenDat::find()->where(['status' => 1, 'tiendo_id' => [1,4]])->count();
+        $countNenDatChuaBoTri = NenDat::find()->where(['status' => 1, 'tiendo_id' => [1]])->count();
         $countNenDatDaBoTri = NenDat::find()->where(['status' => 1, 'tiendo_id' => 3])->count();
 
         $countDuanDtc = DuanDtc::find()->where(['status' => 1])->count();
@@ -90,6 +90,29 @@ class SiteController extends Controller
         $sumSoHoAnhHuong = DuanDtc::find()->where(['status' => 1])->sum('soho_anhhuong');
         $sumNhuCauCanHo = DotDangky::find()->where(['status' => 1])->sum('nhucau_canho');
         $sumNhuCauNenDat = DotDangky::find()->where(['status' => 1])->sum('nhucau_nendat');
+
+        // Nhu cầu TĐC dự kiến: số căn hộ / nền đất phường-xã đã chọn trong các đợt đăng ký đang hoạt động
+        $canHoDaChonQuery = (new \yii\db\Query())
+            ->from('dot_canho')
+            ->innerJoin('dot_dangky', 'dot_dangky.id = dot_canho.dot_id')
+            ->innerJoin('can_ho', 'can_ho.id = dot_canho.canho_id')
+            ->where(['dot_dangky.status' => 1, 'can_ho.status' => 1]);
+        $nenDatDaChonQuery = (new \yii\db\Query())
+            ->from('dot_nendat')
+            ->innerJoin('dot_dangky', 'dot_dangky.id = dot_nendat.dot_id')
+            ->innerJoin('nen_dat', 'nen_dat.id = dot_nendat.nendat_id')
+            ->where(['dot_dangky.status' => 1, 'nen_dat.status' => 1]);
+
+        $nhuCauCanHoDuKien = (int)(clone $canHoDaChonQuery)->count('DISTINCT can_ho.id');
+        $nhuCauNenDatDuKien = (int)(clone $nenDatDaChonQuery)->count('DISTINCT nen_dat.id');
+
+        // Số căn hộ / nền đất đã chọn và đã bốc thăm
+        $canHoDaBocTham = (int)(clone $canHoDaChonQuery)->andWhere(['can_ho.trangthai_boctham' => true])->count('DISTINCT can_ho.id');
+        $nenDatDaBocTham = (int)(clone $nenDatDaChonQuery)->andWhere(['nen_dat.trangthai_boctham' => true])->count('DISTINCT nen_dat.id');
+
+        // Nhu cầu TĐC thực tế = Đã chọn - Đã bốc thăm
+        $nhuCauCanHoThucTe = max(0, $nhuCauCanHoDuKien - $canHoDaBocTham);
+        $nhuCauNenDatThucTe = max(0, $nhuCauNenDatDuKien - $nenDatDaBocTham);
 
         $countHoSoDangKy = (new \yii\db\Query())
             ->from('resettlement_process')
@@ -146,6 +169,10 @@ class SiteController extends Controller
             'countHoSoDangXuLy' => $countHoSoDangXuLy,
             'countHoSoTuChoi' => $countHoSoTuChoi,
             'countDuanDtcDaPhanBo' => $countDuanDtcDaPhanBo,
+            'nhuCauCanHoDuKien' => $nhuCauCanHoDuKien,
+            'nhuCauNenDatDuKien' => $nhuCauNenDatDuKien,
+            'nhuCauCanHoThucTe' => $nhuCauCanHoThucTe,
+            'nhuCauNenDatThucTe' => $nhuCauNenDatThucTe,
         ]);
     }
 

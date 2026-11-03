@@ -107,7 +107,13 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                             <div class="col-md-6 col-lg-6 col-sm-12 col-xs-12">
                                 <?= $form->field($model, 'tiendo_id')->widget(Select2::class, [
                                     'data' => $tiendoData,
-                                    'options' => ['placeholder' => 'Chọn tiến độ...'],
+                                    'options' => [
+                                        'placeholder' => 'Chọn tiến độ...',
+                                        'required' => true,
+                                    ],
+                                    'pluginOptions' => [
+                                        'allowClear' => false,
+                                    ],
                                 ]) ?>
                             </div>
                             <div class="col-md-6 col-lg-6 col-sm-12 col-xs-12">
