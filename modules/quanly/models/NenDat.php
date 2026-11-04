@@ -263,7 +263,7 @@ class NenDat extends \app\modules\base\BaseModel
             'don_vi_duoc_giao_quan_ly' => 'Đơn vị được giao quản lý',
             'trangthai_boctham' => 'Tình trạng bốc thăm',
             'tiendo_id' => 'Tiến độ bố trí',
-            'ma_qd_botri' => 'Mã căn hộ theo QĐ bố trí',
+            'ma_qd_botri' => 'Mã nền theo QĐ bố trí',
             'da_boithuong' => 'Dự án bồi thường',
             'soqd_botri_bandau' => 'Số Quyết định bố trí ban đầu',
             'ngayqd_botri_bandau' => 'Ngày Quyết định bố trí ban đầu',

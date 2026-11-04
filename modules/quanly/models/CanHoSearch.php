@@ -23,6 +23,7 @@ class CanHoSearch extends CanHo
     public $ngay_hd_year_from;
     public $ngay_hd_year_to;
     public $duan_dtc_ids;
+    public $chuho;
 
     /**
      * {@inheritdoc}
@@ -31,7 +32,7 @@ class CanHoSearch extends CanHo
     {
         return [
             [['id', 'tang', 'sophong_ngu', 'trangthaisudung_id', 'hinhthucbotri_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'is_selected', 'dacbiet_id', 'phuongxa_id', 'trangthai_loai', 'ngay_hd_type', 'ngay_hd_quarter', 'ngay_hd_quarter_year', 'ngay_hd_year_from', 'ngay_hd_year_to', 'da_boithuong_id'], 'integer'],
-            [['sohieu_can', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'chungcu_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ch_madinhdanh', 'dai', 'rong', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'thoi_han_su_dung', 'tiendo_id', 'chungcu_ma_dinhdanh', 'ma_qd_botri', 'da_boithuong', 'soqd_botri_bandau', 'ngayqd_botri_bandau', 'noiqd_botri_bandau', 'soqd_botri_dieuchinh', 'ngayqd_botri_dieuchinh', 'noiqd_botri_dieuchinh', 'thoihan_sudung', 'ngay_hethan_botri', 'hinhthuc_botri', 'so_hd', 'ngay_hd', 'ngay_hd_from', 'ngay_hd_to', 'chuho_1', 'sdt_ch1', 'ngaysinh_ch1', 'cccd_ch1', 'cccd_ngaycap_ch1', 'cccd_noicap_ch1', 'chuho_2', 'ngaysinh_ch2', 'cccd_ch2', 'cccd_ngaycap_ch2', 'cccd_noicap_ch2', 'nguoi_uyquyen', 'sdt_uyquyen', 'so_plhd', 'ngay_plhd', 'so_bbtl', 'ngay_bbtl', 'cv_thuly', 'cv_giu_hs', 'tinhtrang_hs', 'so_hd_huy', 'ngay_hd_huy', 'so_bbtl_huy', 'ngay_bbtl_huy', 'so_bbbg', 'ngay_bbbg', 'duan_dtc_ids'], 'safe'],
+            [['sohieu_can', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'chungcu_id', 'khoi', 'ngay_tiepnhan', 'ngay_bangiao', 'dv_quanly', 'quyetdinh', 'geom', 'dv_bangiao', 'ch_madinhdanh', 'dai', 'rong', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'thoi_han_su_dung', 'tiendo_id', 'chungcu_ma_dinhdanh', 'ma_qd_botri', 'da_boithuong', 'soqd_botri_bandau', 'ngayqd_botri_bandau', 'noiqd_botri_bandau', 'soqd_botri_dieuchinh', 'ngayqd_botri_dieuchinh', 'noiqd_botri_dieuchinh', 'thoihan_sudung', 'ngay_hethan_botri', 'hinhthuc_botri', 'so_hd', 'ngay_hd', 'ngay_hd_from', 'ngay_hd_to', 'chuho', 'chuho_1', 'sdt_ch1', 'ngaysinh_ch1', 'cccd_ch1', 'cccd_ngaycap_ch1', 'cccd_noicap_ch1', 'chuho_2', 'ngaysinh_ch2', 'cccd_ch2', 'cccd_ngaycap_ch2', 'cccd_noicap_ch2', 'nguoi_uyquyen', 'sdt_uyquyen', 'so_plhd', 'ngay_plhd', 'so_bbtl', 'ngay_bbtl', 'cv_thuly', 'cv_giu_hs', 'tinhtrang_hs', 'so_hd_huy', 'ngay_hd_huy', 'so_bbtl_huy', 'ngay_bbtl_huy', 'so_bbbg', 'ngay_bbbg', 'duan_dtc_ids'], 'safe'],
             [['dientich', 'giatri_hd', 'dientich_from', 'dientich_to', 'd_sotien_thu', 'd_sotien_conlai', 'tong_hd_bandau', 'tong_hd_dieuchinh_goc', 'tong_hd_dieuchinh_lai', 'tien_hd_landau', 'tien_hd_conlai'], 'number'],
             [[ 'trangthai_capgiay', 'trangthai_noptien', 'trangthai_dacbiet','trangthai_boctham', 'banve_raso', 'hd_tragop'], 'boolean'],
         ];
@@ -44,6 +45,21 @@ class CanHoSearch extends CanHo
     {
         // bypass scenarios() implementation in the parent class
         return Model::scenarios();
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function attributeLabels()
+    {
+        return array_merge(parent::attributeLabels(), [
+            'duan_dtc_ids' => 'Dự án có nhu cầu tái định cư',
+            'chungcu_ma_dinhdanh' => 'Mã định danh chung cư',
+            'phuongxa_id' => 'Phường/Xã',
+            'chuho' => 'Chủ hộ / Thành viên',
+            'dientich_from' => 'Diện tích từ',
+            'dientich_to' => 'Diện tích đến',
+        ]);
     }
 
     /**
@@ -103,7 +119,6 @@ class CanHoSearch extends CanHo
             'can_ho.dientich' => $this->dientich,
             'can_ho.sophong_ngu' => $this->sophong_ngu,
             'can_ho.trangthaisudung_id' => $this->trangthaisudung_id,
-            'can_ho.hinhthucbotri_id' => $this->hinhthucbotri_id,
             'can_ho.trangthaiphaply_id' => $this->trangthaiphaply_id,
             'can_ho.tiendo_id' => $this->tiendo_id,
             'can_ho.giatri_hd' => $this->giatri_hd,
@@ -288,15 +303,7 @@ class CanHoSearch extends CanHo
             ->andFilterWhere(['ilike', 'can_ho.soqd_botri_dieuchinh', $this->soqd_botri_dieuchinh])
             ->andFilterWhere(['ilike', 'can_ho.noiqd_botri_dieuchinh', $this->noiqd_botri_dieuchinh])
             ->andFilterWhere(['ilike', 'can_ho.thoihan_sudung', $this->thoihan_sudung])
-            ->andFilterWhere(['ilike', 'can_ho.hinhthuc_botri', $this->hinhthuc_botri])
             ->andFilterWhere(['ilike', 'can_ho.so_hd', $this->so_hd])
-            ->andFilterWhere(['ilike', 'can_ho.chuho_1', $this->chuho_1])
-            ->andFilterWhere(['ilike', 'can_ho.sdt_ch1', $this->sdt_ch1])
-            ->andFilterWhere(['ilike', 'can_ho.cccd_ch1', $this->cccd_ch1])
-            ->andFilterWhere(['ilike', 'can_ho.cccd_noicap_ch1', $this->cccd_noicap_ch1])
-            ->andFilterWhere(['ilike', 'can_ho.chuho_2', $this->chuho_2])
-            ->andFilterWhere(['ilike', 'can_ho.cccd_ch2', $this->cccd_ch2])
-            ->andFilterWhere(['ilike', 'can_ho.cccd_noicap_ch2', $this->cccd_noicap_ch2])
             ->andFilterWhere(['ilike', 'can_ho.nguoi_uyquyen', $this->nguoi_uyquyen])
             ->andFilterWhere(['ilike', 'can_ho.sdt_uyquyen', $this->sdt_uyquyen])
             ->andFilterWhere(['ilike', 'can_ho.so_plhd', $this->so_plhd])
@@ -307,6 +314,37 @@ class CanHoSearch extends CanHo
             ->andFilterWhere(['ilike', 'can_ho.so_hd_huy', $this->so_hd_huy])
             ->andFilterWhere(['ilike', 'can_ho.so_bbtl_huy', $this->so_bbtl_huy])
             ->andFilterWhere(['ilike', 'can_ho.so_bbbg', $this->so_bbbg]);
+
+        // Lọc theo hình thức bố trí (danh mục DmHinhthucbotri hoặc text cũ)
+        if (!empty($this->hinhthucbotri_id)) {
+            $dm = \app\modules\danhmuc\models\DmHinhthucbotri::findOne($this->hinhthucbotri_id);
+            if ($dm) {
+                $query->andWhere([
+                    'or',
+                    ['can_ho.hinhthucbotri_id' => $this->hinhthucbotri_id],
+                    ['ilike', 'can_ho.hinhthuc_botri', $dm->ten]
+                ]);
+            } else {
+                $query->andWhere(['can_ho.hinhthucbotri_id' => $this->hinhthucbotri_id]);
+            }
+        } elseif (!empty($this->hinhthuc_botri)) {
+            $query->andFilterWhere(['ilike', 'can_ho.hinhthuc_botri', $this->hinhthuc_botri]);
+        }
+
+        // Lọc theo tên trong bảng chuho (kết hợp hỗ trợ dữ liệu cũ nếu có)
+        if (!empty($this->chuho)) {
+            $subQuery = (new \yii\db\Query())
+                ->select('canho_id')
+                ->from('chuho')
+                ->where(['status' => 1])
+                ->andWhere(['ilike', 'hoten', trim($this->chuho)]);
+            $query->andWhere([
+                'or',
+                ['can_ho.id' => $subQuery],
+                ['ilike', 'can_ho.chuho_1', trim($this->chuho)],
+                ['ilike', 'can_ho.chuho_2', trim($this->chuho)],
+            ]);
+        }
 
         return $dataProvider;
     }

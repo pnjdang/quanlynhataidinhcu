@@ -31,6 +31,14 @@ $phuongxaList = ArrayHelper::map($danhmuc['phuongxa'], 'id', 'ten');
 $phaplyList = ArrayHelper::map($danhmuc['phaply'], 'id', 'ten');
 $trangthaisudungList = ArrayHelper::map($danhmuc['trangthaisudung'], 'id', 'ten');
 $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where(['status' => 1])->orderBy(['ten' => SORT_ASC])->all(), 'id', 'ten');
+$dmHinhThuc = ArrayHelper::map(app\modules\danhmuc\models\DmHinhthucbotri::find()->where(['status' => 1])->orderBy('id')->all(), 'ten', 'ten');
+$existingHinhThuc = (new \yii\db\Query())->select('hinhthuc_botri')->from('nen_dat')->where(['and', ['not', ['hinhthuc_botri' => null]], ['!=', 'hinhthuc_botri', '']])->distinct()->column();
+foreach ($existingHinhThuc as $val) {
+    $val = trim($val);
+    if (!empty($val) && !isset($dmHinhThuc[$val])) {
+        $dmHinhThuc[$val] = $val;
+    }
+}
 
 ?>
 <div class="nen-dat-index block">
@@ -66,7 +74,7 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                     <div class="row">
                         <!-- Khu hạ tầng kỹ thuật (Default) -->
                         <div class="col-md-6 mb-3 search-field-col" data-field-key="khu_tdc_name">
-                            <?= $form->field($searchModel, 'khu_tdc_name')->textInput(['placeholder' => 'Tên khu hạ tầng kỹ thuật...'])->label('Khu hạ tầng kỹ thuật') ?>
+                            <?= $form->field($searchModel, 'khu_tdc_name')->textInput(['placeholder' => 'Tên khu hạ tầng kỹ thuật...']) ?>
                         </div>
 
                         <!-- Dự án có nhu cầu tái định cư (Multi-Select) (Default) -->
@@ -80,22 +88,22 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                                 'pluginOptions' => [
                                     'allowClear' => true,
                                 ],
-                            ])->label('Dự án có nhu cầu tái định cư') ?>
+                            ]) ?>
                         </div>
 
                         <!-- Mã định danh nền đất (Default) -->
                         <div class="col-md-3 mb-3 search-field-col" data-field-key="nd_madinhdanh">
-                            <?= $form->field($searchModel, 'nd_madinhdanh')->textInput(['placeholder' => 'Mã định danh nền đất...'])->label('Mã định danh nền đất') ?>
+                            <?= $form->field($searchModel, 'nd_madinhdanh')->textInput(['placeholder' => 'Mã định danh nền đất...']) ?>
                         </div>
 
                         <!-- Mã định danh khu TĐC (Default) -->
                         <div class="col-md-3 mb-3 search-field-col" data-field-key="nendat_ma_dinhdanh">
-                            <?= $form->field($searchModel, 'nendat_ma_dinhdanh')->textInput(['placeholder' => 'Mã định danh...'])->label('Mã định danh khu TĐC') ?>  
+                            <?= $form->field($searchModel, 'nendat_ma_dinhdanh')->textInput(['placeholder' => 'Mã định danh...']) ?>  
                         </div>
 
                         <!-- Mã nền đất (Default) -->
                         <div class="col-md-3 mb-3 search-field-col" data-field-key="sohieu_can">
-                            <?= $form->field($searchModel, 'sohieu_can')->textInput(['placeholder' => 'Mã nền đất...'])->label('Mã nền đất') ?>
+                            <?= $form->field($searchModel, 'sohieu_can')->textInput(['placeholder' => 'Mã nền đất...']) ?>
                         </div>
 
                         <!-- Phường/Xã (Default) -->
@@ -104,7 +112,7 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                                 'data' => $phuongxaList,
                                 'options' => ['placeholder' => '-- Chọn phường/xã --'],
                                 'pluginOptions' => ['allowClear' => true],
-                            ])->label('Phường/Xã') ?>
+                            ]) ?>
                         </div>
 
                         <!-- Tiến độ bố trí (Default) -->
@@ -113,12 +121,12 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                                 'data' => $tiendoList,
                                 'options' => ['placeholder' => '-- Chọn tiến độ --'],
                                 'pluginOptions' => ['allowClear' => true],
-                            ])->label('Tiến độ bố trí') ?>
+                            ]) ?>
                         </div>
 
                         <!-- Diện tích (Default) -->
                         <div class="col-md-3 mb-3 search-field-col" data-field-key="dientich">
-                            <label class="control-label fw-bold small mb-2">Diện tích (m²)</label>
+                            <label class="control-label fw-bold small mb-2"><?= $searchModel->getAttributeLabel('dientich') ?></label>
                             <div class="input-group">
                                 <?= Html::activeTextInput($searchModel, 'dientich_from', ['class' => 'form-control', 'type' => 'number', 'placeholder' => 'Từ']) ?>
                                 <span class="input-group-text">-</span>
@@ -132,7 +140,7 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                                 'data' => [1 => 'Có', 0 => 'Không'],
                                 'options' => ['placeholder' => '-- Chọn trường hợp --'],
                                 'pluginOptions' => ['allowClear' => true],
-                            ])->label('Trường hợp đặc biệt') ?>
+                            ]) ?>
                         </div>
 
                         <!-- Trạng thái pháp lý -->
@@ -141,7 +149,7 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                                 'data' => $phaplyList,
                                 'options' => ['placeholder' => '-- Chọn pháp lý --'],
                                 'pluginOptions' => ['allowClear' => true],
-                            ])->label('Trạng thái pháp lý') ?>
+                            ]) ?>
                         </div>
 
                         <!-- Trạng thái sử dụng -->
@@ -150,7 +158,7 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                                 'data' => $trangthaisudungList,
                                 'options' => ['placeholder' => '-- Chọn hình thức --'],
                                 'pluginOptions' => ['allowClear' => true],
-                            ])->label('Trạng thái sử dụng') ?>
+                            ]) ?>
                         </div>
 
                         <!-- Cấp giấy CNQSDĐ -->
@@ -159,7 +167,7 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                                 'data' => [1 => 'Đã cấp', 0 => 'Chưa cấp'],
                                 'options' => ['placeholder' => '-- Chọn trạng thái --'],
                                 'pluginOptions' => ['allowClear' => true],
-                            ])->label('Cấp giấy CNQSDĐ') ?>
+                            ]) ?>
                         </div> -->
 
                         <!-- Tình trạng nộp tiền -->
@@ -168,7 +176,7 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                                 'data' => [1 => 'Đã nộp', 0 => 'Chưa nộp'],
                                 'options' => ['placeholder' => '-- Chọn trạng thái --'],
                                 'pluginOptions' => ['allowClear' => true],
-                            ])->label('Tình trạng nộp tiền') ?>
+                            ]) ?>
                         </div>
 
                         <!-- Tình trạng bốc thăm -->
@@ -177,27 +185,27 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                                 'data' => [1 => 'Đã bốc thăm', 0 => 'Chưa bốc thăm'],
                                 'options' => ['placeholder' => '-- Chọn trạng thái --'],
                                 'pluginOptions' => ['allowClear' => true],
-                            ])->label('Tình trạng bốc thăm') ?>
+                            ]) ?>
                         </div>
 
                         <!-- Đơn vị quản lý -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="dv_quanly">
-                            <?= $form->field($searchModel, 'dv_quanly')->textInput(['placeholder' => 'Đơn vị hiện quản lý...'])->label('Đơn vị hiện quản lý') ?>
+                            <?= $form->field($searchModel, 'dv_quanly')->textInput(['placeholder' => 'Đơn vị hiện quản lý...']) ?>
                         </div>
 
                         <!-- Đơn vị bàn giao -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="dv_bangiao">
-                            <?= $form->field($searchModel, 'dv_bangiao')->textInput(['placeholder' => 'Đơn vị bàn giao...'])->label('Đơn vị bàn giao') ?>
+                            <?= $form->field($searchModel, 'dv_bangiao')->textInput(['placeholder' => 'Đơn vị bàn giao...']) ?>
                         </div>
 
                         <!-- Pháp lý giao quản lý -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="phap_ly_giao_quan_ly">
-                            <?= $form->field($searchModel, 'phap_ly_giao_quan_ly')->textInput(['placeholder' => 'Pháp lý giao quản lý...'])->label('Pháp lý giao quản lý') ?>
+                            <?= $form->field($searchModel, 'phap_ly_giao_quan_ly')->textInput(['placeholder' => 'Pháp lý giao quản lý...']) ?>
                         </div>
 
                         <!-- Đơn vị được giao quản lý -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="don_vi_duoc_giao_quan_ly">
-                            <?= $form->field($searchModel, 'don_vi_duoc_giao_quan_ly')->textInput(['placeholder' => 'Đơn vị được giao...'])->label('Đơn vị được giao quản lý') ?>
+                            <?= $form->field($searchModel, 'don_vi_duoc_giao_quan_ly')->textInput(['placeholder' => 'Đơn vị được giao...']) ?>
                         </div>
                     </div>
                 </div>
@@ -214,32 +222,36 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                     <div class="row">
                         <!-- Mã nền đất theo QĐ bố trí -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ma_qd_botri">
-                            <?= $form->field($searchModel, 'ma_qd_botri')->textInput(['placeholder' => 'Mã nền theo QĐ...'])->label('Mã nền đất theo QĐ bố trí') ?>
+                            <?= $form->field($searchModel, 'ma_qd_botri')->textInput(['placeholder' => 'Mã nền theo QĐ...']) ?>
                         </div>
 
                         <!-- Dự án bồi thường -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="da_boithuong">
-                            <?= $form->field($searchModel, 'da_boithuong')->textInput(['placeholder' => 'Dự án bồi thường...'])->label('Dự án bồi thường') ?>
+                            <?= $form->field($searchModel, 'da_boithuong')->textInput(['placeholder' => 'Dự án bồi thường...']) ?>
                         </div>
 
                         <!-- Quyết định bố trí TĐC -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="quyetdinh">
-                            <?= $form->field($searchModel, 'quyetdinh')->textInput(['placeholder' => 'Quyết định bố trí...'])->label('Quyết định bố trí TĐC') ?>
+                            <?= $form->field($searchModel, 'quyetdinh')->textInput(['placeholder' => 'Quyết định bố trí...']) ?>
                         </div>
 
                         <!-- Hình thức bố trí -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="hinhthuc_botri">
-                            <?= $form->field($searchModel, 'hinhthuc_botri')->textInput(['placeholder' => 'Hình thức bố trí...'])->label('Hình thức bố trí') ?>
+                            <?= $form->field($searchModel, 'hinhthuc_botri')->widget(Select2::class, [
+                                'data' => $dmHinhThuc,
+                                'options' => ['placeholder' => '-- Chọn hình thức bố trí --'],
+                                'pluginOptions' => ['allowClear' => true],
+                            ]) ?>
                         </div>
 
                         <!-- Thời hạn sử dụng -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="thoihan_sudung">
-                            <?= $form->field($searchModel, 'thoihan_sudung')->textInput(['placeholder' => 'Thời hạn sử dụng...'])->label('Thời hạn sử dụng/tạm cư') ?>
+                            <?= $form->field($searchModel, 'thoihan_sudung')->textInput(['placeholder' => 'Thời hạn sử dụng...']) ?>
                         </div>
 
                         <!-- Số QĐ bố trí ban đầu -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="soqd_botri_bandau">
-                            <?= $form->field($searchModel, 'soqd_botri_bandau')->textInput(['placeholder' => 'Số QĐ ban đầu...'])->label('Số QĐ bố trí ban đầu') ?>
+                            <?= $form->field($searchModel, 'soqd_botri_bandau')->textInput(['placeholder' => 'Số QĐ ban đầu...']) ?>
                         </div>
 
                         <!-- Ngày QĐ ban đầu -->
@@ -247,17 +259,17 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                             <?= $form->field($searchModel, 'ngayqd_botri_bandau')->widget(DatePicker::class, [
                                 'options' => ['placeholder' => 'dd/mm/yyyy...'],
                                 'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
-                            ])->label('Ngày QĐ ban đầu') ?>
+                            ]) ?>
                         </div>
 
                         <!-- Nơi QĐ ban đầu -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="noiqd_botri_bandau">
-                            <?= $form->field($searchModel, 'noiqd_botri_bandau')->textInput(['placeholder' => 'Ủy ban/Nơi cấp...'])->label('Nơi QĐ ban đầu') ?>
+                            <?= $form->field($searchModel, 'noiqd_botri_bandau')->textInput(['placeholder' => 'Ủy ban/Nơi cấp...']) ?>
                         </div>
 
                         <!-- Số QĐ điều chỉnh -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="soqd_botri_dieuchinh">
-                            <?= $form->field($searchModel, 'soqd_botri_dieuchinh')->textInput(['placeholder' => 'Số QĐ điều chỉnh...'])->label('Số QĐ điều chỉnh') ?>
+                            <?= $form->field($searchModel, 'soqd_botri_dieuchinh')->textInput(['placeholder' => 'Số QĐ điều chỉnh...']) ?>
                         </div>
 
                         <!-- Ngày QĐ điều chỉnh -->
@@ -265,12 +277,12 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                             <?= $form->field($searchModel, 'ngayqd_botri_dieuchinh')->widget(DatePicker::class, [
                                 'options' => ['placeholder' => 'dd/mm/yyyy...'],
                                 'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
-                            ])->label('Ngày QĐ điều chỉnh') ?>
+                            ]) ?>
                         </div>
 
                         <!-- Nơi QĐ điều chỉnh -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="noiqd_botri_dieuchinh">
-                            <?= $form->field($searchModel, 'noiqd_botri_dieuchinh')->textInput(['placeholder' => 'Nơi QĐ điều chỉnh...'])->label('Nơi QĐ điều chỉnh') ?>
+                            <?= $form->field($searchModel, 'noiqd_botri_dieuchinh')->textInput(['placeholder' => 'Nơi QĐ điều chỉnh...']) ?>
                         </div>
 
                         <!-- Ngày hết hạn bố trí -->
@@ -278,7 +290,7 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                             <?= $form->field($searchModel, 'ngay_hethan_botri')->widget(DatePicker::class, [
                                 'options' => ['placeholder' => 'dd/mm/yyyy...'],
                                 'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
-                            ])->label('Ngày hết hạn bố trí') ?>
+                            ]) ?>
                         </div>
                     </div>
                 </div>
@@ -295,12 +307,12 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                     <div class="row">
                         <!-- Số Hợp đồng -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="so_hd">
-                            <?= $form->field($searchModel, 'so_hd')->textInput(['placeholder' => 'Số hợp đồng...'])->label('Số Hợp đồng') ?>
+                            <?= $form->field($searchModel, 'so_hd')->textInput(['placeholder' => 'Số hợp đồng...']) ?>
                         </div>
 
                         <!-- Ngày ký Hợp đồng -->
                         <div class="col-md-6 mb-3 search-field-col d-none" data-field-key="ngay_hd">
-                            <label class="form-label fw-semibold mb-1">Ngày ký Hợp đồng</label>
+                            <label class="form-label fw-semibold mb-1"><?= $searchModel->getAttributeLabel('ngay_hd') ?></label>
                             <div class="d-flex align-items-center gap-3 mb-2">
                                 <div class="form-check form-check-inline m-0">
                                     <input class="form-check-input ngay-hd-type-radio" type="radio" name="NenDatSearch[ngay_hd_type]" id="nendat_ngay_hd_type_1" value="1" <?= ($searchModel->ngay_hd_type == 1 || empty($searchModel->ngay_hd_type)) ? 'checked' : '' ?>>
@@ -360,7 +372,7 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                                 'data' => [1 => 'Đã nộp', 0 => 'Chưa nộp'],
                                 'options' => ['placeholder' => '-- Bản vẽ ra sổ --'],
                                 'pluginOptions' => ['allowClear' => true],
-                            ])->label('Đã nộp bản vẽ ra sổ') ?>
+                            ]) ?>
                         </div>
 
                         <!-- HĐ trả góp -->
@@ -369,12 +381,12 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                                 'data' => [1 => 'Có', 0 => 'Không'],
                                 'options' => ['placeholder' => '-- HĐ trả góp --'],
                                 'pluginOptions' => ['allowClear' => true],
-                            ])->label('HĐ trả góp') ?>
+                            ]) ?>
                         </div>
 
                         <!-- Số phụ lục HĐ -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="so_plhd">
-                            <?= $form->field($searchModel, 'so_plhd')->textInput(['placeholder' => 'Số phụ lục HĐ...'])->label('Số phụ lục HĐ') ?>
+                            <?= $form->field($searchModel, 'so_plhd')->textInput(['placeholder' => 'Số phụ lục HĐ...']) ?>
                         </div>
 
                         <!-- Ngày ký phụ lục HĐ -->
@@ -382,12 +394,12 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                             <?= $form->field($searchModel, 'ngay_plhd')->widget(DatePicker::class, [
                                 'options' => ['placeholder' => 'dd/mm/yyyy...'],
                                 'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
-                            ])->label('Ngày ký phụ lục HĐ') ?>
+                            ]) ?>
                         </div>
 
                         <!-- Số BB bàn giao -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="so_bbbg">
-                            <?= $form->field($searchModel, 'so_bbbg')->textInput(['placeholder' => 'Số BB bàn giao...'])->label('Số BB bàn giao') ?>
+                            <?= $form->field($searchModel, 'so_bbbg')->textInput(['placeholder' => 'Số BB bàn giao...']) ?>
                         </div>
 
                         <!-- Ngày ký BBBG -->
@@ -395,12 +407,12 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                             <?= $form->field($searchModel, 'ngay_bbbg')->widget(DatePicker::class, [
                                 'options' => ['placeholder' => 'dd/mm/yyyy...'],
                                 'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
-                            ])->label('Ngày ký BB bàn giao') ?>
+                            ]) ?>
                         </div>
 
                         <!-- Số BB thanh lý -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="so_bbtl">
-                            <?= $form->field($searchModel, 'so_bbtl')->textInput(['placeholder' => 'Số BB thanh lý...'])->label('Số BB thanh lý') ?>
+                            <?= $form->field($searchModel, 'so_bbtl')->textInput(['placeholder' => 'Số BB thanh lý...']) ?>
                         </div>
 
                         <!-- Ngày ký BBTL -->
@@ -408,12 +420,12 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                             <?= $form->field($searchModel, 'ngay_bbtl')->widget(DatePicker::class, [
                                 'options' => ['placeholder' => 'dd/mm/yyyy...'],
                                 'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
-                            ])->label('Ngày ký BB thanh lý') ?>
+                            ]) ?>
                         </div>
 
                         <!-- Số HĐ đã hủy -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="so_hd_huy">
-                            <?= $form->field($searchModel, 'so_hd_huy')->textInput(['placeholder' => 'Số HĐ đã hủy...'])->label('Số HĐ đã hủy/bị thay thế') ?>
+                            <?= $form->field($searchModel, 'so_hd_huy')->textInput(['placeholder' => 'Số HĐ đã hủy...']) ?>
                         </div>
 
                         <!-- Ngày HĐ đã hủy -->
@@ -421,12 +433,12 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                             <?= $form->field($searchModel, 'ngay_hd_huy')->widget(DatePicker::class, [
                                 'options' => ['placeholder' => 'dd/mm/yyyy...'],
                                 'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
-                            ])->label('Ngày HĐ đã hủy') ?>
+                            ]) ?>
                         </div>
 
                         <!-- Số BBTL đã hủy -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="so_bbtl_huy">
-                            <?= $form->field($searchModel, 'so_bbtl_huy')->textInput(['placeholder' => 'Số BBTL đã hủy...'])->label('Số BBTL đã hủy/bị thay thế') ?>
+                            <?= $form->field($searchModel, 'so_bbtl_huy')->textInput(['placeholder' => 'Số BBTL đã hủy...']) ?>
                         </div>
 
                         <!-- Ngày BBTL đã hủy -->
@@ -434,7 +446,7 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
                             <?= $form->field($searchModel, 'ngay_bbtl_huy')->widget(DatePicker::class, [
                                 'options' => ['placeholder' => 'dd/mm/yyyy...'],
                                 'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
-                            ])->label('Ngày BBTL đã hủy') ?>
+                            ]) ?>
                         </div>
                     </div>
                 </div>
@@ -444,86 +456,24 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
             <div class="card mb-3 search-card-block border-top border-3 border-warning shadow-sm d-none">
                 <div class="card-header bg-light py-2">
                     <h6 class="card-title m-0 fw-bold text-dark">
-                        <i class="fa fa-users me-1 text-warning"></i> 4. Chủ hộ & Ủy quyền
+                        <i class="fa fa-users me-1 text-warning"></i> 4. Chủ hộ &amp; Ủy quyền
                     </h6>
                 </div>
                 <div class="card-body pb-0 pt-3">
                     <div class="row">
-                        <!-- Chủ hộ 1 -->
-                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="chuho_1">
-                            <?= $form->field($searchModel, 'chuho_1')->textInput(['placeholder' => 'Họ tên Chủ hộ 1...'])->label('Chủ hộ 1') ?>
-                        </div>
-
-                        <!-- SĐT CH1 -->
-                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="sdt_ch1">
-                            <?= $form->field($searchModel, 'sdt_ch1')->textInput(['placeholder' => 'Số điện thoại CH1...'])->label('SĐT Chủ hộ 1') ?>
-                        </div>
-
-                        <!-- Ngày sinh CH1 -->
-                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngaysinh_ch1">
-                            <?= $form->field($searchModel, 'ngaysinh_ch1')->widget(DatePicker::class, [
-                                'options' => ['placeholder' => 'dd/mm/yyyy...'],
-                                'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
-                            ])->label('Ngày sinh CH1') ?>
-                        </div>
-
-                        <!-- CCCD CH1 -->
-                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="cccd_ch1">
-                            <?= $form->field($searchModel, 'cccd_ch1')->textInput(['placeholder' => 'Số CCCD CH1...'])->label('Số CCCD Chủ hộ 1') ?>
-                        </div>
-
-                        <!-- Ngày cấp CCCD CH1 -->
-                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="cccd_ngaycap_ch1">
-                            <?= $form->field($searchModel, 'cccd_ngaycap_ch1')->widget(DatePicker::class, [
-                                'options' => ['placeholder' => 'dd/mm/yyyy...'],
-                                'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
-                            ])->label('Ngày cấp CCCD CH1') ?>
-                        </div>
-
-                        <!-- Nơi cấp CCCD CH1 -->
-                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="cccd_noicap_ch1">
-                            <?= $form->field($searchModel, 'cccd_noicap_ch1')->textInput(['placeholder' => 'Nơi cấp CCCD...'])->label('Nơi cấp CCCD CH1') ?>
-                        </div>
-
-                        <!-- Chủ hộ 2 -->
-                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="chuho_2">
-                            <?= $form->field($searchModel, 'chuho_2')->textInput(['placeholder' => 'Họ tên Chủ hộ 2...'])->label('Chủ hộ 2') ?>
-                        </div>
-
-                        <!-- Ngày sinh CH2 -->
-                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ngaysinh_ch2">
-                            <?= $form->field($searchModel, 'ngaysinh_ch2')->widget(DatePicker::class, [
-                                'options' => ['placeholder' => 'dd/mm/yyyy...'],
-                                'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
-                            ])->label('Ngày sinh CH2') ?>
-                        </div>
-
-                        <!-- CCCD CH2 -->
-                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="cccd_ch2">
-                            <?= $form->field($searchModel, 'cccd_ch2')->textInput(['placeholder' => 'Số CCCD CH2...'])->label('Số CCCD Chủ hộ 2') ?>
-                        </div>
-
-                        <!-- Ngày cấp CCCD CH2 -->
-                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="cccd_ngaycap_ch2">
-                            <?= $form->field($searchModel, 'cccd_ngaycap_ch2')->widget(DatePicker::class, [
-                                'options' => ['placeholder' => 'dd/mm/yyyy...'],
-                                'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
-                            ])->label('Ngày cấp CCCD CH2') ?>
-                        </div>
-
-                        <!-- Nơi cấp CCCD CH2 -->
-                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="cccd_noicap_ch2">
-                            <?= $form->field($searchModel, 'cccd_noicap_ch2')->textInput(['placeholder' => 'Nơi cấp CCCD...'])->label('Nơi cấp CCCD CH2') ?>
+                        <!-- Chủ hộ / Thành viên trong hộ -->
+                        <div class="col-md-6 mb-3 search-field-col d-none" data-field-key="chuho">
+                            <?= $form->field($searchModel, 'chuho')->textInput(['placeholder' => 'Nhập họ tên chủ hộ hoặc thành viên trong hộ...']) ?>
                         </div>
 
                         <!-- Người được ủy quyền -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="nguoi_uyquyen">
-                            <?= $form->field($searchModel, 'nguoi_uyquyen')->textInput(['placeholder' => 'Họ tên người ủy quyền...'])->label('Người được ủy quyền') ?>
+                            <?= $form->field($searchModel, 'nguoi_uyquyen')->textInput(['placeholder' => 'Họ tên người ủy quyền...']) ?>
                         </div>
 
                         <!-- SĐT người ủy quyền -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="sdt_uyquyen">
-                            <?= $form->field($searchModel, 'sdt_uyquyen')->textInput(['placeholder' => 'SĐT người ủy quyền...'])->label('SĐT người ủy quyền') ?>
+                            <?= $form->field($searchModel, 'sdt_uyquyen')->textInput(['placeholder' => 'SĐT người ủy quyền...']) ?>
                         </div>
                     </div>
                 </div>
@@ -533,24 +483,24 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
             <div class="card mb-3 search-card-block border-top border-3 border-danger shadow-sm d-none">
                 <div class="card-header bg-light py-2">
                     <h6 class="card-title m-0 fw-bold text-danger">
-                        <i class="fa fa-folder-open me-1"></i> 5. Hồ sơ & Thụ lý
+                        <i class="fa fa-folder-open me-1"></i> 5. Hồ sơ &amp; Thụ lý
                     </h6>
                 </div>
                 <div class="card-body pb-0 pt-3">
                     <div class="row">
                         <!-- Chuyên viên thụ lý -->
                         <div class="col-md-4 mb-3 search-field-col d-none" data-field-key="cv_thuly">
-                            <?= $form->field($searchModel, 'cv_thuly')->textInput(['placeholder' => 'Chuyên viên thụ lý...'])->label('Chuyên viên thụ lý') ?>
+                            <?= $form->field($searchModel, 'cv_thuly')->textInput(['placeholder' => 'Chuyên viên thụ lý...']) ?>
                         </div>
 
                         <!-- Chuyên viên giữ hồ sơ -->
                         <div class="col-md-4 mb-3 search-field-col d-none" data-field-key="cv_giu_hs">
-                            <?= $form->field($searchModel, 'cv_giu_hs')->textInput(['placeholder' => 'Chuyên viên giữ hồ sơ...'])->label('Chuyên viên giữ hồ sơ') ?>
+                            <?= $form->field($searchModel, 'cv_giu_hs')->textInput(['placeholder' => 'Chuyên viên giữ hồ sơ...']) ?>
                         </div>
 
                         <!-- Tình trạng hồ sơ -->
                         <div class="col-md-4 mb-3 search-field-col d-none" data-field-key="tinhtrang_hs">
-                            <?= $form->field($searchModel, 'tinhtrang_hs')->textInput(['placeholder' => 'Tình trạng hồ sơ...'])->label('Tình trạng hồ sơ') ?>
+                            <?= $form->field($searchModel, 'tinhtrang_hs')->textInput(['placeholder' => 'Tình trạng hồ sơ...']) ?>
                         </div>
                     </div>
                 </div>
@@ -678,75 +628,71 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
             <div class="card-body py-2">
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_nd_madinhdanh" data-field-key="nd_madinhdanh" data-default="1" checked>
-                    <label class="form-check-label fw-semibold" for="chk_nd_madinhdanh">Mã định danh nền đất <span class="badge bg-secondary ms-1">Mặc định</span></label>
+                    <label class="form-check-label fw-semibold" for="chk_nd_madinhdanh"><?= $searchModel->getAttributeLabel('nd_madinhdanh') ?> <span class="badge bg-secondary ms-1">Mặc định</span></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_khu_tdc_name" data-field-key="khu_tdc_name" data-default="1" checked>
-                    <label class="form-check-label fw-semibold" for="chk_khu_tdc_name">Khu hạ tầng kỹ thuật <span class="badge bg-secondary ms-1">Mặc định</span></label>
+                    <label class="form-check-label fw-semibold" for="chk_khu_tdc_name"><?= $searchModel->getAttributeLabel('khu_tdc_name') ?> <span class="badge bg-secondary ms-1">Mặc định</span></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_duan_dtc_ids" data-field-key="duan_dtc_ids" data-default="1" checked>
-                    <label class="form-check-label fw-semibold" for="chk_duan_dtc_ids">Dự án có nhu cầu TĐC <span class="badge bg-secondary ms-1">Mặc định</span></label>
+                    <label class="form-check-label fw-semibold" for="chk_duan_dtc_ids"><?= $searchModel->getAttributeLabel('duan_dtc_ids') ?> <span class="badge bg-secondary ms-1">Mặc định</span></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_nendat_ma_dinhdanh" data-field-key="nendat_ma_dinhdanh" data-default="1" checked>
-                    <label class="form-check-label fw-semibold" for="chk_nendat_ma_dinhdanh">Mã định danh khu TĐC <span class="badge bg-secondary ms-1">Mặc định</span></label>
+                    <label class="form-check-label fw-semibold" for="chk_nendat_ma_dinhdanh"><?= $searchModel->getAttributeLabel('nendat_ma_dinhdanh') ?> <span class="badge bg-secondary ms-1">Mặc định</span></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_sohieu_can" data-field-key="sohieu_can" data-default="1" checked>
-                    <label class="form-check-label fw-semibold" for="chk_sohieu_can">Mã nền đất <span class="badge bg-secondary ms-1">Mặc định</span></label>
+                    <label class="form-check-label fw-semibold" for="chk_sohieu_can"><?= $searchModel->getAttributeLabel('sohieu_can') ?> <span class="badge bg-secondary ms-1">Mặc định</span></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_phuongxa_id" data-field-key="phuongxa_id" data-default="1" checked>
-                    <label class="form-check-label fw-semibold" for="chk_phuongxa_id">Phường/Xã <span class="badge bg-secondary ms-1">Mặc định</span></label>
+                    <label class="form-check-label fw-semibold" for="chk_phuongxa_id"><?= $searchModel->getAttributeLabel('phuongxa_id') ?> <span class="badge bg-secondary ms-1">Mặc định</span></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_tiendo_id" data-field-key="tiendo_id" data-default="1" checked>
-                    <label class="form-check-label fw-semibold" for="chk_tiendo_id">Tiến độ bố trí <span class="badge bg-secondary ms-1">Mặc định</span></label>
+                    <label class="form-check-label fw-semibold" for="chk_tiendo_id"><?= $searchModel->getAttributeLabel('tiendo_id') ?> <span class="badge bg-secondary ms-1">Mặc định</span></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_dientich" data-field-key="dientich" data-default="1" checked>
-                    <label class="form-check-label fw-semibold" for="chk_dientich">Diện tích (m²) <span class="badge bg-secondary ms-1">Mặc định</span></label>
+                    <label class="form-check-label fw-semibold" for="chk_dientich"><?= $searchModel->getAttributeLabel('dientich') ?> <span class="badge bg-secondary ms-1">Mặc định</span></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_trangthai_dacbiet" data-field-key="trangthai_dacbiet" data-default="1" checked>
-                    <label class="form-check-label fw-semibold" for="chk_trangthai_dacbiet">Trường hợp đặc biệt <span class="badge bg-secondary ms-1">Mặc định</span></label>
+                    <label class="form-check-label fw-semibold" for="chk_trangthai_dacbiet"><?= $searchModel->getAttributeLabel('trangthai_dacbiet') ?> <span class="badge bg-secondary ms-1">Mặc định</span></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_trangthaiphaply_id" data-field-key="trangthaiphaply_id">
-                    <label class="form-check-label" for="chk_trangthaiphaply_id">Trạng thái pháp lý</label>
+                    <label class="form-check-label" for="chk_trangthaiphaply_id"><?= $searchModel->getAttributeLabel('trangthaiphaply_id') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_trangthaisudung_id" data-field-key="trangthaisudung_id">
-                    <label class="form-check-label" for="chk_trangthaisudung_id">Trạng thái sử dụng</label>
+                    <label class="form-check-label" for="chk_trangthaisudung_id"><?= $searchModel->getAttributeLabel('trangthaisudung_id') ?></label>
                 </div>
-                <!-- <div class="form-check mb-2">
-                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_trangthai_capgiay" data-field-key="trangthai_capgiay">
-                    <label class="form-check-label" for="chk_trangthai_capgiay">Cấp giấy CNQSDĐ</label>
-                </div> -->
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_trangthai_noptien" data-field-key="trangthai_noptien">
-                    <label class="form-check-label" for="chk_trangthai_noptien">Tình trạng nộp tiền</label>
+                    <label class="form-check-label" for="chk_trangthai_noptien"><?= $searchModel->getAttributeLabel('trangthai_noptien') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_trangthai_boctham" data-field-key="trangthai_boctham">
-                    <label class="form-check-label" for="chk_trangthai_boctham">Tình trạng bốc thăm</label>
+                    <label class="form-check-label" for="chk_trangthai_boctham"><?= $searchModel->getAttributeLabel('trangthai_boctham') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_dv_quanly" data-field-key="dv_quanly">
-                    <label class="form-check-label" for="chk_dv_quanly">Đơn vị hiện quản lý</label>
+                    <label class="form-check-label" for="chk_dv_quanly"><?= $searchModel->getAttributeLabel('dv_quanly') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_dv_bangiao" data-field-key="dv_bangiao">
-                    <label class="form-check-label" for="chk_dv_bangiao">Đơn vị bàn giao</label>
+                    <label class="form-check-label" for="chk_dv_bangiao"><?= $searchModel->getAttributeLabel('dv_bangiao') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_phap_ly_giao_quan_ly" data-field-key="phap_ly_giao_quan_ly">
-                    <label class="form-check-label" for="chk_phap_ly_giao_quan_ly">Pháp lý giao quản lý</label>
+                    <label class="form-check-label" for="chk_phap_ly_giao_quan_ly"><?= $searchModel->getAttributeLabel('phap_ly_giao_quan_ly') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_don_vi_duoc_giao_quan_ly" data-field-key="don_vi_duoc_giao_quan_ly">
-                    <label class="form-check-label" for="chk_don_vi_duoc_giao_quan_ly">Đơn vị được giao quản lý</label>
+                    <label class="form-check-label" for="chk_don_vi_duoc_giao_quan_ly"><?= $searchModel->getAttributeLabel('don_vi_duoc_giao_quan_ly') ?></label>
                 </div>
             </div>
         </div>
@@ -761,51 +707,51 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
             <div class="card-body py-2">
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_ma_qd_botri" data-field-key="ma_qd_botri">
-                    <label class="form-check-label" for="chk_ma_qd_botri">Mã nền đất theo QĐ bố trí</label>
+                    <label class="form-check-label" for="chk_ma_qd_botri"><?= $searchModel->getAttributeLabel('ma_qd_botri') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_da_boithuong" data-field-key="da_boithuong">
-                    <label class="form-check-label" for="chk_da_boithuong">Dự án bồi thường</label>
+                    <label class="form-check-label" for="chk_da_boithuong"><?= $searchModel->getAttributeLabel('da_boithuong') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_quyetdinh" data-field-key="quyetdinh">
-                    <label class="form-check-label" for="chk_quyetdinh">Quyết định bố trí TĐC</label>
+                    <label class="form-check-label" for="chk_quyetdinh"><?= $searchModel->getAttributeLabel('quyetdinh') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_hinhthuc_botri" data-field-key="hinhthuc_botri">
-                    <label class="form-check-label" for="chk_hinhthuc_botri">Hình thức bố trí</label>
+                    <label class="form-check-label" for="chk_hinhthuc_botri"><?= $searchModel->getAttributeLabel('hinhthuc_botri') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_thoihan_sudung" data-field-key="thoihan_sudung">
-                    <label class="form-check-label" for="chk_thoihan_sudung">Thời hạn sử dụng/tạm cư</label>
+                    <label class="form-check-label" for="chk_thoihan_sudung"><?= $searchModel->getAttributeLabel('thoihan_sudung') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_soqd_botri_bandau" data-field-key="soqd_botri_bandau">
-                    <label class="form-check-label" for="chk_soqd_botri_bandau">Số QĐ bố trí ban đầu</label>
+                    <label class="form-check-label" for="chk_soqd_botri_bandau"><?= $searchModel->getAttributeLabel('soqd_botri_bandau') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_ngayqd_botri_bandau" data-field-key="ngayqd_botri_bandau">
-                    <label class="form-check-label" for="chk_ngayqd_botri_bandau">Ngày QĐ bố trí ban đầu</label>
+                    <label class="form-check-label" for="chk_ngayqd_botri_bandau"><?= $searchModel->getAttributeLabel('ngayqd_botri_bandau') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_noiqd_botri_bandau" data-field-key="noiqd_botri_bandau">
-                    <label class="form-check-label" for="chk_noiqd_botri_bandau">Nơi QĐ bố trí ban đầu</label>
+                    <label class="form-check-label" for="chk_noiqd_botri_bandau"><?= $searchModel->getAttributeLabel('noiqd_botri_bandau') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_soqd_botri_dieuchinh" data-field-key="soqd_botri_dieuchinh">
-                    <label class="form-check-label" for="chk_soqd_botri_dieuchinh">Số QĐ bố trí điều chỉnh</label>
+                    <label class="form-check-label" for="chk_soqd_botri_dieuchinh"><?= $searchModel->getAttributeLabel('soqd_botri_dieuchinh') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_ngayqd_botri_dieuchinh" data-field-key="ngayqd_botri_dieuchinh">
-                    <label class="form-check-label" for="chk_ngayqd_botri_dieuchinh">Ngày QĐ bố trí điều chỉnh</label>
+                    <label class="form-check-label" for="chk_ngayqd_botri_dieuchinh"><?= $searchModel->getAttributeLabel('ngayqd_botri_dieuchinh') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_noiqd_botri_dieuchinh" data-field-key="noiqd_botri_dieuchinh">
-                    <label class="form-check-label" for="chk_noiqd_botri_dieuchinh">Nơi QĐ bố trí điều chỉnh</label>
+                    <label class="form-check-label" for="chk_noiqd_botri_dieuchinh"><?= $searchModel->getAttributeLabel('noiqd_botri_dieuchinh') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_ngay_hethan_botri" data-field-key="ngay_hethan_botri">
-                    <label class="form-check-label" for="chk_ngay_hethan_botri">Ngày hết hạn bố trí</label>
+                    <label class="form-check-label" for="chk_ngay_hethan_botri"><?= $searchModel->getAttributeLabel('ngay_hethan_botri') ?></label>
                 </div>
             </div>
         </div>
@@ -820,59 +766,59 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
             <div class="card-body py-2">
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_so_hd" data-field-key="so_hd">
-                    <label class="form-check-label" for="chk_so_hd">Số Hợp đồng</label>
+                    <label class="form-check-label" for="chk_so_hd"><?= $searchModel->getAttributeLabel('so_hd') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_ngay_hd" data-field-key="ngay_hd">
-                    <label class="form-check-label" for="chk_ngay_hd">Ngày ký Hợp đồng</label>
+                    <label class="form-check-label" for="chk_ngay_hd"><?= $searchModel->getAttributeLabel('ngay_hd') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_banve_raso" data-field-key="banve_raso">
-                    <label class="form-check-label" for="chk_banve_raso">Đã nộp bản vẽ ra sổ</label>
+                    <label class="form-check-label" for="chk_banve_raso"><?= $searchModel->getAttributeLabel('banve_raso') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_hd_tragop" data-field-key="hd_tragop">
-                    <label class="form-check-label" for="chk_hd_tragop">HĐ trả góp</label>
+                    <label class="form-check-label" for="chk_hd_tragop"><?= $searchModel->getAttributeLabel('hd_tragop') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_so_plhd" data-field-key="so_plhd">
-                    <label class="form-check-label" for="chk_so_plhd">Số phụ lục HĐ</label>
+                    <label class="form-check-label" for="chk_so_plhd"><?= $searchModel->getAttributeLabel('so_plhd') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_ngay_plhd" data-field-key="ngay_plhd">
-                    <label class="form-check-label" for="chk_ngay_plhd">Ngày ký phụ lục HĐ</label>
+                    <label class="form-check-label" for="chk_ngay_plhd"><?= $searchModel->getAttributeLabel('ngay_plhd') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_so_bbbg" data-field-key="so_bbbg">
-                    <label class="form-check-label" for="chk_so_bbbg">Số biên bản bàn giao</label>
+                    <label class="form-check-label" for="chk_so_bbbg"><?= $searchModel->getAttributeLabel('so_bbbg') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_ngay_bbbg" data-field-key="ngay_bbbg">
-                    <label class="form-check-label" for="chk_ngay_bbbg">Ngày ký BB bàn giao</label>
+                    <label class="form-check-label" for="chk_ngay_bbbg"><?= $searchModel->getAttributeLabel('ngay_bbbg') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_so_bbtl" data-field-key="so_bbtl">
-                    <label class="form-check-label" for="chk_so_bbtl">Số biên bản thanh lý</label>
+                    <label class="form-check-label" for="chk_so_bbtl"><?= $searchModel->getAttributeLabel('so_bbtl') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_ngay_bbtl" data-field-key="ngay_bbtl">
-                    <label class="form-check-label" for="chk_ngay_bbtl">Ngày ký BB thanh lý</label>
+                    <label class="form-check-label" for="chk_ngay_bbtl"><?= $searchModel->getAttributeLabel('ngay_bbtl') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_so_hd_huy" data-field-key="so_hd_huy">
-                    <label class="form-check-label" for="chk_so_hd_huy">Số HĐ đã hủy/thay thế</label>
+                    <label class="form-check-label" for="chk_so_hd_huy"><?= $searchModel->getAttributeLabel('so_hd_huy') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_ngay_hd_huy" data-field-key="ngay_hd_huy">
-                    <label class="form-check-label" for="chk_ngay_hd_huy">Ngày HĐ đã hủy</label>
+                    <label class="form-check-label" for="chk_ngay_hd_huy"><?= $searchModel->getAttributeLabel('ngay_hd_huy') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_so_bbtl_huy" data-field-key="so_bbtl_huy">
-                    <label class="form-check-label" for="chk_so_bbtl_huy">Số BBTL đã hủy/thay thế</label>
+                    <label class="form-check-label" for="chk_so_bbtl_huy"><?= $searchModel->getAttributeLabel('so_bbtl_huy') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_ngay_bbtl_huy" data-field-key="ngay_bbtl_huy">
-                    <label class="form-check-label" for="chk_ngay_bbtl_huy">Ngày BBTL đã hủy</label>
+                    <label class="form-check-label" for="chk_ngay_bbtl_huy"><?= $searchModel->getAttributeLabel('ngay_bbtl_huy') ?></label>
                 </div>
             </div>
         </div>
@@ -886,56 +832,16 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
             </div>
             <div class="card-body py-2">
                 <div class="form-check mb-2">
-                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_chuho_1" data-field-key="chuho_1">
-                    <label class="form-check-label" for="chk_chuho_1">Chủ hộ 1</label>
-                </div>
-                <div class="form-check mb-2">
-                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_sdt_ch1" data-field-key="sdt_ch1">
-                    <label class="form-check-label" for="chk_sdt_ch1">SĐT Chủ hộ 1</label>
-                </div>
-                <div class="form-check mb-2">
-                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_ngaysinh_ch1" data-field-key="ngaysinh_ch1">
-                    <label class="form-check-label" for="chk_ngaysinh_ch1">Ngày sinh CH1</label>
-                </div>
-                <div class="form-check mb-2">
-                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_cccd_ch1" data-field-key="cccd_ch1">
-                    <label class="form-check-label" for="chk_cccd_ch1">Số CCCD Chủ hộ 1</label>
-                </div>
-                <div class="form-check mb-2">
-                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_cccd_ngaycap_ch1" data-field-key="cccd_ngaycap_ch1">
-                    <label class="form-check-label" for="chk_cccd_ngaycap_ch1">Ngày cấp CCCD CH1</label>
-                </div>
-                <div class="form-check mb-2">
-                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_cccd_noicap_ch1" data-field-key="cccd_noicap_ch1">
-                    <label class="form-check-label" for="chk_cccd_noicap_ch1">Nơi cấp CCCD CH1</label>
-                </div>
-                <div class="form-check mb-2">
-                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_chuho_2" data-field-key="chuho_2">
-                    <label class="form-check-label" for="chk_chuho_2">Chủ hộ 2</label>
-                </div>
-                <div class="form-check mb-2">
-                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_ngaysinh_ch2" data-field-key="ngaysinh_ch2">
-                    <label class="form-check-label" for="chk_ngaysinh_ch2">Ngày sinh CH2</label>
-                </div>
-                <div class="form-check mb-2">
-                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_cccd_ch2" data-field-key="cccd_ch2">
-                    <label class="form-check-label" for="chk_cccd_ch2">Số CCCD Chủ hộ 2</label>
-                </div>
-                <div class="form-check mb-2">
-                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_cccd_ngaycap_ch2" data-field-key="cccd_ngaycap_ch2">
-                    <label class="form-check-label" for="chk_cccd_ngaycap_ch2">Ngày cấp CCCD CH2</label>
-                </div>
-                <div class="form-check mb-2">
-                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_cccd_noicap_ch2" data-field-key="cccd_noicap_ch2">
-                    <label class="form-check-label" for="chk_cccd_noicap_ch2">Nơi cấp CCCD CH2</label>
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_chuho" data-field-key="chuho">
+                    <label class="form-check-label" for="chk_chuho"><?= $searchModel->getAttributeLabel('chuho') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_nguoi_uyquyen" data-field-key="nguoi_uyquyen">
-                    <label class="form-check-label" for="chk_nguoi_uyquyen">Người được ủy quyền</label>
+                    <label class="form-check-label" for="chk_nguoi_uyquyen"><?= $searchModel->getAttributeLabel('nguoi_uyquyen') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_sdt_uyquyen" data-field-key="sdt_uyquyen">
-                    <label class="form-check-label" for="chk_sdt_uyquyen">SĐT người ủy quyền</label>
+                    <label class="form-check-label" for="chk_sdt_uyquyen"><?= $searchModel->getAttributeLabel('sdt_uyquyen') ?></label>
                 </div>
             </div>
         </div>
@@ -950,15 +856,15 @@ $duanDtcList = ArrayHelper::map(app\modules\quanly\models\DuanDtc::find()->where
             <div class="card-body py-2">
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_cv_thuly" data-field-key="cv_thuly">
-                    <label class="form-check-label" for="chk_cv_thuly">Chuyên viên thụ lý</label>
+                    <label class="form-check-label" for="chk_cv_thuly"><?= $searchModel->getAttributeLabel('cv_thuly') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_cv_giu_hs" data-field-key="cv_giu_hs">
-                    <label class="form-check-label" for="chk_cv_giu_hs">Chuyên viên giữ hồ sơ</label>
+                    <label class="form-check-label" for="chk_cv_giu_hs"><?= $searchModel->getAttributeLabel('cv_giu_hs') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_tinhtrang_hs" data-field-key="tinhtrang_hs">
-                    <label class="form-check-label" for="chk_tinhtrang_hs">Tình trạng hồ sơ</label>
+                    <label class="form-check-label" for="chk_tinhtrang_hs"><?= $searchModel->getAttributeLabel('tinhtrang_hs') ?></label>
                 </div>
             </div>
         </div>

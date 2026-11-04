@@ -13,6 +13,7 @@ namespace app\modules\services;
 use app\modules\base\Constant;
 use app\modules\commons\models\Phuongxa;
 use app\modules\danhmuc\models\DmDuanDacbiet;
+use app\modules\danhmuc\models\DmHinhthucbotri;
 use app\modules\danhmuc\models\DmNguonvon;
 use app\modules\danhmuc\models\DmPhaply;
 use app\modules\danhmuc\models\DmTiendobotri;
@@ -42,6 +43,7 @@ class DanhmucServices
             $danhmuc['loaigiaitoa'] = DmLoaigiaitoa::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
             $danhmuc['vitridat'] = DmVitridat::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
             $danhmuc['loaihoso'] = DmLoaihoso::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
+            $danhmuc['hinhthuc_botri'] = DmHinhthucbotri::find()->where(['status' => Constant::STATUS_ACTIVE])->orderBy('id')->all();
             return $danhmuc;
         }, 3600);
     }
