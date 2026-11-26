@@ -321,90 +321,109 @@ JS
             </div>
 
             <!-- Tab 1: Quản lý Chung cư / Căn hộ -->
-        <h4 class="section-title-modern">Quản lý Chung cư / Căn hộ</h4>
-<div class="row g-3 mt-3">
-
-            <div class="col-md-12">
-                <a href="<?= Url::to(['/quanly/chung-cu/index']) ?>" target="_blank" class="text-decoration-none h-100">
-                    <div class="stat-card-modern stat-blue">
-                        <div class="stat-icon">
-                            <i class="fa fa-city"></i>
+            <h4 class="section-title-modern">Quản lý Chung cư / Căn hộ</h4>
+            <div class="row g-3 mt-3">
+                <div class="col-md-12">
+                    <a href="<?= Url::to(['/quanly/chung-cu/index']) ?>" target="_blank" class="text-decoration-none h-100">
+                        <div class="stat-card-modern stat-blue">
+                            <div class="stat-icon">
+                                <i class="fa fa-city"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-label">Tổng số chung cư</div>
+                                <div class="stat-value"><?= number_format($countChungCu) ?></div>
+                            </div>
                         </div>
-                        <div class="stat-content">
-                            <div class="stat-label">Tổng số chung cư</div>
-                            <div class="stat-value"><?= number_format($countChungCu) ?></div>
-                        </div>
-                    </div>
-                </a>
+                    </a>
+                </div>
             </div>
 
-                <div class="col-md-3">
+            <div class="row row-cols-1 row-cols-md-3 row-cols-xl-5 g-3 mt-1">
+                <div class="col">
                     <a href="<?= Url::to(['/quanly/can-ho/index']) ?>" target="_blank" class="text-decoration-none h-100">
-
                         <div class="stat-card-modern stat-blue h-100">
-                        <div class="stat-icon">
-                            <i class="fa fa-home"></i>
+                            <div class="stat-icon">
+                                <i class="fa fa-home"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-label">Tổng số căn hộ</div>
+                                <div class="stat-value"><?= number_format($countCanHo) ?></div>
+                                <div class="stat-subtext mt-1 text-muted" style="font-size: 0.85rem; text-transform: none; font-weight: normal;">
+                                    Đã đưa vào PA bồi thường: <span class="fw-bold text-dark"><?= number_format($countCanHoDaDuaVaoPaBt ?? 0) ?></span>
+                                </div>
+                            </div>
                         </div>
-                        <div class="stat-content">
-                            <div class="stat-label">Tổng số căn hộ</div>
-                            <div class="stat-value"><?= number_format($countCanHo) ?></div>
-                        </div>
-                    </div>
                     </a>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col">
+                    <a href="#?" class="text-decoration-none h-100">
+                        <div class="stat-card-modern stat-teal h-100" title="Đang tiếp nhận">
+                            <div class="stat-icon">
+                                <i class="fa fa-inbox"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-label">Đang tiếp nhận</div>
+                                <div class="stat-value"><?= number_format($countCanHoDangTiepNhan ?? 0) ?></div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col">
                     <a href="<?= Url::to(['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => 2]) ?>" target="_blank" class="text-decoration-none h-100">
-
                         <div class="stat-card-modern stat-blue h-100">
-                        <div class="stat-icon">
-                            <i class="fa fa-handshake"></i>
+                            <div class="stat-icon">
+                                <i class="fa fa-handshake"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-label">Đã bàn giao cho người dân</div>
+                                <div class="stat-value"><?= number_format($countCanHoDaBanGiao) ?></div>
+                                <div class="stat-subtext mt-1 text-muted" style="font-size: 0.85rem; text-transform: none; font-weight: normal;">
+                                    Tạm cư: <span class="fw-bold text-primary"><?= number_format($countCanHoTamCu ?? 0) ?></span>
+                                </div>
+                            </div>
                         </div>
-                        <div class="stat-content">
-                            <div class="stat-label">Đã bàn giao cho người dân</div>
-                            <div class="stat-value"><?= number_format($countCanHoDaBanGiao) ?></div>
-                        </div>
-                    </div>
                     </a>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col">
                     <a href="<?= Url::to(['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => [1,3,4]]) ?>" target="_blank" class="text-decoration-none h-100">
                         <div class="stat-card-modern stat-orange h-100">
-                        <div class="stat-icon">
-                            <i class="fa fa-square"></i>
+                            <div class="stat-icon">
+                                <i class="fa fa-square"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-label">Tổng căn hộ trống</div>
+                                <div class="stat-value"><?= number_format($countCanHoDaBoTri + $countCanHoChuaBoTri) ?></div>
+                            </div>
                         </div>
-                        <div class="stat-content">
-                            <div class="stat-label">Tổng căn hộ trống</div>
-                            <div class="stat-value"><?= number_format($countCanHoDaBoTri + $countCanHoChuaBoTri) ?></div>
-                        </div>
-                    </div>
                     </a>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col">
                     <div class="d-flex flex-column gap-3 h-100">
                         <a href="<?= Url::to(['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => 3]) ?>" target="_blank" class="text-decoration-none flex-fill">
                             <div class="stat-card-modern stat-green flex-fill">
-                            <div class="stat-icon" style="font-size: 1.2rem;">
-                                <i class="fa fa-check-circle"></i>
+                                <div class="stat-icon" style="font-size: 1.2rem;">
+                                    <i class="fa fa-check-circle"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-label" style="font-size: 0.85rem;">Đã ban hành QĐ bố trí</div>
+                                    <div class="stat-value" style="font-size: 1.2rem;"><?= number_format($countCanHoDaBoTri) ?></div>
+                                </div>
                             </div>
-                            <div class="stat-content">
-                                <div class="stat-label" style="font-size: 0.85rem;">Đã ban hành QĐ bố trí</div>
-                                <div class="stat-value" style="font-size: 1.2rem;"><?= number_format($countCanHoDaBoTri) ?></div>
-                            </div>
-                        </div>
                         </a>
                         <a href="<?= Url::to(['/quanly/can-ho/index', 'CanHoSearch[tiendo_id]' => [1,4]]) ?>" target="_blank" class="text-decoration-none flex-fill">
                             <div class="stat-card-modern stat-red flex-fill">
-                            <div class="stat-icon" style="font-size: 1.2rem;">
-                                <i class="fa fa-clock"></i>
+                                <div class="stat-icon" style="font-size: 1.2rem;">
+                                    <i class="fa fa-clock"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <div class="stat-label" style="font-size: 0.85rem;">Chưa ban hành QĐ bố trí</div>
+                                    <div class="stat-value" style="font-size: 1.2rem;"><?= number_format($countCanHoChuaBoTri) ?></div>
+                                </div>
                             </div>
-                            <div class="stat-content">
-                                <div class="stat-label" style="font-size: 0.85rem;">Chưa ban hành QĐ bố trí</div>
-                                <div class="stat-value" style="font-size: 1.2rem;"><?= number_format($countCanHoChuaBoTri) ?></div>
-                            </div>
-                        </div>
                         </a>
                     </div>
                 </div>
@@ -414,7 +433,6 @@ JS
             <!-- Tab 2: Quản lý Nền đất -->
             <h4 class="section-title-modern">Quản lý Khu TĐC / Nền đất</h4>
             <div class="row g-3 mt-3">
-
                 <div class="col-md-12">
                     <a href="<?= Url::to(['/quanly/khu-tdc/index']) ?>" target="_blank" class="text-decoration-none h-100">
                         <div class="stat-card-modern stat-blue">
@@ -428,54 +446,69 @@ JS
                         </div>
                     </a>
                 </div>
+            </div>
 
-
-                <div class="col-md-3">
+            <div class="row row-cols-1 row-cols-md-3 row-cols-xl-5 g-3 mt-1">
+                <div class="col">
                     <a href="<?= Url::to(['/quanly/nen-dat/index']) ?>" target="_blank" class="text-decoration-none h-100">
-
-                        <div class="stat-card-modern stat-indigo">
-                        <div class="stat-icon">
-                            <i class="fa fa-vector-square"></i>
+                        <div class="stat-card-modern stat-indigo h-100">
+                            <div class="stat-icon">
+                                <i class="fa fa-vector-square"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-label">Tổng nền đất</div>
+                                <div class="stat-value"><?= number_format($countNenDat) ?></div>
+                                <div class="stat-subtext mt-1 text-muted" style="font-size: 0.85rem; text-transform: none; font-weight: normal;">
+                                    Đã đưa vào PA bồi thường: <span class="fw-bold text-dark"><?= number_format($countNenDatDaDuaVaoPaBt ?? 0) ?></span>
+                                </div>
+                            </div>
                         </div>
-                        <div class="stat-content">
-                            <div class="stat-label">Tổng nền đất</div>
-                            <div class="stat-value"><?= number_format($countNenDat) ?></div>
-                        </div>
-                    </div>
                     </a>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col">
+                    <a href="#?" class="text-decoration-none h-100">
+                        <div class="stat-card-modern stat-teal h-100" title="Đang tiếp nhận">
+                            <div class="stat-icon">
+                                <i class="fa fa-inbox"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-label">Đang tiếp nhận</div>
+                                <div class="stat-value"><?= number_format($countNenDatDangTiepNhan ?? 0) ?></div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col">
                     <a href="<?= Url::to(['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => 2]) ?>" target="_blank" class="text-decoration-none h-100">
-
-                        <div class="stat-card-modern stat-indigo">
-                        <div class="stat-icon">
-                            <i class="fa fa fa-handshake"></i>
+                        <div class="stat-card-modern stat-indigo h-100">
+                            <div class="stat-icon">
+                                <i class="fa fa fa-handshake"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-label">Đã bàn giao cho người dân</div>
+                                <div class="stat-value"><?= number_format($countNenDatDaBanGiao) ?></div>
+                            </div>
                         </div>
-                        <div class="stat-content">
-                            <div class="stat-label">Đã bàn giao cho người dân</div>
-                            <div class="stat-value"><?= number_format($countNenDatDaBanGiao) ?></div>
-                        </div>
-                    </div>
                     </a>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col">
                     <a href="<?= Url::to(['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => [1,3,4]]) ?>" target="_blank" class="text-decoration-none h-100">
-
-                        <div class="stat-card-modern stat-orange">
-                        <div class="stat-icon">
-                            <i class="fa fa-square"></i>
+                        <div class="stat-card-modern stat-orange h-100">
+                            <div class="stat-icon">
+                                <i class="fa fa-square"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-label">Tổng nền đất trống</div>
+                                <div class="stat-value"><?= number_format($countNenDatDaBoTri + $countNenDatChuaBoTri) ?></div>
+                            </div>
                         </div>
-                        <div class="stat-content">
-                            <div class="stat-label">Tổng nền đất trống</div>
-                            <div class="stat-value"><?= number_format($countNenDatDaBoTri + $countNenDatChuaBoTri) ?></div>
-                        </div>
-                    </div>
                     </a>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col">
                     <div class="d-flex flex-column gap-3 h-100">
                         <a href="<?= Url::to(['/quanly/nen-dat/index', 'NenDatSearch[tiendo_id]' => 3]) ?>" target="_blank" class="text-decoration-none flex-fill">
                             <div class="stat-card-modern stat-green flex-fill">

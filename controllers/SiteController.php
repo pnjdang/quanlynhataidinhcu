@@ -77,12 +77,17 @@ class SiteController extends Controller
         $countCanHoDaBanGiao = CanHo::find()->where(['status' => 1, 'tiendo_id' => 2])->count();
         $countCanHoChuaBoTri = CanHo::find()->where(['status' => 1, 'tiendo_id' => [1]])->count();
         $countCanHoDaBoTri = CanHo::find()->where(['status' => 1, 'tiendo_id' => 3])->count();
+        $countCanHoTamCu = CanHo::find()->where(['status' => 1, 'hinhthucbotri_id' => 1])->count();
+        $countCanHoDangTiepNhan = 0;
+        $countCanHoDaDuaVaoPaBt = 0;
 
         $countKhuTdc = KhuTdc::find()->where(['status' => 1])->count();
         $countNenDat = NenDat::find()->where(['status' => 1])->andWhere(['is not', 'tiendo_id', null])->count();
         $countNenDatDaBanGiao = NenDat::find()->where(['status' => 1, 'tiendo_id' => 2])->count();
         $countNenDatChuaBoTri = NenDat::find()->where(['status' => 1, 'tiendo_id' => [1]])->count();
         $countNenDatDaBoTri = NenDat::find()->where(['status' => 1, 'tiendo_id' => 3])->count();
+        $countNenDatDangTiepNhan = 0;
+        $countNenDatDaDuaVaoPaBt = 0;
 
         $countDuanDtc = DuanDtc::find()->where(['status' => 1])->count();
         $countDuAn = DuAn::find()->where(['status' => 1])->count();
@@ -154,11 +159,16 @@ class SiteController extends Controller
             'countCanHoDaBanGiao' => $countCanHoDaBanGiao,
             'countCanHoChuaBoTri' => $countCanHoChuaBoTri,
             'countCanHoDaBoTri' => $countCanHoDaBoTri,
+            'countCanHoTamCu' => $countCanHoTamCu,
+            'countCanHoDangTiepNhan' => $countCanHoDangTiepNhan,
+            'countCanHoDaDuaVaoPaBt' => $countCanHoDaDuaVaoPaBt,
             'countKhuTdc' => $countKhuTdc,
             'countNenDat' => $countNenDat,
             'countNenDatDaBanGiao' => $countNenDatDaBanGiao,
             'countNenDatChuaBoTri' => $countNenDatChuaBoTri,
             'countNenDatDaBoTri' => $countNenDatDaBoTri,
+            'countNenDatDangTiepNhan' => $countNenDatDangTiepNhan,
+            'countNenDatDaDuaVaoPaBt' => $countNenDatDaDuaVaoPaBt,
             'countDuanDtc' => $countDuanDtc,
             'sumNhuCauCanHo' => $sumNhuCauCanHo,
             'sumNhuCauNenDat' => $sumNhuCauNenDat,
