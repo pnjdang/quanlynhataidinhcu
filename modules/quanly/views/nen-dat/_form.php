@@ -12,11 +12,15 @@ use app\modules\danhmuc\models\DmTrangthaisudung;
 use kartik\date\DatePicker;
 use kartik\number\NumberControl;
 use app\modules\commons\models\SysFiles;
+use app\modules\quanly\models\KhuTdc;
 use app\modules\quanly\models\NenDat;
 use kartik\switchinput\SwitchInput;
+use app\modules\services\AuthService;
 
 LeafletAsset::register($this);
 
+$canEditCore = isset($canEditCore) ? (bool) $canEditCore : AuthService::canEditNenDatCore($model);
+$canEditQd = isset($canEditQd) ? (bool) $canEditQd : AuthService::canEditNenDatQdBotri($model);
 $requestedAction = Yii::$app->requestedAction;
 $controller = $requestedAction->controller;
 $label = $controller->label;
@@ -48,6 +52,17 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
             </div>
             <div class="block-content">
 
+                <?php if (!$canEditCore || !$canEditQd): ?>
+                    <div class="alert alert-info border-start border-info border-4 shadow-sm mb-3">
+                        <i class="fa fa-user-lock me-2"></i>
+                        <?php if (!$canEditCore && $canEditQd): ?>
+                            <strong>Phạm vi cập nhật của UBND Phường/Xã (Nền đất ngoài địa bàn):</strong> Tài khoản của bạn chỉ được phép cập nhật thông tin tại mục <strong>2. Quyết định bố trí</strong> (bao gồm Quyết định bố trí điều chỉnh). Thông tin cơ bản, hiện trạng tiếp nhận và hợp đồng do UBND Phường/Xã nơi có nền đất cập nhật.
+                        <?php elseif ($canEditCore && !$canEditQd): ?>
+                            <strong>Phạm vi cập nhật:</strong> Tài khoản của bạn cập nhật thông tin cơ bản, tiếp nhận, tiến độ và hợp đồng nền đất. Mục <strong>2. Quyết định bố trí</strong> do UBND Phường/Xã quản lý.
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
+
                 <?php if ($isDacBiet): ?>
                     <div class="alert alert-warning border-start border-warning border-4 shadow-sm mb-3 d-flex align-items-center">
                         <div class="me-3 fs-3 text-warning">
@@ -61,6 +76,7 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                 <?php endif; ?>
 
                 <!-- Card 1: Thông tin cơ bản & Vị trí -->
+                <?php if (!$canEditCore): ?><fieldset disabled><?php endif; ?>
                 <div class="card mb-4 border">
                     <div class="card-header bg-light py-2">
                         <h6 class="mb-0 fw-bold text-primary"><i class="fa fa-info-circle me-1"></i> 1. Thông tin cơ bản & Vị trí</h6>
@@ -86,6 +102,32 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
 
                         <div class="row mb-3">
                             <div class="col-lg-6">
+                                <?php
+                                    $ownPxId = AuthService::getPhuongxaId();
+                                    $isWardScopedCreate = $model->isNewRecord
+                                        && (AuthService::isPhuongxa() || AuthService::isPhuongxaNendat())
+                                        && !AuthService::isAdmin()
+                                        && !empty($ownPxId);
+                                    if ($isWardScopedCreate):
+                                        $wardKhus = ArrayHelper::map(
+                                            KhuTdc::find()->where(['status' => 1, 'phuongxa_id' => $ownPxId])->orderBy(['ten_khu' => SORT_ASC])->all(),
+                                            'id',
+                                            'ten_khu'
+                                        );
+                                        if (count($wardKhus) === 1 && empty($model->khu_tdc_id)) {
+                                            $model->khu_tdc_id = array_key_first($wardKhus);
+                                        }
+                                        $khuField = $form->field($model, 'khu_tdc_id')->widget(Select2::class, [
+                                            'data' => $wardKhus,
+                                            'options' => ['placeholder' => 'Chọn khu hạ tầng kỹ thuật thuộc địa bàn...'],
+                                            'pluginOptions' => ['allowClear' => true],
+                                        ]);
+                                        if (empty($wardKhus)) {
+                                            $khuField->hint('<span class="text-warning"><i class="fa fa-exclamation-triangle me-1"></i>Địa bàn Phường/Xã của bạn hiện chưa có Khu hạ tầng kỹ thuật nào. Vui lòng tạo Khu HTKT trước hoặc liên hệ Sở Xây dựng.</span>');
+                                        }
+                                        echo $khuField;
+                                    else:
+                                ?>
                                 <?= $form->field($model, 'khu_tdc_id')->widget(Select2::class, [
                                     'options' => array_merge(
                                         ['placeholder' => 'Chọn khu hạ tầng kỹ thuật...'],
@@ -105,6 +147,7 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                                     ],
                                     'initValueText' => $model->khuTdc ? ($model->khuTdc->ten_khu . ($model->khuTdc->phuongxa ? ' (' . $model->khuTdc->phuongxa->ten . ')' : '')) : ''
                                 ]) ?>
+                                <?php endif; ?>
                             </div>
                             <div class="col-lg-3">
                                 <?= $form->field($model, 'nd_madinhdanh')->textInput(['maxlength' => true, 'placeholder' => 'Nhập mã định danh...'])->label('Mã định danh nền đất') ?>
@@ -177,7 +220,16 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                             </div>
                         </div>
 
+                        <?php
+                            $model->da_tiepnhan = (in_array($model->da_tiepnhan, [true, 't', 1, '1'], true) || !empty($model->ngay_tiepnhan)) ? 1 : 0;
+                        ?>
                         <div class="row mb-3">
+                            <div class="col-md-3">
+                                <?= $form->field($model, 'da_tiepnhan')->widget(SwitchInput::class, [
+                                    'options' => ['uncheck' => '0'],
+                                    'pluginOptions' => ['onText' => 'Đã nhận', 'offText' => 'Chưa nhận'],
+                                ]) ?>
+                            </div>
                             <div class="col-md-3">
                                 <?= $form->field($model, 'ngay_tiepnhan')->widget(DatePicker::class, [
                                     'options' => [
@@ -187,13 +239,6 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                                     'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
                                 ]); ?>
                             </div>
-                           
-                            <!-- <div class="col-md-6">
-                                <?php
-                                    $model->trangthai_capgiay = in_array($model->trangthai_capgiay, [true, 't', 1, '1'], true) ? 1 : 0;
-                                ?>
-                                <?php $form->field($model, 'trangthai_capgiay')->radioList([0 => 'Chưa cấp', 1 => 'Đã cấp'], ['inline' => true]) ?>
-                            </div> -->
                         </div>
 
                         <div class="row mb-3">
@@ -298,8 +343,10 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                         </div>
                     </div>
                 </div>
+                <?php if (!$canEditCore): ?></fieldset><?php endif; ?>
 
                 <!-- Card 2: Quyết định bố trí -->
+                <?php if (!$canEditQd): ?><fieldset disabled><?php endif; ?>
                 <div class="card mb-4 border">
                     <div class="card-header bg-light py-2">
                         <h6 class="mb-0 fw-bold text-primary"><i class="fa fa-file-signature me-1"></i> 2. Quyết định bố trí</h6>
@@ -337,20 +384,12 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                             </div>
                         </div>
                         <div class="row mb-3">
-                            <div class="col-md-4">
-                                <?= $form->field($model, 'soqd_botri_dieuchinh')->textInput(['maxlength' => true]) ?>
-                            </div>
-                            <div class="col-md-4">
-                                <?= $form->field($model, 'ngayqd_botri_dieuchinh')->widget(DatePicker::class, [
-                                    'options' => [
-                                        'placeholder' => 'Chọn ngày...',
-                                        'value' => $model::formatDateDisplay($model->ngayqd_botri_dieuchinh)
-                                    ],
-                                    'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
-                                ]); ?>
-                            </div>
-                            <div class="col-md-4">
-                                <?= $form->field($model, 'noiqd_botri_dieuchinh')->textInput(['maxlength' => true]) ?>
+                            <div class="col-12">
+                                <label class="form-label fw-bold text-dark">Quyết định bố trí điều chỉnh</label>
+                                <?= $this->render('/common/_qd_dieuchinh_table', [
+                                    'models' => $model->qdDieuChinhs,
+                                    'canEdit' => $canEditQd,
+                                ]) ?>
                             </div>
                         </div>
                         <div class="row">
@@ -366,8 +405,10 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                         </div>
                     </div>
                 </div>
+                <?php if (!$canEditQd): ?></fieldset><?php endif; ?>
 
                 <!-- Card 3: Hợp đồng & Bàn giao -->
+                <?php if (!$canEditCore): ?><fieldset disabled><?php endif; ?>
                 <div class="card mb-4 border">
                     <div class="card-header bg-light py-2">
                         <h6 class="mb-0 fw-bold text-primary"><i class="fa fa-file-contract me-1"></i> 3. Hợp đồng & Bàn giao</h6>
@@ -576,6 +617,7 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                     'type' => 'nendat',
                     'isView' => false,
                 ]) ?>
+                <?php if (!$canEditCore): ?></fieldset><?php endif; ?>
 
                 <div class="row mb-3">
                     <div class="col-lg-12">
@@ -717,6 +759,19 @@ $js = <<<JS
         if (invalidFiles.length > 0) {
             alert('Hệ thống chỉ chấp nhận tải lên các tệp tin dạng HÌNH ẢNH (jpg, jpeg, png, gif, webp)!\\n\\nCác file không hợp lệ: ' + invalidFiles.join(', '));
             this.value = '';
+        }
+    });
+
+    $('#nendat-ngay_tiepnhan').on('change', function() {
+        if ($(this).val() && $(this).val().trim() !== '') {
+            var sw = $('#nendat-da_tiepnhan');
+            if (sw.length && !sw.prop('checked')) {
+                if (typeof sw.bootstrapSwitch === 'function') {
+                    sw.bootstrapSwitch('state', true);
+                } else {
+                    sw.prop('checked', true).trigger('change');
+                }
+            }
         }
     });
 JS;

@@ -256,7 +256,7 @@ $statusOptions = [
                     ],
                     [
                         'class' => 'kartik\grid\ActionColumn',
-                        'template' => AuthService::isKhach() ? '' : '{update}',
+                        'template' => AuthService::canRoute('update') ? '{update}' : '',
                         'buttons' => [
                             'update' => function ($url, $model) {
                                 return Html::a('<i class="fa fa-edit"></i>', ['update', 'id' => $model->id], [
@@ -477,7 +477,7 @@ $statusOptions = [
                     ],
                     [
                         'class' => 'kartik\grid\ActionColumn',
-                        'template' => AuthService::isKhach() ? '' : '{update}',
+                        'template' => AuthService::canRoute('update') ? '{update}' : '',
                         'buttons' => [
                             'update' => function ($url, $model) {
                                 return Html::a('<i class="fa fa-edit"></i>', ['update', 'id' => $model->id], [

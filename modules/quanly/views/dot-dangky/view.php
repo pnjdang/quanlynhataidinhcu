@@ -99,7 +99,7 @@ $nhucauNendat = (float)($model->nhucau_nendat ?: ($model->duanDtc->nhucau_nendat
                     <h3 class="block-title"><i class="fa fa-info-circle me-1"></i> Thông tin chung đợt đăng ký</h3>
                     <div class="block-options">
                         <?= Html::a('<i class="fa fa-history me-1"></i> Lịch sử thay đổi', ['/version/index', 'table' => $model::tableName(), 'id' => $model->id], ['class' => 'btn btn-sm btn-alt-info text-white me-1']) ?>
-                        <?php if (!AuthService::isKhach()): ?>
+                        <?php if (AuthService::canRoute('update')): ?>
                         <a href="<?= Url::to(['update', 'id' => $model->id]) ?>" class="btn btn-sm btn-light">
                             <i class="fa fa-edit me-1"></i> Chỉnh sửa đợt
                         </a>

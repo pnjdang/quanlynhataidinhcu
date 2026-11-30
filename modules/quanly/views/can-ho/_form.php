@@ -15,10 +15,13 @@ use kartik\number\NumberControl;
 use kartik\date\DatePicker;
 use kartik\switchinput\SwitchInput;
 use yii\helpers\Url;
+use app\modules\services\AuthService;
 
 /* @var $this yii\web\View */
 /* @var $model app\modules\quanly\models\CanHo */
 /* @var $form yii\widgets\ActiveForm */
+$canEditCore = isset($canEditCore) ? (bool) $canEditCore : AuthService::canEditCanHoCore($model);
+$canEditQd = isset($canEditQd) ? (bool) $canEditQd : AuthService::canEditCanHoQdBotri($model);
 $requestedAction = Yii::$app->requestedAction;
 $controller = $requestedAction->controller;
 $label = $controller->label;
@@ -79,6 +82,7 @@ if ($model->trangthai_boctham === true || $model->trangthai_boctham === 't' || $
 }
 $model->banve_raso = in_array($model->banve_raso, [true, 't', 1, '1'], true) ? 1 : 0;
 $model->hd_tragop = in_array($model->hd_tragop, [true, 't', 1, '1'], true) ? 1 : 0;
+$model->da_tiepnhan = (in_array($model->da_tiepnhan, [true, 't', 1, '1'], true) || !empty($model->ngay_tiepnhan)) ? 1 : 0;
 
 $tiendoData = ArrayHelper::map(DmTiendobotri::find()->where(['status' => 1])->orderBy(['id' => SORT_ASC])->all(), 'id', 'ten');
 if (!$model->tiendo_id && !empty($tiendoData)) {
@@ -96,6 +100,16 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
             </div>
             <div class="block-content pb-0">
 
+                <?php if (!$canEditCore || !$canEditQd): ?>
+                    <div class="alert alert-info border-start border-info border-4 mb-3">
+                        <i class="fa fa-user-lock me-2"></i>
+                        <?php if (!$canEditCore && $canEditQd): ?>
+                            <strong>Phạm vi cập nhật của UBND Phường/Xã:</strong> Tài khoản của bạn chỉ được phép cập nhật thông tin tại mục <strong>3. Quyết định bố trí</strong> (bao gồm Quyết định bố trí điều chỉnh). Các mục thông tin căn hộ, hiện trạng và hợp đồng do TT QLN&amp;GĐXD quản lý.
+                        <?php elseif ($canEditCore && !$canEditQd): ?>
+                            <strong>Phạm vi cập nhật của TT QLN&amp;GĐXD:</strong> Tài khoản của bạn cập nhật thông tin cơ bản, hiện trạng tiếp nhận, tiến độ bố trí, hợp đồng và bàn giao. Mục <strong>3. Quyết định bố trí</strong> do UBND Phường/Xã quản lý.
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
 
                 <!-- Thông tin dự án lựa chọn & bố trí tái định cư -->
                 <?= $this->render('@app/modules/quanly/views/common/_duan_selection_table', [
@@ -103,6 +117,8 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                     'type' => 'canho',
                     'isView' => true,
                 ]) ?>
+
+                <?php if (!$canEditCore): ?><fieldset disabled><?php endif; ?>
 
                 <!-- ============ 1. Thông tin căn hộ ============ -->
                 <div class="card form-card">
@@ -195,44 +211,36 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                     </div>
                     <div class="card-body">
                         <div class="row">
-                            <div class="col-md-6 col-lg-6">
+                            <div class="col-md-6 col-lg-4">
                                 <?= $form->field($model, 'dv_quanly')->textInput(['maxlength' => true]) ?>
+                            </div>
+                            <div class="col-md-6 col-lg-2">
+                                <?= $form->field($model, 'da_tiepnhan')->widget(SwitchInput::class, $switchOptions('Đã nhận', 'Chưa nhận')) ?>
                             </div>
                             <div class="col-md-6 col-lg-3">
                                 <?= $form->field($model, 'ngay_tiepnhan')->widget(DatePicker::class, $dateOptions('ngay_tiepnhan')) ?>
                             </div>
                             <div class="col-md-6 col-lg-3">
-                                <?= $form->field($model, 'dv_bangiao')->textInput(['maxlength' => true]) ?>
+                                <?= $form->field($model, 'ngay_bangiao')->widget(DatePicker::class, $dateOptions('ngay_bangiao')) ?>
                             </div>
-                            
                         </div>
                         <div class="row">
-                            <div class="col-md-6 col-lg-6">
+                            <div class="col-md-6 col-lg-4">
+                                <?= $form->field($model, 'dv_bangiao')->textInput(['maxlength' => true]) ?>
+                            </div>
+                            <div class="col-md-6 col-lg-4">
                                 <?= $form->field($model, 'don_vi_duoc_giao_quan_ly')->textInput(['maxlength' => true]) ?>
                             </div>
-                            <div class="col-md-6 col-lg-3">
+                            <div class="col-md-6 col-lg-4">
                                 <?= $form->field($model, 'phap_ly_giao_quan_ly')->textInput(['maxlength' => true]) ?>
                             </div>
-                            
-                            <!-- <div class="col-md-3">
-                                <?php 
-                                    if ($model->trangthai_capgiay === true || $model->trangthai_capgiay === 't' || $model->trangthai_capgiay == 1) {
-                                        $model->trangthai_capgiay = 1;
-                                    } elseif ($model->trangthai_capgiay === false || $model->trangthai_capgiay === 'f' || $model->trangthai_capgiay === 0 || $model->trangthai_capgiay === '0') {
-                                        $model->trangthai_capgiay = 0;
-                                    }
-                                ?>
-                                <?php $form->field($model, 'trangthai_capgiay')->widget(SwitchInput::class, [
-                                    'options' => ['uncheck' => '0'],
-                                    'pluginOptions' => [
-                                        'onText' => 'Đã cấp',
-                                        'offText' => 'Chưa cấp',
-                                    ],
-                                ]) ?>
-                            </div> -->
                         </div>
                     </div>
                 </div>
+
+                <?php if (!$canEditCore): ?></fieldset><?php endif; ?>
+
+                <?php if (!$canEditQd): ?><fieldset disabled><?php endif; ?>
 
                 <!-- ============ 3. Quyết định bố trí ============ -->
                 <div class="card form-card">
@@ -254,56 +262,50 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-md-4 col-lg-3">
+                            <div class="col-md-4 col-lg-4">
                                 <?= $form->field($model, 'hinhthucbotri_id')->widget(Select2::class, [
                                     'data' => ArrayHelper::map(DmHinhthucbotri::find()->where(['status' => 1])->all(), 'id', 'ten'),
                                     'options' => ['placeholder' => 'Chọn hình thức bố trí...'],
                                     'pluginOptions' => ['allowClear' => true],
                                 ]) ?>
                             </div>
-                            <div class="col-md-4 col-lg-3">
+                            <div class="col-md-4 col-lg-4">
                                 <?= $form->field($model, 'thoi_han_su_dung')->textInput(['maxlength' => true]) ?>
                             </div>
-                            <div class="col-md-4 col-lg-3">
+                            <div class="col-md-4 col-lg-4">
                                 <?= $form->field($model, 'ngay_hethan_botri')->widget(DatePicker::class, $dateOptions('ngay_hethan_botri')) ?>
-                            </div>
-                            <div class="col-md-6 col-lg-3">
-                                <?= $form->field($model, 'ngay_bangiao')->widget(DatePicker::class, $dateOptions('ngay_bangiao')) ?>
                             </div>
                         </div>
 
                         <div class="row">
-                            <div class="col-lg-6">
+                            <div class="col-12">
                                 <div class="form-subtitle">Quyết định bố trí ban đầu</div>
                                 <div class="row">
-                                    <div class="col-md-6">
+                                    <div class="col-md-4">
                                         <?= $form->field($model, 'quyetdinh')->textInput(['maxlength' => true]) ?>
                                     </div>
-                                    <div class="col-md-6">
+                                    <div class="col-md-4">
                                         <?= $form->field($model, 'ngayqd_botri_bandau')->widget(DatePicker::class, $dateOptions('ngayqd_botri_bandau')) ?>
                                     </div>
-                                    <div class="col-12">
+                                    <div class="col-md-4">
                                         <?= $form->field($model, 'noiqd_botri_bandau')->textInput(['maxlength' => true]) ?>
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-lg-6">
+                            <div class="col-12 mt-2">
                                 <div class="form-subtitle">Quyết định bố trí điều chỉnh</div>
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <?= $form->field($model, 'soqd_botri_dieuchinh')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <?= $form->field($model, 'ngayqd_botri_dieuchinh')->widget(DatePicker::class, $dateOptions('ngayqd_botri_dieuchinh')) ?>
-                                    </div>
-                                    <div class="col-12">
-                                        <?= $form->field($model, 'noiqd_botri_dieuchinh')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                </div>
+                                <?= $this->render('/common/_qd_dieuchinh_table', [
+                                    'models' => $model->qdDieuChinhs,
+                                    'canEdit' => $canEditQd,
+                                ]) ?>
                             </div>
                         </div>
                     </div>
                 </div>
+
+                <?php if (!$canEditQd): ?></fieldset><?php endif; ?>
+
+                <?php if (!$canEditCore): ?><fieldset disabled><?php endif; ?>
 
                 <!-- ============ 4. Hợp đồng & Bàn giao ============ -->
                 <div class="card form-card">
@@ -499,6 +501,8 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                     </div>
                 </div>
 
+                <?php if (!$canEditCore): ?></fieldset><?php endif; ?>
+
                 <?php if (!Yii::$app->request->isAjax){ ?>
                     <div class="form-actions">
                         <?= Html::a('<i class="fa fa-arrow-left me-1"></i> Quay lại danh sách', Url::to(['index']), ['class' => 'btn btn-outline-secondary']) ?>
@@ -591,6 +595,20 @@ $js = <<<JS
         if (invalidFiles.length > 0) {
             alert('Hệ thống chỉ chấp nhận tải lên các tệp tin dạng HÌNH ẢNH (jpg, jpeg, png, gif, webp)!\\n\\nCác file không hợp lệ: ' + invalidFiles.join(', '));
             this.value = '';
+        }
+    });
+
+    // Tự động bật trạng thái Đã tiếp nhận khi người dùng nhập Ngày tiếp nhận
+    $('#canho-ngay_tiepnhan').on('change', function() {
+        if ($(this).val() && $(this).val().trim() !== '') {
+            var sw = $('#canho-da_tiepnhan');
+            if (sw.length && !sw.prop('checked')) {
+                if (typeof sw.bootstrapSwitch === 'function') {
+                    sw.bootstrapSwitch('state', true);
+                } else {
+                    sw.prop('checked', true).trigger('change');
+                }
+            }
         }
     });
 JS;

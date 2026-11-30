@@ -58,8 +58,8 @@ return [
         'class' => 'kartik\grid\ActionColumn',
         'dropdown' => false,
         'vAlign' => 'middle',
-        'width' => AuthService::isKhach() ? '0px' : '200px',
-        'template' => AuthService::isKhach() ? '' : '{tao-dot-dang-ky}',
+        'width' => AuthService::canRoute('/quanly/dot-dangky/create') ? '200px' : '0px',
+        'template' => AuthService::canRoute('/quanly/dot-dangky/create') ? '{tao-dot-dang-ky}' : '',
         'buttons' => [
             'tao-dot-dang-ky' => function ($url, $model, $key) {
                 $id = is_array($model) ? ($model['id'] ?? null) : ($model->id ?? null);

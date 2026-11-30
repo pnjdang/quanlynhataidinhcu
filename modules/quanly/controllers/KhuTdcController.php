@@ -9,6 +9,7 @@ use app\modules\base\BaseController;
 use app\modules\commons\models\SysFiles;
 use app\modules\quanly\models\NenDat;
 use yii\web\NotFoundHttpException;
+use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
 use \yii\web\Response;
 use yii\helpers\Html;
@@ -25,46 +26,6 @@ class KhuTdcController extends BaseController
 
     public $title = "Khu hạ tầng kỹ thuật";
 
-    public function behaviors()
-    {
-        return [
-            'access' => [
-                'class' => \yii\filters\AccessControl::class,
-                'rules' => [
-                    [
-                        'actions' => ['index', 'view', 'list'],
-                        'allow' => true,
-                        'roles' => ['@'],
-                        'matchCallback' => function ($rule, $action) {
-                            return AuthService::isAdmin() || 
-                            AuthService::isSoxaydung() || 
-                            AuthService::isPhuongxa() || 
-                            AuthService::isDonviquanly() || 
-                            AuthService::isPhuongxaNendat() || 
-                            AuthService::isQuanlyNendat() || AuthService::isKhach();
-                        }
-                    ],
-                    [
-                        'actions' => ['create', 'update', 'delete', 'delete-file'],
-                        'allow' => true,
-                        'roles' => ['@'],
-                        'matchCallback' => function ($rule, $action) {
-                            // Chỉ Admin và Sở Xây Dựng có quyền ghi dữ liệu
-                            return AuthService::isAdmin() || 
-                            AuthService::isDonviquanly() ||
-                            AuthService::isSoxaydung() || 
-                            AuthService::isPhuongxaNendat() || AuthService::isQuanlyNendat();
-                        }
-                    ],
-                ],
-                'denyCallback' => function ($rule, $action) {
-                    Yii::$app->session->setFlash('danger', 'Bạn không có quyền truy cập vào chức năng này.');
-                    return $action->controller->redirect(Yii::$app->request->referrer ?: Yii::$app->homeUrl);
-                }
-            ],
-        ];
-    }
-
     /**
      * Lists all KhuTdc models.
      * @return mixed
@@ -73,14 +34,6 @@ class KhuTdcController extends BaseController
     {
         $searchModel = new KhuTdcSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-
-        // Phân quyền: Nếu là Phường/Xã thì chỉ thấy Khu hạ tầng kỹ thuật trong địa bàn của mình
-        if (!AuthService::isAdmin() && AuthService::isPhuongxa()) {
-            $phuongxaId = AuthService::getPhuongxaId();
-            if ($phuongxaId) {
-                $dataProvider->query->andWhere(['phuongxa_id' => $phuongxaId]);
-            }
-        }
 
         return $this->render('index', [
             'searchModel' => $searchModel,
@@ -93,19 +46,22 @@ class KhuTdcController extends BaseController
      * @param string|null $q search term
      * @return array
      */
-    public function actionList($q = null)
+    public function actionList($q = null, $own_ward = 0)
     {
         Yii::$app->response->format = Response::FORMAT_JSON;
         $out = ['results' => []];
         if (!is_null($q)) {
             // include phường/xã name in parentheses for easier identification
-            $data = KhuTdc::find()
+            $query = KhuTdc::find()
                 ->alias('k')
                 ->joinWith('phuongxa px')
                 ->select(["k.id", "concat(k.ten_khu, ' (', px.ten, ')') as text"])
                 ->where(['ilike', 'k.ten_khu', $q])
-                ->andWhere(['k.status' => 1])
-                ->limit(20)
+                ->andWhere(['k.status' => 1]);
+            if ((int) $own_ward === 1 && (AuthService::isPhuongxa() || AuthService::isPhuongxaNendat()) && !AuthService::isAdmin() && ($pxId = AuthService::getPhuongxaId())) {
+                $query->andWhere(['k.phuongxa_id' => $pxId]);
+            }
+            $data = $query->limit(20)
                 ->asArray()
                 ->all();
             $out['results'] = $data;
@@ -177,23 +133,33 @@ class KhuTdcController extends BaseController
      */
     public function actionCreate($duan_id = null)
     {
+        if (!AuthService::canEditKhuTdc()) {
+            throw new ForbiddenHttpException('Bạn không có quyền thêm mới Khu hạ tầng kỹ thuật.');
+        }
         $request = Yii::$app->request;
         $model = new KhuTdc();
 
         if ($duan_id) {
             $model->duan_id = $duan_id;
         }
-
-       if ($model->load($request->post()) && $model->save()) {
-            $this->handleUpload($model);
-            return $this->redirect(['index']);
-        } else {
-            return $this->render('create', [
-                'model' => $model,
-                'danhmuc' => DanhmucServices::getDanhmuc(),
-                'existingFiles' => [],
-            ]);
+        if ((AuthService::isPhuongxa() || AuthService::isPhuongxaNendat()) && !AuthService::isAdmin() && ($pxId = AuthService::getPhuongxaId())) {
+            $model->phuongxa_id = $pxId;
         }
+
+       if ($model->load($request->post())) {
+            if ((AuthService::isPhuongxa() || AuthService::isPhuongxaNendat()) && !AuthService::isAdmin() && ($pxId = AuthService::getPhuongxaId())) {
+                $model->phuongxa_id = $pxId;
+            }
+            if ($model->save()) {
+                $this->handleUpload($model);
+                return $this->redirect(['index']);
+            }
+        }
+        return $this->render('create', [
+            'model' => $model,
+            'danhmuc' => DanhmucServices::getDanhmuc(),
+            'existingFiles' => [],
+        ]);
 
     }
 
@@ -208,6 +174,9 @@ class KhuTdcController extends BaseController
     {
         $request = Yii::$app->request;
         $model = $this->findModel($id);
+        if (!AuthService::canEditKhuTdc($model)) {
+            throw new ForbiddenHttpException('Bạn chỉ được phép chỉnh sửa Khu hạ tầng kỹ thuật thuộc địa bàn Phường/Xã của mình.');
+        }
 
         $existingFiles = SysFiles::find()->where([
             'object_id' => $model->id,
@@ -238,6 +207,9 @@ class KhuTdcController extends BaseController
     {
         $request = Yii::$app->request;
         $model = $this->findModel($id);
+        if (!AuthService::canEditKhuTdc($model)) {
+            throw new ForbiddenHttpException('Bạn chỉ được phép xóa Khu hạ tầng kỹ thuật thuộc địa bàn Phường/Xã của mình.');
+        }
 
         if ($request->isAjax) {
             Yii::$app->response->format = Response::FORMAT_JSON;
@@ -313,15 +285,6 @@ class KhuTdcController extends BaseController
     protected function findModel($id)
     {
         if (($model = KhuTdc::findOne($id)) !== null) {
-            // Kiểm tra phân quyền: Phường xã chỉ được truy cập Khu TĐC thuộc địa bàn
-            if (!AuthService::isAdmin() && AuthService::isPhuongxa()) {
-                $phuongxaId = AuthService::getPhuongxaId();
-                if ($phuongxaId && $model->phuongxa_id != $phuongxaId) {
-                    Yii::$app->session->setFlash('danger', 'Bạn không có quyền truy cập dữ liệu này.');
-                    Yii::$app->response->redirect(Yii::$app->request->referrer ?: ['index'])->send();
-                    exit;
-                }
-            }
             return $model;
         } else {
             throw new NotFoundHttpException('The requested page does not exist.');

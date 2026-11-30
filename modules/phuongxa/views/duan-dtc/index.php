@@ -57,11 +57,11 @@ $totalCanhoChuachon = max(0, $totalCanhoPhucvu - $totalCanhoDachon);
 $totalNendatChuachon = max(0, $totalNendatPhucvu - $totalNendatDachon);
 
 $queryCanHo = CanHo::find()->alias('t')->where(['t.status' => 1]);
-$queryNenDat = NenDat::find()->alias('t')->where(['t.status' => 1]);
+$queryNenDat = NenDat::find()->alias('t')->where(['t.status' => 1])->andWhere(['is not', 't.tiendo_id', null]);
 
 if ($phuongId) {
-    $queryCanHo->innerJoin('chung_cu', 'chung_cu.id = t.chungcu_id')->andWhere(['chung_cu.phuongxa_id' => $phuongId]);
-    $queryNenDat->innerJoin('khu_tdc', 'khu_tdc.id = t.khu_tdc_id')->andWhere(['khu_tdc.phuongxa_id' => $phuongId]);
+    $queryCanHo->innerJoin('chung_cu', 'chung_cu.id = t.chungcu_id')->andWhere(['chung_cu.phuongxa_id' => $phuongId, 'chung_cu.status' => 1]);
+    $queryNenDat->innerJoin('khu_tdc', 'khu_tdc.id = t.khu_tdc_id')->andWhere(['khu_tdc.phuongxa_id' => $phuongId, 'khu_tdc.status' => 1]);
 }
 
 // Tổng số chung cư / khu TĐC (không tính điều kiện tìm kiếm của grid)

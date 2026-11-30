@@ -29,48 +29,6 @@ class DuAnController extends BaseController
     public $title = "Khu TĐC";
     public $url = 'index';
 
-    public function behaviors()
-    {
-        return [
-            'access' => [
-                'class' => \yii\filters\AccessControl::class,
-                'rules' => [
-                    [
-                        'actions' => ['create', 'update', 'delete', 'delete-file'],
-                        'allow' => true,
-                        'roles' => ['@'],
-                        'matchCallback' => function ($rule, $action) {
-                            // Chỉ Admin và Sở Xây Dựng có quyền ghi dữ liệu
-                            return AuthService::isAdmin() || 
-                            AuthService::isDonviquanly() ||
-                            AuthService::isSoxaydung() ||
-                            AuthService::isPhuongxa() ||
-                            AuthService::isPhuongxaNendat() || AuthService::isQuanlyNendat();
-                        }
-                    ],
-                    [
-                        'actions' => ['index', 'view', 'list', 'download-file'],
-                        'allow' => true,
-                        'roles' => ['@'],
-                        'matchCallback' => function ($rule, $action) {
-                            // Các vai trò khác có quyền xem
-                            return AuthService::isAdmin() || 
-                            AuthService::isSoxaydung() || 
-                            AuthService::isDonviquanly() || 
-                            AuthService::isPhuongxa() ||
-                            AuthService::isPhuongxaNendat() || 
-                            AuthService::isQuanlyNendat() || AuthService::isKhach();
-                        }
-                    ],
-                ],
-                'denyCallback' => function ($rule, $action) {
-                    Yii::$app->session->setFlash('danger', 'Bạn không có quyền truy cập vào chức năng này.');
-                    return $action->controller->redirect(Yii::$app->request->referrer ?: Yii::$app->homeUrl);
-                }
-            ],
-        ];
-    }
-
     /**
      * Lists all DuAn models.
      * @return mixed

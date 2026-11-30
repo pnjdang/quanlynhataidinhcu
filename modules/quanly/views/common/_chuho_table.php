@@ -3,21 +3,19 @@
 use app\modules\quanly\models\ChuHo;
 use yii\helpers\Html;
 use yii\widgets\MaskedInputAsset;
+use kartik\date\DatePickerAsset;
 
 /* @var $this yii\web\View */
 /* @var $model app\modules\quanly\models\CanHo|app\modules\quanly\models\NenDat */
 
 MaskedInputAsset::register($this);
+DatePickerAsset::register($this);
+$this->registerCss('.datepicker-dropdown { z-index: 1080 !important; }');
 
 // Lấy danh sách chủ hộ đã lưu
 $chuHos = [];
 if (!empty($model->id)) {
     $chuHos = $model->chuHos;
-}
-
-// Mặc định tạo 1 dòng trống khi thêm mới nếu chưa có dữ liệu
-if (empty($chuHos) && empty($model->id)) {
-    $chuHos[] = new ChuHo();
 }
 ?>
 
@@ -38,9 +36,9 @@ if (empty($chuHos) && empty($model->id)) {
                 <tr>
                     <th style="width: 40px;">STT</th>
                     <th style="min-width: 180px;">Họ và tên <span class="text-danger">*</span></th>
-                    <th style="width: 140px;">Ngày sinh</th>
+                    <th style="width: 170px;">Ngày sinh</th>
                     <th style="width: 150px;">Số CCCD (12 số)</th>
-                    <th style="width: 140px;">Ngày cấp</th>
+                    <th style="width: 170px;">Ngày cấp</th>
                     <th style="min-width: 140px;">Nơi cấp</th>
                     <th style="width: 130px;">Số ĐT</th>
                     <th style="min-width: 140px;">Ghi chú</th>
@@ -50,7 +48,7 @@ if (empty($chuHos) && empty($model->id)) {
             <tbody>
                 <tr id="chuho-empty-row" style="<?= empty($chuHos) ? '' : 'display:none;' ?>">
                     <td colspan="9" class="text-center text-muted py-3 fst-italic">
-                        <i class="fa fa-info-circle me-1"></i> Chưa có thông tin chủ hộ / thành viên trong hộ. Nhấn nút <strong>"Thêm chủ hộ / thành viên"</strong> bên dưới để thêm.
+                        Chưa có thông tin chủ hộ / thành viên trong hộ.
                     </td>
                 </tr>
                 <?php foreach ($chuHos as $index => $item): ?>
@@ -68,12 +66,15 @@ if (empty($chuHos) && empty($model->id)) {
                                    placeholder="Họ và tên...">
                         </td>
                         <td>
-                            <input type="text" 
-                                   name="ChuHo[<?= $index ?>][ngaysinh]" 
-                                   class="form-control form-control-sm chuho-date chuho-ngaysinh" 
-                                   value="<?= Html::encode($ngaysinhDisp) ?>" 
-                                   placeholder="dd/mm/yyyy" 
-                                   autocomplete="off">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text chuho-date-trigger" style="cursor: pointer;" title="Chọn ngày"><i class="fa fa-calendar-alt"></i></span>
+                                <input type="text" 
+                                       name="ChuHo[<?= $index ?>][ngaysinh]" 
+                                       class="form-control chuho-date chuho-ngaysinh" 
+                                       value="<?= Html::encode($ngaysinhDisp) ?>" 
+                                       placeholder="dd/mm/yyyy" 
+                                       autocomplete="off">
+                            </div>
                         </td>
                         <td>
                             <input type="text" 
@@ -85,12 +86,15 @@ if (empty($chuHos) && empty($model->id)) {
                                    oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 12)">
                         </td>
                         <td>
-                            <input type="text" 
-                                   name="ChuHo[<?= $index ?>][ngaycap]" 
-                                   class="form-control form-control-sm chuho-date chuho-ngaycap" 
-                                   value="<?= Html::encode($ngaycapDisp) ?>" 
-                                   placeholder="dd/mm/yyyy" 
-                                   autocomplete="off">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text chuho-date-trigger" style="cursor: pointer;" title="Chọn ngày"><i class="fa fa-calendar-alt"></i></span>
+                                <input type="text" 
+                                       name="ChuHo[<?= $index ?>][ngaycap]" 
+                                       class="form-control chuho-date chuho-ngaycap" 
+                                       value="<?= Html::encode($ngaycapDisp) ?>" 
+                                       placeholder="dd/mm/yyyy" 
+                                       autocomplete="off">
+                            </div>
                         </td>
                         <td>
                             <input type="text" 
@@ -123,13 +127,16 @@ if (empty($chuHos) && empty($model->id)) {
                     </tr>
                 <?php endforeach; ?>
             </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="9" class="text-center bg-light">
+                        <button type="button" class="btn btn-sm btn-link fw-bold text-primary text-decoration-none" id="btn-add-chuho">
+                            <i class="fa fa-plus-circle me-1"></i> Thêm chủ hộ / thành viên
+                        </button>
+                    </td>
+                </tr>
+            </tfoot>
         </table>
-    </div>
-
-    <div class="mt-2">
-        <button type="button" class="btn btn-sm btn-outline-success" id="btn-add-chuho">
-            <i class="fa fa-plus-circle me-1"></i> Thêm chủ hộ / thành viên
-        </button>
     </div>
 </div>
 
@@ -143,11 +150,14 @@ if (empty($chuHos) && empty($model->id)) {
                    placeholder="Họ và tên...">
         </td>
         <td>
-            <input type="text" 
-                   name="ChuHo[__INDEX__][ngaysinh]" 
-                   class="form-control form-control-sm chuho-date chuho-ngaysinh" 
-                   placeholder="dd/mm/yyyy" 
-                   autocomplete="off">
+            <div class="input-group input-group-sm">
+                <span class="input-group-text chuho-date-trigger" style="cursor: pointer;" title="Chọn ngày"><i class="fa fa-calendar-alt"></i></span>
+                <input type="text" 
+                       name="ChuHo[__INDEX__][ngaysinh]" 
+                       class="form-control chuho-date chuho-ngaysinh" 
+                       placeholder="dd/mm/yyyy" 
+                       autocomplete="off">
+            </div>
         </td>
         <td>
             <input type="text" 
@@ -158,11 +168,14 @@ if (empty($chuHos) && empty($model->id)) {
                    oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 12)">
         </td>
         <td>
-            <input type="text" 
-                   name="ChuHo[__INDEX__][ngaycap]" 
-                   class="form-control form-control-sm chuho-date chuho-ngaycap" 
-                   placeholder="dd/mm/yyyy" 
-                   autocomplete="off">
+            <div class="input-group input-group-sm">
+                <span class="input-group-text chuho-date-trigger" style="cursor: pointer;" title="Chọn ngày"><i class="fa fa-calendar-alt"></i></span>
+                <input type="text" 
+                       name="ChuHo[__INDEX__][ngaycap]" 
+                       class="form-control chuho-date chuho-ngaycap" 
+                       placeholder="dd/mm/yyyy" 
+                       autocomplete="off">
+            </div>
         </td>
         <td>
             <input type="text" 
@@ -224,18 +237,23 @@ $js = <<<JS
         }
 
         // DatePicker UI
-        var dateInputs = $(context).find('.chuho-date');
-        if ($.fn.kvDatepicker) {
-            dateInputs.kvDatepicker({
+        var dateInputs = $(context).find('.chuho-date').filter(function () {
+            return !this.dataset.dpInit;
+        });
+        if (dateInputs.length) {
+            var dpOpts = {
                 autoclose: true,
                 format: 'dd/mm/yyyy',
-                todayHighlight: true
-            });
-        } else if ($.fn.datepicker) {
-            dateInputs.datepicker({
-                autoclose: true,
-                format: 'dd/mm/yyyy',
-                todayHighlight: true
+                todayHighlight: true,
+                container: 'body'
+            };
+            if ($.fn.kvDatepicker) {
+                dateInputs.kvDatepicker(dpOpts);
+            } else if ($.fn.datepicker) {
+                dateInputs.datepicker(dpOpts);
+            }
+            dateInputs.each(function () {
+                this.dataset.dpInit = '1';
             });
         }
     }
@@ -273,8 +291,25 @@ $js = <<<JS
         });
     }
 
-    // Xóa dòng
+    // Mở lịch khi bấm icon & xóa dòng
     tableBody.addEventListener('click', function (e) {
+        var trigger = e.target.closest('.chuho-date-trigger');
+        if (trigger) {
+            var row = trigger.closest('tr.chuho-row');
+            var inp = trigger.parentElement ? trigger.parentElement.querySelector('.chuho-date') : null;
+            if (inp) {
+                initPlugins(row || tableBody);
+                if (typeof $ !== 'undefined' && $.fn.kvDatepicker) {
+                    $(inp).kvDatepicker('show');
+                } else if (typeof $ !== 'undefined' && $.fn.datepicker) {
+                    $(inp).datepicker('show');
+                } else {
+                    inp.focus();
+                }
+            }
+            return;
+        }
+
         var btn = e.target.closest('.btn-remove-chuho');
         if (!btn) return;
 

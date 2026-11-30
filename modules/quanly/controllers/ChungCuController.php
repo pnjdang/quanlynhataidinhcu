@@ -8,6 +8,7 @@ use app\modules\quanly\models\ChungCu;
 use app\modules\quanly\models\ChungCuSearch;
 use app\modules\base\BaseController;
 use yii\web\NotFoundHttpException;
+use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
 use \yii\web\Response;
 use yii\helpers\Html;
@@ -28,45 +29,6 @@ class ChungCuController extends BaseController
     public $title = "Chung cư";
     public $url = 'index';
 
-    public function behaviors()
-    {
-        return [
-            'access' => [
-                'class' => \yii\filters\AccessControl::class,
-                'rules' => [
-                    [
-                        'actions' => ['index', 'view', 'list', 'download-file'],
-                        'allow' => true,
-                        'roles' => ['@'],
-                        'matchCallback' => function ($rule, $action) {
-                            return AuthService::isAdmin() || 
-                            AuthService::isSoxaydung() || 
-                            AuthService::isPhuongxa() || 
-                            AuthService::isDonviquanly() ||
-                            AuthService::isPhuongxaNendat() || 
-                            AuthService::isQuanlyNendat() || AuthService::isKhach();
-                        }
-                    ],
-                    [
-                        'actions' => ['create', 'update', 'delete', 'delete-file'],
-                        'allow' => true,
-                        'roles' => ['@'],
-                        'matchCallback' => function ($rule, $action) {
-                            // Chỉ Admin và Sở Xây Dựng có quyền ghi dữ liệu
-                            return AuthService::isAdmin() || 
-                            AuthService::isSoxaydung() ||
-                            AuthService::isDonviquanly();
-                        }
-                    ],
-                ],
-                'denyCallback' => function ($rule, $action) {
-                    Yii::$app->session->setFlash('danger', 'Bạn không có quyền truy cập vào chức năng này.');
-                    return $action->controller->redirect(Yii::$app->request->referrer ?: Yii::$app->homeUrl);
-                }
-            ],
-        ];
-    }
-
     /**
      * Lists all ChungCu models.
      * @return mixed
@@ -75,14 +37,6 @@ class ChungCuController extends BaseController
     {
         $searchModel = new ChungCuSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-
-        // Phân quyền: Nếu là Phường/Xã thì chỉ thấy Chung cư trong địa bàn của mình
-        if (!AuthService::isAdmin() && AuthService::isPhuongxa()) {
-            $phuongxaId = AuthService::getPhuongxaId();
-            if ($phuongxaId) {
-                $dataProvider->query->andWhere(['phuongxa_id' => $phuongxaId]);
-            }
-        }
 
         return $this->render('index', [
             'searchModel' => $searchModel,
@@ -110,7 +64,6 @@ class ChungCuController extends BaseController
 
         $searchModel = new \app\modules\quanly\models\CanHoSearch();
         $queryParams = $request->queryParams;
-        // Xóa tham số 'id' trên URL để CanHoSearch không hiểu nhầm là id của căn hộ
         if (isset($queryParams['id'])) {
             unset($queryParams['id']);
         }
@@ -118,9 +71,12 @@ class ChungCuController extends BaseController
         $dataProvider->query->andWhere(['can_ho.chungcu_id' => $model->id]);
         $dataProvider->pagination->pageSize = 10;
 
-        // Bỏ qua Pjax để GridView có thể load lại bảng khi Filter/Phân trang
         if($request->isAjax && !$request->isPjax){
             Yii::$app->response->format = Response::FORMAT_JSON;
+            $footer = AuthService::canEditChungCu($model)
+                ? Html::a('Cập nhật',['update','id'=>$id],['class'=>'btn btn-primary float-start','role'=>'modal-remote'])
+                : '';
+            $footer .= Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"]);
             return [
                     'title'=> "Chung cư #".$id,
                     'content'=>$this->renderAjax('view', [
@@ -132,8 +88,7 @@ class ChungCuController extends BaseController
                         'countCanHoChuaBoTri' => $countCanHoChuaBoTri,
                         'countCanHoDaBoTri' => $countCanHoDaBoTri,
                     ]),
-                    'footer'=> Html::a('Cập nhật',['update','id'=>$id],['class'=>'btn btn-primary float-start','role'=>'modal-remote']).
-                            Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])
+                    'footer'=> $footer
                 ];
         }else{
             return $this->render('view', [
@@ -150,12 +105,13 @@ class ChungCuController extends BaseController
 
     /**
      * Creates a new ChungCu model.
-     * For ajax request will return json object
-     * and for non-ajax request if creation is successful, the browser will be redirected to the 'view' page.
      * @return mixed
      */
     public function actionCreate($duan_id = null)
     {
+        if (!AuthService::canEditChungCu()) {
+            throw new ForbiddenHttpException('Bạn không có quyền thêm mới Chung cư.');
+        }
         $request = Yii::$app->request;
         $model = new ChungCu();
 
@@ -164,7 +120,7 @@ class ChungCuController extends BaseController
         }
 
         if ($model->load($request->post()) && $model->save()) {
-            $this->handleUpload($model);
+            $this->uploadFiles($model);
             return $this->redirect(['index']);
         } else {
             return $this->render('create', [
@@ -177,8 +133,6 @@ class ChungCuController extends BaseController
 
     /**
      * Updates an existing ChungCu model.
-     * For ajax request will return json object
-     * and for non-ajax request if update is successful, the browser will be redirected to the 'view' page.
      * @param integer $id
      * @return mixed
      */
@@ -186,6 +140,9 @@ class ChungCuController extends BaseController
     {
         $request = Yii::$app->request;
         $model = $this->findModel($id);
+        if (!AuthService::canEditChungCu($model)) {
+            throw new ForbiddenHttpException('Bạn không có quyền chỉnh sửa thông tin Chung cư.');
+        }
 
         $existingFiles = SysFiles::find()->where([
             'object_id' => $model->id,
@@ -194,7 +151,7 @@ class ChungCuController extends BaseController
         ])->all();
 
         if ($model->load($request->post()) && $model->save()) {
-            $this->handleUpload($model);
+            $this->uploadFiles($model);
             return $this->redirect(['view', 'id' => $model->id]);
         } else {
             return $this->render('update', [
@@ -207,8 +164,6 @@ class ChungCuController extends BaseController
 
     /**
      * Delete an existing ChungCu model.
-     * For ajax request will return json object
-     * and for non-ajax request if deletion is successful, the browser will be redirected to the 'index' page.
      * @param integer $id
      * @return mixed
      */
@@ -216,6 +171,9 @@ class ChungCuController extends BaseController
     {
         $request = Yii::$app->request;
         $model = $this->findModel($id);
+        if (!AuthService::canEditChungCu($model)) {
+            throw new ForbiddenHttpException('Bạn không có quyền xóa Chung cư.');
+        }
 
         if ($request->isAjax) {
             Yii::$app->response->format = Response::FORMAT_JSON;
@@ -292,6 +250,9 @@ class ChungCuController extends BaseController
     public function actionDeleteFile($id)
     {
         Yii::$app->response->format = Response::FORMAT_JSON;
+        if (!AuthService::canEditChungCu()) {
+            return ['success' => false, 'message' => 'Bạn không có quyền xóa tệp.'];
+        }
         $file = SysFiles::findOne($id);
         if (!$file) {
             return ['success' => false, 'message' => 'File không tồn tại.'];
@@ -319,7 +280,7 @@ class ChungCuController extends BaseController
             $data = ChungCu::find()
                 ->alias('c')
                 ->joinWith('phuongxa px')
-                ->select(["c.id", "concat(c.ten_chungcu, ' (', px.ten, ')') AS text"])
+                ->select(["c.id", "concat(c.ten_chungcu, ' (', px.ten, ')') as text"])
                 ->where(['ilike', 'c.ten_chungcu', $q])
                 ->andWhere(['c.status' => 1])
                 ->limit(20)
@@ -330,26 +291,12 @@ class ChungCuController extends BaseController
         return $out;
     }
 
-    
     /**
      * Finds the ChungCu model based on its primary key value.
-     * If the model is not found, a 404 HTTP exception will be thrown.
-     * @param integer $id
-     * @return ChungCu the loaded model
-     * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)
     {
         if (($model = ChungCu::findOne($id)) !== null) {
-            // Kiểm tra phân quyền: Phường xã chỉ được truy cập Chung cư thuộc địa bàn
-            if (!AuthService::isAdmin() && AuthService::isPhuongxa()) {
-                $phuongxaId = AuthService::getPhuongxaId();
-                if ($phuongxaId && $model->phuongxa_id != $phuongxaId) {
-                    Yii::$app->session->setFlash('danger', 'Bạn không có quyền truy cập dữ liệu này.');
-                    Yii::$app->response->redirect(Yii::$app->request->referrer ?: ['index'])->send();
-                    exit;
-                }
-            }
             return $model;
         } else {
             throw new NotFoundHttpException('The requested page does not exist.');

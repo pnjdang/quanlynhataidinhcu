@@ -37,49 +37,6 @@ class DotDangkyController extends BaseController
 
     public $title = "Đợt đăng ký";
 
-    public function behaviors()
-    {
-        return [
-            'access' => [
-                'class' => \yii\filters\AccessControl::class,
-                'rules' => [
-                    [
-                        'actions' => ['index', 'view', 'download-file', 'get-units', 'get-hodan-list'],
-                        'allow' => true,
-                        'roles' => ['@'],
-                        'matchCallback' => function ($rule, $action) {
-                            return AuthService::isAdmin() || 
-                            AuthService::isDonviquanly() || 
-                            AuthService::isPhuongxa() || AuthService::isKhach();
-                        }
-                    ],
-                    [
-                        'actions' => [
-                            'create', 'select-hodan', 'preview-import', 'save-select-hodan', 
-                            'select-ccktdc', 'filter-algorithm', 'filter-by-circle', 'save-select-ccktdc', 
-                            'step4', 'update', 'delete', 'delete-file', 'import-ho-dan', 
-                            'save-import-direct', 'delete-hodan-from-dot', 'cap-ma-dinh-danh', 
-                            'select-hodan-modal', 'add-hodan-to-dot', 'select-boctham', 
-                            'update-canho', 'boctham-canho', 'boctham-nendat', 'delete-unit-from-dot', 
-                            'toggle-boctham'
-                        ],
-                        'allow' => true,
-                        'roles' => ['@'],
-                        'matchCallback' => function ($rule, $action) {
-                            return AuthService::isAdmin() || 
-                            AuthService::isDonviquanly() || 
-                            AuthService::isPhuongxa();
-                        }
-                    ],
-                ],
-                'denyCallback' => function ($rule, $action) {
-                    Yii::$app->session->setFlash('danger', 'Bạn không có quyền truy cập vào chức năng này.');
-                    return $action->controller->redirect(Yii::$app->request->referrer ?: Yii::$app->homeUrl);
-                }
-            ],
-        ];
-    }
-
     /**
      * Lists all DotDangky models.
      * @return mixed
@@ -235,6 +192,21 @@ class DotDangkyController extends BaseController
                         $sysFile->save();
                     }
                 }
+            }
+            try {
+                \app\modules\quanly\services\NotificationService::notifyByType(
+                    'dot_dangky_moi',
+                    'Đợt đăng ký mới: ' . ($model->ten ?: ('#' . $model->id)),
+                    'Vừa khởi tạo đợt đăng ký tái định cư mới.',
+                    Url::to(['/quanly/dot-dangky/view', 'id' => $model->id]),
+                    [
+                        'module' => 'dot_dangky',
+                        'ref_table' => 'dot_dangky',
+                        'ref_id' => $model->id,
+                        'exclude_user_id' => Yii::$app->user->id ?? null,
+                    ]
+                );
+            } catch (\Throwable $e) {
             }
             return $this->redirect(['/quanly/dot-dangky/select-ccktdc', 'id' => $model->id]);
         }
@@ -1380,7 +1352,7 @@ class DotDangkyController extends BaseController
                     ->delete('dot_canho', ['dot_id' => $dotId, 'canho_id' => $unitId])
                     ->execute();
                 if ($deleted > 0) {
-                    $updateFields = ['trangthai_boctham' => false];
+                    $updateFields = ['trangthai_boctham' => false, 'ngay_boctham' => null];
                     if ($isDuanDacBiet) {
                         $updateFields['trangthai_dacbiet'] = false;
                     }
@@ -1393,7 +1365,7 @@ class DotDangkyController extends BaseController
                     ->delete('dot_nendat', ['dot_id' => $dotId, 'nendat_id' => $unitId])
                     ->execute();
                 if ($deleted > 0) {
-                    $updateFields = ['trangthai_boctham' => false];
+                    $updateFields = ['trangthai_boctham' => false, 'ngay_boctham' => null];
                     if ($isDuanDacBiet) {
                         $updateFields['trangthai_dacbiet'] = false;
                     }
@@ -1442,7 +1414,10 @@ class DotDangkyController extends BaseController
             $newStatus = !$currentStatus;
 
             Yii::$app->db->createCommand()
-                ->update($tableName, ['trangthai_boctham' => $newStatus], ['id' => $unitId])
+                ->update($tableName, [
+                    'trangthai_boctham' => $newStatus,
+                    'ngay_boctham' => $newStatus ? date('Y-m-d H:i:s') : null,
+                ], ['id' => $unitId])
                 ->execute();
 
             return [

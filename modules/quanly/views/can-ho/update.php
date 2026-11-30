@@ -12,6 +12,8 @@ use yii\helpers\Html;
         'danhmuc' => $danhmuc,
         'existingFiles' => $existingFiles ?? [],
         'existingDocFiles' => $existingDocFiles ?? [],
+        'canEditCore' => $canEditCore ?? null,
+        'canEditQd' => $canEditQd ?? null,
     ]) ?>
 
 </div>

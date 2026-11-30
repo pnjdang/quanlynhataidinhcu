@@ -140,7 +140,7 @@ class NenDat extends \app\modules\base\BaseModel
             [['khu_tdc_id', 'phuongxa_id', 'trangthaisudung_id', 'trangthaiphaply_id', 'status', 'created_by', 'updated_by', 'tiendo_id'], 'integer'],
             [['dientich', 'giatri_hd', 'lat', 'long', 'd_sotien_thu', 'd_sotien_conlai', 'tong_hd_bandau', 'tong_hd_dieuchinh_goc', 'tong_hd_dieuchinh_lai', 'tien_hd_landau', 'tien_hd_conlai'], 'number'],
             [['hientrang', 'hinhanh', 'ghichu', 'geom_geojson', 'diachi_full', 'geom', 'd_hinhthuc_hd', 'dv_quanly', 'quyetdinh', 'dv_bangiao', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly'], 'string'],
-            [['created_at', 'updated_at'], 'safe'],
+            [['created_at', 'updated_at', 'ngay_boctham', 'huy_qd_at', 'huy_qd_by'], 'safe'],
             [[
                 'ngay_bangiao',
                 'ngay_tiepnhan',
@@ -156,9 +156,12 @@ class NenDat extends \app\modules\base\BaseModel
                 'ngay_bbtl',
                 'ngay_hd_huy',
                 'ngay_bbtl_huy',
-                'ngay_bbbg'
+                'ngay_bbbg',
+                'ngay_qd_huy_botri'
             ], 'validateDateAttribute'],
-            [['trangthai_capgiay', 'trangthai_noptien', 'trangthai_dacbiet', 'trangthai_boctham', 'banve_raso', 'hd_tragop'], 'boolean'],
+            [['trangthai_capgiay', 'trangthai_noptien', 'trangthai_dacbiet', 'trangthai_boctham', 'banve_raso', 'hd_tragop', 'da_tiepnhan', 'qd_khong_sudung'], 'boolean'],
+            [['so_qd_huy_botri'], 'string', 'max' => 255],
+            [['lydo_huy_botri'], 'string'],
             [['diachi', 'soto_bando', 'sothua', 'sohieu_can', 'tang', 'khoi', 'nd_madinhdanh', 'dai', 'rong', 'ma_qd_botri', 'da_boithuong', 'soqd_botri_bandau', 'noiqd_botri_bandau', 'soqd_botri_dieuchinh', 'ngayqd_botri_dieuchinh', 'noiqd_botri_dieuchinh', 'thoihan_sudung', 'hinhthuc_botri', 'so_hd', 'chuho_1', 'sdt_ch1', 'ngaysinh_ch1', 'cccd_ch1', 'cccd_noicap_ch1', 'chuho_2', 'ngaysinh_ch2', 'cccd_ch2', 'cccd_ngaycap_ch2', 'cccd_noicap_ch2', 'nguoi_uyquyen', 'sdt_uyquyen', 'so_plhd', 'so_bbtl', 'cv_thuly', 'cv_giu_hs', 'tinhtrang_hs', 'so_hd_huy', 'so_bbtl_huy', 'so_bbbg'], 'string', 'max' => 255],
             [['nd_madinhdanh'], 'unique', 'skipOnEmpty' => true, 'message' => 'Mã định danh nền đất đã tồn tại.'],
             [['trangthaiphaply_id'], 'exist', 'skipOnError' => true, 'targetClass' => DmPhaply::class, 'targetAttribute' => ['trangthaiphaply_id' => 'id']],
@@ -309,6 +312,12 @@ class NenDat extends \app\modules\base\BaseModel
             'ngay_bbtl_huy' => 'Ngày ký BBTL đã hủy/bị thay thế',
             'so_bbbg' => 'Số biên bản bàn giao',
             'ngay_bbbg' => 'Ngày ký biên bản bàn giao',
+            'da_tiepnhan' => 'UBND P-X đã tiếp nhận',
+            'ngay_boctham' => 'Thời điểm bốc thăm',
+            'qd_khong_sudung' => 'QĐ bố trí không sử dụng nữa',
+            'so_qd_huy_botri' => 'Số QĐ/VB không sử dụng bố trí',
+            'ngay_qd_huy_botri' => 'Ngày QĐ/VB hủy bố trí',
+            'lydo_huy_botri' => 'Lý do không sử dụng nữa',
         ];
     }
 
@@ -333,7 +342,8 @@ class NenDat extends \app\modules\base\BaseModel
                 'ngay_bbtl',
                 'ngay_hd_huy',
                 'ngay_bbtl_huy',
-                'ngay_bbbg'
+                'ngay_bbbg',
+                'ngay_qd_huy_botri'
             ];
             foreach ($dateAttributes as $attr) {
                 if (isset($this->$attr) && $this->$attr !== '' && $this->$attr !== null) {
@@ -356,6 +366,12 @@ class NenDat extends \app\modules\base\BaseModel
                     $this->$attr = null;
                 }
             }
+            if (!empty($this->ngay_tiepnhan)) {
+                $this->da_tiepnhan = true;
+            } else {
+                $this->da_tiepnhan = in_array($this->da_tiepnhan, [true, 't', 1, '1'], true);
+            }
+            $this->qd_khong_sudung = in_array($this->qd_khong_sudung, [true, 't', 1, '1'], true);
             return true;
         }
         return false;
@@ -460,6 +476,29 @@ class NenDat extends \app\modules\base\BaseModel
     public function setMa_dinhdanh($value)
     {
         $this->nd_madinhdanh = $value;
+    }
+
+    /**
+     * Danh sách Quyết định bố trí điều chỉnh (Mục 5).
+     */
+    public function getQdDieuChinhs()
+    {
+        return $this->hasMany(QdBotriDieuchinh::class, ['object_id' => 'id'])
+            ->andOnCondition(['object_type' => QdBotriDieuchinh::TYPE_NEN_DAT, 'status' => 1])
+            ->orderBy(['ngay_qd' => SORT_DESC, 'id' => SORT_DESC]);
+    }
+
+    /**
+     * Danh sách file QĐ hủy / không sử dụng bố trí (Mục 3).
+     */
+    public function getQdHuyFiles()
+    {
+        return \app\modules\commons\models\SysFiles::find()
+            ->where(['object_id' => $this->id])
+            ->andWhere(['object_type' => [static::class, 'app\modules\quanly\models\NenDat', 'NenDat']])
+            ->andWhere(['group_code' => 'QD_HUY_BOTRI'])
+            ->orderBy(['id' => SORT_DESC])
+            ->all();
     }
 
 }

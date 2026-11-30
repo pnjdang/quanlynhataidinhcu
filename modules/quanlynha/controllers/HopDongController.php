@@ -20,47 +20,6 @@ class HopDongController extends BaseController
 
     public $title = "Quản lý Hợp đồng & Bàn giao";
 
-    public function behaviors()
-    {
-        return [
-            'access' => [
-                'class' => \yii\filters\AccessControl::class,
-                'rules' => [
-                    [
-                        'actions' => ['index', 'download-file'],
-                        'allow' => true,
-                        'roles' => ['@'], // Yêu cầu người dùng phải đăng nhập
-                        'matchCallback' => function ($rule, $action) {
-                            // Cho phép nếu là Admin hoặc tài khoản có donvi_quanly_id
-                            return AuthService::isAdmin() || 
-                            AuthService::isSoxaydung() || 
-                            AuthService::isPhuongxa() || 
-                            AuthService::isDonviquanly() || 
-                            AuthService::isPhuongxaNendat() || 
-                            AuthService::isQuanlyNendat() || AuthService::isKhach();
-                        }
-                    ],
-                    [
-                        'actions' => ['update', 'allocate', 'upload', 'delete-file'],
-                        'allow' => true,
-                        'roles' => ['@'],
-                        'matchCallback' => function ($rule, $action) {
-                            return AuthService::isAdmin() || AuthService::getDonviQuanlyId() || 
-                            AuthService::isSoxaydung() || 
-                            AuthService::isDonviquanly();;
-                        }
-                    ],
-                ],
-                'denyCallback' => function ($rule, $action) {
-                    Yii::$app->session->setFlash('danger', 'Bạn không có quyền truy cập vào chức năng này.');
-                    // Chuyển hướng về trang trước đó hoặc trang chủ
-                    return $action->controller->redirect(Yii::$app->request->referrer ?: Yii::$app->homeUrl);
-                }
-            ],
-        ];
-    }
-
-
     public function actionIndex()
     {
         $this->view->title = 'Quản lý Hợp đồng & Bàn giao';
@@ -130,6 +89,21 @@ class HopDongController extends BaseController
             }
 
             if ($model->save()) {
+                try {
+                    \app\modules\quanly\services\NotificationService::notifyByType(
+                        'hopdong_bangiao',
+                        'Cập nhật hợp đồng & bàn giao #' . $model->id,
+                        'Thông tin hợp đồng / bàn giao nhà đất vừa được cập nhật.',
+                        \yii\helpers\Url::to(['/quanlynha/hop-dong/index']),
+                        [
+                            'module' => 'quanlynha',
+                            'ref_table' => 'resettlement_process',
+                            'ref_id' => $model->id,
+                            'exclude_user_id' => Yii::$app->user->id ?? null,
+                        ]
+                    );
+                } catch (\Throwable $e) {
+                }
                 if ($request->isAjax) {
                     Yii::$app->response->format = Response::FORMAT_JSON;
                     return [
@@ -177,6 +151,21 @@ class HopDongController extends BaseController
         if ($request->isPost) {
             $model->status = 'allocated';
             if ($model->save()) {
+                try {
+                    \app\modules\quanly\services\NotificationService::notifyByType(
+                        'hopdong_bangiao',
+                        'Cập nhật hợp đồng & bàn giao #' . $model->id,
+                        'Thông tin hợp đồng / bàn giao nhà đất vừa được cập nhật.',
+                        \yii\helpers\Url::to(['/quanlynha/hop-dong/index']),
+                        [
+                            'module' => 'quanlynha',
+                            'ref_table' => 'resettlement_process',
+                            'ref_id' => $model->id,
+                            'exclude_user_id' => Yii::$app->user->id ?? null,
+                        ]
+                    );
+                } catch (\Throwable $e) {
+                }
                 if ($request->isAjax) {
                     Yii::$app->response->format = Response::FORMAT_JSON;
                     return [

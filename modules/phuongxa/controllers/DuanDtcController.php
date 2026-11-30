@@ -33,41 +33,6 @@ use yii\db\Query;
 class DuanDtcController extends BaseController
 {
 
-    public function behaviors()
-    {
-        return [
-            'access' => [
-                'class' => \yii\filters\AccessControl::class,
-                'rules' => [
-                    [
-                        'actions' => ['index', 'view', 'hodan', 'pheduyet', 'download-file'],
-                        'allow' => true,
-                        'roles' => ['@'], // Yêu cầu người dùng phải đăng nhập
-                        'matchCallback' => function ($rule, $action) {
-                            // Cho phép nếu là Admin hoặc tài khoản Phường/Xã
-                            return AuthService::isAdmin() || 
-                            AuthService::isPhuongxa() || 
-                            AuthService::isDonviquanly() ||
-                            AuthService::isKhach();
-                        }
-                    ],
-                    [
-                        'actions' => ['test', 'approve-process', 'upload-process', 'delete-file'], // Các action thao tác
-                        'allow' => true,
-                        'roles' => ['@'],
-                        'matchCallback' => function ($rule, $action) {
-                            return AuthService::isAdmin() || AuthService::isPhuongxa() || AuthService::isDonviquanly();
-                        }
-                    ],
-                ],
-                'denyCallback' => function ($rule, $action) {
-                    Yii::$app->session->setFlash('danger', 'Bạn không có quyền truy cập vào chức năng này.');
-                    return $action->controller->redirect(Yii::$app->request->referrer ?: Yii::$app->homeUrl);
-                }
-            ],
-        ];
-    }
-
     public $const;
 
     public function init()
@@ -117,7 +82,9 @@ class DuanDtcController extends BaseController
         $params = Yii::$app->request->queryParams;
         $searchModelDot->load($params);
 
-        $query2 = DotDangky::find()->where(['dot_dangky.status' => 1]);
+        $query2 = DotDangky::find()
+            ->innerJoin('duan_dtc da_act', 'da_act.id = dot_dangky.duan_id AND da_act.status = 1')
+            ->where(['dot_dangky.status' => 1]);
 
         if ($phuongId && $phuongId > 0) {
             $query2->innerJoin('duantdc_px', 'duantdc_px.duan_id = dot_dangky.duan_id')
@@ -199,13 +166,14 @@ class DuanDtcController extends BaseController
 
         // Lấy danh sách hồ sơ chờ phê duyệt (không lọc theo đợt)
         $queryApproval = ResettlementProcess::find()
+            ->innerJoin('dot_dangky', 'dot_dangky.id = resettlement_process.dot_id AND dot_dangky.status = 1')
+            ->innerJoin('duan_dtc da_ap', 'da_ap.id = dot_dangky.duan_id AND da_ap.status = 1')
             ->where(['resettlement_process.status' => 'awaitingApproval'])
             ->joinWith(['hoDan', 'canho.chungcu', 'nendat.khuTdc'])
             ->with('dot');
 
         if ($phuongId && $phuongId > 0) {
-            $queryApproval->innerJoin('dot_dangky', 'dot_dangky.id = resettlement_process.dot_id')
-                ->innerJoin('duantdc_px', 'duantdc_px.duan_id = dot_dangky.duan_id')
+            $queryApproval->innerJoin('duantdc_px', 'duantdc_px.duan_id = dot_dangky.duan_id')
                 ->andWhere(['duantdc_px.phuongxa_id' => $phuongId])
                 ->andWhere(['duantdc_px.status' => 1]);
         }
@@ -299,7 +267,10 @@ class DuanDtcController extends BaseController
             ->all(), 'khu_tdc_id');
 
         // Thống kê tổng cho toàn bộ đợt của phường (không phụ thuộc ô tìm kiếm)
-        $allDotQuery = (new Query())->from('dot_dangky')->where(['dot_dangky.status' => 1]);
+        $allDotQuery = (new Query())
+            ->from('dot_dangky')
+            ->innerJoin('duan_dtc da_all', 'da_all.id = dot_dangky.duan_id AND da_all.status = 1')
+            ->where(['dot_dangky.status' => 1]);
         if ($phuongId && $phuongId > 0) {
             $allDotQuery->innerJoin('duantdc_px', 'duantdc_px.duan_id = dot_dangky.duan_id')
                 ->andWhere(['duantdc_px.phuongxa_id' => $phuongId])
@@ -330,53 +301,80 @@ class DuanDtcController extends BaseController
             ->from('dot_canho')
             ->innerJoin('can_ho', 'can_ho.id = dot_canho.canho_id')
             ->innerJoin('dot_dangky', 'dot_dangky.id = dot_canho.dot_id')
-            ->where(['can_ho.tiendo_id' => 1, 'dot_dangky.status' => 1]);
+            ->innerJoin('duan_dtc', 'duan_dtc.id = dot_dangky.duan_id AND duan_dtc.status = 1')
+            ->where([
+                'can_ho.tiendo_id' => 1,
+                'can_ho.status' => 1,
+                'dot_canho.status' => 1,
+                'dot_dangky.status' => 1,
+            ]);
         if ($phuongId && $phuongId > 0) {
             $canhoPhucvuQuery->innerJoin('duantdc_px', 'duantdc_px.duan_id = dot_dangky.duan_id')
                 ->andWhere(['duantdc_px.phuongxa_id' => $phuongId])
                 ->andWhere(['duantdc_px.status' => 1]);
         }
-        $totalCanhoPhucvu = (int) $canhoPhucvuQuery->count();
+        $totalCanhoPhucvu = (int) $canhoPhucvuQuery->count('DISTINCT can_ho.id');
 
         $nendatPhucvuQuery = (new Query())
             ->from('dot_nendat')
             ->innerJoin('nen_dat', 'nen_dat.id = dot_nendat.nendat_id')
             ->innerJoin('dot_dangky', 'dot_dangky.id = dot_nendat.dot_id')
-            ->where(['nen_dat.tiendo_id' => 1, 'dot_dangky.status' => 1]);
+            ->innerJoin('duan_dtc', 'duan_dtc.id = dot_dangky.duan_id AND duan_dtc.status = 1')
+            ->where([
+                'nen_dat.tiendo_id' => 1,
+                'nen_dat.status' => 1,
+                'dot_nendat.status' => 1,
+                'dot_dangky.status' => 1,
+            ]);
         if ($phuongId && $phuongId > 0) {
             $nendatPhucvuQuery->innerJoin('duantdc_px', 'duantdc_px.duan_id = dot_dangky.duan_id')
                 ->andWhere(['duantdc_px.phuongxa_id' => $phuongId])
                 ->andWhere(['duantdc_px.status' => 1]);
         }
-        $totalNendatPhucvu = (int) $nendatPhucvuQuery->count();
+        $totalNendatPhucvu = (int) $nendatPhucvuQuery->count('DISTINCT nen_dat.id');
 
         $chartDataByWard = [];
         if (!$phuongId) {
             $nhucauRaw = (new Query())
                 ->select(['px.phuongxa_id', 'SUM(dot.nhucau_canho) as nhucau_canho', 'SUM(dot.nhucau_nendat) as nhucau_nendat'])
                 ->from(['dot' => 'dot_dangky'])
+                ->innerJoin('duan_dtc da', 'da.id = dot.duan_id AND da.status = 1')
                 ->innerJoin('duantdc_px px', 'px.duan_id = dot.duan_id')
                 ->where(['dot.status' => 1, 'px.status' => 1])
                 ->groupBy('px.phuongxa_id')
                 ->all();
 
             $canhoPhucvuRaw = (new Query())
-                ->select(['px.phuongxa_id', 'COUNT(can_ho.id) as canho_phucvu'])
+                ->select(['px.phuongxa_id', 'COUNT(DISTINCT can_ho.id) as canho_phucvu'])
                 ->from('dot_canho')
                 ->innerJoin('can_ho', 'can_ho.id = dot_canho.canho_id')
                 ->innerJoin('dot_dangky', 'dot_dangky.id = dot_canho.dot_id')
+                ->innerJoin('duan_dtc da', 'da.id = dot_dangky.duan_id AND da.status = 1')
                 ->innerJoin('duantdc_px px', 'px.duan_id = dot_dangky.duan_id')
-                ->where(['can_ho.tiendo_id' => 1, 'dot_dangky.status' => 1, 'px.status' => 1])
+                ->where([
+                    'can_ho.tiendo_id' => 1,
+                    'can_ho.status' => 1,
+                    'dot_canho.status' => 1,
+                    'dot_dangky.status' => 1,
+                    'px.status' => 1,
+                ])
                 ->groupBy('px.phuongxa_id')
                 ->all();
 
             $nendatPhucvuRaw = (new Query())
-                ->select(['px.phuongxa_id', 'COUNT(nen_dat.id) as nendat_phucvu'])
+                ->select(['px.phuongxa_id', 'COUNT(DISTINCT nen_dat.id) as nendat_phucvu'])
                 ->from('dot_nendat')
                 ->innerJoin('nen_dat', 'nen_dat.id = dot_nendat.nendat_id')
                 ->innerJoin('dot_dangky', 'dot_dangky.id = dot_nendat.dot_id')
+                ->innerJoin('duan_dtc da', 'da.id = dot_dangky.duan_id AND da.status = 1')
                 ->innerJoin('duantdc_px px', 'px.duan_id = dot_dangky.duan_id')
-                ->where(['nen_dat.tiendo_id' => 1, 'dot_dangky.status' => 1, 'px.status' => 1])
+                ->where([
+                    'nen_dat.tiendo_id' => 1,
+                    'nen_dat.status' => 1,
+                    'dot_nendat.status' => 1,
+                    'dot_dangky.status' => 1,
+                    'px.status' => 1,
+                ])
                 ->groupBy('px.phuongxa_id')
                 ->all();
 
@@ -388,8 +386,9 @@ class DuanDtcController extends BaseController
                 ])
                 ->from(['rp' => 'resettlement_process'])
                 ->innerJoin('dot_dangky dot', 'dot.id = rp.dot_id')
+                ->innerJoin('duan_dtc da', 'da.id = dot.duan_id AND da.status = 1')
                 ->innerJoin('duantdc_px px', 'px.duan_id = dot.duan_id')
-                ->where(['rp.status' => 'awaitingApproval', 'px.status' => 1])
+                ->where(['rp.status' => 'awaitingApproval', 'dot.status' => 1, 'px.status' => 1])
                 ->andWhere(['or', ['is not', 'rp.canho_id', null], ['is not', 'rp.nendat_id', null]])
                 ->groupBy('px.phuongxa_id')
                 ->all();
@@ -449,7 +448,7 @@ class DuanDtcController extends BaseController
             ->alias('ch')
             ->innerJoin('dot_canho dc', 'dc.canho_id = ch.id')
             ->with(['chungcu'])
-            ->where(['dc.dot_id' => $id])
+            ->where(['dc.dot_id' => $id, 'dc.status' => 1, 'ch.status' => 1])
             ->orderBy(['ch.chungcu_id' => SORT_ASC, 'ch.khoi' => SORT_ASC, 'ch.tang' => SORT_ASC, 'ch.sohieu_can' => SORT_ASC])
             ->all();
 
@@ -457,7 +456,7 @@ class DuanDtcController extends BaseController
             ->alias('nd')
             ->innerJoin('dot_nendat dn', 'dn.nendat_id = nd.id')
             ->with(['khuTdc'])
-            ->where(['dn.dot_id' => $id])
+            ->where(['dn.dot_id' => $id, 'dn.status' => 1, 'nd.status' => 1])
             ->orderBy(['nd.khu_tdc_id' => SORT_ASC, 'nd.sohieu_can' => SORT_ASC])
             ->all();
 
@@ -638,6 +637,21 @@ class DuanDtcController extends BaseController
 
             $process->status = $status;
             if ($process->save()) {
+                try {
+                    \app\modules\quanly\services\NotificationService::notifyByType(
+                        'pheduyet_quytrinh',
+                        'Cập nhật phê duyệt quy trình #' . $process->id,
+                        'Hồ sơ quy trình tái định cư vừa chuyển sang trạng thái: ' . $status,
+                        \yii\helpers\Url::to(['/phuongxa/duan-dtc/pheduyet']),
+                        [
+                            'module' => 'phuongxa',
+                            'ref_table' => 'resettlement_process',
+                            'ref_id' => $process->id,
+                            'exclude_user_id' => Yii::$app->user->id ?? null,
+                        ]
+                    );
+                } catch (\Throwable $e) {
+                }
                 if ($request->isAjax) {
                     Yii::$app->response->format = Response::FORMAT_JSON;
                     return [

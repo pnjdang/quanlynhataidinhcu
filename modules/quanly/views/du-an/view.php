@@ -252,7 +252,7 @@ $files = SysFiles::find()->where([
                 <div class="mb-4">
                     <?= Html::a('<i class="fa fa-angle-left me-1"></i> Quay lại', ['index'], ['class' => 'btn btn-secondary']) ?>
                     <?= Html::a('<i class="fa fa-history me-1"></i> Lịch sử thay đổi', ['/version/index', 'table' => $model::tableName(), 'id' => $model->id], ['class' => 'btn btn-info text-white ms-2']) ?>
-                    <?php if (!AuthService::isKhach()): ?>
+                    <?php if (AuthService::canRoute('update')): ?>
                         <?= Html::a('<i class="fa fa-pen me-1"></i> Cập nhật', ['update', 'id' => $model->id], ['class' => 'btn btn-warning float-end']) ?>
                     <?php endif; ?>
                 </div>

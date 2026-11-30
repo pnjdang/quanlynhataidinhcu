@@ -93,7 +93,7 @@ return [
         'hAlign' => 'center',
         'contentOptions' => ['class' => 'text-center'],
         'value' => function ($model) {
-            if (AuthService::isKhach()) {
+            if (!AuthService::canRoute('approve-process')) {
                 return '-';
             }
             // Vì danh sách này chỉ lọc awaitingApproval nên luôn hiện nút edit

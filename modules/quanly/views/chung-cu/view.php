@@ -443,8 +443,10 @@ $images = SysFiles::find()->where([
                 <div class="row mb-3 mt-3">
                     <div class="col-lg-12">
                         <?php if (!Yii::$app->request->isAjax){ ?>
-                            <?php if (!AuthService::isKhach()): ?>
+                            <?php if (AuthService::canEditChungCu($model)): ?>
                                 <?= Html::a('<i class="fa fa-pen"></i> Cập nhật', ['update', 'id' => $model->id], ['class' => 'btn btn-primary float-start']) ?>
+                            <?php endif; ?>
+                            <?php if (AuthService::canEditCanHoCore()): ?>
                                 <?= Html::a('<i class="fa fa-plus"></i> Thêm căn hộ', ['can-ho/create','chungcu_id'=>$model->id], ['class' => 'btn btn-success float-start ms-2']) ?>
                             <?php endif; ?>
                             <?= Html::a('<i class="fa fa-history me-1"></i> Lịch sử thay đổi', ['/version/index', 'table' => $model::tableName(), 'id' => $model->id], ['class' => 'btn btn-info text-white float-start ms-2']) ?>

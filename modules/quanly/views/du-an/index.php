@@ -107,9 +107,9 @@ CrudAsset::register($this);
             'export' => false,
            'toolbar'=> [
                 $fullExportMenu,
-                AuthService::isKhach() ? '' : ['content'=>
+                AuthService::canRoute('create') ? ['content'=>
                     Html::a('Thêm mới', ['create'], ['data-pjax'=>0,'title'=> 'Thêm mới','class'=>'btn btn-success'])
-                ],
+                ] : '',
             ],        
             'striped' => true,
             'condensed' => true,

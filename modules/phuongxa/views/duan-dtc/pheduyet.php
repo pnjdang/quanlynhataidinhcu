@@ -170,7 +170,7 @@ foreach ($statuses as $status) {
                         'format' => 'raw',
                         'width' => '180px',
                         'value' => function ($model) {
-                            if (AuthService::isKhach()) {
+                            if (!AuthService::canRoute('approve-process')) {
                                 return '-';
                             }
                             if ($model->status !== 'awaitingApproval') {

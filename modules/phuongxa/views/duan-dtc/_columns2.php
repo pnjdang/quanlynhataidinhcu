@@ -174,12 +174,16 @@ return [
         'class' => 'kartik\grid\ActionColumn',
         'dropdown' => false,
         'vAlign' => 'middle',
-        'width' => AuthService::isKhach() ? '80px' : '180px',
+        'width' => (AuthService::canRoute('/quanly/dot-dangky/update') || AuthService::canRoute('/phuongxa/duan-dtc/pheduyet')) ? '180px' : '80px',
         'urlCreator' => function ($action, $model, $key, $index) {
             $id = is_array($model) ? $model['id'] : $model->id;
             return Url::to(['/phuongxa/duan-dtc/' . $action, 'id' => $id]);
         },
-        'template' => AuthService::isKhach() ? '<div class="btn-group btn-group-sm" role="group">{view}</div>' : '<div class="btn-group btn-group-sm" role="group">{view} {update} {approve}</div>',
+        'template' => '<div class="btn-group btn-group-sm" role="group">' . implode(' ', array_filter([
+            AuthService::canRoute('/phuongxa/duan-dtc/view') ? '{view}' : null,
+            AuthService::canRoute('/quanly/dot-dangky/update') ? '{update}' : null,
+            AuthService::canRoute('/phuongxa/duan-dtc/pheduyet') ? '{approve}' : null,
+        ])) . '</div>',
         'buttons' => [
             'view' => function ($url, $model, $key) {
                 return Html::a('<span class="fa fa-info"></span>', $url, ['class' => 'btn btn-info btn-sm action-button', 'data-pjax' => 0, 'title' => 'Xem chi tiết']);

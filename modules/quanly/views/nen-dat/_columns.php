@@ -143,8 +143,16 @@ return [
         'class'=>'\kartik\grid\DataColumn',
         'headerOptions'=>['class' => 'text-center'],
         'attribute'=>'tiendo_id',
-        'value'=>'tiendo.ten',
         'label' => 'Tiến độ',
+        'format' => 'raw',
+        'value' => function ($model) {
+            $txt = Html::encode($model->tiendo ? $model->tiendo->ten : 'Chưa cập nhật');
+            $isKhongSd = ($model->qd_khong_sudung === true || $model->qd_khong_sudung === 't' || $model->qd_khong_sudung == 1 || $model->qd_khong_sudung === '1');
+            if ($isKhongSd) {
+                $txt .= '<br><span class="badge bg-danger mt-1">QĐ không sử dụng nữa</span>';
+            }
+            return $txt;
+        },
     ],
     // [
         // 'class'=>'\kartik\grid\DataColumn',
@@ -155,8 +163,12 @@ return [
         'dropdown' => false,
         'header' => 'Thao tác',
         'vAlign'=>'middle',
-        'width' => AuthService::isKhach() ? '80px' : '180px',
-        'template' => AuthService::isKhach() ? '{view}' : '{view} {update} {delete}',
+        'width' => (AuthService::canRoute('update') || AuthService::canRoute('delete')) ? '180px' : '80px',
+        'template' => implode(' ', array_filter([
+            AuthService::canRoute('view') ? '{view}' : null,
+            AuthService::canRoute('update') ? '{update}' : null,
+            AuthService::canRoute('delete') ? '{delete}' : null,
+        ])),
         'urlCreator' => function($action, $model, $key, $index) {
                 return Url::to([$action,'id'=>$key]);
         },
@@ -165,10 +177,14 @@ return [
         return Html::a('<span class="fa fa-info"></span>',$url,['class' => 'btn btn-info btn-sm','data-pjax'=> 0,'title'=>'Xem']);
         },
         'update' => function ($url, $model, $key) {
-        return Html::a('<span class="fa fa-pen"></span>',$url,['class' => 'btn btn-warning btn-sm','data-pjax'=> 0,'title'=>'Cập nhật']);
+        return (AuthService::canEditNenDatCore($model) || AuthService::canEditNenDatQdBotri($model))
+            ? Html::a('<span class="fa fa-pen"></span>',$url,['class' => 'btn btn-warning btn-sm','data-pjax'=> 0,'title'=>'Cập nhật'])
+            : '';
         },
         'delete' => function ($url, $model, $key) {
-        return Html::a('<span class="fa fa-trash"></span>',$url,['class' => 'btn btn-danger btn-sm','role' => 'modal-remote','title'=>'Xóa']);
+        return AuthService::canEditNenDatCore($model)
+            ? Html::a('<span class="fa fa-trash"></span>',$url,['class' => 'btn btn-danger btn-sm','role' => 'modal-remote','title'=>'Xóa'])
+            : '';
         },
         ],
     ],

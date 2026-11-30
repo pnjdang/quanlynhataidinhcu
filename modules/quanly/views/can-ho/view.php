@@ -5,6 +5,7 @@ use yii\helpers\Html;
 use yii\helpers\Url;
 use app\modules\quanly\models\HoDan;
 use app\modules\commons\models\SysFiles;
+use kartik\date\DatePicker;
 
 /* @var $this yii\web\View */
 /* @var $model app\modules\quanly\models\CanHo */
@@ -31,6 +32,9 @@ $docFiles = SysFiles::find()->where([
 
 $isDacBiet = ($model->trangthai_dacbiet === true || $model->trangthai_dacbiet === 't' || $model->trangthai_dacbiet == 1 || $model->trangthai_dacbiet === '1');
 $isBocTham = ($model->trangthai_boctham === true || $model->trangthai_boctham === 't' || $model->trangthai_boctham == 1 || $model->trangthai_boctham === '1');
+$isDaTiepNhan = ($model->da_tiepnhan === true || $model->da_tiepnhan === 't' || $model->da_tiepnhan == 1 || $model->da_tiepnhan === '1' || !empty($model->ngay_tiepnhan));
+$isQdKhongSuDung = ($model->qd_khong_sudung === true || $model->qd_khong_sudung === 't' || $model->qd_khong_sudung == 1 || $model->qd_khong_sudung === '1');
+$qdHuyFiles = $model->getQdHuyFiles();
 ?>
 <style>
     .view-label {
@@ -45,6 +49,9 @@ $isBocTham = ($model->trangthai_boctham === true || $model->trangthai_boctham ==
         border: 1px solid #eee;
         border-radius: 4px;
         min-height: 38px;
+    }
+    .datepicker-dropdown {
+        z-index: 1080 !important;
     }
 </style>
 
@@ -73,6 +80,64 @@ $isBocTham = ($model->trangthai_boctham === true || $model->trangthai_boctham ==
                             <h6 class="alert-heading mb-1 fw-bold text-dark"><i class="fa fa-exclamation-triangle text-warning me-1"></i> Căn hộ thuộc trường hợp ĐẶC BIỆT</h6>
                             <p class="mb-0 text-muted small">Căn hộ này đã được chọn phục vụ cho dự án tái định cư đặc biệt.</p>
                         </div>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($isQdKhongSuDung): ?>
+                    <div class="alert alert-danger border-start border-danger border-4 shadow-sm mb-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                            <div>
+                                <h6 class="alert-heading fw-bold text-danger mb-1">
+                                    <i class="fa fa-ban me-1"></i> ĐÃ CÓ QUYẾT ĐỊNH BỐ TRÍ TĐC NHƯNG KHÔNG SỬ DỤNG NỮA (CHỜ HOÀN TRẢ QUỸ)
+                                </h6>
+                                <p class="mb-1 small">
+                                    <strong>Số QĐ/VB hủy bố trí:</strong> <?= Html::encode($model->so_qd_huy_botri) ?>
+                                    <?php if ($model->ngay_qd_huy_botri): ?>
+                                        | <strong>Ngày:</strong> <?= Yii::$app->formatter->asDate($model->ngay_qd_huy_botri, 'php:d/m/Y') ?>
+                                    <?php endif; ?>
+                                </p>
+                                <?php if (!empty($model->lydo_huy_botri)): ?>
+                                    <p class="mb-2 small"><strong>Lý do:</strong> <?= Html::encode($model->lydo_huy_botri) ?></p>
+                                <?php endif; ?>
+                                <?php if (!empty($qdHuyFiles)): ?>
+                                    <div class="small">
+                                        <strong>Tệp QĐ/Văn bản đính kèm:</strong>
+                                        <?php foreach ($qdHuyFiles as $qf): ?>
+                                            <?= Html::a('<i class="fa fa-file-pdf me-1"></i>' . Html::encode($qf->file_name), ['download-file', 'id' => $qf->id], ['target' => '_blank', 'class' => 'badge bg-white text-danger border border-danger text-decoration-none me-1']) ?>
+                                        <?php endforeach; ?>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                            <?php if (AuthService::canResetChuaBoTri($model)): ?>
+                                <div>
+                                    <?= Html::beginForm(['chuyen-chua-botri', 'id' => $model->id], 'post', [
+                                        'onsubmit' => "return confirm('Xác nhận chuyển Căn hộ này về trạng thái CHƯA BỐ TRÍ và tự động giải phóng khỏi Đợt đăng ký / Bốc thăm cũ?');"
+                                    ]) ?>
+                                    <button type="submit" class="btn btn-danger fw-bold shadow-sm">
+                                        <i class="fa fa-undo me-1"></i> Xác nhận chuyển về Chưa bố trí
+                                    </button>
+                                    <?= Html::endForm() ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                <?php elseif ((int) $model->tiendo_id === 3 && AuthService::canMarkQdKhongSuDung($model)): ?>
+                    <div class="alert alert-light border border-warning d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                        <div class="small text-dark">
+                            <i class="fa fa-info-circle text-warning me-1"></i>
+                            Trường hợp căn hộ đã có Quyết định bố trí TĐC nhưng người dân/dự án không tiếp tục sử dụng, UBND P-X đánh dấu và đính kèm văn bản hủy tại đây để chuyển về TT QLN&amp;GĐXD xử lý.
+                        </div>
+                        <button type="button" class="btn btn-outline-danger btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#huyQdBotriModal">
+                            <i class="fa fa-ban me-1"></i> Đánh dấu QĐ bố trí không sử dụng nữa
+                        </button>
+                    </div>
+                <?php elseif (!empty($model->so_qd_huy_botri)): ?>
+                    <div class="alert alert-secondary py-2 px-3 mb-4 small">
+                        <i class="fa fa-history me-1"></i>
+                        <strong>Ghi nhận trước đây:</strong> Đã từng hủy QĐ bố trí theo VB số <strong><?= Html::encode($model->so_qd_huy_botri) ?></strong>
+                        <?php foreach ($qdHuyFiles as $qf): ?>
+                            — <?= Html::a(Html::encode($qf->file_name), ['download-file', 'id' => $qf->id], ['target' => '_blank', 'class' => 'text-decoration-underline']) ?>
+                        <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
 
@@ -157,6 +222,14 @@ $isBocTham = ($model->trangthai_boctham === true || $model->trangthai_boctham ==
 
                         <div class="row"> 
                             <div class="col-md-3">
+                                <div class="view-label"><?= $model->getAttributeLabel('da_tiepnhan') ?></div>
+                                <div class="view-value">
+                                    <?= $isDaTiepNhan
+                                        ? '<span class="badge bg-success px-2 py-1"><i class="fa fa-check-circle me-1"></i>Đã tiếp nhận</span>'
+                                        : '<span class="badge bg-warning text-dark px-2 py-1"><i class="fa fa-clock me-1"></i>Chưa tiếp nhận</span>' ?>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
                                 <div class="view-label"><?= $model->getAttributeLabel('ngay_tiepnhan') ?></div>
                                 <div class="view-value"><?= $model->ngay_tiepnhan ? Yii::$app->formatter->asDate($model->ngay_tiepnhan, 'php:d/m/Y') : '' ?></div>
                             </div>
@@ -164,7 +237,7 @@ $isBocTham = ($model->trangthai_boctham === true || $model->trangthai_boctham ==
                                 <div class="view-label"><?= $model->getAttributeLabel('ngay_bangiao') ?></div>
                                 <div class="view-value"><?= $model->ngay_bangiao ? Yii::$app->formatter->asDate($model->ngay_bangiao, 'php:d/m/Y') : '' ?></div>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-3">
                                 <div class="view-label"><?= $model->getAttributeLabel('thoi_han_su_dung') ?></div>
                                 <div class="view-value"><?= Html::encode($model->thoi_han_su_dung) ?></div>
                             </div>
@@ -317,18 +390,13 @@ $isBocTham = ($model->trangthai_boctham === true || $model->trangthai_boctham ==
                                 <div class="view-value"><?= Html::encode($model->noiqd_botri_bandau) ?></div>
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div class="view-label"><?= $model->getAttributeLabel('soqd_botri_dieuchinh') ?></div>
-                                <div class="view-value"><?= Html::encode($model->soqd_botri_dieuchinh) ?></div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="view-label"><?= $model->getAttributeLabel('ngayqd_botri_dieuchinh') ?></div>
-                                <div class="view-value"><?= $model->ngayqd_botri_dieuchinh ? Yii::$app->formatter->asDate($model->ngayqd_botri_dieuchinh, 'php:d/m/Y') : '' ?></div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="view-label"><?= $model->getAttributeLabel('noiqd_botri_dieuchinh') ?></div>
-                                <div class="view-value"><?= Html::encode($model->noiqd_botri_dieuchinh) ?></div>
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <div class="view-label">Quyết định bố trí điều chỉnh</div>
+                                <?= $this->render('/common/_qd_dieuchinh_table', [
+                                    'models' => $model->qdDieuChinhs,
+                                    'canEdit' => false,
+                                ]) ?>
                             </div>
                         </div>
                         <div class="row">
@@ -522,7 +590,7 @@ $isBocTham = ($model->trangthai_boctham === true || $model->trangthai_boctham ==
                 <div class="row mb-3 mt-3">
                     <div class="col-lg-12">
                         <?php if (!Yii::$app->request->isAjax){ ?>
-                            <?php if (!AuthService::isKhach()): ?>
+                            <?php if (AuthService::canEditCanHoCore($model) || AuthService::canEditCanHoQdBotri($model)): ?>
                                 <?= Html::a('<i class="fa fa-pen me-1"></i> Cập nhật', ['update', 'id' => $model->id], ['class' => 'btn btn-primary float-start']) ?>
                             <?php endif; ?>
                             <?= Html::a('<i class="fa fa-history me-1"></i> Lịch sử thay đổi', ['/version/index', 'table' => $model::tableName(), 'id' => $model->id], ['class' => 'btn btn-info text-white float-start ms-2']) ?>
@@ -534,6 +602,58 @@ $isBocTham = ($model->trangthai_boctham === true || $model->trangthai_boctham ==
         </div>
     </div>
 </div>
+
+<?php if (!$isQdKhongSuDung && (int) $model->tiendo_id === 3 && AuthService::canMarkQdKhongSuDung($model)): ?>
+<div class="modal fade" id="huyQdBotriModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <?= Html::beginForm(['huy-qd-botri', 'id' => $model->id], 'post', ['enctype' => 'multipart/form-data']) ?>
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="fa fa-ban me-2"></i>Đánh dấu QĐ bố trí không sử dụng nữa</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Số Quyết định / Văn bản hủy bố trí <span class="text-danger">*</span></label>
+                    <input type="text" name="so_qd_huy_botri" class="form-control" required placeholder="Nhập số văn bản / Quyết định...">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Ngày ban hành</label>
+                    <?= DatePicker::widget([
+                        'name' => 'ngay_qd_huy_botri',
+                        'options' => [
+                            'id' => 'canho-huy-qd-ngay-ban-hanh',
+                            'placeholder' => 'dd/mm/yyyy',
+                            'autocomplete' => 'off',
+                        ],
+                        'pluginOptions' => [
+                            'autoclose' => true,
+                            'format' => 'dd/mm/yyyy',
+                            'todayHighlight' => true,
+                            'container' => '#huyQdBotriModal',
+                            'zIndexOffset' => 1060,
+                        ],
+                    ]) ?>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Lý do không sử dụng</label>
+                    <textarea name="lydo_huy_botri" class="form-control" rows="2" placeholder="Nhập lý do chi tiết..."></textarea>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label fw-bold">Tệp đính kèm QĐ/Văn bản hủy <span class="text-danger">*</span></label>
+                    <input type="file" name="file_qd_huy[]" class="form-control" multiple required accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.zip,.rar">
+                    <div class="form-text text-muted">Bắt buộc đính kèm tệp để làm cơ sở cho TT QLN&amp;GĐXD xác nhận hoàn trả căn hộ.</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Đóng</button>
+                <button type="submit" class="btn btn-danger fw-bold"><i class="fa fa-check me-1"></i> Xác nhận gửi thông báo</button>
+            </div>
+            <?= Html::endForm() ?>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {

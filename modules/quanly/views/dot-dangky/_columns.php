@@ -69,8 +69,12 @@ return [
         'dropdown' => false,
         'header' => 'Thao tác',
         'vAlign'=>'middle',
-        'width' => AuthService::isKhach() ? '80px' : '180px',
-        'template' => AuthService::isKhach() ? '{view}' : '{view} {update} {delete}',
+        'width' => (AuthService::canRoute('update') || AuthService::canRoute('delete')) ? '180px' : '80px',
+        'template' => implode(' ', array_filter([
+            AuthService::canRoute('view') ? '{view}' : null,
+            AuthService::canRoute('update') ? '{update}' : null,
+            AuthService::canRoute('delete') ? '{delete}' : null,
+        ])),
         'urlCreator' => function($action, $model, $key, $index) {
                 return Url::to([$action,'id'=>$key]);
         },

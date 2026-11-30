@@ -67,8 +67,16 @@ class DotDangky extends \app\modules\base\BaseModel
                 ->one();
             
             if ($latestDot) {
-                $totalCanHo = (new \yii\db\Query())->from('dot_canho')->where(['dot_id' => $latestDot->id])->count();
-                $totalNenDat = (new \yii\db\Query())->from('dot_nendat')->where(['dot_id' => $latestDot->id])->count();
+                $totalCanHo = (new \yii\db\Query())
+                    ->from('dot_canho')
+                    ->innerJoin('can_ho', 'can_ho.id = dot_canho.canho_id')
+                    ->where(['dot_canho.dot_id' => $latestDot->id, 'dot_canho.status' => 1, 'can_ho.status' => 1])
+                    ->count('DISTINCT can_ho.id');
+                $totalNenDat = (new \yii\db\Query())
+                    ->from('dot_nendat')
+                    ->innerJoin('nen_dat', 'nen_dat.id = dot_nendat.nendat_id')
+                    ->where(['dot_nendat.dot_id' => $latestDot->id, 'dot_nendat.status' => 1, 'nen_dat.status' => 1])
+                    ->count('DISTINCT nen_dat.id');
 
                 if ($totalCanHo == 0 && $totalNenDat == 0) {
                     $this->addError($attribute, 'Không thể tạo đợt mới. Đợt trước chưa có căn hộ hoặc nền đất nào được chọn.');
@@ -80,20 +88,22 @@ class DotDangky extends \app\modules\base\BaseModel
                     ->innerJoin('can_ho', 'can_ho.id = dot_canho.canho_id')
                     ->where([
                         'dot_canho.dot_id' => $latestDot->id,
+                        'dot_canho.status' => 1,
                         'can_ho.tiendo_id' => 1,
                         'can_ho.status' => 1
                     ])
-                    ->count();
+                    ->count('DISTINCT can_ho.id');
 
                 $countNenDatTrong = (new \yii\db\Query())
                     ->from('dot_nendat')
                     ->innerJoin('nen_dat', 'nen_dat.id = dot_nendat.nendat_id')
                     ->where([
                         'dot_nendat.dot_id' => $latestDot->id,
+                        'dot_nendat.status' => 1,
                         'nen_dat.tiendo_id' => 1,
                         'nen_dat.status' => 1
                     ])
-                    ->count();
+                    ->count('DISTINCT nen_dat.id');
 
                 if ($countCanHoTrong > 0 || $countNenDatTrong > 0) {
                     $this->addError($attribute, 'Không thể tạo đợt mới. Đợt trước vẫn còn căn hộ hoặc nền đất trống chưa được bố trí.');
@@ -147,9 +157,11 @@ class DotDangky extends \app\modules\base\BaseModel
             ->innerJoin('can_ho', 'can_ho.id = dot_canho.canho_id')
             ->where([
                 'dot_canho.dot_id' => $this->id,
+                'dot_canho.status' => 1,
                 'can_ho.tiendo_id' => 1,
+                'can_ho.status' => 1,
             ])
-            ->count();
+            ->count('DISTINCT can_ho.id');
     }
 
     /**
@@ -162,9 +174,11 @@ class DotDangky extends \app\modules\base\BaseModel
             ->innerJoin('nen_dat', 'nen_dat.id = dot_nendat.nendat_id')
             ->where([
                 'dot_nendat.dot_id' => $this->id,
+                'dot_nendat.status' => 1,
                 'nen_dat.tiendo_id' => 1,
+                'nen_dat.status' => 1,
             ])
-            ->count();
+            ->count('DISTINCT nen_dat.id');
     }
 
 }

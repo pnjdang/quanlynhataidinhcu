@@ -22,46 +22,6 @@ class HoDanController extends BaseController
 
     public $title = "Hộ dân";
 
-    public function behaviors()
-    {
-        return [
-            'access' => [
-                'class' => \yii\filters\AccessControl::class,
-                'rules' => [
-                    [
-                        'actions' => ['index', 'view'],
-                        'allow' => true,
-                        'roles' => ['@'],
-                        'matchCallback' => function ($rule, $action) {
-                            return AuthService::isAdmin() || 
-                            AuthService::isSoxaydung() || 
-                            AuthService::isPhuongxa() || 
-                            AuthService::isDonviquanly() || 
-                            AuthService::isPhuongxaNendat() || 
-                            AuthService::isQuanlyNendat() || AuthService::isKhach();
-                        }
-                    ],
-                    [
-                        'actions' => ['create', 'update', 'delete', 'create-modal'],
-                        'allow' => true,
-                        'roles' => ['@'],
-                        'matchCallback' => function ($rule, $action) {
-                            // Chỉ Admin và Sở Xây Dựng có quyền ghi dữ liệu
-                            return AuthService::isAdmin() || 
-                            AuthService::isDonviquanly() || 
-                            AuthService::isPhuongxa() || 
-                            AuthService::isSoxaydung();
-                        }
-                    ],
-                ],
-                'denyCallback' => function ($rule, $action) {
-                    Yii::$app->session->setFlash('danger', 'Bạn không có quyền truy cập vào chức năng này.');
-                    return $action->controller->redirect(Yii::$app->request->referrer ?: Yii::$app->homeUrl);
-                }
-            ],
-        ];
-    }
-
     /**
      * Lists all HoDan models.
      * @return mixed

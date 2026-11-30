@@ -25,48 +25,6 @@ class DuanDtcController extends BaseController
 
     public $title = "Dự án có nhu cầu tái định cư";
 
-    public function behaviors()
-    {
-        return [
-            'access' => [
-                'class' => \yii\filters\AccessControl::class,
-                'rules' => [
-                    [
-                        'actions' => ['index', 'view', 'download-file', 'list'],
-                        'allow' => true,
-                        'roles' => ['@'],
-                        'matchCallback' => function ($rule, $action) {
-                            // Cho phép nếu là Admin hoặc các vai trò liên quan
-                            return AuthService::isAdmin() || 
-                            AuthService::isSoxaydung() || 
-                            AuthService::isPhuongxa() || 
-                            AuthService::isDonviquanly() || 
-                            AuthService::isChudautu() || 
-                            AuthService::isPhuongxaNendat() || 
-                            AuthService::isQuanlyNendat() || AuthService::isKhach();
-                        }
-                    ],
-                    [
-                        'actions' => ['create', 'update', 'delete', 'delete-file'],
-                        'allow' => true,
-                        'roles' => ['@'],
-                        'matchCallback' => function ($rule, $action) {
-                            // Chỉ Admin và Sở Xây Dựng có quyền ghi dữ liệu
-                            return AuthService::isAdmin() || 
-                            AuthService::isDonviquanly() ||
-                            AuthService::isChudautu() ||
-                            AuthService::isSoxaydung();
-                        }
-                    ],
-                ],
-                'denyCallback' => function ($rule, $action) {
-                    Yii::$app->session->setFlash('danger', 'Bạn không có quyền truy cập vào chức năng này.');
-                    return $action->controller->redirect(Yii::$app->request->referrer ?: Yii::$app->homeUrl);
-                }
-            ],
-        ];
-    }
-
     /**
      * Lists all DuanDtc models.
      * @return mixed

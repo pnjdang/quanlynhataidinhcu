@@ -11,6 +11,8 @@ use yii\helpers\Html;
         'model' => $model,
         'existingFiles' => $existingFiles ?? [],
         'existingDocFiles' => $existingDocFiles ?? [],
+        'canEditCore' => $canEditCore ?? null,
+        'canEditQd' => $canEditQd ?? null,
     ]) ?>
 
 </div>

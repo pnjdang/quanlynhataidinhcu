@@ -135,6 +135,12 @@ $config = [
                 'GET api/lopdulieu/search/<id:\d+>' => 'api/lopdulieu/search',
                 'quanly/duan-tdc/<action:\w+>' => 'quanly/duan-dtc/<action>',
                 'quanly/duan-tdc' => 'quanly/duan-dtc/index',
+                'auth/user/change-pass' => 'quanly/tai-khoan/change-pass',
+                'auth/user/profile' => 'quanly/tai-khoan/index',
+                'auth/user/edit-profile' => 'quanly/tai-khoan/index',
+                'user/auth-user/profile' => 'quanly/tai-khoan/index',
+                'user/auth-user/edit-profile' => 'quanly/tai-khoan/index',
+                'user/auth-user/change-pass' => 'quanly/tai-khoan/change-pass',
             ],
         ],
 

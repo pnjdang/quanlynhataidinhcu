@@ -57,11 +57,11 @@ $hinhthucbotriList = ArrayHelper::map(app\modules\danhmuc\models\DmHinhthucbotri
                 ],
             ]); ?>
 
-            <!-- CARD 1: THÔNG TIN CƠ BẢN & VỊ TRÍ -->
+            <!-- CARD 1: TÌM KIẾM CƠ BẢN -->
             <div class="card mb-3 search-card-block border-top border-3 border-primary shadow-sm">
                 <div class="card-header bg-light py-2">
                     <h6 class="card-title m-0 fw-bold text-primary">
-                        <i class="fa fa-building me-1"></i> 1. Thông tin cơ bản & Vị trí
+                        <i class="fa fa-building me-1"></i> Tìm kiếm cơ bản
                     </h6>
                 </div>
                 <div class="card-body pb-0 pt-3">
@@ -92,8 +92,8 @@ $hinhthucbotriList = ArrayHelper::map(app\modules\danhmuc\models\DmHinhthucbotri
 
                         <!-- Mã định danh chung cư (Default) -->
                         <div class="col-md-3 mb-3 search-field-col" data-field-key="chungcu_ma_dinhdanh">
-                            <?= $form->field($searchModel, 'chungcu_ma_dinhdanh')->textInput(['placeholder' => 'Mã định danh chung cư...']) ?>  
-                        </div>         
+                            <?= $form->field($searchModel, 'chungcu_ma_dinhdanh')->textInput(['placeholder' => 'Mã định danh chung cư...']) ?>
+                        </div>
 
                         <!-- Mã căn (Default) -->
                         <div class="col-md-3 mb-3 search-field-col" data-field-key="sohieu_can">
@@ -128,6 +128,20 @@ $hinhthucbotriList = ArrayHelper::map(app\modules\danhmuc\models\DmHinhthucbotri
                             ]) ?>
                         </div>
 
+                        <?= Html::activeHiddenInput($searchModel, 'trong_only') ?>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 2: TÌM KIẾM NÂNG CAO (Gom toàn bộ các trường người dùng chọn) -->
+            <div class="card mb-3 search-card-block border-top border-3 border-info shadow-sm d-none" id="advanced-search-card">
+                <div class="card-header bg-light py-2">
+                    <h6 class="card-title m-0 fw-bold text-info">
+                        <i class="fa fa-sliders-h me-1"></i> Tìm kiếm nâng cao
+                    </h6>
+                </div>
+                <div class="card-body pb-0 pt-3">
+                    <div class="row">
                         <!-- Khối / Block -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="khoi">
                             <?= $form->field($searchModel, 'khoi')->textInput(['placeholder' => 'Khối / Block...']) ?>
@@ -202,6 +216,33 @@ $hinhthucbotriList = ArrayHelper::map(app\modules\danhmuc\models\DmHinhthucbotri
                             ]) ?>
                         </div>
 
+                        <!-- TT QLN&GĐXD tiếp nhận -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="da_tiepnhan">
+                            <?= $form->field($searchModel, 'da_tiepnhan')->widget(Select2::class, [
+                                'data' => ['1' => 'Đã nhận', '0' => 'Chưa nhận'],
+                                'options' => ['placeholder' => '-- Tiếp nhận --'],
+                                'pluginOptions' => ['allowClear' => true],
+                            ]) ?>
+                        </div>
+
+                        <!-- UBND P-X chọn vào Đợt đăng ký -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="da_chon">
+                            <?= $form->field($searchModel, 'da_chon')->widget(Select2::class, [
+                                'data' => ['1' => 'UBND P-X đã chọn', '0' => 'UBND P-X chưa chọn'],
+                                'options' => ['placeholder' => '-- Chọn vào đợt --'],
+                                'pluginOptions' => ['allowClear' => true],
+                            ]) ?>
+                        </div>
+
+                        <!-- QĐ bố trí không sử dụng nữa -->
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="qd_khong_sudung">
+                            <?= $form->field($searchModel, 'qd_khong_sudung')->widget(Select2::class, [
+                                'data' => ['1' => 'Có QĐ không sử dụng nữa', '0' => 'Bình thường'],
+                                'options' => ['placeholder' => '-- QĐ không sử dụng --'],
+                                'pluginOptions' => ['allowClear' => true],
+                            ]) ?>
+                        </div>
+
                         <!-- Loại hình nhà ở -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="trangthai_loai">
                             <?= $form->field($searchModel, 'trangthai_loai')->widget(Select2::class, [
@@ -210,19 +251,7 @@ $hinhthucbotriList = ArrayHelper::map(app\modules\danhmuc\models\DmHinhthucbotri
                                 'pluginOptions' => ['allowClear' => true],
                             ]) ?>
                         </div>
-                    </div>
-                </div>
-            </div>
 
-            <!-- CARD 2: QUYẾT ĐỊNH BỐ TRÍ -->
-            <div class="card mb-3 search-card-block border-top border-3 border-info shadow-sm d-none">
-                <div class="card-header bg-light py-2">
-                    <h6 class="card-title m-0 fw-bold text-info">
-                        <i class="fa fa-file-signature me-1"></i> 2. Quyết định bố trí
-                    </h6>
-                </div>
-                <div class="card-body pb-0 pt-3">
-                    <div class="row">
                         <!-- Mã căn hộ theo QĐ bố trí -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="ma_qd_botri">
                             <?= $form->field($searchModel, 'ma_qd_botri')->textInput(['placeholder' => 'Mã căn theo QĐ...']) ?>
@@ -295,19 +324,7 @@ $hinhthucbotriList = ArrayHelper::map(app\modules\danhmuc\models\DmHinhthucbotri
                                 'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
                             ]) ?>
                         </div>
-                    </div>
-                </div>
-            </div>
 
-            <!-- CARD 3: HỢP ĐỒNG & BÀN GIAO -->
-            <div class="card mb-3 search-card-block border-top border-3 border-success shadow-sm d-none">
-                <div class="card-header bg-light py-2">
-                    <h6 class="card-title m-0 fw-bold text-success">
-                        <i class="fa fa-file-contract me-1"></i> 3. Hợp đồng & Bàn giao
-                    </h6>
-                </div>
-                <div class="card-body pb-0 pt-3">
-                    <div class="row">
                         <!-- Số Hợp đồng -->
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="so_hd">
                             <?= $form->field($searchModel, 'so_hd')->textInput(['placeholder' => 'Số hợp đồng...']) ?>
@@ -451,19 +468,7 @@ $hinhthucbotriList = ArrayHelper::map(app\modules\danhmuc\models\DmHinhthucbotri
                                 'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy', 'todayHighlight' => true]
                             ]) ?>
                         </div>
-                    </div>
-                </div>
-            </div>
 
-            <!-- CARD 4: CHỦ HỘ & UỶ QUYỀN -->
-            <div class="card mb-3 search-card-block border-top border-3 border-warning shadow-sm d-none">
-                <div class="card-header bg-light py-2">
-                    <h6 class="card-title m-0 fw-bold text-dark">
-                        <i class="fa fa-users me-1 text-warning"></i> 4. Chủ hộ &amp; Ủy quyền
-                    </h6>
-                </div>
-                <div class="card-body pb-0 pt-3">
-                    <div class="row">
                         <!-- Chủ hộ / Thành viên trong hộ -->
                         <div class="col-md-6 mb-3 search-field-col d-none" data-field-key="chuho">
                             <?= $form->field($searchModel, 'chuho')->textInput(['placeholder' => 'Nhập họ tên chủ hộ hoặc thành viên trong hộ...']) ?>
@@ -478,31 +483,19 @@ $hinhthucbotriList = ArrayHelper::map(app\modules\danhmuc\models\DmHinhthucbotri
                         <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="sdt_uyquyen">
                             <?= $form->field($searchModel, 'sdt_uyquyen')->textInput(['placeholder' => 'SĐT người ủy quyền...']) ?>
                         </div>
-                    </div>
-                </div>
-            </div>
 
-            <!-- CARD 5: HỒ SƠ & THỤ LÝ -->
-            <div class="card mb-3 search-card-block border-top border-3 border-danger shadow-sm d-none">
-                <div class="card-header bg-light py-2">
-                    <h6 class="card-title m-0 fw-bold text-danger">
-                        <i class="fa fa-folder-open me-1"></i> 5. Hồ sơ &amp; Thụ lý
-                    </h6>
-                </div>
-                <div class="card-body pb-0 pt-3">
-                    <div class="row">
                         <!-- Chuyên viên thụ lý -->
-                        <div class="col-md-4 mb-3 search-field-col d-none" data-field-key="cv_thuly">
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="cv_thuly">
                             <?= $form->field($searchModel, 'cv_thuly')->textInput(['placeholder' => 'Chuyên viên thụ lý...']) ?>
                         </div>
 
                         <!-- Chuyên viên giữ hồ sơ -->
-                        <div class="col-md-4 mb-3 search-field-col d-none" data-field-key="cv_giu_hs">
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="cv_giu_hs">
                             <?= $form->field($searchModel, 'cv_giu_hs')->textInput(['placeholder' => 'Chuyên viên giữ hồ sơ...']) ?>
                         </div>
 
                         <!-- Tình trạng hồ sơ -->
-                        <div class="col-md-4 mb-3 search-field-col d-none" data-field-key="tinhtrang_hs">
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="tinhtrang_hs">
                             <?= $form->field($searchModel, 'tinhtrang_hs')->textInput(['placeholder' => 'Tình trạng hồ sơ...']) ?>
                         </div>
                     </div>
@@ -564,9 +557,9 @@ $hinhthucbotriList = ArrayHelper::map(app\modules\danhmuc\models\DmHinhthucbotri
                         </li>
                     </ul>
                 </div>',
-                AuthService::isKhach() ? '' : ['content'=>
+                AuthService::canEditCanHoCore() ? ['content'=>
                    Html::a('Thêm mới', ['create'], ['data-pjax'=>0,'title'=> 'Thêm mới','class'=>'btn btn-success'])
-                ],
+                ] : '',
             ],          
             'striped' => true,
             'condensed' => true,
@@ -700,6 +693,18 @@ $hinhthucbotriList = ArrayHelper::map(app\modules\danhmuc\models\DmHinhthucbotri
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_trangthai_boctham" data-field-key="trangthai_boctham">
                     <label class="form-check-label" for="chk_trangthai_boctham"><?= $searchModel->getAttributeLabel('trangthai_boctham') ?></label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_da_tiepnhan" data-field-key="da_tiepnhan">
+                    <label class="form-check-label" for="chk_da_tiepnhan"><?= $searchModel->getAttributeLabel('da_tiepnhan') ?></label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_da_chon" data-field-key="da_chon">
+                    <label class="form-check-label" for="chk_da_chon"><?= $searchModel->getAttributeLabel('da_chon') ?></label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input search-field-chk" type="checkbox" id="chk_qd_khong_sudung" data-field-key="qd_khong_sudung">
+                    <label class="form-check-label" for="chk_qd_khong_sudung"><?= $searchModel->getAttributeLabel('qd_khong_sudung') ?></label>
                 </div>
                 <div class="form-check mb-2">
                     <input class="form-check-input search-field-chk" type="checkbox" id="chk_trangthai_loai" data-field-key="trangthai_loai">
@@ -985,9 +990,11 @@ $js = <<<JS
         var urlParams = new URLSearchParams(window.location.search);
         urlParams.forEach(function(value, key) {
             if (value !== null && value !== '' && key.indexOf('CanHoSearch[') === 0) {
-                var fieldName = key.replace('CanHoSearch[', '').replace(']', '');
+                var fieldName = key.replace('CanHoSearch[', '').replace(/\](\[\])?$/, '');
                 if (fieldName === 'dientich_from' || fieldName === 'dientich_to') {
                     activeFields.push('dientich');
+                } else if (fieldName === 'ngay_hd_from' || fieldName === 'ngay_hd_to' || fieldName === 'ngay_hd_quarter' || fieldName === 'ngay_hd_quarter_year' || fieldName === 'ngay_hd_year_from' || fieldName === 'ngay_hd_year_to') {
+                    activeFields.push('ngay_hd');
                 } else {
                     activeFields.push(fieldName);
                 }
