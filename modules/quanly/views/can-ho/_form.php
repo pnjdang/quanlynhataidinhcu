@@ -41,10 +41,11 @@ $dateOptions = function ($attribute) use ($model) {
     ];
 };
 $moneyMask = ['prefix' => 'đ ', 'groupSeparator' => '.', 'radixPoint' => ',', 'allowMinus' => false, 'rightAlign' => false];
-$switchOptions = function ($on, $off) {
+$switchOptions = function ($on, $off) use ($canEditCore) {
     return [
-        'options' => ['uncheck' => '0'],
-        'pluginOptions' => ['onText' => $on, 'offText' => $off],
+        'disabled' => !$canEditCore,
+        'options' => ['uncheck' => '0', 'disabled' => !$canEditCore],
+        'pluginOptions' => ['onText' => $on, 'offText' => $off, 'disabled' => !$canEditCore],
     ];
 };
 $select2Ajax = function ($url) {
@@ -530,6 +531,11 @@ $this->registerCss(<<<CSS
 .canho-form .thumb-item { width: 110px; }
 .canho-form .thumb-item img { height: 90px; object-fit: cover; }
 .canho-form .form-actions { position: sticky; bottom: 0; z-index: 10; display: flex; justify-content: flex-end; gap: .5rem; background: #fff; border-top: 1px solid #e3e7ed; padding: .75rem 0; margin-top: .5rem; }
+.canho-form fieldset[disabled] .bootstrap-switch,
+.canho-form fieldset[disabled] .select2-container,
+.canho-form fieldset[disabled] .kv-date-calendar,
+.canho-form fieldset[disabled] .kv-date-remove,
+.canho-form fieldset[disabled] .form-check { pointer-events: none; opacity: .65; cursor: not-allowed; }
 CSS);
 
 $deleteFileUrl = Url::to(['delete-file']);
@@ -595,6 +601,14 @@ $js = <<<JS
         if (invalidFiles.length > 0) {
             alert('Hệ thống chỉ chấp nhận tải lên các tệp tin dạng HÌNH ẢNH (jpg, jpeg, png, gif, webp)!\\n\\nCác file không hợp lệ: ' + invalidFiles.join(', '));
             this.value = '';
+        }
+    });
+
+    // Khóa tuyệt đối các widget SwitchInput / Bootstrap Switch nằm trong fieldset disabled
+    $('fieldset[disabled] input').each(function() {
+        var \$el = $(this);
+        if (typeof \$el.bootstrapSwitch === 'function' && \$el.data('bootstrap-switch')) {
+            \$el.bootstrapSwitch('disabled', true);
         }
     });
 

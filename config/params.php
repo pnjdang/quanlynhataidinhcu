@@ -4,7 +4,7 @@ return [
     'adminEmail' => 'admin@example.com',
     'senderEmail' => 'noreply@example.com',
     'senderName' => 'Example.com mailer',
-    'siteName' => "Hệ thống quản lý, sử dụng nhà ở, đất ở phục vụ tái định cư \n trên địa bàn thành phố Hồ Chí Minh",
+    'siteName' => "Phần mềm Quản lý và bố trí nhà ở, đất ở phục vụ tái định cư trên địa bàn thành phố Hồ Chí Minh",
     'logoUrl' => '/images/logo.png',
     'logoMobile' => '',
     'loginPage' => [

@@ -226,8 +226,9 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                         <div class="row mb-3">
                             <div class="col-md-3">
                                 <?= $form->field($model, 'da_tiepnhan')->widget(SwitchInput::class, [
-                                    'options' => ['uncheck' => '0'],
-                                    'pluginOptions' => ['onText' => 'Đã nhận', 'offText' => 'Chưa nhận'],
+                                    'disabled' => !$canEditCore,
+                                    'options' => ['uncheck' => '0', 'disabled' => !$canEditCore],
+                                    'pluginOptions' => ['onText' => 'Đã nhận', 'offText' => 'Chưa nhận', 'disabled' => !$canEditCore],
                                 ]) ?>
                             </div>
                             <div class="col-md-3">
@@ -442,19 +443,23 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                             </div>
                             <div class="col-md-3">
                                 <?= $form->field($model, 'banve_raso')->widget(SwitchInput::class, [
-                                    'options' => ['uncheck' => '0'],
+                                    'disabled' => !$canEditCore,
+                                    'options' => ['uncheck' => '0', 'disabled' => !$canEditCore],
                                     'pluginOptions' => [
                                         'onText' => 'Đã nộp',
                                         'offText' => 'Chưa nộp',
+                                        'disabled' => !$canEditCore,
                                     ],
                                 ]) ?>
                             </div>
                             <div class="col-md-3">
                                 <?= $form->field($model, 'hd_tragop')->widget(SwitchInput::class, [
-                                    'options' => ['uncheck' => '0'],
+                                    'disabled' => !$canEditCore,
+                                    'options' => ['uncheck' => '0', 'disabled' => !$canEditCore],
                                     'pluginOptions' => [
                                         'onText' => 'Có',
                                         'offText' => 'Không',
+                                        'disabled' => !$canEditCore,
                                     ],
                                 ]) ?>
                             </div>
@@ -651,7 +656,7 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
         }).addTo(map);
         var latInput = document.getElementById('input-lat');
         var longInput = document.getElementById('input-long');
-        var marker = L.marker(defaultPos, {draggable: true}).addTo(map);
+        var marker = L.marker(defaultPos, {draggable: <?= $canEditCore ? 'true' : 'false' ?>}).addTo(map);
         if(!lat && !lng) marker.bindPopup("Kéo thả để chọn vị trí").openPopup();
         marker.on('dragend', function(e){
             var ll = marker.getLatLng();
@@ -696,8 +701,23 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
 </script>
 
 <?php
+$this->registerCss(<<<CSS
+fieldset[disabled] .bootstrap-switch,
+fieldset[disabled] .select2-container,
+fieldset[disabled] .kv-date-calendar,
+fieldset[disabled] .kv-date-remove,
+fieldset[disabled] .form-check { pointer-events: none; opacity: .65; cursor: not-allowed; }
+CSS);
+
 $deleteFileUrl = Url::to(['delete-file']);
 $js = <<<JS
+    $('fieldset[disabled] input').each(function() {
+        var \$el = $(this);
+        if (typeof \$el.bootstrapSwitch === 'function' && \$el.data('bootstrap-switch')) {
+            \$el.bootstrapSwitch('disabled', true);
+        }
+    });
+
     function calculateSoTienConLai() {
         var giatri = parseFloat($('#nendat-giatri_hd').val()) || 0;
         var thu = parseFloat($('#nendat-d_sotien_thu').val()) || 0;

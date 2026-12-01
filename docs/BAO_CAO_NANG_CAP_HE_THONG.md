@@ -96,3 +96,41 @@ Hệ thống đã tích hợp cơ chế cấu hình tham số động và công 
    Hệ thống đã thiết kế sẵn tham số cấu hình số ngày giới hạn kể từ ngày ban hành Quyết định bố trí đến khi bàn giao cho người dân (hiện đang để ở trạng thái **chờ/tắt** để khi Sở Nông nghiệp & Môi trường chốt thời hạn chính thức thì Quản trị viên chỉ cần nhập số ngày và bật kích hoạt là hệ thống tự động vận hành mà không cần chỉnh sửa phần mềm).
 3. **Quy chế 3 — Cơ chế hoàn trả khi đã có Quyết định bố trí nhưng không sử dụng nữa:**
    Được liên thông trực tiếp với quy trình tại **Mục 3** của báo cáo này, đảm bảo có văn bản đính kèm, thông báo hai chiều và tự động giải phóng quỹ nhà/đất về trạng thái *"Chưa bố trí"* ngay sau khi được đơn vị quản lý xác nhận.
+
+---
+
+## MỤC 6: CHỨC NĂNG QUẢN LÝ RIÊNG QUỸ CĂN HỘ VÀ NỀN ĐẤT THUỘC PHẠM VI PHƯỜNG/XÃ (TRONG VÀ NGOÀI ĐỊA BÀN)
+
+### 6.1. Mục tiêu và phạm vi quản lý
+Trên thực tế vận hành, mỗi UBND Phường/Xã không chỉ theo dõi quỹ căn hộ, nền đất tái định cư tọa lạc ngay trên địa bàn mình mà còn được Sở Xây dựng phân bổ thêm các căn hộ, nền đất nằm ở **ngoài địa bàn** thông qua các Đợt đăng ký tái định cư của dự án. Để cán bộ Phường/Xã không phải tìm kiếm rải rác trên danh sách chung toàn Thành phố, hệ thống đã bổ sung màn hình quản lý tập trung **Quỹ Căn hộ & Nền đất quản lý** ngay dưới nhóm menu **Phường xã**:
+
+- **Gộp 2 tab trực quan trên cùng một màn hình:** Tab **Căn hộ** và tab **Nền đất** hiển thị kèm tổng số lượng căn/nền thuộc phạm vi quản lý của Phường/Xã.
+- **Tự động tổng hợp đầy đủ 2 nguồn quỹ:** Bao gồm quỹ căn hộ/nền đất **trên địa bàn Phường/Xã** và quỹ căn hộ/nền đất **ngoài địa bàn** được phân công trong các Đợt đăng ký tái định cư đang hoạt động của Phường/Xã đó.
+- **Hiển thị trực quan nguồn gốc & tiến độ:** Mỗi dòng dữ liệu gắn nhãn màu nổi bật (*Trên địa bàn*, *Trong Đợt ĐK*, *Đợt ĐK ngoài địa bàn*) kèm tên dự án/đợt đăng ký liên quan, trạng thái bố trí và thông tin Quyết định bố trí tái định cư.
+
+### 6.2. Phân quyền thao tác theo từng nhóm quỹ
+Hệ thống kiểm soát chặt chẽ quyền cập nhật và xóa dữ liệu của tài khoản Phường/Xã theo đúng phạm vi quản lý:
+
+| Nhóm quỹ nhà/đất | Quỹ Căn hộ | Quỹ Nền đất |
+|---|---|---|
+| **Trên địa bàn Phường/Xã** | Xem chi tiết; cập nhật **Mục 3 (Quyết định bố trí & Quyết định điều chỉnh)** và đánh dấu *Quyết định không sử dụng nữa*. | Xem chi tiết; **thêm mới Nền đất** (tự động giới hạn các Khu hạ tầng kỹ thuật thuộc địa bàn phường); cập nhật đầy đủ thông tin, xác nhận hoàn trả; xóa (nếu được Quản trị viên cấp quyền xóa). |
+| **Ngoài địa bàn (thuộc Đợt đăng ký của Phường/Xã)** | Xem chi tiết; cập nhật **Mục 3 (Quyết định bố trí & Quyết định điều chỉnh)** và đánh dấu *Quyết định không sử dụng nữa*. | Xem chi tiết; chỉ cập nhật **Quyết định bố trí** và đánh dấu *Quyết định không sử dụng nữa*. **Không được** sửa thông tin hạ tầng gốc và **không được xóa** nền đất thuộc địa bàn phường khác. |
+| **Ngoài địa bàn (không thuộc Đợt đăng ký)** | Chỉ tra cứu qua danh sách toàn Thành phố (không chỉnh sửa). | Chỉ tra cứu qua danh sách toàn Thành phố (không chỉnh sửa). |
+
+### 6.3. Hướng dẫn sử dụng nhanh (5 bước)
+1. **Bước 1 — Mở màn hình quản lý:** Trên thanh menu chính, chọn mục **Phường xã** -> **Quỹ Căn hộ & Nền đất quản lý**. Tài khoản Phường/Xã sẽ tự động hiển thị đúng dữ liệu thuộc phạm vi địa bàn của mình; tài khoản Sở Xây dựng / Quản trị viên có thể chọn nhanh đơn vị cần xem tại ô **Xem theo P/X** ở góc trên bên phải (hỗ trợ gõ chữ để tìm nhanh tên Phường/Xã).
+2. **Bước 2 — Chuyển đổi giữa Căn hộ và Nền đất:** Nhấn chọn tab **Căn hộ** hoặc tab **Nền đất** ở phía trên để theo dõi từng loại quỹ. Nút **Dự án & Đợt ĐK TĐC** và **Tra cứu quỹ căn hộ/nền đất toàn TP** được bố trí sẵn bên phải để chuyển nhanh khi cần đối chiếu.
+3. **Bước 3 — Lọc nhanh bằng 4 thẻ thống kê tổng quan:** Nhấn trực tiếp vào một trong 4 thẻ thống kê (**Tổng trong phạm vi**, **Trên địa bàn Phường/Xã**, **Ngoài địa bàn (theo Đợt ĐK)**, **Đã có QĐ bố trí**) để lọc ngay danh sách tương ứng mà không cần thao tác nhiều bước.
+4. **Bước 4 — Tra cứu chi tiết và theo dõi tổng số liệu:** Sử dụng thanh bộ lọc gồm các ô chọn **Nguồn quản lý**, **Đợt đăng ký / Dự án**, **Chung cư** (hoặc **Khu hạ tầng kỹ thuật**), **Tiến độ bố trí** (đều hỗ trợ **gõ chữ lọc nhanh danh mục**) kết hợp ô **Tìm nhanh** theo mã định danh, số căn/nền, số Quyết định hoặc tên chủ hộ. Dòng **Tổng cộng** hiển thị đồng thời ở **cả đầu bảng và cuối bảng** giúp cán bộ dễ dàng quan sát số lượng kết quả ngay khi lọc.
+5. **Bước 5 — Thực hiện thao tác nghiệp vụ:**
+   - Nhấn biểu tượng **Xem** (hình con mắt) hoặc **Cập nhật** (hình cây bút) tại cột **Thao tác** để xem hồ sơ hoặc cập nhật thông tin Quyết định bố trí tái định cư.
+   - Riêng tại tab **Nền đất**, cán bộ Phường/Xã có thể nhấn nút xanh **+ Thêm mới Nền đất** ở góc trên bên phải để khai báo nhanh nền đất mới; danh sách Khu hạ tầng kỹ thuật trong biểu mẫu sẽ tự động giới hạn trong phạm vi địa bàn Phường/Xã đó.
+
+### 6.4. Hình ảnh minh họa giao diện thực tế
+
+![Hình 7: Giao diện quản lý Quỹ Căn hộ thuộc phạm vi Phường/Xã (trong và ngoài địa bàn)](images/hinh7_quy_nha_dat_canho.jpg)
+*Hình 7: Giao diện tab **Căn hộ** thuộc màn hình Quỹ Căn hộ & Nền đất quản lý — hiển thị tổng hợp căn hộ trên địa bàn và căn hộ ngoài địa bàn theo Đợt đăng ký (ví dụ tại Phường Bình Thạnh).*
+
+![Hình 8: Giao diện quản lý Quỹ Nền đất thuộc phạm vi Phường/Xã và nút Thêm mới Nền đất](images/hinh8_quy_nha_dat_nendat.jpg)
+*Hình 8: Giao diện tab **Nền đất** thuộc màn hình Quỹ Căn hộ & Nền đất quản lý — hiển thị nút **+ Thêm mới Nền đất**, 4 thẻ thống kê lọc nhanh, bộ lọc gõ tìm danh mục và dòng Tổng cộng trên đầu bảng (ví dụ tại Phường Bình Lợi Trung).*
+
