@@ -41,7 +41,7 @@ $this->registerCss("
         border: 1px solid #fde68a;
         border-left: 5px solid #f59e0b;
         border-radius: 14px;
-        padding: 14px 16px;
+        padding: 16px 18px;
         height: 100%;
         box-shadow: 0 3px 12px rgba(245, 158, 11, 0.08);
         transition: transform .2s ease, box-shadow .2s ease;
@@ -55,7 +55,7 @@ $this->registerCss("
         border: 1px solid #bfdbfe;
         border-left: 5px solid #2563eb;
         border-radius: 14px;
-        padding: 14px 16px;
+        padding: 16px 18px;
         height: 100%;
         box-shadow: 0 3px 12px rgba(37, 99, 235, 0.08);
         transition: transform .2s ease, box-shadow .2s ease;
@@ -65,26 +65,35 @@ $this->registerCss("
         box-shadow: 0 8px 20px rgba(37, 99, 235, 0.16);
     }
     .kpi-title {
-        font-size: 0.9rem;
+        font-size: 1.1rem;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.3px;
-        color: #475569;
-        margin-bottom: 8px;
+        letter-spacing: 0.2px;
+        color: #334155;
+        margin-bottom: 10px;
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 8px;
+        line-height: 1.3;
+    }
+    .kpi-title i {
+        font-size: 1.2rem;
     }
     .kpi-single-val {
-        font-size: 2rem;
+        font-size: 2.25rem;
         font-weight: 800;
         color: #0f172a;
         line-height: 1.15;
     }
+    .kpi-card-amber .small,
+    .kpi-card-blue .small {
+        font-size: 0.98rem !important;
+        line-height: 1.35;
+    }
     .kpi-split-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 8px;
+        gap: 10px;
     }
     .kpi-split-item {
         display: block;
@@ -92,7 +101,7 @@ $this->registerCss("
         background: rgba(255, 255, 255, 0.85);
         border: 1px solid #e2e8f0;
         border-radius: 10px;
-        padding: 8px 10px;
+        padding: 10px 12px;
         transition: all .15s ease;
     }
     .kpi-split-item:hover {
@@ -101,18 +110,36 @@ $this->registerCss("
         box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     }
     .kpi-split-label {
-        font-size: 0.78rem;
+        font-size: 1rem;
         font-weight: 600;
-        color: #64748b;
+        color: #475569;
         display: block;
-        line-height: 1.25;
+        line-height: 1.3;
     }
     .kpi-split-val {
-        font-size: 1.45rem;
+        font-size: 1.85rem;
         font-weight: 800;
         line-height: 1.2;
-        margin-top: 2px;
+        margin-top: 4px;
         display: block;
+    }
+    @media (max-width: 767.98px) {
+        .kpi-title {
+            font-size: 1.15rem;
+        }
+        .kpi-single-val {
+            font-size: 2.35rem;
+        }
+        .kpi-split-label {
+            font-size: 1.05rem;
+        }
+        .kpi-split-val {
+            font-size: 1.95rem;
+        }
+        .kpi-card-amber .small,
+        .kpi-card-blue .small {
+            font-size: 1.02rem !important;
+        }
     }
     .hm-rank-row {
         cursor: pointer;
@@ -697,15 +724,6 @@ JS
             <!-- Hàng 2 (Xanh dương): Quỹ căn hộ trống (tính trên tập Tổng căn hộ trống) -->
             <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 mt-1 mb-4">
                 <div class="col">
-                    <a href="<?= Url::to(['/quanly/can-ho/index', 'CanHoSearch[trong_only]' => 1]) ?>" target="_blank" class="text-decoration-none d-block h-100">
-                        <div class="kpi-card-blue">
-                            <div class="kpi-title"><i class="fa fa-door-open text-primary"></i> Tổng căn hộ trống</div>
-                            <div class="kpi-single-val text-primary"><?= number_format($canHoTrong) ?></div>
-                            <div class="small text-muted mt-2">Gồm Chưa bố trí &amp; Đã có QĐ bố trí</div>
-                        </div>
-                    </a>
-                </div>
-                <div class="col">
                     <div class="kpi-card-blue">
                         <div class="kpi-title"><i class="fa fa-tasks text-primary"></i> Lựa chọn vào Đợt (trống)</div>
                         <div class="kpi-split-grid">
@@ -749,6 +767,15 @@ JS
                             </a>
                         </div>
                     </div>
+                </div>
+                <div class="col">
+                    <a href="<?= Url::to(['/quanly/can-ho/index', 'CanHoSearch[trong_only]' => 1]) ?>" target="_blank" class="text-decoration-none d-block h-100">
+                        <div class="kpi-card-blue">
+                            <div class="kpi-title"><i class="fa fa-door-open text-primary"></i> Tổng căn hộ trống</div>
+                            <div class="kpi-single-val text-primary"><?= number_format($canHoTrong) ?></div>
+                            <div class="small text-muted mt-2">Gồm Chưa bố trí &amp; Đã có QĐ bố trí</div>
+                        </div>
+                    </a>
                 </div>
             </div>
 
@@ -818,15 +845,6 @@ JS
             <!-- Hàng 2 (Xanh dương): Quỹ nền đất trống (tính trên tập Tổng nền đất trống) -->
             <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 mt-1 mb-4">
                 <div class="col">
-                    <a href="<?= Url::to(['/quanly/nen-dat/index', 'NenDatSearch[trong_only]' => 1]) ?>" target="_blank" class="text-decoration-none d-block h-100">
-                        <div class="kpi-card-blue">
-                            <div class="kpi-title"><i class="fa fa-square text-primary"></i> Tổng nền đất trống</div>
-                            <div class="kpi-single-val text-primary"><?= number_format($nenDatTrong) ?></div>
-                            <div class="small text-muted mt-2">Gồm Chưa bố trí &amp; Đã có QĐ bố trí</div>
-                        </div>
-                    </a>
-                </div>
-                <div class="col">
                     <div class="kpi-card-blue">
                         <div class="kpi-title"><i class="fa fa-tasks text-primary"></i> Lựa chọn vào Đợt (trống)</div>
                         <div class="kpi-split-grid">
@@ -871,112 +889,76 @@ JS
                         </div>
                     </div>
                 </div>
+                <div class="col">
+                    <a href="<?= Url::to(['/quanly/nen-dat/index', 'NenDatSearch[trong_only]' => 1]) ?>" target="_blank" class="text-decoration-none d-block h-100">
+                        <div class="kpi-card-blue">
+                            <div class="kpi-title"><i class="fa fa-square text-primary"></i> Tổng nền đất trống</div>
+                            <div class="kpi-single-val text-primary"><?= number_format($nenDatTrong) ?></div>
+                            <div class="small text-muted mt-2">Gồm Chưa bố trí &amp; Đã có QĐ bố trí</div>
+                        </div>
+                    </a>
+                </div>
             </div>
 
-            <!-- Tab 3: Quản lý nhu cầu tái định cư -->
-            <h4 class="section-title-modern">Nhu cầu Tái định cư</h4>
-            <div class="row row-cols-1 row-cols-md-3 row-cols-xl-5 g-3 mt-3">
+            <!-- Tab 3: Quản lý nhu cầu tái định cư (đồng nhất phong cách KPI với 2 cụm trên) -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center mt-3">
+                <h4 class="section-title-modern m-0">Nhu cầu Tái định cư</h4>
+            </div>
+            <div class="row row-cols-1 row-cols-lg-3 g-3 mt-2 mb-4">
 
                 <!-- Tổng số DA ĐTC có nhu cầu TĐC -->
                 <div class="col">
-                    <a href="<?= Url::to(['/quanly/duan-dtc/index']) ?>" target="_blank" class="text-decoration-none h-100">
-                        <div class="stat-card-modern stat-blue h-100">
-                            <div class="stat-icon">
-                                <i class="fa fa-building"></i>
+                    <a href="<?= Url::to(['/quanly/duan-dtc/index']) ?>" target="_blank" class="text-decoration-none d-block h-100">
+                        <div class="kpi-card-amber d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="kpi-title"><i class="fa fa-building text-warning"></i> Tổng số DA ĐTC có nhu cầu TĐC</div>
+                                <div class="kpi-single-val"><?= number_format($countDuanDtc) ?></div>
                             </div>
-                            <div class="stat-content">
-                                <div class="stat-label">Tổng số DA ĐTC có nhu cầu TĐC</div>
-                                <div class="stat-value"><?= number_format($countDuanDtc) ?></div>
-                            </div>
+                            <div class="small text-muted mt-2">Dự án đầu tư công phát sinh nhu cầu tái định cư</div>
                         </div>
                     </a>
                 </div>
 
-                <!-- Tổng nhu cầu TĐC dự kiến -->
+                <!-- Nhu cầu TĐC dự kiến (Tổng + chi tiết Căn hộ / Nền đất) -->
                 <div class="col">
-                    <a href="#?" class="text-decoration-none h-100">
-                        <div class="stat-card-modern stat-indigo h-100" title="Tổng số căn hộ, nền đất phường/xã đã chọn">
-                            <div class="stat-icon">
-                                <i class="fa fa-project-diagram"></i>
+                    <div class="kpi-card-amber d-flex flex-column justify-content-between" title="Tổng số căn hộ, nền đất phường/xã đã chọn">
+                        <div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2 mb-2">
+                            <div class="kpi-title mb-0"><i class="fa fa-project-diagram text-warning"></i> Nhu cầu TĐC dự kiến</div>
+                            <div class="kpi-single-val"><?= number_format($nhuCauCanHoDuKien + $nhuCauNenDatDuKien) ?></div>
+                        </div>
+                        <div class="kpi-split-grid">
+                            <div class="kpi-split-item" title="Số căn hộ phường/xã đã chọn">
+                                <span class="kpi-split-label"><i class="fa fa-home text-warning me-1"></i>Căn hộ dự kiến</span>
+                                <span class="kpi-split-val text-warning"><?= number_format($nhuCauCanHoDuKien) ?></span>
                             </div>
-                            <div class="stat-content">
-                                <div class="stat-label">Tổng nhu cầu TĐC dự kiến</div>
-                                <div class="stat-value"><?= number_format($nhuCauCanHoDuKien + $nhuCauNenDatDuKien) ?></div>
+                            <div class="kpi-split-item" title="Số nền đất phường/xã đã chọn">
+                                <span class="kpi-split-label"><i class="fa fa-map-marked-alt text-success me-1"></i>Nền đất dự kiến</span>
+                                <span class="kpi-split-val text-success"><?= number_format($nhuCauNenDatDuKien) ?></span>
                             </div>
                         </div>
-                    </a>
-                </div>
-
-                <!-- Nhu cầu căn hộ / nền đất dự kiến -->
-                <div class="col">
-                    <div class="d-flex flex-column gap-3 h-100">
-                        <a href="#?" class="text-decoration-none flex-fill">
-                            <div class="stat-card-modern stat-orange flex-fill" title="Số căn hộ phường/xã đã chọn">
-                                <div class="stat-icon" style="font-size: 1.2rem;">
-                                    <i class="fa fa-home"></i>
-                                </div>
-                                <div class="stat-content">
-                                    <div class="stat-label" style="font-size: 0.85rem;">Nhu cầu căn hộ dự kiến</div>
-                                    <div class="stat-value" style="font-size: 1.2rem;"><?= number_format($nhuCauCanHoDuKien) ?></div>
-                                </div>
-                            </div>
-                        </a>
-                        <a href="#?" class="text-decoration-none flex-fill">
-                            <div class="stat-card-modern stat-green flex-fill" title="Số nền đất phường/xã đã chọn">
-                                <div class="stat-icon" style="font-size: 1.2rem;">
-                                    <i class="fa fa-map-marked-alt"></i>
-                                </div>
-                                <div class="stat-content">
-                                    <div class="stat-label" style="font-size: 0.85rem;">Nhu cầu nền đất dự kiến</div>
-                                    <div class="stat-value" style="font-size: 1.2rem;"><?= number_format($nhuCauNenDatDuKien) ?></div>
-                                </div>
-                            </div>
-                        </a>
                     </div>
                 </div>
 
-                <!-- Tổng nhu cầu TĐC thực tế -->
+                <!-- Nhu cầu TĐC thực tế (Tổng + chi tiết Căn hộ / Nền đất) -->
                 <div class="col">
-                    <a href="#?" class="text-decoration-none h-100">
-                        <div class="stat-card-modern stat-teal h-100" title="(Số căn hộ, nền đất P-X đã chọn) - (Số căn hộ, nền đất đã bốc thăm)">
-                            <div class="stat-icon">
-                                <i class="fa fa-check-circle"></i>
+                    <div class="kpi-card-blue d-flex flex-column justify-content-between" title="(Số căn hộ, nền đất P-X đã chọn) - (Số căn hộ, nền đất đã bốc thăm)">
+                        <div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2 mb-2">
+                            <div class="kpi-title mb-0"><i class="fa fa-check-circle text-primary"></i> Nhu cầu TĐC thực tế</div>
+                            <div class="kpi-single-val text-primary"><?= number_format($nhuCauCanHoThucTe + $nhuCauNenDatThucTe) ?></div>
+                        </div>
+                        <div class="kpi-split-grid">
+                            <div class="kpi-split-item" title="Số căn hộ P-X đã chọn - Số căn hộ đã bốc thăm">
+                                <span class="kpi-split-label"><i class="fa fa-home text-primary me-1"></i>Căn hộ thực tế</span>
+                                <span class="kpi-split-val text-primary"><?= number_format($nhuCauCanHoThucTe) ?></span>
                             </div>
-                            <div class="stat-content">
-                                <div class="stat-label">Tổng nhu cầu TĐC thực tế</div>
-                                <div class="stat-value"><?= number_format($nhuCauCanHoThucTe + $nhuCauNenDatThucTe) ?></div>
+                            <div class="kpi-split-item" title="Số nền đất P-X đã chọn - Số nền đất đã bốc thăm">
+                                <span class="kpi-split-label"><i class="fa fa-square text-info me-1"></i>Nền đất thực tế</span>
+                                <span class="kpi-split-val text-info"><?= number_format($nhuCauNenDatThucTe) ?></span>
                             </div>
                         </div>
-                    </a>
-                </div>
-
-                <!-- Nhu cầu căn hộ / nền đất thực tế -->
-                <div class="col">
-                    <div class="d-flex flex-column gap-3 h-100">
-                        <a href="#?" class="text-decoration-none flex-fill">
-                            <div class="stat-card-modern stat-yellow flex-fill" title="Số căn hộ P-X đã chọn - Số căn hộ đã bốc thăm">
-                                <div class="stat-icon" style="font-size: 1.2rem;">
-                                    <i class="fa fa-home"></i>
-                                </div>
-                                <div class="stat-content">
-                                    <div class="stat-label" style="font-size: 0.85rem;">Nhu cầu căn hộ thực tế</div>
-                                    <div class="stat-value" style="font-size: 1.2rem;"><?= number_format($nhuCauCanHoThucTe) ?></div>
-                                </div>
-                            </div>
-                        </a>
-                        <a href="#?" class="text-decoration-none flex-fill">
-                            <div class="stat-card-modern stat-pink flex-fill" title="Số nền đất P-X đã chọn - Số nền đất đã bốc thăm">
-                                <div class="stat-icon" style="font-size: 1.2rem;">
-                                    <i class="fa fa-square"></i>
-                                </div>
-                                <div class="stat-content">
-                                    <div class="stat-label" style="font-size: 0.85rem;">Nhu cầu nền đất thực tế</div>
-                                    <div class="stat-value" style="font-size: 1.2rem;"><?= number_format($nhuCauNenDatThucTe) ?></div>
-                                </div>
-                            </div>
-                        </a>
                     </div>
                 </div>
+
             </div>
 
             <!-- Tab 4: Quản lý Đăng ký & Xử lý -->
