@@ -39,8 +39,8 @@ if (!$model->isNewRecord) {
                 'created_at' => 'dn.created_at',
             ])
             ->from('dot_nendat dn')
-            ->innerJoin('dot_dangky d', 'd.id = dn.dot_id')
-            ->innerJoin('duan_dtc da', 'da.id = d.duan_id')
+            ->innerJoin('dot_dangky d', 'd.id = dn.dot_id AND d.status = 1')
+            ->innerJoin('duan_dtc da', 'da.id = d.duan_id AND da.status = 1')
             ->where(['dn.nendat_id' => $model->id])
             ->andWhere(['or', ['dn.status' => 1], ['dn.status' => null]])
             ->orderBy(['dn.id' => SORT_DESC])
@@ -59,8 +59,8 @@ if (!$model->isNewRecord) {
                 'created_at' => 'dc.created_at',
             ])
             ->from('dot_canho dc')
-            ->innerJoin('dot_dangky d', 'd.id = dc.dot_id')
-            ->innerJoin('duan_dtc da', 'da.id = d.duan_id')
+            ->innerJoin('dot_dangky d', 'd.id = dc.dot_id AND d.status = 1')
+            ->innerJoin('duan_dtc da', 'da.id = d.duan_id AND da.status = 1')
             ->where(['dc.canho_id' => $model->id])
             ->andWhere(['or', ['dc.status' => 1], ['dc.status' => null]])
             ->orderBy(['dc.id' => SORT_DESC])
@@ -86,8 +86,8 @@ if (!$model->isNewRecord) {
             'ho_sdt' => 'hd.dienthoai',
         ])
         ->from('resettlement_process rp')
-        ->leftJoin('dot_dangky d', 'd.id = rp.dot_id')
-        ->leftJoin('duan_dtc da', 'da.id = d.duan_id')
+        ->innerJoin('dot_dangky d', 'd.id = rp.dot_id AND d.status = 1')
+        ->innerJoin('duan_dtc da', 'da.id = d.duan_id AND da.status = 1')
         ->leftJoin('ho_dan hd', 'hd.id = rp.ho_dan_id')
         ->where(['rp.' . ($type === 'nendat' ? 'nendat_id' : 'canho_id') => $model->id])
         ->all();

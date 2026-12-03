@@ -144,6 +144,8 @@ $qdHuyFiles = $model->getQdHuyFiles();
                     </div>
                 <?php endif; ?>
 
+                <?= $this->render('/common/_ho_so_timeline', ['model' => $model, 'type' => 'nendat']) ?>
+
                 <!-- Card 1: Thông tin cơ bản & Vị trí -->
                 <div class="card mb-4 border">
                     <div class="card-header bg-light py-2">
@@ -354,50 +356,22 @@ $qdHuyFiles = $model->getQdHuyFiles();
                     </div>
                     <div class="card-body">
                         <div class="row">
-                            <div class="col-md-3">
+                            <div class="col-md-4">
                                 <div class="view-label"><?= $model->getAttributeLabel('ma_qd_botri') ?></div>
                                 <div class="view-value"><?= Html::encode($model->ma_qd_botri) ?></div>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-8">
                                 <div class="view-label"><?= $model->getAttributeLabel('da_boithuong') ?></div>
-                                <div class="view-value"><?= Html::encode($model->da_boithuong) ?></div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="view-label"><?= $model->getAttributeLabel('hinhthuc_botri') ?></div>
-                                <div class="view-value"><?= Html::encode($model->hinhthuc_botri) ?></div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="view-label"><?= $model->getAttributeLabel('thoihan_sudung') ?></div>
-                                <div class="view-value"><?= Html::encode($model->thoihan_sudung) ?></div>
+                                <div class="view-value"><?= Html::encode($model->duanBoithuong ? $model->duanBoithuong->ten : $model->da_boithuong) ?></div>
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div class="view-label"><?= $model->getAttributeLabel('soqd_botri_bandau') ?></div>
-                                <div class="view-value"><?= Html::encode($model->soqd_botri_bandau) ?></div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="view-label"><?= $model->getAttributeLabel('ngayqd_botri_bandau') ?></div>
-                                <div class="view-value"><?= $model->ngayqd_botri_bandau ? Yii::$app->formatter->asDate($model->ngayqd_botri_bandau, 'php:d/m/Y') : '' ?></div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="view-label"><?= $model->getAttributeLabel('noiqd_botri_bandau') ?></div>
-                                <div class="view-value"><?= Html::encode($model->noiqd_botri_bandau) ?></div>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
+                        <div class="row mb-2">
                             <div class="col-12">
-                                <div class="view-label">Quyết định bố trí điều chỉnh</div>
+                                <div class="view-label">Quyết định bố trí tái định cư (ban đầu và điều chỉnh/bổ sung)</div>
                                 <?= $this->render('/common/_qd_dieuchinh_table', [
                                     'models' => $model->qdDieuChinhs,
                                     'canEdit' => false,
                                 ]) ?>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div class="view-label"><?= $model->getAttributeLabel('ngay_hethan_botri') ?></div>
-                                <div class="view-value"><?= $model->ngay_hethan_botri ? Yii::$app->formatter->asDate($model->ngay_hethan_botri, 'php:d/m/Y') : '' ?></div>
                             </div>
                         </div>
                     </div>
@@ -409,6 +383,20 @@ $qdHuyFiles = $model->getQdHuyFiles();
                         <h6 class="mb-0 fw-bold text-primary"><i class="fa fa-file-contract me-1"></i> 3. Hợp đồng & Bàn giao</h6>
                     </div>
                     <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="view-label"><?= $model->getAttributeLabel('hinhthuc_botri') ?></div>
+                                <div class="view-value"><?= Html::encode($model->hinhthuc_botri) ?></div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="view-label"><?= $model->getAttributeLabel('thoihan_sudung') ?></div>
+                                <div class="view-value"><?= Html::encode($model->thoihan_sudung) ?></div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="view-label"><?= $model->getAttributeLabel('ngay_hethan_botri') ?></div>
+                                <div class="view-value"><?= $model->ngay_hethan_botri ? Yii::$app->formatter->asDate($model->ngay_hethan_botri, 'php:d/m/Y') : '' ?></div>
+                            </div>
+                        </div>
                         <div class="row">
                             <div class="col-md-3">
                                 <div class="view-label"><?= $model->getAttributeLabel('so_hd') ?></div>

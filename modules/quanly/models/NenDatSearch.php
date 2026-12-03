@@ -261,8 +261,10 @@ class NenDatSearch extends NenDat
                 $nenDatIdsFromDot = (new \yii\db\Query())
                     ->select('dn.nendat_id')
                     ->from('dot_nendat dn')
-                    ->innerJoin('dot_dangky dd', 'dd.id = dn.dot_id')
+                    ->innerJoin('dot_dangky dd', 'dd.id = dn.dot_id AND dd.status = 1')
+                    ->innerJoin('duan_dtc da', 'da.id = dd.duan_id AND da.status = 1')
                     ->where(['dd.duan_id' => $selectedIds])
+                    ->andWhere(['or', ['dn.status' => 1], ['dn.status' => null]])
                     ->column();
 
                 $allKhuDuanIds = array_unique(array_merge($selectedIds, $duAnIds));

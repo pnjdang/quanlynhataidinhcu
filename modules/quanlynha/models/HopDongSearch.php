@@ -2,205 +2,212 @@
 
 namespace app\modules\quanlynha\models;
 
-use app\modules\commons\models\ResettlementProcess;
-use app\modules\services\QuytrinhService;
+use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use yii\db\Expression;
+use app\modules\quanly\models\CanHo;
+use app\modules\quanly\models\NenDat;
+use app\modules\services\AuthService;
 
 /**
- * Search model cho ResettlementProcess dùng ở trang hop-dong/index
+ * Tìm kiếm Hợp đồng & Bàn giao trực tiếp trên quỹ Căn hộ và Nền đất đã ban hành QĐ / chuyển hồ sơ.
+ * - Bảng Căn hộ: dành cho TT QLN&GĐXD, Sở XD, Admin.
+ * - Bảng Nền đất: tự động lọc theo địa bàn Phường/Xã quản lý vị trí nền đất đó.
  */
-class HopDongSearch extends ResettlementProcess
+class HopDongSearch extends Model
 {
-    // Thuộc tính filter mở rộng
     public $search_ma_dinhdanh;
     public $search_phuong_xa;
-    public $search_ten;
-    public $search_canho;
     public $search_chungcu;
+    public $search_canho;
     public $search_khu_tdc;
     public $search_nendat;
-    public $search_hinhthuc_hd;
-    public $search_status;
-
-    // New apartment columns
-    public $search_tang;
-    public $search_block;
-    public $search_dientich;
-    public $search_ngay_tiepnhan;
-    public $search_phaply_giao_ql;
-    public $search_dv_duoc_giao_ql;
-    public $search_dv_quanly;
-    public $search_quyetdinh;
-    public $search_thoi_han_sd;
-    public $search_ngay_bangiao;
-    public $search_dv_bangiao;
+    public $search_chuho;
+    public $search_so_qd;
+    public $search_so_hd;
+    public $search_tiendo;
 
     public function rules()
     {
         return [
-            [['search_ten', 'search_canho', 'search_chungcu', 'search_khu_tdc', 'search_nendat', 'search_hinhthuc_hd', 'search_status', 'search_ma_dinhdanh', 'search_phuong_xa'], 'safe'],
-            [['search_tang', 'search_block', 'search_dientich', 'search_ngay_tiepnhan', 'search_phaply_giao_ql', 'search_dv_duoc_giao_ql', 'search_dv_quanly', 'search_quyetdinh', 'search_thoi_han_sd', 'search_ngay_bangiao', 'search_dv_bangiao'], 'safe'],
+            [[
+                'search_ma_dinhdanh',
+                'search_phuong_xa',
+                'search_chungcu',
+                'search_canho',
+                'search_khu_tdc',
+                'search_nendat',
+                'search_chuho',
+                'search_so_qd',
+                'search_so_hd',
+                'search_tiendo',
+            ], 'safe'],
         ];
     }
 
     /**
-     * DataProvider cho hồ sơ chọn Căn hộ
+     * Danh sách Căn hộ đã ban hành QĐ / chuyển hồ sơ hợp đồng (chờ bàn giao hoặc đã bàn giao).
      */
     public function searchCanho($params)
     {
-        $step5Statuses = QuytrinhService::getStatusStep5();
-
-        $query = ResettlementProcess::find()
-            ->where(['in', 'resettlement_process.status', $step5Statuses])
-            ->andWhere(['IS NOT', 'resettlement_process.canho_id', null]);
-        $query->joinWith(['hoDan', 'canho.chungcu.phuongxa']);
+        $query = CanHo::find()
+            ->alias('ch')
+            ->joinWith([
+                'chungcu cc' => function ($q) {
+                    $q->joinWith('phuongxa px');
+                },
+                'tiendo td',
+                'hinhthucbotri ht',
+            ])
+            ->with(['chuHos', 'qdDieuChinhs', 'qdBanHanhPhuongXa'])
+            ->where(['ch.status' => 1])
+            ->andWhere(['or', ['ch.da_chuyen_hd' => true], ['ch.tiendo_id' => [2, 3]]]);
 
         $dataProvider = new ActiveDataProvider([
-            'id' => 'dp-canho',
+            'id' => 'dp-hd-canho',
             'query' => $query,
-            'pagination' => ['pageSize' => 20],
+            'pagination' => ['pageSize' => 20, 'pageParam' => 'page-ch'],
+            'sort' => [
+                'defaultOrder' => ['tiendo_sort' => SORT_ASC, 'id' => SORT_DESC],
+                'attributes' => [
+                    'id' => ['asc' => ['ch.id' => SORT_ASC], 'desc' => ['ch.id' => SORT_DESC]],
+                    'tiendo_sort' => [
+                        'asc' => [new Expression('CASE WHEN ch.tiendo_id = 3 THEN 0 WHEN ch.tiendo_id = 2 THEN 1 ELSE 2 END ASC'), 'ch.chuyen_hd_at' => SORT_DESC, 'ch.id' => SORT_DESC],
+                        'desc' => [new Expression('CASE WHEN ch.tiendo_id = 3 THEN 0 WHEN ch.tiendo_id = 2 THEN 1 ELSE 2 END DESC'), 'ch.id' => SORT_DESC],
+                    ],
+                ],
+            ],
         ]);
 
         $this->load($params);
+        if (!$this->validate()) {
+            return $dataProvider;
+        }
 
-        if ($this->search_ten) {
-            $query->andFilterWhere(['ilike', 'ho_dan.ten', $this->search_ten]);
+        if (!empty($this->search_ma_dinhdanh)) {
+            $query->andWhere(['ilike', 'ch.ch_madinhdanh', trim($this->search_ma_dinhdanh)]);
         }
-        if ($this->search_canho) {
-            $query->andFilterWhere(['ilike', 'canho.sohieu_can', $this->search_canho]);
+        if (!empty($this->search_phuong_xa)) {
+            $query->andWhere(['ilike', 'px.ten', trim($this->search_phuong_xa)]);
         }
-        if ($this->search_chungcu) {
-            $query->andFilterWhere(['ilike', 'chung_cu.ten_chungcu', $this->search_chungcu]);
+        if (!empty($this->search_chungcu)) {
+            $query->andWhere(['ilike', 'cc.ten_chungcu', trim($this->search_chungcu)]);
         }
-        if ($this->search_hinhthuc_hd) {
-            $query->andFilterWhere(['ilike', 'canho.d_hinhthuc_hd', $this->search_hinhthuc_hd]);
+        if (!empty($this->search_canho)) {
+            $query->andWhere(['ilike', 'ch.sohieu_can', trim($this->search_canho)]);
         }
-        if ($this->search_ma_dinhdanh) {
-            $query->andFilterWhere(['or',
-                ['ilike', 'canho.ch_madinhdanh', $this->search_ma_dinhdanh],
-                ['ilike', 'can_ho.ch_madinhdanh', $this->search_ma_dinhdanh],
+        if (!empty($this->search_chuho)) {
+            $kw = trim($this->search_chuho);
+            $query->andWhere(['or',
+                ['ilike', 'ch.chuho_1', $kw],
+                new Expression('EXISTS (SELECT 1 FROM chuho c_h WHERE c_h.canho_id = ch.id AND c_h.status = 1 AND c_h.hoten ILIKE :chkw)', [':chkw' => "%{$kw}%"]),
             ]);
         }
-        if ($this->search_phuong_xa) {
-            $query->andFilterWhere(['ilike', 'phuongxa.ten', $this->search_phuong_xa]);
+        if (!empty($this->search_so_qd)) {
+            $kw = trim($this->search_so_qd);
+            $query->andWhere(['or',
+                ['ilike', 'ch.quyetdinh', $kw],
+                ['ilike', 'ch.soqd_botri_bandau', $kw],
+                ['ilike', 'ch.soqd_botri_dieuchinh', $kw],
+                new Expression('EXISTS (SELECT 1 FROM qd_botri_dieuchinh qd WHERE qd.object_type = \'can_ho\' AND qd.object_id = ch.id AND qd.status = 1 AND qd.so_qd ILIKE :qdkw)', [':qdkw' => "%{$kw}%"]),
+            ]);
         }
-
-        // New apartment filters
-        if ($this->search_tang) {
-            $query->andFilterWhere(['ilike', 'canho.tang', $this->search_tang]);
+        if (!empty($this->search_so_hd)) {
+            $query->andWhere(['ilike', 'ch.so_hd', trim($this->search_so_hd)]);
         }
-        if ($this->search_block) {
-            $query->andFilterWhere(['ilike', 'canho.khoi', $this->search_block]);
+        if ($this->search_tiendo !== '' && $this->search_tiendo !== null) {
+            $query->andWhere(['ch.tiendo_id' => (int) $this->search_tiendo]);
         }
-        if ($this->search_dientich) {
-            $query->andFilterWhere(['canho.dientich' => $this->search_dientich]);
-        }
-        if ($this->search_ngay_tiepnhan) {
-            $query->andFilterWhere(['ilike', 'canho.ngay_tiepnhan', $this->search_ngay_tiepnhan]);
-        }
-        if ($this->search_phaply_giao_ql) {
-            $query->andFilterWhere(['ilike', 'canho.phap_ly_giao_quan_ly', $this->search_phaply_giao_ql]);
-        }
-        if ($this->search_dv_duoc_giao_ql) {
-            $query->andFilterWhere(['ilike', 'canho.don_vi_duoc_giao_quan_ly', $this->search_dv_duoc_giao_ql]);
-        }
-        if ($this->search_dv_quanly) {
-            $query->andFilterWhere(['ilike', 'canho.dv_quanly', $this->search_dv_quanly]);
-        }
-        if ($this->search_quyetdinh) {
-            $query->andFilterWhere(['ilike', 'canho.quyetdinh', $this->search_quyetdinh]);
-        }
-        if ($this->search_thoi_han_sd) {
-            $query->andFilterWhere(['ilike', 'canho.thoi_han_su_dung', $this->search_thoi_han_sd]);
-        }
-        if ($this->search_ngay_bangiao) {
-            $query->andFilterWhere(['ilike', 'canho.ngay_bangiao', $this->search_ngay_bangiao]);
-        }
-        if ($this->search_dv_bangiao) {
-            $query->andFilterWhere(['ilike', 'canho.dv_bangiao', $this->search_dv_bangiao]);
-        }
-
-        if ($this->search_status) {
-            $query->andFilterWhere(['resettlement_process.status' => $this->search_status]);
-        }
-
-        $this->applySortOrder($dataProvider, $step5Statuses);
 
         return $dataProvider;
     }
 
     /**
-     * DataProvider cho hồ sơ chọn Nền đất
+     * Danh sách Nền đất đã ban hành QĐ / chuyển hồ sơ hợp đồng.
+     * - Tài khoản Phường/Xã: chỉ thấy nền đất tọa lạc trên địa bàn phường mình (quản lý vị trí nền đất).
      */
     public function searchNendat($params)
     {
-        $step5Statuses = QuytrinhService::getStatusStep5();
+        $query = NenDat::find()
+            ->alias('nd')
+            ->joinWith([
+                'khuTdc k' => function ($q) {
+                    $q->joinWith('phuongxa kPx');
+                },
+                'phuongxa ndPx',
+                'tiendo td',
+            ])
+            ->with(['chuHos', 'qdDieuChinhs', 'qdBanHanhPhuongXa'])
+            ->where(['nd.status' => 1])
+            ->andWhere(['or', ['nd.da_chuyen_hd' => true], ['nd.tiendo_id' => [2, 3]]]);
 
-        $query = ResettlementProcess::find()
-            ->where(['in', 'resettlement_process.status', $step5Statuses])
-            ->andWhere(['IS NOT', 'resettlement_process.nendat_id', null]);
-        $query->joinWith(['hoDan', 'nendat.phuongxa', 'nendat.khuTdc']);
+        // Phân luồng theo Phường quản lý vị trí nền đất
+        if (!AuthService::isAdmin() && !AuthService::isSoxaydung() && !AuthService::isQuanlyNendat()) {
+            $userPxId = (int) AuthService::getPhuongxaId();
+            if ($userPxId > 0) {
+                $query->andWhere(new Expression('COALESCE(nd.phuongxa_id, k.phuongxa_id) = :userPxId', [':userPxId' => $userPxId]));
+            } else {
+                $query->andWhere('1=0');
+            }
+        }
 
         $dataProvider = new ActiveDataProvider([
-            'id' => 'dp-nendat',
+            'id' => 'dp-hd-nendat',
             'query' => $query,
-            'pagination' => ['pageSize' => 20],
+            'pagination' => ['pageSize' => 20, 'pageParam' => 'page-nd'],
+            'sort' => [
+                'defaultOrder' => ['tiendo_sort' => SORT_ASC, 'id' => SORT_DESC],
+                'attributes' => [
+                    'id' => ['asc' => ['nd.id' => SORT_ASC], 'desc' => ['nd.id' => SORT_DESC]],
+                    'tiendo_sort' => [
+                        'asc' => [new Expression('CASE WHEN nd.tiendo_id = 3 THEN 0 WHEN nd.tiendo_id = 2 THEN 1 ELSE 2 END ASC'), 'nd.chuyen_hd_at' => SORT_DESC, 'nd.id' => SORT_DESC],
+                        'desc' => [new Expression('CASE WHEN nd.tiendo_id = 3 THEN 0 WHEN nd.tiendo_id = 2 THEN 1 ELSE 2 END DESC'), 'nd.id' => SORT_DESC],
+                    ],
+                ],
+            ],
         ]);
 
         $this->load($params);
-
-        if ($this->search_ten) {
-            $query->andFilterWhere(['ilike', 'ho_dan.ten', $this->search_ten]);
-        }
-        if ($this->search_khu_tdc) {
-            $query->andFilterWhere(['ilike', 'khu_tdc.ten_khu', $this->search_khu_tdc]);
-        }
-        if ($this->search_nendat) {
-            $query->andFilterWhere(['or',
-                ['ilike', 'nendat.sohieu_can', $this->search_nendat],
-                ['ilike', 'nen_dat.sohieu_can', $this->search_nendat],
-            ]);
-        }
-        if ($this->search_hinhthuc_hd) {
-            $query->andFilterWhere(['or',
-                ['ilike', 'nendat.d_hinhthuc_hd', $this->search_hinhthuc_hd],
-                ['ilike', 'nen_dat.d_hinhthuc_hd', $this->search_hinhthuc_hd],
-            ]);
-        }
-        if ($this->search_ma_dinhdanh) {
-            $query->andFilterWhere(['or',
-                ['ilike', 'nendat.nd_madinhdanh', $this->search_ma_dinhdanh],
-                ['ilike', 'nen_dat.nd_madinhdanh', $this->search_ma_dinhdanh],
-            ]);
-        }
-        if ($this->search_phuong_xa) {
-            $query->andFilterWhere(['ilike', 'phuongxa.ten', $this->search_phuong_xa]);
-        }
-        if ($this->search_status) {
-            $query->andFilterWhere(['resettlement_process.status' => $this->search_status]);
+        if (!$this->validate()) {
+            return $dataProvider;
         }
 
-        $this->applySortOrder($dataProvider, $step5Statuses);
+        if (!empty($this->search_ma_dinhdanh)) {
+            $query->andWhere(['ilike', 'nd.nd_madinhdanh', trim($this->search_ma_dinhdanh)]);
+        }
+        if (!empty($this->search_phuong_xa)) {
+            $kwPx = trim($this->search_phuong_xa);
+            $query->andWhere(['or', ['ilike', 'ndPx.ten', $kwPx], ['ilike', 'kPx.ten', $kwPx]]);
+        }
+        if (!empty($this->search_khu_tdc)) {
+            $query->andWhere(['ilike', 'k.ten_khu', trim($this->search_khu_tdc)]);
+        }
+        if (!empty($this->search_nendat)) {
+            $query->andWhere(['ilike', 'nd.sohieu_can', trim($this->search_nendat)]);
+        }
+        if (!empty($this->search_chuho)) {
+            $kw = trim($this->search_chuho);
+            $query->andWhere(['or',
+                ['ilike', 'nd.chuho_1', $kw],
+                new Expression('EXISTS (SELECT 1 FROM chuho c_h WHERE c_h.nendat_id = nd.id AND c_h.status = 1 AND c_h.hoten ILIKE :ndchkw)', [':ndchkw' => "%{$kw}%"]),
+            ]);
+        }
+        if (!empty($this->search_so_qd)) {
+            $kw = trim($this->search_so_qd);
+            $query->andWhere(['or',
+                ['ilike', 'nd.quyetdinh', $kw],
+                ['ilike', 'nd.soqd_botri_bandau', $kw],
+                ['ilike', 'nd.soqd_botri_dieuchinh', $kw],
+                new Expression('EXISTS (SELECT 1 FROM qd_botri_dieuchinh qd WHERE qd.object_type = \'nen_dat\' AND qd.object_id = nd.id AND qd.status = 1 AND qd.so_qd ILIKE :ndqdkw)', [':ndqdkw' => "%{$kw}%"]),
+            ]);
+        }
+        if (!empty($this->search_so_hd)) {
+            $query->andWhere(['ilike', 'nd.so_hd', trim($this->search_so_hd)]);
+        }
+        if ($this->search_tiendo !== '' && $this->search_tiendo !== null) {
+            $query->andWhere(['nd.tiendo_id' => (int) $this->search_tiendo]);
+        }
 
         return $dataProvider;
-    }
-
-    private function applySortOrder($dataProvider, $step5Statuses)
-    {
-        $expression = "CASE resettlement_process.status ";
-        foreach ($step5Statuses as $idx => $status) {
-            $expression .= "WHEN '$status' THEN $idx ";
-        }
-        $expression .= "ELSE " . count($step5Statuses) . " END";
-
-        $dataProvider->sort->attributes['status_priority'] = [
-            'asc' => new Expression($expression),
-            'desc' => new Expression($expression . ' DESC'),
-        ];
-        $dataProvider->sort->defaultOrder = [
-            'status_priority' => SORT_ASC,
-            'updated_at' => SORT_DESC,
-        ];
     }
 }

@@ -4,33 +4,59 @@ namespace app\modules\quanlynha\controllers;
 
 use Yii;
 use app\modules\base\BaseController;
-use app\modules\commons\models\ResettlementProcess;
 use app\modules\commons\models\SysFiles;
+use app\modules\quanly\models\CanHo;
+use app\modules\quanly\models\NenDat;
+use app\modules\quanly\services\NotificationService;
 use app\modules\quanlynha\models\HopDongSearch;
 use app\modules\services\AuthService;
-use app\modules\services\QuytrinhService;
-use yii\data\ActiveDataProvider;
+use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
 use yii\web\Response;
 use yii\web\UploadedFile;
-use yii\helpers\Html;
+use yii\helpers\Url;
 
+/**
+ * HopDongController — Quy trình Bước 3 (Hợp đồng & Bàn giao cho người dân).
+ * - Bảng Căn hộ: chỉ hiển thị & cho thao tác bởi Trung tâm QLN&GĐXD / Sở XD / Admin.
+ * - Bảng Nền đất: chuyển về đúng UBND Phường/Xã quản lý vị trí nền đất phê duyệt hợp đồng & bàn giao.
+ */
 class HopDongController extends BaseController
 {
-
-    public $title = "Quản lý Hợp đồng & Bàn giao";
+    public $title = 'Quản lý Hợp đồng & Bàn giao';
 
     public function actionIndex()
     {
-        $this->view->title = 'Quản lý Hợp đồng & Bàn giao';
+        $canViewCanHo = AuthService::canViewHopDongCanHo();
+        $canViewNenDat = AuthService::canViewHopDongNenDat();
+        if (!$canViewCanHo && !$canViewNenDat) {
+            throw new ForbiddenHttpException('Bạn không có quyền truy cập chức năng Hợp đồng & Bàn giao.');
+        }
+
+        $canEditCanHo = AuthService::canEditHopDongCanHo();
+        $canEditNenDat = AuthService::canEditHopDongNenDat();
 
         $searchModelCanho = new HopDongSearch();
         $searchModelNendat = new HopDongSearch();
 
-        $dataProviderCanho = $searchModelCanho->searchCanho(Yii::$app->request->queryParams);
-        $dataProviderNendat = $searchModelNendat->searchNendat(Yii::$app->request->queryParams);
+        $dataProviderCanho = $canViewCanHo ? $searchModelCanho->searchCanho(Yii::$app->request->queryParams) : null;
+        $dataProviderNendat = $canViewNenDat ? $searchModelNendat->searchNendat(Yii::$app->request->queryParams) : null;
+
+        $tab = Yii::$app->request->get('tab');
+        if ($tab === 'nendat' && $canViewNenDat) {
+            $activeTab = 'nendat';
+        } elseif ($tab === 'canho' && $canViewCanHo) {
+            $activeTab = 'canho';
+        } else {
+            $activeTab = $canViewCanHo ? 'canho' : 'nendat';
+        }
 
         return $this->render('index', [
+            'activeTab' => $activeTab,
+            'canViewCanHo' => $canViewCanHo,
+            'canEditCanHo' => $canEditCanHo,
+            'canViewNenDat' => $canViewNenDat,
+            'canEditNenDat' => $canEditNenDat,
             'searchModelCanho' => $searchModelCanho,
             'dataProviderCanho' => $dataProviderCanho,
             'searchModelNendat' => $searchModelNendat,
@@ -38,246 +64,221 @@ class HopDongController extends BaseController
         ]);
     }
 
-    public function actionUpdate($id)
+    public function actionUpdateCanho($id)
+    {
+        $model = CanHo::findOne($id);
+        if (!$model || (int) $model->status !== 1) {
+            throw new NotFoundHttpException('Không tìm thấy hồ sơ Căn hộ.');
+        }
+        if (!AuthService::canEditHopDongCanHo()) {
+            throw new ForbiddenHttpException('Chỉ Trung tâm Quản lý nhà & Giám định XD hoặc Sở Xây dựng mới được cập nhật Hợp đồng Căn hộ.');
+        }
+        return $this->handleContractModal($model, 'canho');
+    }
+
+    public function actionUpdateNendat($id)
+    {
+        $model = NenDat::findOne($id);
+        if (!$model || (int) $model->status !== 1) {
+            throw new NotFoundHttpException('Không tìm thấy hồ sơ Nền đất.');
+        }
+        if (!AuthService::canEditHopDongNenDat($model)) {
+            throw new ForbiddenHttpException('Chỉ UBND Phường/Xã quản lý vị trí nền đất này (hoặc Sở Xây dựng) mới được phê duyệt Hợp đồng & Bàn giao.');
+        }
+        return $this->handleContractModal($model, 'nendat');
+    }
+
+    /**
+     * Xử lý hiển thị & lưu cụm "Hợp đồng & Bàn giao" + nhiều file hợp đồng đính kèm.
+     * - Bấm "Bàn giao": chuyển tiến độ thành Đã bàn giao cho người dân (2).
+     * - Bấm "Chưa bàn giao": trả/giữ tiến độ thành Đã có quyết định bố trí tái định cư (3).
+     * @param CanHo|NenDat $model
+     */
+    protected function handleContractModal($model, string $type)
     {
         $request = Yii::$app->request;
-        $model = ResettlementProcess::findOne($id);
+        $isNenDat = ($type === 'nendat');
 
-        if (!$model) {
-            throw new NotFoundHttpException('Không tìm thấy hồ sơ.');
-        }
+        if ($request->isPost) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            $allowedFields = $isNenDat ? [
+                'hinhthuc_botri', 'thoihan_sudung', 'ngay_hethan_botri',
+                'so_hd', 'ngay_hd', 'banve_raso', 'hd_tragop',
+                'giatri_hd', 'd_sotien_thu', 'd_sotien_conlai',
+                'tong_hd_bandau', 'tien_hd_landau', 'tien_hd_conlai',
+                'tong_hd_dieuchinh_goc', 'tong_hd_dieuchinh_lai',
+                'so_plhd', 'ngay_plhd', 'so_bbbg', 'ngay_bbbg', 'so_bbtl', 'ngay_bbtl',
+                'so_hd_huy', 'ngay_hd_huy', 'so_bbtl_huy', 'ngay_bbtl_huy',
+                'ngay_bangiao', 'dv_bangiao',
+            ] : [
+                'hinhthucbotri_id', 'thoi_han_su_dung', 'ngay_hethan_botri',
+                'so_hd', 'ngay_hd', 'banve_raso', 'hd_tragop',
+                'giatri_hd', 'd_sotien_thu', 'd_sotien_conlai',
+                'tong_hd_dieuchinh_goc', 'tong_hd_dieuchinh_lai',
+                'so_plhd', 'ngay_plhd', 'so_bbbg', 'ngay_bbbg', 'so_bbtl', 'ngay_bbtl',
+                'so_hd_huy', 'ngay_hd_huy', 'so_bbtl_huy', 'ngay_bbtl_huy',
+                'ngay_bangiao', 'dv_bangiao',
+            ];
 
-        if ($model->load($request->post())) {
-            // Lưu thông tin tài sản (Căn hộ/Nền đất)
-            $assetData = $request->post('Asset');
-            //dd($assetData);
-            if (!empty($assetData)) {
-                $asset = $model->canho ?? $model->nendat;
-                if ($asset) {
-                    //$asset->d_hinhthuc_hd = $assetData['d_hinhthuc_hd'] ?? null;
-                    $asset->giatri_hd = $assetData['giatri_hd'] ?? null;
-                    $asset->d_sotien_thu = $assetData['d_sotien_thu'] ?? null;
-                    $asset->d_sotien_conlai = $assetData['d_sotien_conlai'] ?? null;
-                    $asset->dv_bangiao = $assetData['dv_bangiao'] ?? 0;
-                    $asset->save(false);
-                }
-            }
-
-            // Xử lý file đính kèm
-            $files = UploadedFile::getInstancesByName('file_attach');
-            if (!empty($files)) {
-                $path = 'uploads/contracts/' . $model->id . '/';
-                if (!is_dir($path)) mkdir($path, 0777, true);
-                
-                foreach ($files as $file) {
-                    $fileName = time() . '_' . $file->baseName . '.' . $file->extension;
-                    if ($file->saveAs($path . $fileName)) {
-                        $sysFile = new SysFiles();
-                        $sysFile->object_id = $model->id;
-                        $sysFile->object_type = ResettlementProcess::class;
-                        $sysFile->group_code = 'KY_HOP_DONG';
-                        $sysFile->file_name = $file->name;
-                        $sysFile->file_path = $path . $fileName;
-                        $sysFile->file_ext = $file->extension;
-                        $sysFile->file_mime = $file->type;
-                        $sysFile->file_size = $file->size;
-                        $sysFile->created_at = date('Y-m-d H:i:s');
-                        $sysFile->created_by = Yii::$app->user->id ?? null;
-                        $sysFile->save();
+            $formName = $model->formName();
+            $postData = $request->post($formName, []);
+            if (is_array($postData)) {
+                foreach ($allowedFields as $attr) {
+                    if (array_key_exists($attr, $postData)) {
+                        $model->setAttribute($attr, $postData[$attr]);
                     }
                 }
             }
 
-            if ($model->save()) {
-                try {
-                    \app\modules\quanly\services\NotificationService::notifyByType(
-                        'hopdong_bangiao',
-                        'Cập nhật hợp đồng & bàn giao #' . $model->id,
-                        'Thông tin hợp đồng / bàn giao nhà đất vừa được cập nhật.',
-                        \yii\helpers\Url::to(['/quanlynha/hop-dong/index']),
-                        [
-                            'module' => 'quanlynha',
-                            'ref_table' => 'resettlement_process',
-                            'ref_id' => $model->id,
-                            'exclude_user_id' => Yii::$app->user->id ?? null,
-                        ]
-                    );
-                } catch (\Throwable $e) {
+            $handoverAction = $request->post('handover_action', 'chuabangiao');
+            $userId = Yii::$app->user->id ?? null;
+            $now = date('Y-m-d H:i:s');
+
+            if ($handoverAction === 'bangiao') {
+                $model->tiendo_id = 2; // Đã bàn giao cho người dân
+                $model->ban_giao_at = $now;
+                $model->ban_giao_by = $userId;
+                if (empty($model->ngay_bangiao)) {
+                    $model->ngay_bangiao = date('Y-m-d');
                 }
-                if ($request->isAjax) {
-                    Yii::$app->response->format = Response::FORMAT_JSON;
-                    return [
-                        'forceClose' => true,
-                        'forceReload' => '#pjax-hopdong'
-                    ];
-                }
-                return $this->redirect(['index']);
+            } else {
+                $model->tiendo_id = 3; // Đã có quyết định bố trí tái định cư
             }
-        }
+            $model->da_chuyen_hd = true;
 
-        $existingFiles = SysFiles::find()->where([
-            'object_id' => $id,
-            'object_type' => ResettlementProcess::class,
-            'group_code' => 'KY_HOP_DONG'
-        ])->all();
+            if ($model->save()) {
+                // Xóa các file hợp đồng người dùng gỡ bỏ
+                $delIds = $request->post('delete_hd_file_ids', []);
+                if (!empty($delIds) && is_array($delIds)) {
+                    foreach ($delIds as $fid) {
+                        $sf = SysFiles::findOne([
+                            'id' => (int) $fid,
+                            'object_id' => $model->id,
+                            'group_code' => 'HOP_DONG_FILE',
+                        ]);
+                        if ($sf) {
+                            $absPath = Yii::getAlias('@webroot') . '/' . $sf->file_path;
+                            if (is_file($absPath)) @unlink($absPath);
+                            elseif (is_file($sf->file_path)) @unlink($sf->file_path);
+                            $sf->delete();
+                        }
+                    }
+                }
 
-        if ($request->isAjax) {
-            Yii::$app->response->format = Response::FORMAT_JSON;
+                // Upload nhiều file hợp đồng mới
+                $files = UploadedFile::getInstancesByName('hopdong_files');
+                if (!empty($files)) {
+                    $allowedExt = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'zip', 'rar', '7z', 'png', 'jpg', 'jpeg', 'webp'];
+                    $folder = $isNenDat ? 'nen-dat' : 'can-ho';
+                    $relDir = 'uploads/' . $folder . '/' . $model->id . '/hopdong/';
+                    $absDir = Yii::getAlias('@webroot') . '/' . $relDir;
+                    if (!is_dir($absDir)) {
+                        @mkdir($absDir, 0777, true);
+                    }
+                    foreach ($files as $file) {
+                        $ext = strtolower((string) $file->extension);
+                        if (!in_array($ext, $allowedExt, true)) {
+                            continue;
+                        }
+                        $safeBase = preg_replace('/[^a-zA-Z0-9_\-]/', '_', (string) $file->baseName);
+                        $fileName = time() . '_' . rand(100, 999) . '_' . mb_substr($safeBase, 0, 80) . '.' . $ext;
+                        if ($file->saveAs($absDir . $fileName)) {
+                            $sysFile = new SysFiles();
+                            $sysFile->object_id = $model->id;
+                            $sysFile->object_type = get_class($model);
+                            $sysFile->group_code = 'HOP_DONG_FILE';
+                            $sysFile->file_name = $file->name;
+                            $sysFile->file_path = $relDir . $fileName;
+                            $sysFile->file_ext = $ext;
+                            $sysFile->file_mime = $file->type;
+                            $sysFile->file_size = $file->size;
+                            $sysFile->created_at = $now;
+                            $sysFile->created_by = $userId;
+                            $sysFile->save(false);
+                        }
+                    }
+                }
+
+                // Thông báo về Phường/Xã ban hành QĐ khi bàn giao
+                $unitCode = $isNenDat
+                    ? ($model->nd_madinhdanh ?: ($model->sohieu_can ?: ('#' . $model->id)))
+                    : ($model->ch_madinhdanh ?: ($model->sohieu_can ?: ('#' . $model->id)));
+                $actionLabel = ($handoverAction === 'bangiao')
+                    ? 'đã xác nhận BÀN GIAO cho người dân'
+                    : 'đã cập nhật thông tin Hợp đồng (trạng thái Chưa bàn giao)';
+
+                if (!empty($model->qd_banhanh_px_id)) {
+                    NotificationService::notifyWardUsers(
+                        (int) $model->qd_banhanh_px_id,
+                        'hopdong_bangiao',
+                        ($handoverAction === 'bangiao' ? 'Đã bàn giao: ' : 'Cập nhật HĐ: ') . ($isNenDat ? 'Nền đất ' : 'Căn hộ ') . $unitCode,
+                        "Đơn vị quản lý {$actionLabel} đối với " . ($isNenDat ? 'Nền đất ' : 'Căn hộ ') . "{$unitCode}.",
+                        Url::to([$isNenDat ? '/quanly/nen-dat/view' : '/quanly/can-ho/view', 'id' => $model->id]),
+                        ['module' => 'quanlynha', 'ref_table' => $isNenDat ? 'nen_dat' : 'can_ho', 'ref_id' => $model->id, 'exclude_user_id' => $userId]
+                    );
+                }
+
+                return [
+                    'success' => true,
+                    'message' => ($handoverAction === 'bangiao')
+                        ? 'Đã lưu thông tin Hợp đồng và chuyển tiến độ sang "Đã bàn giao cho người dân".'
+                        : 'Đã cập nhật thông tin Hợp đồng (Tiến độ: Đã có quyết định bố trí TĐC).',
+                ];
+            }
+
             return [
-                'title' => "Cập nhật trạng thái hợp đồng",
-                'content' => $this->renderAjax('_form', [
-                    'model' => $model,
-                    'existingFiles' => $existingFiles,
-                ]),
-                'footer' => '' // Footer xử lý trong view _form
+                'success' => false,
+                'message' => implode("\n", $model->getFirstErrors()) ?: 'Không thể lưu thông tin Hợp đồng.',
             ];
         }
 
-        return $this->render('_form', [
+        $this->disableLayoutAssets();
+        return $this->renderAjax('_modal_hopdong', [
             'model' => $model,
-            'existingFiles' => $existingFiles,
+            'type' => $type,
+            'existingFiles' => $model->getHopDongFiles(),
         ]);
     }
 
-    public function actionAllocate($id)
+    public function actionTimeline($type, $id)
     {
-        $request = Yii::$app->request;
-        $model = ResettlementProcess::findOne($id);
-        
+        $model = ($type === 'nendat') ? NenDat::findOne($id) : CanHo::findOne($id);
         if (!$model) {
             throw new NotFoundHttpException('Không tìm thấy hồ sơ.');
         }
-
-        if ($request->isPost) {
-            $model->status = 'allocated';
-            if ($model->save()) {
-                try {
-                    \app\modules\quanly\services\NotificationService::notifyByType(
-                        'hopdong_bangiao',
-                        'Cập nhật hợp đồng & bàn giao #' . $model->id,
-                        'Thông tin hợp đồng / bàn giao nhà đất vừa được cập nhật.',
-                        \yii\helpers\Url::to(['/quanlynha/hop-dong/index']),
-                        [
-                            'module' => 'quanlynha',
-                            'ref_table' => 'resettlement_process',
-                            'ref_id' => $model->id,
-                            'exclude_user_id' => Yii::$app->user->id ?? null,
-                        ]
-                    );
-                } catch (\Throwable $e) {
-                }
-                if ($request->isAjax) {
-                    Yii::$app->response->format = Response::FORMAT_JSON;
-                    return [
-                        'forceClose' => true,
-                        'forceReload' => '#pjax-hopdong'
-                    ];
-                }
-                return $this->redirect(['index']);
-            }
-        }
-
-        if ($request->isAjax) {
-            Yii::$app->response->format = Response::FORMAT_JSON;
-            return [
-                'title' => "Xác nhận phân bổ",
-                'content' => $this->renderAjax('allocate-confirm', ['model' => $model]),
-                'footer' => Html::button('Đóng', ['class' => 'btn btn-secondary', 'data-bs-dismiss' => 'modal']) .
-                            Html::button('Xác nhận', ['class' => 'btn btn-success', 'type' => 'submit'])
-            ];
-        }
-
-        return $this->render('allocate-confirm', ['model' => $model]);
-    }
-
-    public function actionUpload($id)
-    {
-        $request = Yii::$app->request;
-        $model = ResettlementProcess::findOne($id);
-        
-        if (!$model) {
-            throw new NotFoundHttpException('Không tìm thấy hồ sơ.');
-        }
-
-        $existingFiles = SysFiles::find()->where([
-            'object_id' => $id,
-            'object_type' => ResettlementProcess::class,
-            'group_code' => 'KY_HOP_DONG'
-        ])->all();
-
-        if ($request->isPost) {
-            $files = UploadedFile::getInstancesByName('file_attach');
-            if (!empty($files)) {
-                $path = 'uploads/contracts/' . $model->id . '/';
-                if (!is_dir($path)) mkdir($path, 0777, true);
-                
-                foreach ($files as $file) {
-                    $fileName = time() . '_' . $file->baseName . '.' . $file->extension;
-                    if ($file->saveAs($path . $fileName)) {
-                        $sysFile = new SysFiles();
-                        $sysFile->object_id = $model->id;
-                        $sysFile->object_type = ResettlementProcess::class;
-                        $sysFile->group_code = 'KY_HOP_DONG';
-                        $sysFile->file_name = $file->name;
-                        $sysFile->file_path = $path . $fileName;
-                        $sysFile->file_ext = $file->extension;
-                        $sysFile->file_mime = $file->type;
-                        $sysFile->file_size = $file->size;
-                        $sysFile->created_at = date('Y-m-d H:i:s');
-                        $sysFile->created_by = Yii::$app->user->id ?? null;
-                        $sysFile->save();
-                    }
-                }
-            }
-            
-            if ($request->isAjax) {
-                Yii::$app->response->format = Response::FORMAT_JSON;
-                return [
-                    'forceClose' => true,
-                    'forceReload' => '#pjax-hopdong'
-                ];
-            }
-            return $this->redirect(['index']);
-        }
-
-        if ($request->isAjax) {
-            Yii::$app->response->format = Response::FORMAT_JSON;
-            return [
-                'title' => "Quản lý tài liệu",
-                'content' => $this->renderAjax('upload-form', [
-                    'model' => $model,
-            'existingFiles' => $existingFiles,
-                ]),
-                'footer' => ''
-            ];
-        }
-
-        return $this->render('upload-form', [
+        $this->disableLayoutAssets();
+        return $this->renderAjax('@app/modules/quanly/views/common/_ho_so_timeline', [
             'model' => $model,
-            'existingFiles' => $existingFiles,
+            'type' => $type,
+            'isModal' => true,
         ]);
     }
 
     public function actionDownloadFile($id)
     {
         $file = SysFiles::findOne($id);
-        if ($file && file_exists($file->file_path)) {
-            return Yii::$app->response->sendFile($file->file_path, $file->file_name);
+        if ($file) {
+            $abs = Yii::getAlias('@webroot') . '/' . $file->file_path;
+            if (file_exists($abs)) {
+                return Yii::$app->response->sendFile($abs, $file->file_name);
+            }
+            if (file_exists($file->file_path)) {
+                return Yii::$app->response->sendFile($file->file_path, $file->file_name);
+            }
         }
         throw new NotFoundHttpException('File không tồn tại hoặc đã bị xóa.');
     }
 
-    public function actionDeleteFile($id)
+    private function disableLayoutAssets()
     {
-        Yii::$app->response->format = Response::FORMAT_JSON;
-        $file = SysFiles::findOne($id);
-        if ($file) {
-            if (file_exists($file->file_path)) {
-                unlink($file->file_path);
-            }
-            $file->delete();
-            return ['success' => true];
+        $am = Yii::$app->assetManager;
+        foreach ([
+            'yii\web\JqueryAsset',
+            'yii\web\YiiAsset',
+            'yii\bootstrap5\BootstrapAsset',
+            'yii\bootstrap5\BootstrapPluginAsset',
+        ] as $bundle) {
+            $am->bundles[$bundle] = false;
         }
-        return ['success' => false, 'message' => 'File không tồn tại.'];
     }
 }

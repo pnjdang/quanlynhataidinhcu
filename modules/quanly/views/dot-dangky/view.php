@@ -9,8 +9,12 @@ use app\modules\services\AuthService;
 /* @var $model app\modules\quanly\models\DotDangky */
 /* @var $units array */
 
+$backUrl = method_exists($this->context, 'getBackListUrl') ? $this->context->getBackListUrl() : ['index'];
+$backLabel = method_exists($this->context, 'getBackListLabel') ? $this->context->getBackListLabel() : 'Danh sách đợt đăng ký';
+$ctxParams = method_exists($this->context, 'withContextParams') ? $this->context->withContextParams(['id' => $model->id]) : ['id' => $model->id];
+
 $this->title = 'Chi tiết đợt đăng ký - ' . $model->ten;
-$this->params['breadcrumbs'][] = ['label' => 'Danh sách đợt đăng ký', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => $backLabel, 'url' => $backUrl];
 $this->params['breadcrumbs'][] = $this->title;
 
 // Thống kê nhanh từ danh sách căn hộ / nền đất đã chọn
@@ -100,7 +104,7 @@ $nhucauNendat = (float)($model->nhucau_nendat ?: ($model->duanDtc->nhucau_nendat
                     <div class="block-options">
                         <?= Html::a('<i class="fa fa-history me-1"></i> Lịch sử thay đổi', ['/version/index', 'table' => $model::tableName(), 'id' => $model->id], ['class' => 'btn btn-sm btn-alt-info text-white me-1']) ?>
                         <?php if (AuthService::canRoute('update')): ?>
-                        <a href="<?= Url::to(['update', 'id' => $model->id]) ?>" class="btn btn-sm btn-light">
+                        <a href="<?= Url::to(array_merge(['update'], $ctxParams)) ?>" class="btn btn-sm btn-light">
                             <i class="fa fa-edit me-1"></i> Chỉnh sửa đợt
                         </a>
                         <?php endif; ?>
@@ -242,8 +246,8 @@ $nhucauNendat = (float)($model->nhucau_nendat ?: ($model->duanDtc->nhucau_nendat
                 <i class="fa fa-list-check me-2"></i>Danh sách căn hộ / nền đất đã chọn bốc thăm
             </h3>
             <div class="block-options">
-                <a href="<?= Url::to(['select-boctham', 'id' => $model->id]) ?>" class="btn btn-sm btn-light me-2">
-                    <i class="fa fa-dice me-1"></i> Đến trang bốc thăm
+                <a href="<?= Url::to(array_merge(['select-boctham'], $ctxParams)) ?>" class="btn btn-sm btn-light me-2">
+                    <i class="fa fa-dice me-1"></i> Đến trang bốc thăm &amp; Ban hành QĐ
                 </a>
                 <span class="badge bg-white text-primary fw-bold px-3 py-2">
                     Tổng: <span id="badge-total-count"><?= $totalUnits ?></span> mục
@@ -373,7 +377,7 @@ $nhucauNendat = (float)($model->nhucau_nendat ?: ($model->duanDtc->nhucau_nendat
     <!-- Back Button -->
     <div class="row pb-4">
         <div class="col-lg-12">
-            <?= Html::a("<i class='fa fa-angle-left me-1'></i> Quay lại danh sách", ['index'], [
+            <?= Html::a("<i class='fa fa-angle-left me-1'></i> Quay lại danh sách", $backUrl, [
                 'class' => 'btn btn-secondary'
             ]) ?>
         </div>

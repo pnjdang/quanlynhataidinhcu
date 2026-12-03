@@ -8,9 +8,13 @@ LeafletAsset::register($this);
 $this->registerCssFile('https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css');
 $this->registerJsFile('https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js', ['depends' => [\app\assets\LeafletAsset::class]]);
 
+$backUrl = method_exists($this->context, 'getBackListUrl') ? $this->context->getBackListUrl() : ['index'];
+$backLabel = method_exists($this->context, 'getBackListLabel') ? $this->context->getBackListLabel() : 'Danh sách đợt đăng ký';
+$ctxParams = method_exists($this->context, 'withContextParams') ? $this->context->withContextParams(['id' => $model->id]) : ['id' => $model->id];
+
 $this->title = 'Bước 2: Chọn căn hộ/nền đất';
-$this->params['breadcrumbs'][] = ['label' => 'Danh sách đợt đăng ký', 'url' => ['index']];
-$this->params['breadcrumbs'][] = ['label' => $model->ten, 'url' => ['view', 'id' => $model->id]];
+$this->params['breadcrumbs'][] = ['label' => $backLabel, 'url' => $backUrl];
+$this->params['breadcrumbs'][] = ['label' => $model->ten, 'url' => array_merge(['view'], $ctxParams)];
 $this->params['breadcrumbs'][] = $this->title;
 
 // Lấy danh sách CanHo/NenDat đã có để highlight bước này
@@ -22,9 +26,9 @@ $checkStep2 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
     <div class="row mb-4">
         <div class="col-12">
             <ul class="nav nav-pills nav-fill bg-white p-2 rounded shadow-sm">
-                <li class="nav-item"><a class="nav-link" href="<?= Url::to(['update', 'id' => $model->id]) ?>">1. Nhập thông tin đợt</a></li>
-                <li class="nav-item"><a class="nav-link active fw-bold" href="<?= Url::to(['select-ccktdc', 'id' => $model->id]) ?>">2. Chọn căn hộ/nền đất</a></li>
-                <li class="nav-item"><a class="nav-link <?= ($checkStep2) ? '' : 'disabled' ?>" href="<?= ($checkStep2) ? Url::to(['select-boctham', 'id' => $model->id]) : 'javascript:void(0)' ?>">3. Bốc thăm căn hộ/nền đất</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?= Url::to(array_merge(['update'], $ctxParams)) ?>">1. Nhập thông tin đợt</a></li>
+                <li class="nav-item"><a class="nav-link active fw-bold" href="<?= Url::to(array_merge(['select-ccktdc'], $ctxParams)) ?>">2. Chọn căn hộ/nền đất</a></li>
+                <li class="nav-item"><a class="nav-link <?= ($checkStep2) ? '' : 'disabled' ?>" href="<?= ($checkStep2) ? Url::to(array_merge(['select-boctham'], $ctxParams)) : 'javascript:void(0)' ?>">3. Bốc thăm &amp; Ban hành QĐ</a></li>
             </ul>
         </div>
     </div>
@@ -76,7 +80,7 @@ $checkStep2 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
             </div>
         <?php endif; ?>
         
-        <?= Html::beginForm(['save-select-ccktdc', 'id' => $model->id], 'post', ['id' => 'form-step3']) ?>
+        <?= Html::beginForm(array_merge(['save-select-ccktdc'], $ctxParams), 'post', ['id' => 'form-step3']) ?>
         <?= Html::hiddenInput('lat', $model->filter_lat, ['id' => 'save-lat']) ?>
         <?= Html::hiddenInput('lng', $model->filter_lng, ['id' => 'save-lng']) ?>
         <div class="p-3 border-bottom bg-body-light d-flex flex-wrap align-items-center gap-3">
@@ -164,7 +168,7 @@ $checkStep2 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
         </div>
 
         <div class="block-content block-content-full bg-body-light d-flex justify-content-between">
-            <a href="<?= Url::to(['update', 'id' => $model->id]) ?>" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> Quay lại Bước 1</a>
+            <a href="<?= Url::to(array_merge(['update'], $ctxParams)) ?>" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> Quay lại Bước 1</a>
             <div>
                 <?= Html::submitButton("Lưu và Tiếp tục <i class='fa fa-arrow-right'></i>", ['class' => 'btn btn-primary', 'name' => 'submit_type', 'value' => 'continue']) ?>
                 <?= Html::submitButton("Lưu và Hoàn tất <i class='fa fa-check'></i>", ['class' => 'btn btn-success ms-2', 'name' => 'submit_type', 'value' => 'complete']) ?>

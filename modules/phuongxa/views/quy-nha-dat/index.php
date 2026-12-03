@@ -23,9 +23,9 @@ use app\modules\services\AuthService;
 /* @var $dotMap array */
 /* @var $canCreateNenDat bool */
 
-$this->title = 'Quỹ Căn hộ & Nền đất quản lý' . ($currentWardName !== '' ? (' — ' . $currentWardName) : '');
+$this->title = 'Căn hộ và nền đất liên quan' . ($currentWardName !== '' ? (' — ' . $currentWardName) : '');
 $this->params['breadcrumbs'][] = ['label' => 'Phường xã', 'url' => ['/phuongxa/duan-dtc/index']];
-$this->params['breadcrumbs'][] = 'Quỹ Căn hộ & Nền đất quản lý';
+$this->params['breadcrumbs'][] = 'Căn hộ và nền đất liên quan';
 
 $stats = ($tab === 'nendat') ? $ndStats : $chStats;
 $models = $dataProvider->getModels();
@@ -56,7 +56,7 @@ $rangeTo = $totalCount > 0 ? ($offset + $pageModelsCount) : 0;
     <div class="block-header block-header-default d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
             <h3 class="block-title fw-bold mb-0">
-                <i class="fa fa-layer-group text-primary me-2"></i>Quỹ Căn hộ &amp; Nền đất quản lý
+                <i class="fa fa-layer-group text-primary me-2"></i>Căn hộ và nền đất liên quan
                 <?php if ($currentWardName !== ''): ?>
                     <span class="badge bg-primary text-white ms-2"><?= Html::encode($currentWardName) ?></span>
                 <?php elseif ($isAdminOrCity): ?>
@@ -415,6 +415,12 @@ $rangeTo = $totalCount > 0 ? ($offset + $pageModelsCount) : 0;
                                         'class' => 'btn btn-sm btn-outline-info me-1',
                                         'title' => 'Xem chi tiết',
                                     ]) ?>
+                                    <?= Html::button('<i class="fa fa-route"></i>', [
+                                        'class' => 'btn btn-sm btn-outline-secondary me-1 btn-qnd-timeline',
+                                        'title' => 'Xem lộ trình hồ sơ',
+                                        'data-url' => Url::to([$tab === 'canho' ? '/quanly/can-ho/timeline' : '/quanly/nen-dat/timeline', 'id' => $m->id]),
+                                        'data-label' => $codeMain,
+                                    ]) ?>
                                     <?php if ($canUpdate): ?>
                                         <?= Html::a('<i class="fa fa-pen"></i>', $updateUrl, [
                                             'class' => 'btn btn-sm btn-outline-primary',
@@ -442,3 +448,37 @@ $rangeTo = $totalCount > 0 ? ($offset + $pageModelsCount) : 0;
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="modalQndTimeline" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold">
+                    <i class="fa fa-route text-primary me-2"></i>Lộ trình xử lý hồ sơ <span id="qndTimelineTitleCode" class="text-primary"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body" id="modalQndTimelineBody"></div>
+        </div>
+    </div>
+</div>
+
+<?php
+$this->registerJs(<<<'JS'
+$(document).on('click', '.btn-qnd-timeline', function() {
+    var url = $(this).data('url');
+    var label = $(this).data('label') || '';
+    $('#qndTimelineTitleCode').text(label ? ('- ' + label) : '');
+    $('#modalQndTimelineBody').html('<div class="text-center py-4 text-muted"><i class="fa fa-spinner fa-spin fa-2x"></i><div class="mt-2">Đang tải lộ trình...</div></div>');
+    var modalEl = document.getElementById('modalQndTimeline');
+    var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+    modal.show();
+    $.get(url).done(function(html) {
+        $('#modalQndTimelineBody').html(html);
+    }).fail(function() {
+        $('#modalQndTimelineBody').html('<div class="alert alert-danger mb-0">Không thể tải lộ trình hồ sơ.</div>');
+    });
+});
+JS
+);
+?>

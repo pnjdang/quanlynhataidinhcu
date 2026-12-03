@@ -37,16 +37,14 @@ class NenDatController extends BaseController
      */
     const QD_BOTRI_FIELDS = [
         'ma_qd_botri',
+        'da_boithuong_id',
         'da_boithuong',
-        'hinhthuc_botri',
-        'thoihan_sudung',
         'soqd_botri_bandau',
         'ngayqd_botri_bandau',
         'noiqd_botri_bandau',
         'soqd_botri_dieuchinh',
         'ngayqd_botri_dieuchinh',
         'noiqd_botri_dieuchinh',
-        'ngay_hethan_botri',
     ];
 
     /**
@@ -133,6 +131,7 @@ class NenDatController extends BaseController
 
         $request = Yii::$app->request;
         $model = new NenDat();
+        $model->tiendo_id = 1; // Mặc định tạo mới là Chưa bố trí
 
         if ($request->get('khu_tdc_id')) {
             $model->khu_tdc_id = $request->get('khu_tdc_id');
@@ -146,6 +145,7 @@ class NenDatController extends BaseController
 
         $saved = false;
         if ($request->isPost && $model->load($request->post())) {
+            $model->tiendo_id = 1;
             if ((AuthService::isPhuongxa() || AuthService::isPhuongxaNendat()) && !AuthService::isAdmin() && ($pxId = AuthService::getPhuongxaId())) {
                 if ($model->khu_tdc_id && ($khu = KhuTdc::findOne($model->khu_tdc_id))) {
                     if ((int) $khu->phuongxa_id !== (int) $pxId) {
@@ -262,13 +262,45 @@ class NenDatController extends BaseController
         $saved = false;
         if ($request->isPost && $model->load($request->post())) {
             $this->applySectionUpdate($model, $oldAttrs, $canEditCore, $canEditQd);
+            // Tiến độ bố trí tự động điều khiển theo quy trình, không cho phép sửa tay qua form
+            $model->tiendo_id = $oldAttrs['tiendo_id'] ?? 1;
             $saved = $model->save();
             if ($saved) {
                 if ($canEditCore && ($request->post('chuho_submitted') !== null || $request->post('ChuHo') !== null)) {
                     ChuHo::saveForNenDat($model->id, $request->post('ChuHo', []));
                 }
+                $hasActiveQd = false;
                 if ($canEditQd && ($request->post('qd_dieuchinh_submitted') !== null || $request->post('QdDieuChinh') !== null)) {
-                    QdBotriDieuchinh::saveForObject(QdBotriDieuchinh::TYPE_NEN_DAT, $model->id, $request->post('QdDieuChinh', []));
+                    $hasActiveQd = QdBotriDieuchinh::saveForObject(QdBotriDieuchinh::TYPE_NEN_DAT, $model->id, $request->post('QdDieuChinh', []));
+                }
+                // Nếu Phường/Xã cập nhật lại QĐ ban hành (đính kèm QĐ bổ sung) trên nền đất đã có QĐ/Bàn giao -> trả về "Đã có QĐ bố trí TĐC" & thông báo Phường quản lý vị trí nền đất
+                if ($canEditQd && $hasActiveQd && ($model->da_chuyen_hd || in_array((int) ($oldAttrs['tiendo_id'] ?? 0), [2, 3], true))) {
+                    $userId = Yii::$app->user->id ?? null;
+                    $pxId = AuthService::getPhuongxaId();
+                    $model->tiendo_id = 3;
+                    $model->da_chuyen_hd = true;
+                    $model->chuyen_hd_at = date('Y-m-d H:i:s');
+                    $model->chuyen_hd_by = $userId;
+                    if (!$model->qd_banhanh_px_id && $pxId) {
+                        $model->qd_banhanh_px_id = $pxId;
+                    }
+                    $model->qd_banhanh_by = $userId;
+                    $model->qd_banhanh_at = date('Y-m-d H:i:s');
+                    $model->save(false);
+
+                    $labelNen = $model->nd_madinhdanh ?: ($model->sohieu_can ?: ('#' . $model->id));
+                    $khuTen = $model->khuTdc ? (' (' . $model->khuTdc->ten_khu . ')') : '';
+                    $wardId = (int) ($model->phuongxa_id ?: ($model->khuTdc ? $model->khuTdc->phuongxa_id : 0));
+                    if ($wardId > 0) {
+                        NotificationService::notifyWardUsers(
+                            $wardId,
+                            'hopdong_bangiao',
+                            "Cập nhật QĐ bố trí Nền đất {$labelNen}",
+                            "UBND Phường/Xã vừa cập nhật/bổ sung Quyết định bố trí cho Nền đất {$labelNen}{$khuTen}. Tiến độ đã chuyển về \"Đã có quyết định bố trí tái định cư\" để phường quản lý rà soát hợp đồng.",
+                            Url::to(['/quanlynha/hop-dong/index', 'tab' => 'nendat']),
+                            ['module' => 'quanlynha', 'ref_table' => 'nen_dat', 'ref_id' => $model->id, 'exclude_user_id' => $userId]
+                        );
+                    }
                 }
                 if ($canEditCore) {
                     $this->uploadFiles($model);
@@ -411,8 +443,18 @@ class NenDatController extends BaseController
         $khuTen = $model->khuTdc ? (' (' . $model->khuTdc->ten_khu . ')') : '';
         $wardId = (int) ($model->phuongxa_id ?: ($model->khuTdc ? $model->khuTdc->phuongxa_id : 0));
 
+        if ($wardId > 0) {
+            NotificationService::notifyWardUsers(
+                $wardId,
+                'huy_qd_botri',
+                "QĐ bố trí không sử dụng nữa: Nền đất {$labelNen}",
+                "UBND P-X đã đánh dấu Nền đất {$labelNen}{$khuTen} không sử dụng QĐ bố trí nữa (Số VB: {$soQdHuy}). Vui lòng kiểm tra và xác nhận chuyển về Chưa bố trí.",
+                Url::to(['/quanly/nen-dat/view', 'id' => $model->id]),
+                ['module' => 'nen_dat', 'ref_table' => 'nen_dat', 'ref_id' => $model->id]
+            );
+        }
         NotificationService::notifyRoleCodes(
-            [AuthService::ROLE_PHUONGXA, AuthService::ROLE_PHUONGXA_NENDAT, AuthService::ROLE_QUANLY_NENDAT, AuthService::ROLE_SOXAYDUNG],
+            [AuthService::ROLE_QUANLY_NENDAT, AuthService::ROLE_SOXAYDUNG],
             'huy_qd_botri',
             "QĐ bố trí không sử dụng nữa: Nền đất {$labelNen}",
             "UBND P-X đã đánh dấu Nền đất {$labelNen}{$khuTen} không sử dụng QĐ bố trí nữa (Số VB: {$soQdHuy}). Vui lòng kiểm tra và xác nhận chuyển về Chưa bố trí.",
@@ -454,6 +496,14 @@ class NenDatController extends BaseController
             $model->qd_khong_sudung = false;
             $model->trangthai_boctham = false;
             $model->ngay_boctham = null;
+            $model->da_chuyen_hd = false;
+            $model->chuyen_hd_at = null;
+            $model->chuyen_hd_by = null;
+            $model->qd_banhanh_px_id = null;
+            $model->qd_banhanh_by = null;
+            $model->qd_banhanh_at = null;
+            $model->ban_giao_at = null;
+            $model->ban_giao_by = null;
             $model->save(false);
 
             Yii::$app->db->createCommand()->delete('dot_nendat', ['nendat_id' => $model->id])->execute();
@@ -478,6 +528,26 @@ class NenDatController extends BaseController
 
         Yii::$app->session->setFlash('success', 'Đã chuyển Nền đất về trạng thái "Chưa bố trí" và tự động giải phóng khỏi Đợt đăng ký / Bốc thăm cũ.');
         return $this->redirect(['view', 'id' => $model->id]);
+    }
+
+    /**
+     * Xem lộ trình xử lý hồ sơ Nền đất (Modal AJAX hoặc trang riêng).
+     */
+    public function actionTimeline($id)
+    {
+        $model = $this->findModel($id);
+        if (Yii::$app->request->isAjax) {
+            return $this->renderAjax('/common/_ho_so_timeline', [
+                'model' => $model,
+                'type' => 'nendat',
+                'isModal' => true,
+            ]);
+        }
+        return $this->render('/common/_ho_so_timeline', [
+            'model' => $model,
+            'type' => 'nendat',
+            'isModal' => false,
+        ]);
     }
 
     /**

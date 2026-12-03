@@ -189,17 +189,19 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                                     'pluginOptions' => ['allowClear' => true],
                                 ]) ?>
                             </div>
-                            <div class="col-md-4 col-lg-2">
-                                <?= $form->field($model, 'tiendo_id')->widget(Select2::class, [
-                                    'data' => $tiendoData,
-                                    'options' => [
-                                        'placeholder' => 'Chọn tiến độ...',
-                                        'required' => true,
-                                    ],
-                                    'pluginOptions' => [
-                                        'allowClear' => false,
-                                    ],
-                                ]) ?>
+                            <div class="col-md-4 col-lg-4">
+                                <div class="mb-3">
+                                    <label class="form-label">Tiến độ bố trí</label>
+                                    <?php
+                                        $tdId = (int) ($model->tiendo_id ?: 1);
+                                        $tdName = $tiendoData[$tdId] ?? 'Chưa bố trí';
+                                        $tdClass = ($tdId === 2) ? 'bg-success text-white' : (($tdId === 3) ? 'bg-primary text-white' : 'bg-secondary text-white');
+                                    ?>
+                                    <div class="form-control bg-light d-flex align-items-center justify-content-between">
+                                        <span class="badge <?= $tdClass ?> px-2 py-1"><?= Html::encode($tdName) ?></span>
+                                        <small class="text-muted fst-italic">Tự động cập nhật theo quy trình</small>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -253,7 +255,6 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                             <div class="col-md-6 col-lg-3">
                                 <?= $form->field($model, 'ma_qd_botri')->textInput(['maxlength' => true]) ?>
                             </div>
-                            
                             <div class="col-lg-9">
                                 <?= $form->field($model, 'da_boithuong_id')->widget(Select2::class, [
                                     'options' => ['placeholder' => 'Chọn dự án bồi thường...'],
@@ -262,39 +263,10 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                                 ]) ?>
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-md-4 col-lg-4">
-                                <?= $form->field($model, 'hinhthucbotri_id')->widget(Select2::class, [
-                                    'data' => ArrayHelper::map(DmHinhthucbotri::find()->where(['status' => 1])->all(), 'id', 'ten'),
-                                    'options' => ['placeholder' => 'Chọn hình thức bố trí...'],
-                                    'pluginOptions' => ['allowClear' => true],
-                                ]) ?>
-                            </div>
-                            <div class="col-md-4 col-lg-4">
-                                <?= $form->field($model, 'thoi_han_su_dung')->textInput(['maxlength' => true]) ?>
-                            </div>
-                            <div class="col-md-4 col-lg-4">
-                                <?= $form->field($model, 'ngay_hethan_botri')->widget(DatePicker::class, $dateOptions('ngay_hethan_botri')) ?>
-                            </div>
-                        </div>
 
                         <div class="row">
-                            <div class="col-12">
-                                <div class="form-subtitle">Quyết định bố trí ban đầu</div>
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <?= $form->field($model, 'quyetdinh')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <?= $form->field($model, 'ngayqd_botri_bandau')->widget(DatePicker::class, $dateOptions('ngayqd_botri_bandau')) ?>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <?= $form->field($model, 'noiqd_botri_bandau')->textInput(['maxlength' => true]) ?>
-                                    </div>
-                                </div>
-                            </div>
                             <div class="col-12 mt-2">
-                                <div class="form-subtitle">Quyết định bố trí điều chỉnh</div>
+                                <div class="form-subtitle">Quyết định bố trí tái định cư (ban đầu và điều chỉnh/bổ sung)</div>
                                 <?= $this->render('/common/_qd_dieuchinh_table', [
                                     'models' => $model->qdDieuChinhs,
                                     'canEdit' => $canEditQd,
@@ -314,6 +286,21 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                         <h6><span class="step">4</span> Hợp đồng &amp; Bàn giao</h6>
                     </div>
                     <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'hinhthucbotri_id')->widget(Select2::class, [
+                                    'data' => ArrayHelper::map(DmHinhthucbotri::find()->where(['status' => 1])->all(), 'id', 'ten'),
+                                    'options' => ['placeholder' => 'Chọn hình thức bố trí...'],
+                                    'pluginOptions' => ['allowClear' => true],
+                                ]) ?>
+                            </div>
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'thoi_han_su_dung')->textInput(['maxlength' => true]) ?>
+                            </div>
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'ngay_hethan_botri')->widget(DatePicker::class, $dateOptions('ngay_hethan_botri')) ?>
+                            </div>
+                        </div>
                         <div class="row">
                             <div class="col-md-6 col-lg-3">
                                 <?= $form->field($model, 'so_hd')->textInput(['maxlength' => true]) ?>

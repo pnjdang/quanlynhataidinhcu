@@ -477,22 +477,7 @@ $countNenDatDaBoTri = (int) ($nenDatByTiendo[3] ?? 0);
             ]) ?>
         </div>
 
-        <div class="approval-list-index mb-4">
-            <?= GridView::widget([
-                'dataProvider' => $dataProviderApproval,
-                'columns' => require(__DIR__ . '/_columns_approval.php'),
-                'striped' => true,
-                'condensed' => true,
-                'responsive' => false,
-                'panelPrefix' => 'block ',
-                'panel' => [
-                    'type' => ' block-themed',
-                    'headingOptions' => ['class' => 'block-header d-block bg-warning'],
-                    'heading' => '<i class="fa fa-check-square me-2"></i> ' .  'Danh sách hồ sơ chờ phê duyệt',
-                    'footerOptions' => ['class' => 'ps-4 pb-3']
-                ]
-            ]) ?>
-        </div>
+        <div class="chungcu-list-index mb-4">
 
         <div class="dangky-list-index mb-4" id="section-dangky">
             <?= GridView::widget([

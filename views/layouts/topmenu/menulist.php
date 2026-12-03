@@ -26,7 +26,7 @@ class menulist
                     'url' => '/phuongxa/duan-dtc/index',
                 ],
                 [
-                    'name' => 'Quỹ Căn hộ & Nền đất quản lý',
+                    'name' => 'Căn hộ và nền đất liên quan',
                     'icon' => 'fa fa-layer-group',
                     'url' => '/phuongxa/quy-nha-dat/index',
                 ],

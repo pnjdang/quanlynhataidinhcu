@@ -167,17 +167,19 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                                     ],
                                 ]) ?>
                             </div>
-                            <div class="col-md-3">
-                                <?= $form->field($model, 'tiendo_id')->widget(Select2::class, [
-                                    'data' => $tiendoData,
-                                    'options' => [
-                                        'placeholder' => 'Chọn tiến độ...',
-                                        'required' => true,
-                                    ],
-                                    'pluginOptions' => [
-                                        'allowClear' => false,
-                                    ],
-                                ]) ?>
+                            <div class="col-md-5">
+                                <div class="mb-3">
+                                    <label class="form-label">Tiến độ bố trí</label>
+                                    <?php
+                                        $tdId = (int) ($model->tiendo_id ?: 1);
+                                        $tdName = $tiendoData[$tdId] ?? 'Chưa bố trí';
+                                        $tdClass = ($tdId === 2) ? 'bg-success text-white' : (($tdId === 3) ? 'bg-primary text-white' : 'bg-secondary text-white');
+                                    ?>
+                                    <div class="form-control bg-light d-flex align-items-center justify-content-between">
+                                        <span class="badge <?= $tdClass ?> px-2 py-1"><?= Html::encode($tdName) ?></span>
+                                        <small class="text-muted fst-italic">Tự động cập nhật theo quy trình</small>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -354,54 +356,44 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                     </div>
                     <div class="card-body">
                         <div class="row mb-3">
-                            <div class="col-md-3">
+                            <div class="col-md-4 col-lg-3">
                                 <?= $form->field($model, 'ma_qd_botri')->textInput(['maxlength' => true]) ?>
                             </div>
-                            <div class="col-md-3">
-                                <?= $form->field($model, 'da_boithuong')->textInput(['maxlength' => true]) ?>
-                            </div>
-                            <div class="col-md-3">
-                                <?= $form->field($model, 'hinhthuc_botri')->textInput(['maxlength' => true]) ?>
-                            </div>
-                            <div class="col-md-3">
-                                <?= $form->field($model, 'thoihan_sudung')->textInput(['maxlength' => true]) ?>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-md-4">
-                                <?= $form->field($model, 'soqd_botri_bandau')->textInput(['maxlength' => true]) ?>
-                            </div>
-                            <div class="col-md-4">
-                                <?= $form->field($model, 'ngayqd_botri_bandau')->widget(DatePicker::class, [
-                                    'options' => [
-                                        'placeholder' => 'Chọn ngày...',
-                                        'value' => $model::formatDateDisplay($model->ngayqd_botri_bandau)
+                            <div class="col-md-8 col-lg-9">
+                                <?php
+                                    $cleanDaText = function ($text) {
+                                        return str_replace(["\r", "\n", "'", '"'], [' ', ' ', '’', '”'], (string) $text);
+                                    };
+                                    $initDaText = $model->duanBoithuong
+                                        ? $cleanDaText($model->duanBoithuong->ten . ($model->duanBoithuong->ma ? ' (' . $model->duanBoithuong->ma . ')' : ''))
+                                        : $cleanDaText($model->da_boithuong);
+                                ?>
+                                <?= $form->field($model, 'da_boithuong_id')->widget(Select2::class, [
+                                    'options' => ['placeholder' => 'Chọn dự án bồi thường...'],
+                                    'pluginOptions' => [
+                                        'allowClear' => true,
+                                        'minimumInputLength' => 2,
+                                        'ajax' => [
+                                            'url' => Url::to(['duan-dtc/list']),
+                                            'dataType' => 'json',
+                                            'delay' => 250,
+                                            'data' => new \yii\web\JsExpression('function(params){return {q:params.term};}')
+                                        ],
+                                        'escapeMarkup' => new \yii\web\JsExpression('function(markup){return markup;}'),
+                                        'templateResult' => new \yii\web\JsExpression('function(data){return data.text;}'),
+                                        'templateSelection' => new \yii\web\JsExpression('function(data){return data.text;}'),
                                     ],
-                                    'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
-                                ]); ?>
-                            </div>
-                            <div class="col-md-4">
-                                <?= $form->field($model, 'noiqd_botri_bandau')->textInput(['maxlength' => true]) ?>
+                                    'initValueText' => $initDaText,
+                                ]) ?>
                             </div>
                         </div>
-                        <div class="row mb-3">
+                        <div class="row mb-2">
                             <div class="col-12">
-                                <label class="form-label fw-bold text-dark">Quyết định bố trí điều chỉnh</label>
+                                <label class="form-label fw-bold text-dark">Quyết định bố trí tái định cư (ban đầu và điều chỉnh/bổ sung)</label>
                                 <?= $this->render('/common/_qd_dieuchinh_table', [
                                     'models' => $model->qdDieuChinhs,
                                     'canEdit' => $canEditQd,
                                 ]) ?>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-4">
-                                <?= $form->field($model, 'ngay_hethan_botri')->widget(DatePicker::class, [
-                                    'options' => [
-                                        'placeholder' => 'Chọn ngày...',
-                                        'value' => $model::formatDateDisplay($model->ngay_hethan_botri)
-                                    ],
-                                    'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
-                                ]); ?>
                             </div>
                         </div>
                     </div>
@@ -419,6 +411,23 @@ if (!$model->tiendo_id && !empty($tiendoData)) {
                             $model->banve_raso = in_array($model->banve_raso, [true, 't', 1, '1'], true) ? 1 : 0;
                             $model->hd_tragop = in_array($model->hd_tragop, [true, 't', 1, '1'], true) ? 1 : 0;
                         ?>
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'hinhthuc_botri')->textInput(['maxlength' => true]) ?>
+                            </div>
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'thoihan_sudung')->textInput(['maxlength' => true]) ?>
+                            </div>
+                            <div class="col-md-4">
+                                <?= $form->field($model, 'ngay_hethan_botri')->widget(DatePicker::class, [
+                                    'options' => [
+                                        'placeholder' => 'Chọn ngày...',
+                                        'value' => $model::formatDateDisplay($model->ngay_hethan_botri)
+                                    ],
+                                    'pluginOptions' => ['autoclose' => true, 'format' => 'dd/mm/yyyy']
+                                ]); ?>
+                            </div>
+                        </div>
                         <div class="row mb-3">
                             <div class="col-md-2">
                                 <?= $form->field($model, 'so_hd')->textInput(['maxlength' => true]) ?>

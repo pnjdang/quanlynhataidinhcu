@@ -39,11 +39,6 @@ class CanHoController extends BaseController
         'ma_qd_botri',
         'da_boithuong_id',
         'da_boithuong',
-        'hinhthucbotri_id',
-        'hinhthuc_botri',
-        'thoi_han_su_dung',
-        'thoihan_sudung',
-        'ngay_hethan_botri',
         'quyetdinh',
         'soqd_botri_bandau',
         'ngayqd_botri_bandau',
@@ -130,6 +125,7 @@ class CanHoController extends BaseController
 
         $request = Yii::$app->request;
         $model = new CanHo();
+        $model->tiendo_id = 1; // Mặc định tạo mới là Chưa bố trí
         if ($request->get('chungcu_id')) {
             $model->chungcu_id = $request->get('chungcu_id');
         }
@@ -152,19 +148,34 @@ class CanHoController extends BaseController
                     'footer' => Html::button('Lưu', ['class' => 'btn btn-primary float-start', 'type' => "submit"]) .
                         Html::button('Đóng', ['class' => 'btn btn-light float-end', 'data-bs-dismiss' => "modal"])
                 ];
-            } else if ($model->load($request->post()) && $model->save()) {
-                if ($request->post('chuho_submitted') !== null || $request->post('ChuHo') !== null) {
-                    ChuHo::saveForCanHo($model->id, $request->post('ChuHo', []));
+            } else if ($model->load($request->post())) {
+                $model->tiendo_id = 1;
+                if ($model->save()) {
+                    if ($request->post('chuho_submitted') !== null || $request->post('ChuHo') !== null) {
+                        ChuHo::saveForCanHo($model->id, $request->post('ChuHo', []));
+                    }
+                    if ($canEditQd && ($request->post('qd_dieuchinh_submitted') !== null || $request->post('QdDieuChinh') !== null)) {
+                        QdBotriDieuchinh::saveForObject(QdBotriDieuchinh::TYPE_CAN_HO, $model->id, $request->post('QdDieuChinh', []));
+                    }
+                    $this->handleUpload($model);
+                    return [
+                        'forceReload' => '#crud-datatable-pjax',
+                        'title' => "Thêm mới Căn hộ",
+                        'content' => '<span class="text-success">Thêm mới Căn hộ thành công</span>',
+                        'footer' => Html::a('Tiếp tục thêm mới', ['create'], ['class' => 'btn btn-primary float-start', 'role' => 'modal-remote']) .
+                            Html::button('Đóng', ['class' => 'btn btn-light float-end', 'data-bs-dismiss' => "modal"])
+                    ];
                 }
-                if ($canEditQd && ($request->post('qd_dieuchinh_submitted') !== null || $request->post('QdDieuChinh') !== null)) {
-                    QdBotriDieuchinh::saveForObject(QdBotriDieuchinh::TYPE_CAN_HO, $model->id, $request->post('QdDieuChinh', []));
-                }
-                $this->handleUpload($model);
                 return [
-                    'forceReload' => '#crud-datatable-pjax',
                     'title' => "Thêm mới Căn hộ",
-                    'content' => '<span class="text-success">Thêm mới Căn hộ thành công</span>',
-                    'footer' => Html::a('Tiếp tục thêm mới', ['create'], ['class' => 'btn btn-primary float-start', 'role' => 'modal-remote']) .
+                    'content' => $this->renderAjax('create', [
+                        'model' => $model,
+                        'danhmuc' => $danhmuc,
+                        'existingFiles' => [],
+                        'canEditCore' => $canEditCore,
+                        'canEditQd' => $canEditQd,
+                    ]),
+                    'footer' => Html::button('Lưu', ['class' => 'btn btn-primary float-start', 'type' => "submit"]) .
                         Html::button('Đóng', ['class' => 'btn btn-light float-end', 'data-bs-dismiss' => "modal"])
                 ];
             } else {
@@ -182,24 +193,26 @@ class CanHoController extends BaseController
                 ];
             }
         } else {
-            if ($model->load($request->post()) && $model->save()) {
-                if ($request->post('chuho_submitted') !== null || $request->post('ChuHo') !== null) {
-                    ChuHo::saveForCanHo($model->id, $request->post('ChuHo', []));
+            if ($model->load($request->post())) {
+                $model->tiendo_id = 1;
+                if ($model->save()) {
+                    if ($request->post('chuho_submitted') !== null || $request->post('ChuHo') !== null) {
+                        ChuHo::saveForCanHo($model->id, $request->post('ChuHo', []));
+                    }
+                    if ($canEditQd && ($request->post('qd_dieuchinh_submitted') !== null || $request->post('QdDieuChinh') !== null)) {
+                        QdBotriDieuchinh::saveForObject(QdBotriDieuchinh::TYPE_CAN_HO, $model->id, $request->post('QdDieuChinh', []));
+                    }
+                    $this->handleUpload($model);
+                    return $this->redirect(['index']);
                 }
-                if ($canEditQd && ($request->post('qd_dieuchinh_submitted') !== null || $request->post('QdDieuChinh') !== null)) {
-                    QdBotriDieuchinh::saveForObject(QdBotriDieuchinh::TYPE_CAN_HO, $model->id, $request->post('QdDieuChinh', []));
-                }
-                $this->handleUpload($model);
-                return $this->redirect(['index']);
-            } else {
-                return $this->render('create', [
-                    'model' => $model,
-                    'danhmuc' => $danhmuc,
-                    'existingFiles' => [],
-                    'canEditCore' => $canEditCore,
-                    'canEditQd' => $canEditQd,
-                ]);
             }
+            return $this->render('create', [
+                'model' => $model,
+                'danhmuc' => $danhmuc,
+                'existingFiles' => [],
+                'canEditCore' => $canEditCore,
+                'canEditQd' => $canEditQd,
+            ]);
         }
     }
 
@@ -256,13 +269,47 @@ class CanHoController extends BaseController
         $saved = false;
         if ($request->isPost && $model->load($request->post())) {
             $this->applySectionUpdate($model, $oldAttrs, $canEditCore, $canEditQd);
+            // Tiến độ bố trí tự động điều khiển theo quy trình, không cho phép sửa tay qua form
+            $model->tiendo_id = $oldAttrs['tiendo_id'] ?? 1;
             $saved = $model->save();
             if ($saved) {
                 if ($canEditCore && ($request->post('chuho_submitted') !== null || $request->post('ChuHo') !== null)) {
                     ChuHo::saveForCanHo($model->id, $request->post('ChuHo', []));
                 }
+                $hasActiveQd = false;
                 if ($canEditQd && ($request->post('qd_dieuchinh_submitted') !== null || $request->post('QdDieuChinh') !== null)) {
-                    QdBotriDieuchinh::saveForObject(QdBotriDieuchinh::TYPE_CAN_HO, $model->id, $request->post('QdDieuChinh', []));
+                    $hasActiveQd = QdBotriDieuchinh::saveForObject(QdBotriDieuchinh::TYPE_CAN_HO, $model->id, $request->post('QdDieuChinh', []));
+                }
+                // Nếu Phường/Xã cập nhật lại QĐ ban hành (đính kèm QĐ bổ sung) trên căn hộ đã có QĐ/Bàn giao -> trả về "Đã có QĐ bố trí TĐC" & thông báo ĐV QLN&GĐXD
+                if ($canEditQd && $hasActiveQd && ($model->da_chuyen_hd || in_array((int) ($oldAttrs['tiendo_id'] ?? 0), [2, 3], true))) {
+                    $userId = Yii::$app->user->id ?? null;
+                    $pxId = AuthService::getPhuongxaId();
+                    $model->tiendo_id = 3;
+                    $model->da_chuyen_hd = true;
+                    $model->chuyen_hd_at = date('Y-m-d H:i:s');
+                    $model->chuyen_hd_by = $userId;
+                    if (!$model->qd_banhanh_px_id && $pxId) {
+                        $model->qd_banhanh_px_id = $pxId;
+                    }
+                    $model->qd_banhanh_by = $userId;
+                    $model->qd_banhanh_at = date('Y-m-d H:i:s');
+                    $model->save(false);
+
+                    $labelCan = $model->ch_madinhdanh ?: ($model->sohieu_can ?: ('#' . $model->id));
+                    $ccTen = $model->chungcu ? (' (' . $model->chungcu->ten_chungcu . ')') : '';
+                    NotificationService::notifyRoleCodes(
+                        [AuthService::ROLE_DONVIQUANLY, AuthService::ROLE_QUANLY_CANHO, AuthService::ROLE_SOXAYDUNG],
+                        'hopdong_bangiao',
+                        "Cập nhật QĐ bố trí Căn hộ {$labelCan}",
+                        "UBND Phường/Xã vừa cập nhật/bổ sung Quyết định bố trí cho Căn hộ {$labelCan}{$ccTen}. Tiến độ đã chuyển về \"Đã có quyết định bố trí tái định cư\" để đơn vị quản lý rà soát hợp đồng.",
+                        Url::to(['/quanlynha/hop-dong/index']),
+                        [
+                            'module' => 'quanlynha',
+                            'ref_table' => 'can_ho',
+                            'ref_id' => $model->id,
+                            'exclude_user_id' => $userId,
+                        ]
+                    );
                 }
                 if ($canEditCore) {
                     $this->handleUpload($model);
@@ -448,6 +495,14 @@ class CanHoController extends BaseController
             $model->qd_khong_sudung = false;
             $model->trangthai_boctham = false;
             $model->ngay_boctham = null;
+            $model->da_chuyen_hd = false;
+            $model->chuyen_hd_at = null;
+            $model->chuyen_hd_by = null;
+            $model->qd_banhanh_px_id = null;
+            $model->qd_banhanh_by = null;
+            $model->qd_banhanh_at = null;
+            $model->ban_giao_at = null;
+            $model->ban_giao_by = null;
             $model->save(false);
 
             Yii::$app->db->createCommand()->delete('dot_canho', ['canho_id' => $model->id])->execute();
@@ -757,6 +812,26 @@ class CanHoController extends BaseController
             return ['success' => true];
         }
         return ['success' => false, 'message' => 'Lỗi khi xóa file.'];
+    }
+
+    /**
+     * Xem lộ trình xử lý hồ sơ Căn hộ (Modal AJAX hoặc trang riêng).
+     */
+    public function actionTimeline($id)
+    {
+        $model = $this->findModel($id);
+        if (Yii::$app->request->isAjax) {
+            return $this->renderAjax('/common/_ho_so_timeline', [
+                'model' => $model,
+                'type' => 'canho',
+                'isModal' => true,
+            ]);
+        }
+        return $this->render('/common/_ho_so_timeline', [
+            'model' => $model,
+            'type' => 'canho',
+            'isModal' => false,
+        ]);
     }
 
     /**

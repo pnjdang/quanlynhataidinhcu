@@ -65,7 +65,7 @@ return [
                 $id = is_array($model) ? ($model['id'] ?? null) : ($model->id ?? null);
                 return Html::a(
                     'Tạo đợt đăng ký TĐC',
-                    ['/quanly/dot-dangky/create', 'duan_id' => $id],
+                    ['/quanly/dot-dangky/create', 'duan_id' => $id, 'from' => 'phuongxa'],
                     [
                         'class' => 'btn btn-primary btn-sm',
                         'data-pjax' => 0,

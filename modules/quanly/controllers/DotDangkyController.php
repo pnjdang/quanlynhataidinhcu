@@ -26,6 +26,8 @@ use yii\web\UploadedFile;
 use app\modules\commons\models\SysFiles;
 use app\modules\services\AuthService;
 use app\modules\services\QuytrinhService;
+use app\modules\quanly\models\QdBotriDieuchinh;
+use app\modules\quanly\services\NotificationService;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use yii\data\ActiveDataProvider;
 
@@ -36,6 +38,55 @@ class DotDangkyController extends BaseController
 {
 
     public $title = "Đợt đăng ký";
+
+    /**
+     * Xác định người dùng đang thao tác từ phân hệ Phường/Xã hay Quản trị đợt đăng ký,
+     * lưu giữ ngữ cảnh để nút Quay lại / Breadcrumb không bị lạc khỏi /phuongxa/duan-dtc/index.
+     */
+    public function isFromPhuongXa()
+    {
+        $req = Yii::$app->request;
+        $fromParam = $req->get('from', $req->post('from'));
+        if ($fromParam === 'phuongxa') {
+            Yii::$app->session->set('dot_dangky_from_ctx', 'phuongxa');
+            return true;
+        }
+        if ($fromParam === 'quanly') {
+            Yii::$app->session->set('dot_dangky_from_ctx', 'quanly');
+            return false;
+        }
+        if (!AuthService::isAdmin() && AuthService::getPhuongxaId() > 0) {
+            return true;
+        }
+        $ref = (string) ($req->referrer ?? '');
+        if ($ref !== '' && strpos($ref, '/phuongxa/duan-dtc') !== false) {
+            Yii::$app->session->set('dot_dangky_from_ctx', 'phuongxa');
+            return true;
+        }
+        if ($ref !== '' && strpos($ref, '/quanly/dot-dangky/index') !== false) {
+            Yii::$app->session->set('dot_dangky_from_ctx', 'quanly');
+            return false;
+        }
+        return Yii::$app->session->get('dot_dangky_from_ctx') === 'phuongxa';
+    }
+
+    public function getBackListUrl()
+    {
+        return $this->isFromPhuongXa() ? ['/phuongxa/duan-dtc/index'] : ['index'];
+    }
+
+    public function getBackListLabel()
+    {
+        return $this->isFromPhuongXa() ? 'Dự án & Đợt đăng ký TĐC' : 'Danh sách đợt đăng ký';
+    }
+
+    public function withContextParams(array $params = [])
+    {
+        if ($this->isFromPhuongXa()) {
+            $params['from'] = 'phuongxa';
+        }
+        return $params;
+    }
 
     /**
      * Lists all DotDangky models.
@@ -69,15 +120,13 @@ class DotDangkyController extends BaseController
      */
     public function actionView($id)
     {
-        $model = DotDangky::findOne($id);
-        if (!$model) {
-            throw new NotFoundHttpException('The requested page does not exist.');
-        }
+        $model = $this->findModel($id);
+        $this->isFromPhuongXa();
 
         $canHos = CanHo::find()
             ->alias('ch')
             ->innerJoin('dot_canho dc', 'dc.canho_id = ch.id')
-            ->with(['chungcu'])
+            ->with(['chungcu', 'tiendo', 'qdDieuChinhs'])
             ->where(['dc.dot_id' => $id])
             ->orderBy(['ch.chungcu_id' => SORT_ASC, 'ch.khoi' => SORT_ASC, 'ch.tang' => SORT_ASC, 'ch.sohieu_can' => SORT_ASC])
             ->all();
@@ -85,13 +134,15 @@ class DotDangkyController extends BaseController
         $nenDats = NenDat::find()
             ->alias('nd')
             ->innerJoin('dot_nendat dn', 'dn.nendat_id = nd.id')
-            ->with(['khuTdc'])
+            ->with(['khuTdc', 'tiendo', 'qdDieuChinhs'])
             ->where(['dn.dot_id' => $id])
             ->orderBy(['nd.khu_tdc_id' => SORT_ASC, 'nd.sohieu_can' => SORT_ASC])
             ->all();
 
         $units = [];
         foreach ($canHos as $ch) {
+            $qds = $ch->qdDieuChinhs ?? [];
+            $soQd = !empty($qds) ? $qds[0]->so_qd : ($ch->quyetdinh ?: $ch->soqd_botri_bandau);
             $units[] = [
                 'type' => 'canho',
                 'id' => $ch->id,
@@ -102,6 +153,9 @@ class DotDangkyController extends BaseController
                 'giatri_hd' => $ch->giatri_hd,
                 'chuho' => $ch->chuho_1,
                 'is_boctham' => self::toBool($ch->trangthai_boctham),
+                'tiendo_id' => (int) ($ch->tiendo_id ?: 1),
+                'tiendo_name' => $ch->tiendo ? $ch->tiendo->ten : 'Chưa bố trí',
+                'so_qd' => $soQd,
                 'view_url' => \yii\helpers\Url::to(['/quanly/can-ho/view', 'id' => $ch->id]),
             ];
         }
@@ -111,6 +165,8 @@ class DotDangkyController extends BaseController
             if (!empty($nd->soto_bando) || !empty($nd->sothua)) {
                 $subInfo[] = 'Thửa ' . ($nd->sothua ?: '-') . '/Tờ ' . ($nd->soto_bando ?: '-');
             }
+            $qds = $nd->qdDieuChinhs ?? [];
+            $soQd = !empty($qds) ? $qds[0]->so_qd : ($nd->soqd_botri_bandau ?: $nd->quyetdinh);
             $units[] = [
                 'type' => 'nendat',
                 'id' => $nd->id,
@@ -121,6 +177,9 @@ class DotDangkyController extends BaseController
                 'giatri_hd' => $nd->giatri_hd,
                 'chuho' => $nd->chuho_1,
                 'is_boctham' => self::toBool($nd->trangthai_boctham),
+                'tiendo_id' => (int) ($nd->tiendo_id ?: 1),
+                'tiendo_name' => $nd->tiendo ? $nd->tiendo->ten : 'Chưa bố trí',
+                'so_qd' => $soQd,
                 'view_url' => \yii\helpers\Url::to(['/quanly/nen-dat/view', 'id' => $nd->id]),
             ];
         }
@@ -208,13 +267,14 @@ class DotDangkyController extends BaseController
                 );
             } catch (\Throwable $e) {
             }
-            return $this->redirect(['/quanly/dot-dangky/select-ccktdc', 'id' => $model->id]);
+            return $this->redirect($this->withContextParams(['/quanly/dot-dangky/select-ccktdc', 'id' => $model->id]));
         }
 
         return $this->render('@app/modules/quanly/views/dot-dangky/create', [
             'model' => $model,
             'duan' => $duan,
             'existingFiles' => $existingFiles,
+            'fromPhuongXa' => $this->isFromPhuongXa(),
         ]);
     }
 
@@ -426,6 +486,7 @@ class DotDangkyController extends BaseController
     public function actionSelectCcktdc($id)
     {
         $model = $this->findModel($id);
+        $this->isFromPhuongXa();
         $duan = $model->duanDtc;
         $isDuanDacBiet = $duan && ($duan->truonghop_dacbiet === true || $duan->truonghop_dacbiet === 't' || $duan->truonghop_dacbiet == 1 || $duan->truonghop_dacbiet === '1');
 
@@ -1104,31 +1165,32 @@ class DotDangkyController extends BaseController
                     : "";
                 if ($submitType === 'complete') {
                     Yii::$app->session->setFlash('success', 'Đã lưu danh mục căn hộ/nền đất được chọn và hoàn tất đợt đăng ký.' . $extraMsg);
-                    return $this->redirect(['view', 'id' => $id]);
+                    return $this->redirect($this->withContextParams(['view', 'id' => $id]));
                 } else {
                     Yii::$app->session->setFlash('success', 'Đã lưu danh mục căn hộ/nền đất được chọn.' . $extraMsg);
-                    return $this->redirect(['select-boctham', 'id' => $id]);
+                    return $this->redirect($this->withContextParams(['select-boctham', 'id' => $id]));
                 }
             } catch (\Exception $e) {
                 $transaction->rollBack();
                 Yii::$app->session->setFlash('error', 'Lỗi khi lưu dữ liệu: ' . $e->getMessage());
-                return $this->redirect(['select-ccktdc', 'id' => $id]);
+                return $this->redirect($this->withContextParams(['select-ccktdc', 'id' => $id]));
             }
         }
-        return $this->redirect(['select-ccktdc', 'id' => $id]);
+        return $this->redirect($this->withContextParams(['select-ccktdc', 'id' => $id]));
     }
 
     /**
-     * Bước 3: Danh sách căn hộ / nền đất đã chọn ở Bước 2 để tiến hành bốc thăm.
+     * Bước 3: Danh sách căn hộ / nền đất đã chọn ở Bước 2 để tiến hành bốc thăm và ban hành QĐ bố trí.
      */
     public function actionSelectBoctham($id)
     {
         $model = $this->findModel($id);
+        $this->isFromPhuongXa();
 
         $canHos = CanHo::find()
             ->alias('ch')
             ->innerJoin('dot_canho dc', 'dc.canho_id = ch.id')
-            ->with(['chungcu', 'chuHos'])
+            ->with(['chungcu', 'chuHos', 'tiendo', 'qdDieuChinhs'])
             ->where(['dc.dot_id' => $id])
             ->orderBy(['ch.chungcu_id' => SORT_ASC, 'ch.khoi' => SORT_ASC, 'ch.tang' => SORT_ASC, 'ch.sohieu_can' => SORT_ASC])
             ->all();
@@ -1136,21 +1198,42 @@ class DotDangkyController extends BaseController
         $nenDats = NenDat::find()
             ->alias('nd')
             ->innerJoin('dot_nendat dn', 'dn.nendat_id = nd.id')
-            ->with(['khuTdc', 'chuHos'])
+            ->with(['khuTdc', 'chuHos', 'tiendo', 'qdDieuChinhs'])
             ->where(['dn.dot_id' => $id])
             ->orderBy(['nd.khu_tdc_id' => SORT_ASC, 'nd.sohieu_can' => SORT_ASC])
             ->all();
+
+        // Đếm nhanh file minh chứng bốc thăm (BOCTHAM_FILE) theo từng đối tượng
+        $canhoIds = array_map(function ($x) { return (int) $x->id; }, $canHos);
+        $nendatIds = array_map(function ($x) { return (int) $x->id; }, $nenDats);
+        $btCountsCanho = empty($canhoIds) ? [] : (new \yii\db\Query())
+            ->select(['COUNT(*) AS cnt', 'object_id'])
+            ->from('sys_files')
+            ->where(['object_id' => $canhoIds, 'group_code' => 'BOCTHAM_FILE', 'object_type' => [CanHo::class, 'CanHo']])
+            ->groupBy('object_id')
+            ->indexBy('object_id')
+            ->column();
+        $btCountsNendat = empty($nendatIds) ? [] : (new \yii\db\Query())
+            ->select(['COUNT(*) AS cnt', 'object_id'])
+            ->from('sys_files')
+            ->where(['object_id' => $nendatIds, 'group_code' => 'BOCTHAM_FILE', 'object_type' => [NenDat::class, 'NenDat']])
+            ->groupBy('object_id')
+            ->indexBy('object_id')
+            ->column();
 
         $units = [];
         foreach ($canHos as $ch) {
             $chuhoList = !empty($ch->chuHos)
                 ? array_values(array_filter(\yii\helpers\ArrayHelper::getColumn($ch->chuHos, 'hoten')))
-                : [];
+                : (!empty($ch->chuho_1) ? [$ch->chuho_1] : []);
+            $qds = $ch->qdDieuChinhs ?? [];
+            $soQd = !empty($qds) ? $qds[0]->so_qd : ($ch->quyetdinh ?: $ch->soqd_botri_bandau);
 
             $units[] = [
                 'type' => 'canho',
                 'id' => $ch->id,
                 'code' => $ch->sohieu_can ?: ('Căn #' . $ch->id),
+                'madinhdanh' => $ch->ch_madinhdanh,
                 'building' => $ch->chungcu ? $ch->chungcu->ten_chungcu : '-',
                 'sub_info' => 'Khối ' . ($ch->khoi ?: '-') . ' / Tầng ' . ($ch->tang ?: '-'),
                 'dientich' => $ch->dientich,
@@ -1159,6 +1242,14 @@ class DotDangkyController extends BaseController
                 'chuho_list' => $chuhoList,
                 'is_boctham' => self::toBool($ch->trangthai_boctham),
                 'trangthai_dacbiet' => self::toBool($ch->trangthai_dacbiet),
+                'tiendo_id' => (int) ($ch->tiendo_id ?: 1),
+                'tiendo_name' => $ch->tiendo ? $ch->tiendo->ten : 'Chưa bố trí',
+                'da_chuyen_hd' => self::toBool($ch->da_chuyen_hd),
+                'qd_khong_sudung' => self::toBool($ch->qd_khong_sudung),
+                'so_qd' => $soQd,
+                'qd_count' => count($qds),
+                'boctham_files_count' => (int) ($btCountsCanho[$ch->id] ?? 0),
+                'view_url' => Url::to(['/quanly/can-ho/view', 'id' => $ch->id]),
             ];
         }
         foreach ($nenDats as $nd) {
@@ -1169,12 +1260,15 @@ class DotDangkyController extends BaseController
             }
             $chuhoList = !empty($nd->chuHos)
                 ? array_values(array_filter(\yii\helpers\ArrayHelper::getColumn($nd->chuHos, 'hoten')))
-                : [];
+                : (!empty($nd->chuho_1) ? [$nd->chuho_1] : []);
+            $qds = $nd->qdDieuChinhs ?? [];
+            $soQd = !empty($qds) ? $qds[0]->so_qd : ($nd->soqd_botri_bandau ?: $nd->quyetdinh);
 
             $units[] = [
                 'type' => 'nendat',
                 'id' => $nd->id,
                 'code' => $nd->sohieu_can ?: ('Nền #' . $nd->id),
+                'madinhdanh' => $nd->nd_madinhdanh,
                 'building' => $nd->khuTdc ? $nd->khuTdc->ten_khu : '-',
                 'sub_info' => !empty($subInfo) ? implode(' - ', $subInfo) : '-',
                 'dientich' => $nd->dientich,
@@ -1183,12 +1277,295 @@ class DotDangkyController extends BaseController
                 'chuho_list' => $chuhoList,
                 'is_boctham' => self::toBool($nd->trangthai_boctham),
                 'trangthai_dacbiet' => self::toBool($nd->trangthai_dacbiet),
+                'tiendo_id' => (int) ($nd->tiendo_id ?: 1),
+                'tiendo_name' => $nd->tiendo ? $nd->tiendo->ten : 'Chưa bố trí',
+                'da_chuyen_hd' => self::toBool($nd->da_chuyen_hd),
+                'qd_khong_sudung' => self::toBool($nd->qd_khong_sudung),
+                'so_qd' => $soQd,
+                'qd_count' => count($qds),
+                'boctham_files_count' => (int) ($btCountsNendat[$nd->id] ?? 0),
+                'view_url' => Url::to(['/quanly/nen-dat/view', 'id' => $nd->id]),
             ];
         }
 
         return $this->render('select_boctham', [
             'model' => $model,
             'units' => $units,
+        ]);
+    }
+
+    /**
+     * Modal "Bốc thăm": Cập nhật Trạng thái pháp lý, Tình trạng vật lý, Chủ hộ & Ủy quyền, và File minh chứng bốc thăm.
+     * Tự động đánh dấu Đã bốc thăm khi Lưu (tiến độ bố trí do hệ thống quản lý tự động).
+     */
+    public function actionBocthamModal($id, $dot_id, $type = 'canho')
+    {
+        $dot = $this->findModel($dot_id);
+        $this->ensureUnitInDot($type, $id, $dot->id);
+
+        if ($type === 'nendat') {
+            $model = NenDat::findOne($id);
+            if (!$model) throw new NotFoundHttpException('Nền đất không tồn tại.');
+            $folder = 'nen-dat';
+        } else {
+            $model = CanHo::findOne($id);
+            if (!$model) throw new NotFoundHttpException('Căn hộ không tồn tại.');
+            $folder = 'can-ho';
+        }
+
+        $request = Yii::$app->request;
+        if ($request->isPost) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            $oldTienDo = $model->tiendo_id ?: 1;
+            $model->load($request->post());
+            // Không cho chỉnh sửa thủ công tiendo_id tại modal bốc thăm
+            $model->tiendo_id = $oldTienDo;
+            $model->trangthai_boctham = true;
+            if (empty($model->ngay_boctham)) {
+                $model->ngay_boctham = date('Y-m-d H:i:s');
+            }
+
+            if ($model->save()) {
+                if ($request->post('chuho_submitted') !== null || $request->post('ChuHo') !== null) {
+                    if ($model instanceof CanHo) {
+                        ChuHo::saveForCanHo($model->id, $request->post('ChuHo', []));
+                    } else {
+                        ChuHo::saveForNenDat($model->id, $request->post('ChuHo', []));
+                    }
+                }
+
+                // Gỡ file minh chứng bốc thăm nếu người dùng bấm xóa
+                $delFileIds = $request->post('delete_bt_file_ids', []);
+                if (!empty($delFileIds) && is_array($delFileIds)) {
+                    foreach ($delFileIds as $fid) {
+                        $sf = SysFiles::findOne([
+                            'id' => (int) $fid,
+                            'object_id' => $model->id,
+                            'group_code' => 'BOCTHAM_FILE',
+                        ]);
+                        if ($sf) {
+                            $absPath = Yii::getAlias('@webroot') . '/' . $sf->file_path;
+                            if (is_file($absPath)) @unlink($absPath);
+                            elseif (is_file($sf->file_path)) @unlink($sf->file_path);
+                            $sf->delete();
+                        }
+                    }
+                }
+
+                // Upload nhiều file minh chứng bốc thăm
+                $btFiles = UploadedFile::getInstancesByName('boctham_files');
+                if (!empty($btFiles)) {
+                    $allowedExt = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'zip', 'rar', '7z', 'png', 'jpg', 'jpeg', 'webp'];
+                    $relDir = 'uploads/' . $folder . '/' . $model->id . '/boctham/';
+                    $absDir = Yii::getAlias('@webroot') . '/' . $relDir;
+                    if (!is_dir($absDir)) {
+                        @mkdir($absDir, 0777, true);
+                    }
+                    foreach ($btFiles as $file) {
+                        $ext = strtolower((string) $file->extension);
+                        if (!in_array($ext, $allowedExt, true)) {
+                            continue;
+                        }
+                        $safeBase = preg_replace('/[^a-zA-Z0-9_\-]/', '_', (string) $file->baseName);
+                        $fileName = time() . '_' . rand(100, 999) . '_' . mb_substr($safeBase, 0, 80) . '.' . $ext;
+                        if ($file->saveAs($absDir . $fileName)) {
+                            $this->createSysFile($model->id, get_class($model), 'BOCTHAM_FILE', $file, $relDir . $fileName, $ext);
+                        }
+                    }
+                }
+
+                return ['success' => true, 'message' => 'Đã cập nhật thông tin bốc thăm và minh chứng thành công.'];
+            }
+
+            return [
+                'success' => false,
+                'message' => implode("\n", $model->getFirstErrors()) ?: 'Không thể lưu thông tin bốc thăm.',
+            ];
+        }
+
+        $existingBtFiles = $model->getBocThamFiles();
+        $this->disableLayoutAssets();
+        return $this->renderAjax('_modal_boctham', [
+            'model' => $model,
+            'dot' => $dot,
+            'type' => $type,
+            'existingBtFiles' => $existingBtFiles,
+        ]);
+    }
+
+    /**
+     * Modal "Ban hành QĐ": Nhập cụm Quyết định bố trí + nhiều file đính kèm trên từng QĐ.
+     * - "Lưu nháp": Chỉ lưu thông tin QĐ, chưa đổi Tiến độ & chưa chuyển sang Hợp đồng.
+     * - "Lưu và chuyển HS": Cập nhật Tiến độ = "Đã có quyết định bố trí TĐC" (3), đánh dấu chuyển sang quanlynha/hop-dong & gửi thông báo.
+     */
+    public function actionBanhanhQdModal($id, $dot_id, $type = 'canho')
+    {
+        $dot = $this->findModel($dot_id);
+        $this->ensureUnitInDot($type, $id, $dot->id);
+
+        if ($type === 'nendat') {
+            $model = NenDat::findOne($id);
+            if (!$model) throw new NotFoundHttpException('Nền đất không tồn tại.');
+            $qdObjType = QdBotriDieuchinh::TYPE_NEN_DAT;
+        } else {
+            $model = CanHo::findOne($id);
+            if (!$model) throw new NotFoundHttpException('Căn hộ không tồn tại.');
+            $qdObjType = QdBotriDieuchinh::TYPE_CAN_HO;
+        }
+
+        $request = Yii::$app->request;
+        if ($request->isPost) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            $submitAction = $request->post('submit_action', 'draft');
+            $qdRows = $request->post('QdDieuChinh', []);
+
+            // Nếu bấm Lưu và chuyển HS thì bắt buộc phải có ít nhất 1 Số Quyết định
+            $hasInputSoQd = false;
+            if (is_array($qdRows)) {
+                foreach ($qdRows as $r) {
+                    if (is_array($r) && trim((string) ($r['so_qd'] ?? '')) !== '') {
+                        $hasInputSoQd = true;
+                        break;
+                    }
+                }
+            }
+            if ($submitAction === 'forward' && !$hasInputSoQd) {
+                return [
+                    'success' => false,
+                    'message' => 'Vui lòng nhập ít nhất 1 Số Quyết định bố trí trước khi bấm "Lưu và chuyển HS".',
+                ];
+            }
+
+            $oldTienDo = $model->tiendo_id ?: 1;
+            $model->load($request->post());
+            $model->tiendo_id = $oldTienDo;
+
+            if ($model->save()) {
+                $hasActiveQd = false;
+                if ($request->post('qd_dieuchinh_submitted') !== null || !empty($qdRows)) {
+                    $hasActiveQd = QdBotriDieuchinh::saveForObject($qdObjType, $model->id, $qdRows);
+                } else {
+                    $hasActiveQd = QdBotriDieuchinh::hasActiveForObject($qdObjType, $model->id);
+                }
+
+                $userId = Yii::$app->user->id ?? null;
+                $pxId = AuthService::getPhuongxaId();
+                $now = date('Y-m-d H:i:s');
+
+                if ($submitAction === 'forward' && $hasActiveQd) {
+                    $model->tiendo_id = 3; // Đã có quyết định bố trí tái định cư
+                    $model->da_chuyen_hd = true;
+                    $model->chuyen_hd_at = $now;
+                    $model->chuyen_hd_by = $userId;
+                    if ($pxId) {
+                        $model->qd_banhanh_px_id = $pxId;
+                    }
+                    $model->qd_banhanh_by = $userId;
+                    $model->qd_banhanh_at = $now;
+                    $model->qd_khong_sudung = false;
+                    $model->save(false);
+
+                    // Phân luồng gửi thông báo theo loại tài sản
+                    if ($model instanceof CanHo) {
+                        $labelCan = $model->ch_madinhdanh ?: ($model->sohieu_can ?: ('#' . $model->id));
+                        $ccTen = $model->chungcu ? (' (' . $model->chungcu->ten_chungcu . ')') : '';
+                        NotificationService::notifyRoleCodes(
+                            [AuthService::ROLE_DONVIQUANLY, AuthService::ROLE_QUANLY_CANHO, AuthService::ROLE_SOXAYDUNG],
+                            'hopdong_bangiao',
+                            "Hồ sơ mới chờ ký HĐ: Căn hộ {$labelCan}",
+                            "UBND Phường/Xã đã ban hành QĐ bố trí và chuyển hồ sơ Căn hộ {$labelCan}{$ccTen} sang Trung tâm QLN&GĐXD để lập Hợp đồng & Bàn giao.",
+                            Url::to(['/quanlynha/hop-dong/index']),
+                            ['module' => 'quanlynha', 'ref_table' => 'can_ho', 'ref_id' => $model->id, 'exclude_user_id' => $userId]
+                        );
+                    } else {
+                        $labelNen = $model->nd_madinhdanh ?: ($model->sohieu_can ?: ('#' . $model->id));
+                        $khuTen = $model->khuTdc ? (' (' . $model->khuTdc->ten_khu . ')') : '';
+                        $wardId = (int) ($model->phuongxa_id ?: ($model->khuTdc ? $model->khuTdc->phuongxa_id : 0));
+                        if ($wardId > 0) {
+                            NotificationService::notifyWardUsers(
+                                $wardId,
+                                'hopdong_bangiao',
+                                "Hồ sơ mới chờ phê duyệt HĐ: Nền đất {$labelNen}",
+                                "Đã ban hành QĐ bố trí và chuyển hồ sơ Nền đất {$labelNen}{$khuTen} sang danh sách Hợp đồng & Bàn giao của Phường/Xã quản lý vị trí nền đất.",
+                                Url::to(['/quanlynha/hop-dong/index', 'tab' => 'nendat']),
+                                ['module' => 'quanlynha', 'ref_table' => 'nen_dat', 'ref_id' => $model->id, 'exclude_user_id' => $userId]
+                            );
+                        }
+                    }
+
+                    return ['success' => true, 'message' => 'Đã ban hành Quyết định bố trí, cập nhật tiến độ sang "Đã có quyết định bố trí TĐC" và chuyển hồ sơ sang Hợp đồng & Bàn giao!'];
+                }
+
+                // Nếu lưu nháp nhưng hồ sơ trước đó đã chuyển HĐ / bàn giao và P-X vừa sửa lại QĐ -> trả về Đã có QĐ bố trí & báo lại ĐVQL
+                if ($submitAction === 'draft' && $hasActiveQd && ($model->da_chuyen_hd || in_array((int) $oldTienDo, [2, 3], true))) {
+                    $model->tiendo_id = 3;
+                    $model->da_chuyen_hd = true;
+                    $model->chuyen_hd_at = $now;
+                    $model->chuyen_hd_by = $userId;
+                    if (!$model->qd_banhanh_px_id && $pxId) {
+                        $model->qd_banhanh_px_id = $pxId;
+                    }
+                    $model->qd_banhanh_by = $userId;
+                    $model->qd_banhanh_at = $now;
+                    $model->save(false);
+
+                    if ($model instanceof CanHo) {
+                        $labelCan = $model->ch_madinhdanh ?: ($model->sohieu_can ?: ('#' . $model->id));
+                        NotificationService::notifyRoleCodes(
+                            [AuthService::ROLE_DONVIQUANLY, AuthService::ROLE_QUANLY_CANHO, AuthService::ROLE_SOXAYDUNG],
+                            'hopdong_bangiao',
+                            "Cập nhật QĐ bố trí: Căn hộ {$labelCan}",
+                            "UBND Phường/Xã vừa cập nhật/bổ sung QĐ bố trí Căn hộ {$labelCan}. Hồ sơ được chuyển về trạng thái \"Đã có QĐ bố trí TĐC\" để đơn vị quản lý kiểm tra lại.",
+                            Url::to(['/quanlynha/hop-dong/index']),
+                            ['module' => 'quanlynha', 'ref_table' => 'can_ho', 'ref_id' => $model->id, 'exclude_user_id' => $userId]
+                        );
+                    } else {
+                        $labelNen = $model->nd_madinhdanh ?: ($model->sohieu_can ?: ('#' . $model->id));
+                        $wardId = (int) ($model->phuongxa_id ?: ($model->khuTdc ? $model->khuTdc->phuongxa_id : 0));
+                        if ($wardId > 0) {
+                            NotificationService::notifyWardUsers(
+                                $wardId,
+                                'hopdong_bangiao',
+                                "Cập nhật QĐ bố trí: Nền đất {$labelNen}",
+                                "UBND Phường/Xã vừa cập nhật/bổ sung QĐ bố trí Nền đất {$labelNen}. Hồ sơ được chuyển về trạng thái \"Đã có QĐ bố trí TĐC\" để phường quản lý vị trí kiểm tra lại.",
+                                Url::to(['/quanlynha/hop-dong/index', 'tab' => 'nendat']),
+                                ['module' => 'quanlynha', 'ref_table' => 'nen_dat', 'ref_id' => $model->id, 'exclude_user_id' => $userId]
+                            );
+                        }
+                    }
+                }
+
+                return ['success' => true, 'message' => 'Đã lưu nháp thông tin Quyết định bố trí thành công.'];
+            }
+
+            return [
+                'success' => false,
+                'message' => implode("\n", $model->getFirstErrors()) ?: 'Không thể lưu thông tin Quyết định.',
+            ];
+        }
+
+        $this->disableLayoutAssets();
+        return $this->renderAjax('_modal_banhanh_qd', [
+            'model' => $model,
+            'dot' => $dot,
+            'type' => $type,
+        ]);
+    }
+
+    /**
+     * Xem lộ trình xử lý hồ sơ từ trong màn hình Đợt đăng ký.
+     */
+    public function actionTimeline($id, $type = 'canho')
+    {
+        $model = ($type === 'nendat') ? NenDat::findOne($id) : CanHo::findOne($id);
+        if (!$model) {
+            throw new NotFoundHttpException('Không tìm thấy hồ sơ.');
+        }
+        $this->disableLayoutAssets();
+        return $this->renderAjax('/common/_ho_so_timeline', [
+            'model' => $model,
+            'type' => $type,
+            'isModal' => true,
         ]);
     }
 
@@ -1657,10 +2034,11 @@ class DotDangkyController extends BaseController
             }
             Yii::$app->session->setFlash('success', 'Cập nhật thành công.');
             if ($request->post('save-and-continue')) {
-                return $this->redirect(['select-ccktdc', 'id' => $model->id]);
+                return $this->redirect($this->withContextParams(['select-ccktdc', 'id' => $model->id]));
             }
-            return $this->redirect(['update', 'id' => $model->id]);
+            return $this->redirect($this->withContextParams(['update', 'id' => $model->id]));
         } else {
+            $this->isFromPhuongXa();
             return $this->render('update', [
                 'model' => $model,
                 'existingFiles' => $existingFiles,
@@ -1683,24 +2061,27 @@ class DotDangkyController extends BaseController
         if ($request->isAjax) {
             Yii::$app->response->format = Response::FORMAT_JSON;
             if ($request->isPost) {
-                $model->status = 0;
-                $model->save(false);
+                DotDangky::softDeleteWithCascade($model, Yii::$app->user->id ?? null);
                 return [
                     'forcedClose' => true,
-                    'redirect' => Url::to(['index'])
+                    'redirect' => Url::to($this->getBackListUrl()),
                 ];
             } else {
+                $canhoCount = (int) (new \yii\db\Query())->from('dot_canho')->where(['dot_id' => $model->id])->count();
+                $nendatCount = (int) (new \yii\db\Query())->from('dot_nendat')->where(['dot_id' => $model->id])->count();
                 return [
                     'title' => "Xoá Đợt đăng ký #" . $id,
                     'content' => $this->renderAjax('delete', [
                         'model' => $model,
+                        'canhoCount' => $canhoCount,
+                        'nendatCount' => $nendatCount,
                     ]),
                     'footer' => Html::button('Xóa', ['class' => 'btn btn-danger float-start', 'type' => "submit"]) .
                         Html::button('Đóng', ['class' => 'btn btn-light float-end', 'data-bs-dismiss' => "modal"])
                 ];
             }
         } else {
-            return $this->redirect(['index']);
+            return $this->redirect($this->getBackListUrl());
         }
     }
 

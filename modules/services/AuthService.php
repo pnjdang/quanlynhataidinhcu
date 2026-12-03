@@ -734,23 +734,85 @@ class AuthService
     }
 
     /**
-     * Mục 3 — Đánh dấu "Đã có QĐ bố trí TĐC nhưng không sử dụng nữa": UBND P-X (trong phạm vi), Sở XD, Admin.
+     * Mục 3 — Đánh dấu "Đã có QĐ bố trí TĐC nhưng không sử dụng nữa":
+     * - Chỉ áp dụng khi căn/nền đang ở tiến độ "Đã có QĐ bố trí TĐC" (tiendo_id = 3).
+     * - Chỉ đúng Phường/Xã đã ban hành QĐ (qd_banhanh_px_id) mới được bấm trả về (Admin/Sở XD giữ quyền quản trị;
+     *   dữ liệu cũ chưa có qd_banhanh_px_id thì fallback kiểm tra theo phạm vi Đợt ĐK / địa bàn của Phường).
      */
     public static function canMarkQdKhongSuDung($model = null)
     {
+        if ($model !== null && (int) ($model->tiendo_id ?? 0) !== 3) {
+            return false;
+        }
         if (self::isAdmin() || self::isSoxaydung()) {
             return true;
         }
         if (self::isPhuongxa() || self::isPhuongxaNendat()) {
+            if ($model === null) {
+                return true;
+            }
+            $userPxId = (int) self::getPhuongxaId();
+            if ($userPxId <= 0) {
+                return false;
+            }
+            $issuerPxId = (int) ($model->qd_banhanh_px_id ?? 0);
+            if ($issuerPxId > 0) {
+                return $issuerPxId === $userPxId;
+            }
             if ($model instanceof \app\modules\quanly\models\CanHo) {
-                return self::isCanHoInWardScope($model);
+                return self::isCanHoInWardScope($model, $userPxId);
             }
             if ($model instanceof \app\modules\quanly\models\NenDat) {
-                return self::isNenDatInWardScope($model);
+                return self::isNenDatInWardScope($model, $userPxId);
             }
             return true;
         }
         return false;
+    }
+
+    /**
+     * Quyền xem/thao tác bảng Hợp đồng & Bàn giao — Căn hộ (chỉ TT QLN&GĐXD, Sở XD, Admin hoặc nhóm có quyền hop_dong_canho).
+     */
+    public static function canViewHopDongCanHo()
+    {
+        if (self::isAdmin() || self::isSoxaydung() || self::isDonviquanly() || self::isQuanlyCanho()) {
+            return true;
+        }
+        $u = self::getUser();
+        return $u ? self::can($u->id, 'quanlynha.hop-dong.canho') : false;
+    }
+
+    public static function canEditHopDongCanHo()
+    {
+        if (self::isAdmin() || self::isSoxaydung() || self::isDonviquanly() || self::isQuanlyCanho()) {
+            return true;
+        }
+        $u = self::getUser();
+        return $u ? self::can($u->id, 'quanlynha.hop-dong.update-canho') : false;
+    }
+
+    /**
+     * Quyền xem/thao tác bảng Hợp đồng & Bàn giao — Nền đất (UBND P-X đúng địa bàn nền đất, Quản lý nền đất, Sở XD, Admin).
+     */
+    public static function canViewHopDongNenDat()
+    {
+        if (self::isAdmin() || self::isSoxaydung() || self::isPhuongxa() || self::isPhuongxaNendat() || self::isQuanlyNendat()) {
+            return true;
+        }
+        $u = self::getUser();
+        return $u ? self::can($u->id, 'quanlynha.hop-dong.nendat') : false;
+    }
+
+    public static function canEditHopDongNenDat($model = null)
+    {
+        if (self::isAdmin() || self::isSoxaydung() || self::isQuanlyNendat()) {
+            return true;
+        }
+        if (self::isPhuongxa() || self::isPhuongxaNendat()) {
+            return $model === null ? true : self::isOwnWardNenDat($model);
+        }
+        $u = self::getUser();
+        return $u ? self::can($u->id, 'quanlynha.hop-dong.update-nendat') : false;
     }
 
     /**

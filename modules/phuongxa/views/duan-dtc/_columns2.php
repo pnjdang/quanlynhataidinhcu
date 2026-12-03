@@ -174,54 +174,39 @@ return [
         'class' => 'kartik\grid\ActionColumn',
         'dropdown' => false,
         'vAlign' => 'middle',
-        'width' => (AuthService::canRoute('/quanly/dot-dangky/update') || AuthService::canRoute('/phuongxa/duan-dtc/pheduyet')) ? '180px' : '80px',
+        'width' => '150px',
         'urlCreator' => function ($action, $model, $key, $index) {
             $id = is_array($model) ? $model['id'] : $model->id;
-            return Url::to(['/phuongxa/duan-dtc/' . $action, 'id' => $id]);
+            return Url::to(['/quanly/dot-dangky/' . $action, 'id' => $id, 'from' => 'phuongxa']);
         },
         'template' => '<div class="btn-group btn-group-sm" role="group">' . implode(' ', array_filter([
-            AuthService::canRoute('/phuongxa/duan-dtc/view') ? '{view}' : null,
+            (AuthService::canRoute('/quanly/dot-dangky/view') || AuthService::canRoute('/phuongxa/duan-dtc/view')) ? '{view}' : null,
             AuthService::canRoute('/quanly/dot-dangky/update') ? '{update}' : null,
-            AuthService::canRoute('/phuongxa/duan-dtc/pheduyet') ? '{approve}' : null,
+            AuthService::canRoute('/quanly/dot-dangky/select-boctham') ? '{boctham}' : null,
         ])) . '</div>',
         'buttons' => [
             'view' => function ($url, $model, $key) {
-                return Html::a('<span class="fa fa-info"></span>', $url, ['class' => 'btn btn-info btn-sm action-button', 'data-pjax' => 0, 'title' => 'Xem chi tiết']);
+                $id = is_array($model) ? $model['id'] : $model->id;
+                return Html::a('<span class="fa fa-info"></span>', ['/quanly/dot-dangky/view', 'id' => $id, 'from' => 'phuongxa'], [
+                    'class' => 'btn btn-info btn-sm action-button',
+                    'data-pjax' => 0,
+                    'title' => 'Xem chi tiết đợt đăng ký',
+                ]);
             },
             'update' => function ($url, $model, $key) {
                 $id = is_array($model) ? $model['id'] : $model->id;
-                // co_hoso được tính sẵn ở controller, fallback query nếu không có
-                $check = is_array($model) && array_key_exists('co_hoso', $model)
-                    ? $model['co_hoso']
-                    : (new \yii\db\Query())->from('resettlement_process')->where(['dot_id' => $id])->exists();
-                $icon = $check ? 'fa-user' : 'fa-pen';
-                $title = $check ? 'Nhập DS hộ dân' : 'Cập nhật';
-                $class = $check ? 'btn btn-danger btn-sm action-button' : 'btn btn-warning btn-sm action-button';
-                $url = $check ? ['/quanly/dot-dangky/select-hodan', 'id' => $id] : ['/quanly/dot-dangky/update', 'id' => $id];
-
-                return Html::a('<span class="fa ' . $icon . '"></span>', $url, [
-                    'class' => $class,
+                return Html::a('<span class="fa fa-pen"></span>', ['/quanly/dot-dangky/update', 'id' => $id, 'from' => 'phuongxa'], [
+                    'class' => 'btn btn-warning btn-sm action-button',
                     'data-pjax' => 0,
-                    'title' => $title
+                    'title' => 'Cập nhật đợt đăng ký',
                 ]);
             },
-            'approve' => function ($url, $model, $key) {
+            'boctham' => function ($url, $model, $key) {
                 $id = is_array($model) ? $model['id'] : $model->id;
-                // co_hoso được tính sẵn ở controller, fallback query nếu không có
-                $check = is_array($model) && array_key_exists('co_hoso', $model)
-                    ? $model['co_hoso']
-                    : (new \yii\db\Query())->from('resettlement_process')->where(['dot_id' => $id])->exists();
-                if ($check) {
-                    return Html::a('<span class="fa fa-check-square"></span>', ['/phuongxa/duan-dtc/pheduyet', 'id' => $id], [
-                        'class' => 'btn btn-success btn-sm action-button',
-                        'data-pjax' => 0,
-                        'title' => 'Phê duyệt'
-                    ]);
-                }
-                return Html::button('<span class="fa fa-check-square"></span>', [
-                    'class' => 'btn btn-secondary btn-sm action-button',
-                    'disabled' => true,
-                    'title' => 'Chưa cấp mã'
+                return Html::a('<span class="fa fa-dice"></span>', ['/quanly/dot-dangky/select-boctham', 'id' => $id, 'from' => 'phuongxa'], [
+                    'class' => 'btn btn-primary btn-sm action-button',
+                    'data-pjax' => 0,
+                    'title' => 'Bốc thăm & Ban hành QĐ',
                 ]);
             },
         ],

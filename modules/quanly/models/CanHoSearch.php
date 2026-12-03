@@ -252,8 +252,10 @@ class CanHoSearch extends CanHo
                 $canHoIdsFromDot = (new \yii\db\Query())
                     ->select('dc.canho_id')
                     ->from('dot_canho dc')
-                    ->innerJoin('dot_dangky dd', 'dd.id = dc.dot_id')
+                    ->innerJoin('dot_dangky dd', 'dd.id = dc.dot_id AND dd.status = 1')
+                    ->innerJoin('duan_dtc da', 'da.id = dd.duan_id AND da.status = 1')
                     ->where(['dd.duan_id' => $selectedIds])
+                    ->andWhere(['or', ['dc.status' => 1], ['dc.status' => null]])
                     ->column();
 
                 $allBuildingDuanIds = array_unique(array_merge($selectedIds, $duAnIds));

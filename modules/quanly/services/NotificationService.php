@@ -216,6 +216,31 @@ class NotificationService
         return self::notifyUsers($userIds, $notifType, $title, $message, $linkUrl, $opts);
     }
 
+    /**
+     * Gửi thông báo trực tiếp đến các tài khoản thuộc đúng một Phường/Xã cụ thể (không phát tán sang phường khác).
+     */
+    public static function notifyWardUsers($phuongxaId, $notifType, $title, $message, $linkUrl = null, array $opts = [])
+    {
+        $phuongxaId = (int) $phuongxaId;
+        if ($phuongxaId <= 0) {
+            return 0;
+        }
+        $excludeUserId = isset($opts['exclude_user_id']) ? (int) $opts['exclude_user_id'] : 0;
+        $userIds = (new \yii\db\Query())
+            ->select('u.id')
+            ->from('auth_user u')
+            ->where(['u.status' => 1, 'u.phuongxa_id' => $phuongxaId])
+            ->andWhere(['or', ['u.active' => 1], ['u.active' => null]])
+            ->column();
+        $userIds = array_values(array_filter(array_map('intval', $userIds), function ($id) use ($excludeUserId) {
+            return $id > 0 && ($excludeUserId <= 0 || $id !== $excludeUserId);
+        }));
+        if (empty($userIds)) {
+            return 0;
+        }
+        return self::notifyUsers($userIds, $notifType, $title, $message, $linkUrl, $opts);
+    }
+
     public static function getUnreadCount($userId)
     {
         $userId = (int) $userId;

@@ -162,17 +162,56 @@ class DuanDtcController extends BaseController
         if ($request->isAjax) {
             Yii::$app->response->format = Response::FORMAT_JSON;
             if ($request->isPost) {
-                $model->status = 0;
-                $model->save(false);
+                $db = Yii::$app->db;
+                $tx = $db->beginTransaction();
+                try {
+                    $userId = Yii::$app->user->id ?? null;
+                    // Tra cứu toàn bộ các Đợt đăng ký thuộc dự án để gỡ căn hộ/nền đất và xóa mềm từng đợt trước
+                    $dots = \app\modules\quanly\models\DotDangky::find()
+                        ->where(['duan_id' => $model->id])
+                        ->all();
+                    foreach ($dots as $dot) {
+                        \app\modules\quanly\models\DotDangky::softDeleteWithCascade($dot, $userId);
+                    }
+
+                    $model->status = 0;
+                    $model->updated_at = date('Y-m-d H:i:s');
+                    if ($userId !== null) {
+                        $model->updated_by = (int) $userId;
+                    }
+                    $model->save(false);
+                    $tx->commit();
+                } catch (\Throwable $e) {
+                    if ($tx->getIsActive()) {
+                        $tx->rollBack();
+                    }
+                    return [
+                        'title' => "Lỗi xóa Dự án #" . $id,
+                        'content' => '<div class="alert alert-danger mb-0">Không thể xóa dự án: ' . Html::encode($e->getMessage()) . '</div>',
+                        'footer' => Html::button('Đóng', ['class' => 'btn btn-light float-end', 'data-bs-dismiss' => "modal"]),
+                    ];
+                }
+
                 return [
                     'forcedClose' => true,
                     'redirect' => Url::to(['index'])
                 ];
             } else {
+                $dotIds = (new \yii\db\Query())
+                    ->select('id')
+                    ->from('dot_dangky')
+                    ->where(['duan_id' => $model->id, 'status' => 1])
+                    ->column();
+                $canhoCount = empty($dotIds) ? 0 : (int) (new \yii\db\Query())->from('dot_canho')->where(['dot_id' => $dotIds])->count();
+                $nendatCount = empty($dotIds) ? 0 : (int) (new \yii\db\Query())->from('dot_nendat')->where(['dot_id' => $dotIds])->count();
+
                 return [
                     'title' => "Xoá Dự án có nhu cầu tái định cư #" . $id,
                     'content' => $this->renderAjax('delete', [
                         'model' => $model,
+                        'dotCount' => count($dotIds),
+                        'canhoCount' => $canhoCount,
+                        'nendatCount' => $nendatCount,
                     ]),
                     'footer'=> Html::button('Xóa',['class'=>'btn btn-danger float-start','type'=>"submit"]).
                         Html::button('Đóng',['class'=>'btn btn-light float-end','data-bs-dismiss'=>"modal"])

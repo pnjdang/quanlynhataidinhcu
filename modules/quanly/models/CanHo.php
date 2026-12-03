@@ -143,7 +143,7 @@ class CanHo extends \app\modules\base\BaseModel
             [['chungcu_id', 'sophong_ngu', 'trangthaisudung_id', 'hinhthucbotri_id', 'trangthaiphaply_id', 'nguoidan_id', 'status', 'created_by', 'updated_by', 'tinhtrangvatly_id', 'tiendo_id', 'dacbiet_id', 'trangthai_loai', 'da_boithuong_id'], 'integer'],
             [['dientich', 'giatri_hd', 'd_sotien_thu', 'd_sotien_conlai', 'tong_hd_bandau', 'tong_hd_dieuchinh_goc', 'tong_hd_dieuchinh_lai', 'tien_hd_landau', 'tien_hd_conlai'], 'number'],
             [['hinhanh', 'ghichu', 'geom', 'dv_bangiao'], 'string'],
-            [['created_at', 'updated_at', 'ngay_boctham', 'huy_qd_at', 'huy_qd_by'], 'safe'],
+            [['created_at', 'updated_at', 'ngay_boctham', 'huy_qd_at', 'huy_qd_by', 'chuyen_hd_at', 'chuyen_hd_by', 'qd_banhanh_px_id', 'qd_banhanh_by', 'qd_banhanh_at', 'ban_giao_at', 'ban_giao_by'], 'safe'],
             [[
                 'ngay_tiepnhan',
                 'ngay_bangiao',
@@ -162,7 +162,7 @@ class CanHo extends \app\modules\base\BaseModel
                 'ngay_bbbg',
                 'ngay_qd_huy_botri'
             ], 'validateDateAttribute'],
-            [['trangthai_capgiay', 'trangthai_noptien', 'trangthai_dacbiet','trangthai_boctham', 'banve_raso', 'hd_tragop', 'da_tiepnhan', 'qd_khong_sudung'], 'boolean'],
+            [['trangthai_capgiay', 'trangthai_noptien', 'trangthai_dacbiet','trangthai_boctham', 'banve_raso', 'hd_tragop', 'da_tiepnhan', 'qd_khong_sudung', 'da_chuyen_hd'], 'boolean'],
             [['so_qd_huy_botri'], 'string', 'max' => 255],
             [['lydo_huy_botri'], 'string'],
             [['sohieu_can', 'tang', 'khoi', 'dv_quanly', 'quyetdinh', 'ch_madinhdanh', 'dai', 'rong', 'phap_ly_giao_quan_ly', 'don_vi_duoc_giao_quan_ly', 'thoi_han_su_dung', 'ma_qd_botri', 'da_boithuong', 'soqd_botri_bandau', 'noiqd_botri_bandau', 'soqd_botri_dieuchinh', 'ngayqd_botri_dieuchinh', 'noiqd_botri_dieuchinh', 'thoihan_sudung', 'hinhthuc_botri', 'so_hd', 'chuho_1', 'sdt_ch1', 'cccd_ch1', 'cccd_noicap_ch1', 'chuho_2', 'cccd_ch2', 'cccd_ngaycap_ch2', 'cccd_noicap_ch2', 'nguoi_uyquyen', 'sdt_uyquyen', 'so_plhd', 'ngay_plhd', 'so_bbtl', 'ngay_bbtl', 'cv_thuly', 'cv_giu_hs', 'tinhtrang_hs', 'so_hd_huy', 'ngay_hd_huy', 'so_bbtl_huy', 'ngay_bbtl_huy', 'so_bbbg', 'ngay_bbbg'], 'string', 'max' => 255],
@@ -527,13 +527,14 @@ class CanHo extends \app\modules\base\BaseModel
     }
 
     /**
-     * Danh sách Quyết định bố trí điều chỉnh (Mục 5).
+     * Danh sách Quyết định bố trí tái định cư (ban đầu và điều chỉnh/bổ sung).
      */
     public function getQdDieuChinhs()
     {
         return $this->hasMany(QdBotriDieuchinh::class, ['object_id' => 'id'])
             ->andOnCondition(['object_type' => QdBotriDieuchinh::TYPE_CAN_HO, 'status' => 1])
-            ->orderBy(['ngay_qd' => SORT_DESC, 'id' => SORT_DESC]);
+            ->with(['files'])
+            ->orderBy(['is_bandau' => SORT_DESC, 'id' => SORT_ASC]);
     }
 
     /**
@@ -547,6 +548,40 @@ class CanHo extends \app\modules\base\BaseModel
             ->andWhere(['group_code' => 'QD_HUY_BOTRI'])
             ->orderBy(['id' => SORT_DESC])
             ->all();
+    }
+
+    /**
+     * Danh sách file minh chứng bốc thăm.
+     */
+    public function getBocThamFiles()
+    {
+        return \app\modules\commons\models\SysFiles::find()
+            ->where(['object_id' => $this->id])
+            ->andWhere(['object_type' => [static::class, 'app\modules\quanly\models\CanHo', 'CanHo']])
+            ->andWhere(['group_code' => 'BOCTHAM_FILE'])
+            ->orderBy(['id' => SORT_DESC])
+            ->all();
+    }
+
+    /**
+     * Danh sách file Hợp đồng & Bàn giao.
+     */
+    public function getHopDongFiles()
+    {
+        return \app\modules\commons\models\SysFiles::find()
+            ->where(['object_id' => $this->id])
+            ->andWhere(['object_type' => [static::class, 'app\modules\quanly\models\CanHo', 'CanHo']])
+            ->andWhere(['group_code' => 'HOP_DONG_FILE'])
+            ->orderBy(['id' => SORT_DESC])
+            ->all();
+    }
+
+    /**
+     * Phường/Xã đã ban hành QĐ bố trí.
+     */
+    public function getQdBanHanhPhuongXa()
+    {
+        return $this->hasOne(\app\modules\commons\models\Phuongxa::class, ['id' => 'qd_banhanh_px_id']);
     }
 
 }

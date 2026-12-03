@@ -82,10 +82,14 @@ use yii\helpers\Url;
                     </div>
                 <?php else: ?>
                     <div class="d-flex justify-content-between">
-                        <a href="<?= Url::to(['index']) ?>" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> Quay lại</a>
+                        <?php
+                        $backUrl = method_exists($this->context, 'getBackListUrl') ? $this->context->getBackListUrl() : ['index'];
+                        $ctxParams = method_exists($this->context, 'withContextParams') ? $this->context->withContextParams(['id' => $model->id]) : ['id' => $model->id];
+                        ?>
+                        <a href="<?= Url::to($backUrl) ?>" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> Quay lại</a>
                         <div>
                             <?= Html::submitButton("Lưu và tiếp tục", ['class' => 'btn btn-primary', 'name' => 'save-and-continue', 'value' => '1']) ?>
-                            <a href="<?= Url::to(['select-ccktdc', 'id' => $model->id]) ?>" class="btn btn-success">Tiếp tục Bước 2 <i class="fa fa-arrow-right"></i></a>
+                            <a href="<?= Url::to(array_merge(['select-ccktdc'], $ctxParams)) ?>" class="btn btn-success">Tiếp tục Bước 2 <i class="fa fa-arrow-right"></i></a>
                         </div>
                     </div>
                 <?php endif; ?>

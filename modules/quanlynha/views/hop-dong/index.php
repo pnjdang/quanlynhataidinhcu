@@ -1,507 +1,419 @@
 <?php
 
-use app\modules\commons\models\ResettlementProcess;
-use app\modules\commons\models\SysFiles;
-use app\modules\services\AuthService;
 use yii\helpers\Html;
 use yii\helpers\Url;
 use kartik\grid\GridView;
 use yii\widgets\Pjax;
-use yii\bootstrap5\Modal;
-use app\widgets\crud\CrudAsset;
+use app\modules\services\AuthService;
 
 /* @var $this yii\web\View */
+/* @var $activeTab string */
+/* @var $canViewCanHo bool */
+/* @var $canEditCanHo bool */
+/* @var $canViewNenDat bool */
+/* @var $canEditNenDat bool */
 /* @var $searchModelCanho app\modules\quanlynha\models\HopDongSearch */
-/* @var $dataProviderCanho yii\data\ActiveDataProvider */
+/* @var $dataProviderCanho yii\data\ActiveDataProvider|null */
 /* @var $searchModelNendat app\modules\quanlynha\models\HopDongSearch */
-/* @var $dataProviderNendat yii\data\ActiveDataProvider */
+/* @var $dataProviderNendat yii\data\ActiveDataProvider|null */
 
 $this->title = 'Quản lý Hợp đồng & Bàn giao';
 $this->params['breadcrumbs'][] = $this->title;
 
-CrudAsset::register($this);
-
-$statusOptions = [
-    '' => '- Tất cả -',
-    'contractSigning' => 'Chờ ký hợp đồng',
-    'contractSigned' => 'Đã ký hợp đồng',
-    'allocated' => 'Đã phân bổ',
-    'cancelled' => 'Không ký hợp đồng',
+$tiendoFilter = [
+    3 => 'Chờ bàn giao (Đã có QĐ bố trí TĐC)',
+    2 => 'Đã bàn giao cho người dân',
 ];
-
 ?>
+
 <div class="hop-dong-index">
+    <!-- Tab điều hướng phân tách cụm Căn hộ & Nền đất -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <ul class="nav nav-pills bg-white p-2 rounded shadow-sm mb-0" role="tablist">
+            <?php if ($canViewCanHo): ?>
+                <li class="nav-item">
+                    <a class="nav-link <?= $activeTab === 'canho' ? 'active fw-bold' : '' ?>" href="<?= Url::to(['index', 'tab' => 'canho']) ?>">
+                        <i class="fa fa-building me-1"></i> Hợp đồng Căn hộ
+                        <span class="badge <?= $activeTab === 'canho' ? 'bg-white text-primary' : 'bg-primary text-white' ?> ms-1">
+                            <?= number_format($dataProviderCanho ? $dataProviderCanho->getTotalCount() : 0) ?>
+                        </span>
+                    </a>
+                </li>
+            <?php endif; ?>
+            <?php if ($canViewNenDat): ?>
+                <li class="nav-item">
+                    <a class="nav-link <?= $activeTab === 'nendat' ? 'active fw-bold' : '' ?>" href="<?= Url::to(['index', 'tab' => 'nendat']) ?>">
+                        <i class="fa fa-map-marked-alt me-1"></i> Hợp đồng Nền đất
+                        <span class="badge <?= $activeTab === 'nendat' ? 'bg-white text-primary' : 'bg-warning text-dark' ?> ms-1">
+                            <?= number_format($dataProviderNendat ? $dataProviderNendat->getTotalCount() : 0) ?>
+                        </span>
+                    </a>
+                </li>
+            <?php endif; ?>
+        </ul>
+
+        <div class="text-muted small">
+            <?php if ($activeTab === 'canho'): ?>
+                <i class="fa fa-shield-alt text-primary me-1"></i> Danh sách căn hộ đã ban hành QĐ bố trí (<strong>TT Quản lý nhà &amp; Giám định XD</strong> tiếp nhận ký HĐ &amp; bàn giao)
+            <?php else: ?>
+                <i class="fa fa-shield-alt text-success me-1"></i> Danh sách nền đất đã ban hành QĐ bố trí (<strong>UBND Phường/Xã quản lý vị trí nền đất</strong> phê duyệt HĐ &amp; bàn giao)
+            <?php endif; ?>
+        </div>
+    </div>
 
     <?php Pjax::begin(['id' => 'pjax-hopdong', 'timeout' => false, 'enablePushState' => false]); ?>
 
-    <!-- Bảng Căn hộ -->
-    <div class="block block-themed">
-        <div class="block-header bg-primary-dark">
-            <h3 class="block-title">
-                <i class="fa fa-building me-2"></i> Danh sách căn hộ đã có quyết định
-            </h3>
-        </div>
-        <div class="block-content">
-            <?= GridView::widget([
-                'dataProvider' => $dataProviderCanho,
-                'filterModel' => $searchModelCanho,
-                'id' => 'grid-canho',
-                'columns' => [
-                    ['class' => 'kartik\grid\SerialColumn'],
-
-                    [
-                        'attribute' => 'search_ma_dinhdanh',
-                        'label' => 'Mã định danh',
-                        'hAlign' => 'center',
-                        'filter' => Html::activeTextInput($searchModelCanho, 'search_ma_dinhdanh', ['class' => 'form-control form-control-sm', 'placeholder' => 'Mã định danh...']),
-                        'value' => function ($model) {
-                            return ($model->canho) ? ($model->canho->ch_madinhdanh ?: $model->canho->ma_dinhdanh) : '-';
-                        }
-                    ],
-                    [
-                        'attribute' => 'search_phuong_xa',
-                        'label' => 'Phường xã',
-                        'hAlign' => 'center',
-                        'filter' => Html::activeTextInput($searchModelCanho, 'search_phuong_xa', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc phường...']),
-                        'value' => function ($model) {
-                            return ($model->canho && $model->canho->chungcu && $model->canho->chungcu->phuongxa) ? $model->canho->chungcu->phuongxa->ten : '-';
-                        }
-                    ],
-
-                    [
-                        'attribute' => 'canho_id',
-                        'label' => 'Chung cư',
-                        'hAlign' => 'center',
-                        'format' => 'raw',
-                        'filter' => Html::activeTextInput($searchModelCanho, 'search_chungcu', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc chung cư...']),
-                        'value' => function ($model) {
-                            return ($model->canho && isset($model->canho->chungcu)) ? Html::encode($model->canho->chungcu->ten_chungcu) : '-';
-                        }
-                    ],
-                    [
-                        'attribute' => 'canho_id',
-                        'label' => 'Mã căn',
-                        'hAlign' => 'center',
-                        'format' => 'raw',
-                        'filter' => Html::activeTextInput($searchModelCanho, 'search_canho', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc căn hộ...']),
-                        'value' => function ($model) {
-                            return ($model->canho) ? Html::a($model->canho->sohieu_can, ['/quanly/can-ho/view', 'id' => $model->canho_id], ['target' => '_blank', 'data-pjax' => 0]) : '-';
-                        }
-                    ],
-                    [
-                        'attribute' => 'ho_dan_id',
-                        'label' => 'Hộ dân',
-                        'format' => 'raw',
-                        'filter' => Html::activeTextInput($searchModelCanho, 'search_ten', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc tên...']),
-                        'value' => function ($model) {
-                            return $model->hoDan ? Html::a($model->hoDan->ten, ['/quanly/ho-dan/view', 'id' => $model->ho_dan_id], ['target' => '_blank', 'data-pjax' => 0]) : '-';
-                        }
-                    ],
-                    [
-                        'attribute' => 'search_tang',
-                        'label' => 'Tầng',
-                        'filter' => Html::activeTextInput($searchModelCanho, 'search_tang', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc tầng...']),
-                        'value' => function ($model) {
-                            return $model->canho ? $model->canho->tang : '';
-                        }
-                    ],
-                    [
-                        'attribute' => 'search_block',
-                        'label' => 'Block',
-                        'filter' => Html::activeTextInput($searchModelCanho, 'search_block', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc block...']),
-                        'value' => function ($model) {
-                            return $model->canho ? $model->canho->khoi : '';
-                        }
-                    ],
-                    [
-                        'attribute' => 'search_dientich',
-                        'label' => 'Diện tích(m2)',
-                        'filter' => Html::activeTextInput($searchModelCanho, 'search_dientich', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc diện tích...']),
-                        'value' => function ($model) {
-                            return $model->canho ? $model->canho->dientich : '';
-                        }
-                    ],
-                    [
-                        'attribute' => 'search_ngay_tiepnhan',
-                        'label' => 'Ngày tiếp nhận',
-                        'filter' => Html::activeTextInput($searchModelCanho, 'search_ngay_tiepnhan', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc ngày TN...']),
-                        'value' => function ($model) {
-                            return $model->canho ? $model->canho->ngay_tiepnhan : '';
-                        }
-                    ],
-                    [
-                        'attribute' => 'search_phaply_giao_ql',
-                        'label' => 'Pháp lý giao quản lý',
-                        'filter' => Html::activeTextInput($searchModelCanho, 'search_phaply_giao_ql', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc pháp lý...']),
-                        'value' => function ($model) {
-                            return $model->canho ? $model->canho->phap_ly_giao_quan_ly : '';
-                        }
-                    ],
-                    [
-                        'attribute' => 'search_dv_duoc_giao_ql',
-                        'label' => 'Đơn vị được giao quản lý',
-                        'filter' => Html::activeTextInput($searchModelCanho, 'search_dv_duoc_giao_ql', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc đơn vị...']),
-                        'value' => function ($model) {
-                            return $model->canho ? $model->canho->don_vi_duoc_giao_quan_ly : '';
-                        }
-                    ],
-                    [
-                        'attribute' => 'search_dv_quanly',
-                        'label' => 'Đơn vị hiện đang quản lý',
-                        'filter' => Html::activeTextInput($searchModelCanho, 'search_dv_quanly', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc đơn vị...']),
-                        'value' => function ($model) {
-                            return $model->canho ? $model->canho->dv_quanly : '';
-                        }
-                    ],
-                    [
-                        'attribute' => 'search_quyetdinh',
-                        'label' => 'Quyết định bố trí tái định cư',
-                        'filter' => Html::activeTextInput($searchModelCanho, 'search_quyetdinh', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc quyết định...']),
-                        'value' => function ($model) {
-                            return $model->canho ? $model->canho->quyetdinh : '';
-                        }
-                    ],
-                    [
-                        'attribute' => 'search_thoi_han_sd',
-                        'label' => 'Thời hạn sử dụng',
-                        'filter' => Html::activeTextInput($searchModelCanho, 'search_thoi_han_sd', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc thời hạn...']),
-                        'value' => function ($model) {
-                            return $model->canho ? $model->canho->thoi_han_su_dung : '';
-                        }
-                    ],
-                    [
-                        'attribute' => 'search_ngay_bangiao',
-                        'label' => 'Ngày bàn giao',
-                        'filter' => Html::activeTextInput($searchModelCanho, 'search_ngay_bangiao', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc ngày BG...']),
-                        'value' => function ($model) {
-                            return $model->canho ? $model->canho->ngay_bangiao : '';
-                        }
-                    ],
-                    [
-                        'attribute' => 'search_dv_bangiao',
-                        'label' => 'Đơn vị bàn giao',
-                        'filter' => Html::activeTextInput($searchModelCanho, 'search_dv_bangiao', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc đơn vị...']),
-                        'value' => function ($model) {
-                            return $model->canho ? $model->canho->dv_bangiao : '';
-                        }
-                    ],
-                    
-                    [
-                        'label' => 'Giá trị HĐ',
-                        'contentOptions' => ['class' => 'text-end'],
-                        'value' => function ($model) {
-                            return ($model->canho && is_numeric($model->canho->giatri_hd)) ? number_format($model->canho->giatri_hd, 0, ',', '.') : '';
-                        }
-                    ],
-                    [
-                        'label' => 'Đã thu',
-                        'contentOptions' => ['class' => 'text-end'],
-                        'value' => function ($model) {
-                            return ($model->canho && is_numeric($model->canho->d_sotien_thu)) ? number_format($model->canho->d_sotien_thu, 0, ',', '.') : '';
-                        }
-                    ],
-                    [
-                        'label' => 'Còn lại',
-                        'contentOptions' => ['class' => 'text-end'],
-                        'value' => function ($model) {
-                            return ($model->canho && is_numeric($model->canho->d_sotien_conlai)) ? number_format($model->canho->d_sotien_conlai, 0, ',', '.') : '';
-                        }
-                    ],
-                    [
-                        'label' => 'Tiến độ',
-                        'format' => 'raw',
-                        'hAlign' => 'center',
-                        'contentOptions' => ['class' => 'text-center'],
-                        'value' => function ($model) {
-                            if (!$model->canho) return '';
-                            return $model->canho->tiendo->ten;
-                        }
-                    ],
-                    [
-                        'label' => 'Tài liệu',
-                        'format' => 'raw',
-                        'value' => function ($model) {
-                            $files = SysFiles::find()->where([
-                                'object_id' => $model->id,
-                                'object_type' => ResettlementProcess::class,
-                                'group_code' => 'KY_HOP_DONG'
-                            ])->all();
-                            $links = [];
-                            foreach ($files as $file) {
-                                $links[] = Html::a('<i class="fa fa-download"></i> ' . Html::encode($file->file_name), ['download-file', 'id' => $file->id], ['data-pjax' => 0, 'target' => '_blank']);
-                            }
-                            return implode('<br>', $links);
-                        }
-                    ],
-                    [
-                        'attribute' => 'status',
-                        'label' => 'Trạng thái',
-                        'format' => 'raw',
-                        'filter' => Html::activeDropDownList($searchModelCanho, 'search_status', $statusOptions, ['class' => 'form-select form-select-sm', 'prompt' => 'Tất cả']),
-                        'value' => function($model) {
-                            $labels = [
-                                'contractSigning' => 'Chờ ký hợp đồng',
-                                'contractSigned' => 'Đã ký hợp đồng',
-                                'allocated' => 'Đã phân bổ',
-                                'cancelled' => 'Không ký hợp đồng'
-                            ];
-                            $text = $labels[$model->status] ?? $model->status;
-                            $class = 'badge bg-info';
-                            if($model->status == 'allocated') $class = 'badge bg-success';
-                            if($model->status == 'contractSigned') $class = 'badge bg-primary';
-                            if($model->status == 'contractSigning') $class = 'badge bg-warning';
-                            if($model->status == 'cancelled') $class = 'badge bg-secondary';
-                            return "<span class='{$class}'>{$text}</span>";
-                        }
-                    ],
-                    [
-                        'class' => 'kartik\grid\ActionColumn',
-                        'template' => AuthService::canRoute('update') ? '{update}' : '',
-                        'buttons' => [
-                            'update' => function ($url, $model) {
-                                return Html::a('<i class="fa fa-edit"></i>', ['update', 'id' => $model->id], [
-                                    'class' => 'btn btn-sm btn-primary',
-                                    'role' => 'modal-remote',
-                                    'title' => 'Cập nhật hồ sơ',
-                                    'data-toggle' => 'tooltip'
+    <?php if ($activeTab === 'canho' && $canViewCanHo && $dataProviderCanho !== null): ?>
+        <div class="block block-themed shadow-sm">
+            <div class="block-header bg-primary-dark">
+                <h3 class="block-title">
+                    <i class="fa fa-building me-2"></i> Danh sách Căn hộ đã ban hành QĐ bố trí — Hợp đồng &amp; Bàn giao (<?= number_format($dataProviderCanho->getTotalCount()) ?>)
+                </h3>
+            </div>
+            <div class="block-content p-0">
+                <?= GridView::widget([
+                    'dataProvider' => $dataProviderCanho,
+                    'filterModel' => $searchModelCanho,
+                    'filterUrl' => Url::to(['index', 'tab' => 'canho']),
+                    'id' => 'grid-hd-canho',
+                    'striped' => true,
+                    'condensed' => true,
+                    'hover' => true,
+                    'responsive' => true,
+                    'columns' => [
+                        ['class' => 'kartik\grid\SerialColumn', 'width' => '45px'],
+                        [
+                            'attribute' => 'search_ma_dinhdanh',
+                            'label' => 'Mã định danh',
+                            'hAlign' => 'center',
+                            'filter' => Html::activeTextInput($searchModelCanho, 'search_ma_dinhdanh', ['class' => 'form-control form-control-sm', 'placeholder' => 'Mã ĐD...']),
+                            'value' => function ($m) {
+                                return $m->ch_madinhdanh ?: '-';
+                            },
+                        ],
+                        [
+                            'attribute' => 'search_canho',
+                            'label' => 'Mã căn',
+                            'hAlign' => 'center',
+                            'format' => 'raw',
+                            'filter' => Html::activeTextInput($searchModelCanho, 'search_canho', ['class' => 'form-control form-control-sm', 'placeholder' => 'Số căn...']),
+                            'value' => function ($m) {
+                                $label = $m->sohieu_can ?: ('#' . $m->id);
+                                return Html::a(Html::encode($label), ['/quanly/can-ho/view', 'id' => $m->id], ['target' => '_blank', 'data-pjax' => 0, 'class' => 'fw-bold text-primary text-decoration-none']);
+                            },
+                        ],
+                        [
+                            'attribute' => 'search_chungcu',
+                            'label' => 'Chung cư & Địa bàn',
+                            'format' => 'raw',
+                            'filter' => Html::activeTextInput($searchModelCanho, 'search_chungcu', ['class' => 'form-control form-control-sm', 'placeholder' => 'Tên chung cư...']),
+                            'value' => function ($m) {
+                                $cc = $m->chungcu ? Html::encode($m->chungcu->ten_chungcu) : '-';
+                                $px = ($m->chungcu && $m->chungcu->phuongxa) ? '<div class="small text-muted"><i class="fa fa-map-pin me-1"></i>' . Html::encode($m->chungcu->phuongxa->ten) . '</div>' : '';
+                                return '<div class="fw-semibold">' . $cc . '</div>' . $px;
+                            },
+                        ],
+                        [
+                            'attribute' => 'search_chuho',
+                            'label' => 'Chủ hộ',
+                            'format' => 'raw',
+                            'filter' => Html::activeTextInput($searchModelCanho, 'search_chuho', ['class' => 'form-control form-control-sm', 'placeholder' => 'Tên chủ hộ...']),
+                            'value' => function ($m) {
+                                $names = !empty($m->chuHos) ? \yii\helpers\ArrayHelper::getColumn($m->chuHos, 'hoten') : ($m->chuho_1 ? [$m->chuho_1] : []);
+                                $names = array_filter($names);
+                                return !empty($names) ? Html::encode(implode(', ', $names)) : '<span class="text-muted fst-italic">Chưa có</span>';
+                            },
+                        ],
+                        [
+                            'attribute' => 'search_so_qd',
+                            'label' => 'Quyết định bố trí',
+                            'format' => 'raw',
+                            'filter' => Html::activeTextInput($searchModelCanho, 'search_so_qd', ['class' => 'form-control form-control-sm', 'placeholder' => 'Số QĐ...']),
+                            'value' => function ($m) {
+                                $qds = $m->qdDieuChinhs ?? [];
+                                $soQd = !empty($qds) ? $qds[0]->so_qd : ($m->quyetdinh ?: $m->soqd_botri_bandau);
+                                $pxBh = $m->qdBanHanhPhuongXa ? '<div class="small text-muted">Ban hành: ' . Html::encode($m->qdBanHanhPhuongXa->ten) . '</div>' : '';
+                                return ($soQd ? '<span class="fw-semibold text-dark">' . Html::encode($soQd) . '</span>' : '-') . $pxBh;
+                            },
+                        ],
+                        [
+                            'attribute' => 'search_so_hd',
+                            'label' => 'Hợp đồng & Giá trị',
+                            'format' => 'raw',
+                            'filter' => Html::activeTextInput($searchModelCanho, 'search_so_hd', ['class' => 'form-control form-control-sm', 'placeholder' => 'Số HĐ...']),
+                            'value' => function ($m) {
+                                $soHd = $m->so_hd ? 'HĐ: <strong>' . Html::encode($m->so_hd) . '</strong>' : '<span class="text-muted">Chưa nhập số HĐ</span>';
+                                $gt = $m->giatri_hd ? '<div class="small text-muted">Giá trị: ' . number_format($m->giatri_hd, 0, ',', '.') . ' đ</div>' : '';
+                                return $soHd . $gt;
+                            },
+                        ],
+                        [
+                            'attribute' => 'search_tiendo',
+                            'label' => 'Tiến độ bố trí',
+                            'hAlign' => 'center',
+                            'format' => 'raw',
+                            'filter' => Html::activeDropDownList($searchModelCanho, 'search_tiendo', $tiendoFilter, ['class' => 'form-select form-select-sm', 'prompt' => '- Tất cả -']),
+                            'value' => function ($m) {
+                                $tdId = (int) ($m->tiendo_id ?: 3);
+                                $cls = ($tdId === 2) ? 'bg-success text-white' : 'bg-primary text-white';
+                                $name = $m->tiendo ? $m->tiendo->ten : 'Đã có QĐ bố trí';
+                                $html = '<span class="badge ' . $cls . ' px-2 py-1">' . Html::encode($name) . '</span>';
+                                if (!empty($m->qd_khong_sudung)) {
+                                    $html .= '<div class="mt-1"><span class="badge bg-danger text-white">QĐ chờ hoàn trả</span></div>';
+                                }
+                                return $html;
+                            },
+                        ],
+                        [
+                            'label' => 'Thao tác',
+                            'hAlign' => 'center',
+                            'width' => '170px',
+                            'format' => 'raw',
+                            'value' => function ($m) use ($canEditCanHo) {
+                                $btns = [];
+                                if ($canEditCanHo) {
+                                    $btns[] = Html::button('<i class="fa fa-edit me-1"></i>Hành động', [
+                                        'class' => 'btn btn-sm btn-primary btn-open-hopdong',
+                                        'data-url' => Url::to(['update-canho', 'id' => $m->id]),
+                                        'data-title' => 'Hợp đồng & Bàn giao Căn hộ ' . ($m->sohieu_can ?: '#' . $m->id),
+                                        'data-pjax' => 0,
+                                    ]);
+                                }
+                                $btns[] = Html::button('<i class="fa fa-route"></i>', [
+                                    'class' => 'btn btn-sm btn-outline-info btn-open-hd-timeline',
+                                    'data-url' => Url::to(['timeline', 'type' => 'canho', 'id' => $m->id]),
+                                    'data-title' => 'Lộ trình hồ sơ Căn hộ ' . ($m->sohieu_can ?: '#' . $m->id),
+                                    'title' => 'Xem lộ trình hồ sơ',
+                                    'data-pjax' => 0,
                                 ]);
-                            }
-                        ]
-                    ]
-                ],
-                'responsive' => true,
-                'hover' => true,
-                'panel' => false,
-            ]); ?>
+                                return '<div class="d-flex justify-content-center gap-1">' . implode('', $btns) . '</div>';
+                            },
+                        ],
+                    ],
+                ]) ?>
+            </div>
         </div>
-    </div>
-
-    <!-- Bảng Nền đất -->
-    <div class="block block-themed mt-4">
-        <div class="block-header bg-primary-dark">
-            <h3 class="block-title">
-                <i class="fa fa-map me-2"></i> Danh sách nền đất đã có quyết định
-            </h3>
-        </div>
-        <div class="block-content">
-            <?= GridView::widget([
-                'dataProvider' => $dataProviderNendat,
-                'filterModel' => $searchModelNendat,
-                'id' => 'grid-nendat',
-                'columns' => [
-                    ['class' => 'kartik\grid\SerialColumn'],
-
-                    [
-                        'attribute' => 'search_ma_dinhdanh',
-                        'label' => 'Mã định danh',
-                        'hAlign' => 'center',
-                        'filter' => Html::activeTextInput($searchModelNendat, 'search_ma_dinhdanh', ['class' => 'form-control form-control-sm', 'placeholder' => 'Mã định danh...']),
-                        'value' => function ($model) {
-                            return ($model->nendat) ? ($model->nendat->nd_madinhdanh ?: $model->nendat->ma_dinhdanh) : '-';
-                        }
-                    ],
-                    [
-                        'attribute' => 'search_phuong_xa',
-                        'label' => 'Phường xã',
-                        'hAlign' => 'center',
-                        'filter' => Html::activeTextInput($searchModelNendat, 'search_phuong_xa', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc phường...']),
-                        'value' => function ($model) {
-                            return ($model->nendat && $model->nendat->phuongxa) ? $model->nendat->phuongxa->ten : '-';
-                        }
-                    ],
-
-                    [
-                        'attribute' => 'nendat_id',
-                        'label' => 'Khu TĐC',
-                        'hAlign' => 'center',
-                        'contentOptions' => ['class' => 'text-center'],
-                        'format' => 'raw',
-                        'filter' => Html::activeTextInput($searchModelNendat, 'search_khu_tdc', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc khu TĐC...']),
-                        'value' => function ($model) {
-                            return ($model->nendat && isset($model->nendat->khuTdc)) ? Html::encode($model->nendat->khuTdc->ten_khu) : '-';
-                        }
-                    ],
-                    [
-                        'attribute' => 'nendat_id',
-                        'label' => 'Mã nền',
-                        'hAlign' => 'center',
-                        'contentOptions' => ['class' => 'text-center'],
-                        'format' => 'raw',
-                        'filter' => Html::activeTextInput($searchModelNendat, 'search_nendat', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc nền đất...']),
-                        'value' => function ($model) {
-                            return $model->nendat ? Html::a($model->nendat->sohieu_can ?: ($model->nendat->nd_madinhdanh ?: '-'), ['/quanly/nen-dat/view', 'id' => $model->nendat_id], ['target' => '_blank', 'data-pjax' => 0]) : '-';
-                        }
-                    ],
-                    [
-                        'attribute' => 'ho_dan_id',
-                        'label' => 'Hộ dân',
-                        'format' => 'raw',
-                        'filter' => Html::activeTextInput($searchModelNendat, 'search_ten', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc tên...']),
-                        'value' => function ($model) {
-                            return $model->hoDan ? Html::a($model->hoDan->ten, ['/quanly/ho-dan/view', 'id' => $model->ho_dan_id], ['target' => '_blank', 'data-pjax' => 0]) : '-';
-                        }
-                    ],
-                    [
-                        'attribute' => 'search_dientich',
-                        'label' => 'Diện tích(m2)',
-                        'filter' => Html::activeTextInput($searchModelNendat, 'search_dientich', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc diện tích...']),
-                        'value' => function ($model) {
-                            return $model->nendat ? $model->nendat->dientich : '';
-                        }
-                    ],
-                    [
-                        'attribute' => 'search_ngay_tiepnhan',
-                        'label' => 'Ngày tiếp nhận',
-                        'filter' => Html::activeTextInput($searchModelNendat, 'search_ngay_tiepnhan', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc ngày TN...']),
-                        'value' => function ($model) {
-                            return $model->nendat ? $model->nendat->ngay_tiepnhan : '';
-                        }
-                    ],
-                    [
-                        'attribute' => 'search_phaply_giao_ql',
-                        'label' => 'Pháp lý giao quản lý',
-                        'filter' => Html::activeTextInput($searchModelNendat, 'search_phaply_giao_ql', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc pháp lý...']),
-                        'value' => function ($model) {
-                            return $model->nendat ? $model->nendat->phap_ly_giao_quan_ly : '';
-                        }
-                    ],
-                    [
-                        'attribute' => 'search_dv_duoc_giao_ql',
-                        'label' => 'Đơn vị được giao quản lý',
-                        'filter' => Html::activeTextInput($searchModelNendat, 'search_dv_duoc_giao_ql', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc đơn vị...']),
-                        'value' => function ($model) {
-                            return $model->nendat ? $model->nendat->don_vi_duoc_giao_quan_ly : '';
-                        }
-                    ],
-                    [
-                        'attribute' => 'search_dv_quanly',
-                        'label' => 'Đơn vị hiện đang quản lý',
-                        'filter' => Html::activeTextInput($searchModelNendat, 'search_dv_quanly', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc đơn vị...']),
-                        'value' => function ($model) {
-                            return $model->nendat ? $model->nendat->dv_quanly : '';
-                        }
-                    ],
-                    [
-                        'attribute' => 'search_quyetdinh',
-                        'label' => 'Quyết định bố trí tái định cư',
-                        'filter' => Html::activeTextInput($searchModelNendat, 'search_quyetdinh', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc quyết định...']),
-                        'value' => function ($model) {
-                            return $model->nendat ? $model->nendat->quyetdinh : '';
-                        }
-                    ],
-                   
-                    [
-                        'attribute' => 'search_ngay_bangiao',
-                        'label' => 'Ngày bàn giao',
-                        'filter' => Html::activeTextInput($searchModelNendat, 'search_ngay_bangiao', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc ngày BG...']),
-                        'value' => function ($model) {
-                            return $model->nendat ? $model->nendat->ngay_bangiao : '';
-                        }
-                    ],
-                    [
-                        'attribute' => 'search_dv_bangiao',
-                        'label' => 'Đơn vị bàn giao',
-                        'filter' => Html::activeTextInput($searchModelNendat, 'search_dv_bangiao', ['class' => 'form-control form-control-sm', 'placeholder' => 'Lọc đơn vị...']),
-                        'value' => function ($model) {
-                            return $model->nendat ? $model->nendat->dv_bangiao : '';
-                        }
-                    ],
-                   
-                    [
-                        'label' => 'Giá trị HĐ',
-                        'contentOptions' => ['class' => 'text-end'],
-                        'value' => function ($model) {
-                            return ($model->nendat && is_numeric($model->nendat->giatri_hd)) ? number_format($model->nendat->giatri_hd, 0, ',', '.') : '';
-                        }
-                    ],
-                    [
-                        'label' => 'Đã thu',
-                        'contentOptions' => ['class' => 'text-end'],
-                        'value' => function ($model) {
-                            return ($model->nendat && is_numeric($model->nendat->d_sotien_thu)) ? number_format($model->nendat->d_sotien_thu, 0, ',', '.') : '';
-                        }
-                    ],
-                    [
-                        'label' => 'Còn lại',
-                        'contentOptions' => ['class' => 'text-end'],
-                        'value' => function ($model) {
-                            return ($model->nendat && is_numeric($model->nendat->d_sotien_conlai)) ? number_format($model->nendat->d_sotien_conlai, 0, ',', '.') : '';
-                        }
-                    ],
-                    [
-                        'label' => 'Tiến độ',
-                        'format' => 'raw',
-                        'hAlign' => 'center',
-                        'contentOptions' => ['class' => 'text-center'],
-                        'value' => function ($model) {
-                            if (!$model->nendat) return '';
-                            return $model->nendat->tiendo->ten;
-                        }
-                    ],
-                    [
-                        'label' => 'Tài liệu',
-                        'format' => 'raw',
-                        'value' => function ($model) {
-                            $files = SysFiles::find()->where([
-                                'object_id' => $model->id,
-                                'object_type' => ResettlementProcess::class,
-                                'group_code' => 'KY_HOP_DONG'
-                            ])->all();
-                            $links = [];
-                            foreach ($files as $file) {
-                                $links[] = Html::a('<i class="fa fa-download"></i> ' . Html::encode($file->file_name), ['download-file', 'id' => $file->id], ['data-pjax' => 0, 'target' => '_blank']);
-                            }
-                            return implode('<br>', $links);
-                        }
-                    ],
-                    [
-                        'attribute' => 'status',
-                        'label' => 'Trạng thái',
-                        'format' => 'raw',
-                        'filter' => Html::activeDropDownList($searchModelNendat, 'search_status', $statusOptions, ['class' => 'form-select form-select-sm', 'prompt' => 'Tất cả']),
-                        'value' => function($model) {
-                            $labels = [
-                                'contractSigning' => 'Chờ ký hợp đồng',
-                                'contractSigned' => 'Đã ký hợp đồng',
-                                'allocated' => 'Đã phân bổ',
-                                'cancelled' => 'Không ký hợp đồng'
-                            ];
-                            $text = $labels[$model->status] ?? $model->status;
-                            $class = 'badge bg-info';
-                            if($model->status == 'allocated') $class = 'badge bg-success';
-                            if($model->status == 'contractSigned') $class = 'badge bg-primary';
-                            if($model->status == 'contractSigning') $class = 'badge bg-warning';
-                            if($model->status == 'cancelled') $class = 'badge bg-secondary';
-                            return "<span class='{$class}'>{$text}</span>";
-                        }
-                    ],
-                    [
-                        'class' => 'kartik\grid\ActionColumn',
-                        'template' => AuthService::canRoute('update') ? '{update}' : '',
-                        'buttons' => [
-                            'update' => function ($url, $model) {
-                                return Html::a('<i class="fa fa-edit"></i>', ['update', 'id' => $model->id], [
-                                    'class' => 'btn btn-sm btn-primary',
-                                    'role' => 'modal-remote',
-                                    'title' => 'Cập nhật hồ sơ',
-                                    'data-toggle' => 'tooltip'
+    <?php elseif ($activeTab === 'nendat' && $canViewNenDat && $dataProviderNendat !== null): ?>
+        <div class="block block-themed shadow-sm">
+            <div class="block-header bg-success">
+                <h3 class="block-title">
+                    <i class="fa fa-map-marked-alt me-2"></i> Danh sách Nền đất đã ban hành QĐ bố trí — Hợp đồng &amp; Bàn giao (<?= number_format($dataProviderNendat->getTotalCount()) ?>)
+                </h3>
+            </div>
+            <div class="block-content p-0">
+                <?= GridView::widget([
+                    'dataProvider' => $dataProviderNendat,
+                    'filterModel' => $searchModelNendat,
+                    'filterUrl' => Url::to(['index', 'tab' => 'nendat']),
+                    'id' => 'grid-hd-nendat',
+                    'striped' => true,
+                    'condensed' => true,
+                    'hover' => true,
+                    'responsive' => true,
+                    'columns' => [
+                        ['class' => 'kartik\grid\SerialColumn', 'width' => '45px'],
+                        [
+                            'attribute' => 'search_ma_dinhdanh',
+                            'label' => 'Mã định danh',
+                            'hAlign' => 'center',
+                            'filter' => Html::activeTextInput($searchModelNendat, 'search_ma_dinhdanh', ['class' => 'form-control form-control-sm', 'placeholder' => 'Mã ĐD...']),
+                            'value' => function ($m) {
+                                return $m->nd_madinhdanh ?: '-';
+                            },
+                        ],
+                        [
+                            'attribute' => 'search_nendat',
+                            'label' => 'Mã nền',
+                            'hAlign' => 'center',
+                            'format' => 'raw',
+                            'filter' => Html::activeTextInput($searchModelNendat, 'search_nendat', ['class' => 'form-control form-control-sm', 'placeholder' => 'Số nền...']),
+                            'value' => function ($m) {
+                                $label = $m->sohieu_can ?: ('#' . $m->id);
+                                return Html::a(Html::encode($label), ['/quanly/nen-dat/view', 'id' => $m->id], ['target' => '_blank', 'data-pjax' => 0, 'class' => 'fw-bold text-primary text-decoration-none']);
+                            },
+                        ],
+                        [
+                            'attribute' => 'search_khu_tdc',
+                            'label' => 'Khu HTKT & Địa bàn',
+                            'format' => 'raw',
+                            'filter' => Html::activeTextInput($searchModelNendat, 'search_khu_tdc', ['class' => 'form-control form-control-sm', 'placeholder' => 'Tên khu HTKT...']),
+                            'value' => function ($m) {
+                                $khu = $m->khuTdc ? Html::encode($m->khuTdc->ten_khu) : '-';
+                                $pxObj = $m->phuongxa ?: ($m->khuTdc ? $m->khuTdc->phuongxa : null);
+                                $px = $pxObj ? '<div class="small text-muted"><i class="fa fa-map-pin me-1"></i>' . Html::encode($pxObj->ten) . '</div>' : '';
+                                return '<div class="fw-semibold">' . $khu . '</div>' . $px;
+                            },
+                        ],
+                        [
+                            'attribute' => 'search_chuho',
+                            'label' => 'Chủ hộ',
+                            'format' => 'raw',
+                            'filter' => Html::activeTextInput($searchModelNendat, 'search_chuho', ['class' => 'form-control form-control-sm', 'placeholder' => 'Tên chủ hộ...']),
+                            'value' => function ($m) {
+                                $names = !empty($m->chuHos) ? \yii\helpers\ArrayHelper::getColumn($m->chuHos, 'hoten') : ($m->chuho_1 ? [$m->chuho_1] : []);
+                                $names = array_filter($names);
+                                return !empty($names) ? Html::encode(implode(', ', $names)) : '<span class="text-muted fst-italic">Chưa có</span>';
+                            },
+                        ],
+                        [
+                            'attribute' => 'search_so_qd',
+                            'label' => 'Quyết định bố trí',
+                            'format' => 'raw',
+                            'filter' => Html::activeTextInput($searchModelNendat, 'search_so_qd', ['class' => 'form-control form-control-sm', 'placeholder' => 'Số QĐ...']),
+                            'value' => function ($m) {
+                                $qds = $m->qdDieuChinhs ?? [];
+                                $soQd = !empty($qds) ? $qds[0]->so_qd : ($m->soqd_botri_bandau ?: $m->quyetdinh);
+                                $pxBh = $m->qdBanHanhPhuongXa ? '<div class="small text-muted">Ban hành: ' . Html::encode($m->qdBanHanhPhuongXa->ten) . '</div>' : '';
+                                return ($soQd ? '<span class="fw-semibold text-dark">' . Html::encode($soQd) . '</span>' : '-') . $pxBh;
+                            },
+                        ],
+                        [
+                            'attribute' => 'search_so_hd',
+                            'label' => 'Hợp đồng & Giá trị',
+                            'format' => 'raw',
+                            'filter' => Html::activeTextInput($searchModelNendat, 'search_so_hd', ['class' => 'form-control form-control-sm', 'placeholder' => 'Số HĐ...']),
+                            'value' => function ($m) {
+                                $soHd = $m->so_hd ? 'HĐ: <strong>' . Html::encode($m->so_hd) . '</strong>' : '<span class="text-muted">Chưa nhập số HĐ</span>';
+                                $gt = $m->giatri_hd ? '<div class="small text-muted">Giá trị: ' . number_format($m->giatri_hd, 0, ',', '.') . ' đ</div>' : '';
+                                return $soHd . $gt;
+                            },
+                        ],
+                        [
+                            'attribute' => 'search_tiendo',
+                            'label' => 'Tiến độ bố trí',
+                            'hAlign' => 'center',
+                            'format' => 'raw',
+                            'filter' => Html::activeDropDownList($searchModelNendat, 'search_tiendo', $tiendoFilter, ['class' => 'form-select form-select-sm', 'prompt' => '- Tất cả -']),
+                            'value' => function ($m) {
+                                $tdId = (int) ($m->tiendo_id ?: 3);
+                                $cls = ($tdId === 2) ? 'bg-success text-white' : 'bg-primary text-white';
+                                $name = $m->tiendo ? $m->tiendo->ten : 'Đã có QĐ bố trí';
+                                $html = '<span class="badge ' . $cls . ' px-2 py-1">' . Html::encode($name) . '</span>';
+                                if (!empty($m->qd_khong_sudung)) {
+                                    $html .= '<div class="mt-1"><span class="badge bg-danger text-white">QĐ chờ hoàn trả</span></div>';
+                                }
+                                return $html;
+                            },
+                        ],
+                        [
+                            'label' => 'Thao tác',
+                            'hAlign' => 'center',
+                            'width' => '170px',
+                            'format' => 'raw',
+                            'value' => function ($m) use ($canEditNenDat) {
+                                $btns = [];
+                                if ($canEditNenDat && AuthService::canEditHopDongNenDat($m)) {
+                                    $btns[] = Html::button('<i class="fa fa-edit me-1"></i>Hành động', [
+                                        'class' => 'btn btn-sm btn-primary btn-open-hopdong',
+                                        'data-url' => Url::to(['update-nendat', 'id' => $m->id]),
+                                        'data-title' => 'Hợp đồng & Bàn giao Nền đất ' . ($m->sohieu_can ?: '#' . $m->id),
+                                        'data-pjax' => 0,
+                                    ]);
+                                }
+                                $btns[] = Html::button('<i class="fa fa-route"></i>', [
+                                    'class' => 'btn btn-sm btn-outline-info btn-open-hd-timeline',
+                                    'data-url' => Url::to(['timeline', 'type' => 'nendat', 'id' => $m->id]),
+                                    'data-title' => 'Lộ trình hồ sơ Nền đất ' . ($m->sohieu_can ?: '#' . $m->id),
+                                    'title' => 'Xem lộ trình hồ sơ',
+                                    'data-pjax' => 0,
                                 ]);
-                            }
-                        ]
-                    ]
-                ],
-                'responsive' => true,
-                'hover' => true,
-                'panel' => false,
-            ]); ?>
+                                return '<div class="d-flex justify-content-center gap-1">' . implode('', $btns) . '</div>';
+                            },
+                        ],
+                    ],
+                ]) ?>
+            </div>
         </div>
-    </div>
+    <?php endif; ?>
 
     <?php Pjax::end(); ?>
 </div>
-<?php Modal::begin([
-    "id" => "ajaxCrudModal",
-    "size" => Modal::SIZE_LARGE,
-    "footer" => "",
-]) ?>
-<?php Modal::end(); ?>
+
+<!-- Modal Hành động (Hợp đồng & Bàn giao / Lộ trình) -->
+<div class="modal fade" id="modal-hopdong" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white py-3">
+                <h5 class="modal-title mb-0 text-white" id="modalHopdongLabel">Hợp đồng &amp; Bàn giao</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body p-3" id="modal-hopdong-content">
+                <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?php
+$this->registerCss(<<<CSS
+#modal-hopdong .modal-dialog { max-width: 95vw !important; width: 95vw !important; }
+@media (min-width: 1400px) {
+    #modal-hopdong .modal-dialog { max-width: 1360px !important; width: 95% !important; }
+}
+CSS);
+
+$js = <<<JS
+(function($) {
+    var hdModal = new bootstrap.Modal(document.getElementById('modal-hopdong'));
+
+    function loadIntoModal(title, url) {
+        $('#modalHopdongLabel').html('<i class="fa fa-file-contract me-2"></i>' + title);
+        $('#modal-hopdong-content').html('<div class="text-center py-5"><div class="spinner-border text-primary"></div><div class="mt-2 text-muted">Đang tải dữ liệu...</div></div>');
+        hdModal.show();
+        $('#modal-hopdong-content').load(url, function(res, status, xhr) {
+            if (status === 'error') {
+                $('#modal-hopdong-content').html('<div class="alert alert-danger mb-0">' + (xhr.responseText || xhr.statusText) + '</div>');
+            }
+        });
+    }
+
+    $(document).on('click', '.btn-open-hopdong, .btn-open-hd-timeline', function(e) {
+        e.preventDefault();
+        loadIntoModal($(this).data('title') || 'Thông tin', $(this).data('url'));
+    });
+
+    $(document).on('click', '.btn-hd-submit', function() {
+        $('#hd-handover-action').val($(this).data('action') || 'chuabangiao');
+    });
+
+    $(document).on('submit', '#form-hopdong-modal', function(e) {
+        e.preventDefault();
+        var form = this;
+        var \$form = $(form);
+        var act = $('#hd-handover-action').val() || 'chuabangiao';
+        var \$btns = \$form.find('button[type="submit"]');
+        var \$clicked = \$form.find('button[type="submit"][data-action="' + act + '"]');
+        var orig = \$clicked.html();
+
+        \$btns.prop('disabled', true);
+        \$clicked.html('<i class="fa fa-spinner fa-spin me-1"></i> Đang lưu...');
+
+        $.ajax({
+            url: \$form.attr('action'),
+            type: 'POST',
+            data: new FormData(form),
+            processData: false,
+            contentType: false,
+            dataType: 'json',
+            success: function(res) {
+                if (res && res.success) {
+                    hdModal.hide();
+                    alert(res.message || 'Cập nhật thành công!');
+                    $.pjax.reload({container: '#pjax-hopdong', timeout: false});
+                } else {
+                    alert((res && res.message) ? res.message : 'Có lỗi xảy ra khi lưu.');
+                    \$btns.prop('disabled', false);
+                    \$clicked.html(orig);
+                }
+            },
+            error: function(xhr) {
+                alert('Lỗi: ' + (xhr.responseText || xhr.statusText));
+                \$btns.prop('disabled', false);
+                \$clicked.html(orig);
+            }
+        });
+    });
+})(jQuery);
+JS;
+$this->registerJs($js);
+?>

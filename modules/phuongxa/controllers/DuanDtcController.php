@@ -434,71 +434,13 @@ class DuanDtcController extends BaseController
 
 
     /**
-     * Detail all Duan models.
+     * Hợp nhất chi tiết đợt đăng ký về /quanly/dot-dangky/view với ngữ cảnh from=phuongxa
+     * để lùi ra luôn quay về trang /phuongxa/duan-dtc/index, tránh trùng lặp 2 màn hình.
      * @return mixed
      */
     public function actionView($id)
     {
-        $model = DotDangky::findOne($id);
-        if (!$model) {
-            throw new NotFoundHttpException('The requested page does not exist.');
-        }
-
-        $canHos = \app\modules\quanly\models\CanHo::find()
-            ->alias('ch')
-            ->innerJoin('dot_canho dc', 'dc.canho_id = ch.id')
-            ->with(['chungcu'])
-            ->where(['dc.dot_id' => $id, 'dc.status' => 1, 'ch.status' => 1])
-            ->orderBy(['ch.chungcu_id' => SORT_ASC, 'ch.khoi' => SORT_ASC, 'ch.tang' => SORT_ASC, 'ch.sohieu_can' => SORT_ASC])
-            ->all();
-
-        $nenDats = \app\modules\quanly\models\NenDat::find()
-            ->alias('nd')
-            ->innerJoin('dot_nendat dn', 'dn.nendat_id = nd.id')
-            ->with(['khuTdc'])
-            ->where(['dn.dot_id' => $id, 'dn.status' => 1, 'nd.status' => 1])
-            ->orderBy(['nd.khu_tdc_id' => SORT_ASC, 'nd.sohieu_can' => SORT_ASC])
-            ->all();
-
-        $units = [];
-        foreach ($canHos as $ch) {
-            $units[] = [
-                'type' => 'canho',
-                'id' => $ch->id,
-                'code' => $ch->sohieu_can ?: ('Căn #' . $ch->id),
-                'building' => $ch->chungcu ? $ch->chungcu->ten_chungcu : '-',
-                'sub_info' => 'Khối ' . ($ch->khoi ?: '-') . ' / Tầng ' . ($ch->tang ?: '-'),
-                'dientich' => $ch->dientich,
-                'giatri_hd' => $ch->giatri_hd,
-                'chuho' => $ch->chuho_1,
-                'is_boctham' => in_array($ch->trangthai_boctham, [true, 1, '1', 't', 'true'], true),
-                'view_url' => \yii\helpers\Url::to(['/quanly/can-ho/view', 'id' => $ch->id]),
-            ];
-        }
-        foreach ($nenDats as $nd) {
-            $subInfo = [];
-            if (!empty($nd->khoi)) $subInfo[] = 'Khối ' . $nd->khoi;
-            if (!empty($nd->soto_bando) || !empty($nd->sothua)) {
-                $subInfo[] = 'Thửa ' . ($nd->sothua ?: '-') . '/Tờ ' . ($nd->soto_bando ?: '-');
-            }
-            $units[] = [
-                'type' => 'nendat',
-                'id' => $nd->id,
-                'code' => $nd->sohieu_can ?: ('Nền #' . $nd->id),
-                'building' => $nd->khuTdc ? $nd->khuTdc->ten_khu : '-',
-                'sub_info' => !empty($subInfo) ? implode(' - ', $subInfo) : '-',
-                'dientich' => $nd->dientich,
-                'giatri_hd' => $nd->giatri_hd,
-                'chuho' => $nd->chuho_1,
-                'is_boctham' => in_array($nd->trangthai_boctham, [true, 1, '1', 't', 'true'], true),
-                'view_url' => \yii\helpers\Url::to(['/quanly/nen-dat/view', 'id' => $nd->id]),
-            ];
-        }
-
-        return $this->render('view', [
-            'model' => $model,
-            'units' => $units,
-        ]);
+        return $this->redirect(['/quanly/dot-dangky/view', 'id' => $id, 'from' => 'phuongxa']);
     }
 
     /**
