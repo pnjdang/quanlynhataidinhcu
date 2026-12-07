@@ -686,16 +686,23 @@ class DotDangkyController extends BaseController
                 ->asArray()
                 ->all();
 
+            $unitIds = array_map(function ($x) { return (int) $x['id']; }, $units);
+            $otherDotsMap = $this->fetchOtherDotSelections($unitIds, 'canho', (int) $dot_id);
+
             $data = [];
             foreach ($units as $u) {
+                $uid = (int) $u['id'];
+                $otherDots = $otherDotsMap[$uid] ?? [];
                 $data[] = [
-                    'id' => $u['id'],
-                    'code' => $u['sohieu_can'] ?: ('Căn #' . $u['id']),
+                    'id' => $uid,
+                    'code' => $u['sohieu_can'] ?: ('Căn #' . $uid),
                     'sub_info' => 'Khối ' . ($u['khoi'] ?: '-') . ' / Tầng ' . ($u['tang'] ?: '-'),
                     'dientich' => $u['dientich'] ? number_format($u['dientich'], 1) . ' m²' : '-',
                     'tinhtrang' => isset($u['tinhtrangvatly']['ten']) ? $u['tinhtrangvatly']['ten'] : '-',
                     'gia' => $u['giatri_hd'] ? number_format($u['giatri_hd'], 0, ',', '.') . ' đ' : '-',
-                    'is_selected' => isset($selectedMap[$u['id']]),
+                    'is_selected' => isset($selectedMap[$uid]),
+                    'other_dots_count' => count($otherDots),
+                    'other_dots' => $otherDots,
                 ];
             }
 
@@ -739,22 +746,29 @@ class DotDangkyController extends BaseController
                 ->asArray()
                 ->all();
 
+            $unitIds = array_map(function ($x) { return (int) $x['id']; }, $units);
+            $otherDotsMap = $this->fetchOtherDotSelections($unitIds, 'nendat', (int) $dot_id);
+
             $data = [];
             foreach ($units as $u) {
-                $code = $u['sohieu_can'] ?: ('Nền #' . $u['id']);
+                $uid = (int) $u['id'];
+                $otherDots = $otherDotsMap[$uid] ?? [];
+                $code = $u['sohieu_can'] ?: ('Nền #' . $uid);
                 $subInfo = [];
                 if (!empty($u['khoi'])) $subInfo[] = 'Khối ' . $u['khoi'];
                 if (!empty($u['soto_bando']) || !empty($u['sothua'])) {
                     $subInfo[] = 'Thửa ' . ($u['sothua'] ?: '-') . '/Tờ ' . ($u['soto_bando'] ?: '-');
                 }
                 $data[] = [
-                    'id' => $u['id'],
+                    'id' => $uid,
                     'code' => $code,
                     'sub_info' => !empty($subInfo) ? implode(' - ', $subInfo) : '-',
                     'dientich' => $u['dientich'] ? number_format($u['dientich'], 1) . ' m²' : '-',
                     'tinhtrang' => isset($u['trangthaiphaply']['ten']) ? $u['trangthaiphaply']['ten'] : '-',
                     'gia' => $u['giatri_hd'] ? number_format($u['giatri_hd'], 0, ',', '.') . ' đ' : '-',
-                    'is_selected' => isset($selectedMap[$u['id']]),
+                    'is_selected' => isset($selectedMap[$uid]),
+                    'other_dots_count' => count($otherDots),
+                    'other_dots' => $otherDots,
                 ];
             }
 
@@ -768,6 +782,75 @@ class DotDangkyController extends BaseController
         }
 
         return ['success' => false, 'message' => 'Loại không hợp lệ'];
+    }
+
+    /**
+     * Lấy danh sách các Đợt đăng ký / Dự án ĐTC khác (đang hoạt động) đã chọn trùng từng căn hộ/nền đất.
+     * Thực hiện 1 truy vấn gộp duy nhất cho toàn bộ danh sách ID trong tòa nhà / khu TĐC.
+     */
+    private function fetchOtherDotSelections(array $unitIds, string $type, int $currentDotId): array
+    {
+        if (empty($unitIds)) {
+            return [];
+        }
+        $joinTable = ($type === 'nendat') ? 'dot_nendat' : 'dot_canho';
+        $fkCol = ($type === 'nendat') ? 'nendat_id' : 'canho_id';
+
+        $rows = (new \yii\db\Query())
+            ->select([
+                'unit_id' => 'j.' . $fkCol,
+                'dot_id' => 'd.id',
+                'dot_ten' => 'd.ten',
+                'dot_thoihan' => 'd.thoihan',
+                'duan_id' => 'da.id',
+                'duan_ma' => 'da.ma',
+                'duan_ten' => 'da.ten',
+                'duan_dacbiet' => 'da.truonghop_dacbiet',
+                'phuongxa_ten' => new \yii\db\Expression('COALESCE(px_da.ten, px_u.ten)'),
+                'selected_at' => 'j.created_at',
+            ])
+            ->from($joinTable . ' j')
+            ->innerJoin('dot_dangky d', 'd.id = j.dot_id AND d.status = 1 AND d.id <> :curDot', [':curDot' => $currentDotId])
+            ->innerJoin('duan_dtc da', 'da.id = d.duan_id AND da.status = 1')
+            ->leftJoin('phuongxa px_da', 'px_da.id = da.phuongxa_id')
+            ->leftJoin('auth_user u', 'u.id = d.created_by')
+            ->leftJoin('phuongxa px_u', 'px_u.id = u.phuongxa_id')
+            ->where(['j.' . $fkCol => $unitIds])
+            ->andWhere(['or', ['j.status' => 1], ['j.status' => null]])
+            ->orderBy(['j.created_at' => SORT_DESC, 'd.id' => SORT_DESC])
+            ->all();
+
+        $map = [];
+        foreach ($rows as $r) {
+            $uid = (int) $r['unit_id'];
+            $dotId = (int) $r['dot_id'];
+            if (!isset($map[$uid])) {
+                $map[$uid] = [];
+            }
+            if (isset($map[$uid][$dotId])) {
+                continue;
+            }
+            $thoihanFmt = !empty($r['dot_thoihan']) ? date('d/m/Y', strtotime($r['dot_thoihan'])) : '-';
+            $selectedAtFmt = !empty($r['selected_at']) ? date('d/m/Y', strtotime($r['selected_at'])) : '-';
+            $map[$uid][$dotId] = [
+                'dot_id' => $dotId,
+                'dot_ten' => $r['dot_ten'] ?: ('Đợt #' . $dotId),
+                'dot_thoihan' => $thoihanFmt,
+                'duan_id' => (int) $r['duan_id'],
+                'duan_ma' => $r['duan_ma'] ?: '',
+                'duan_ten' => $r['duan_ten'] ?: ('Dự án #' . $r['duan_id']),
+                'duan_dacbiet' => in_array($r['duan_dacbiet'], [true, 't', 1, '1'], true),
+                'phuongxa_ten' => $r['phuongxa_ten'] ?: 'Chưa xác định',
+                'selected_at' => $selectedAtFmt,
+                'duan_url' => Url::to(['/quanly/duan-dtc/view', 'id' => (int) $r['duan_id']]),
+                'dot_url' => Url::to(['/quanly/dot-dangky/view', 'id' => $dotId]),
+            ];
+        }
+
+        foreach ($map as $uid => $byDot) {
+            $map[$uid] = array_values($byDot);
+        }
+        return $map;
     }
 
     public function actionFilterAlgorithm()

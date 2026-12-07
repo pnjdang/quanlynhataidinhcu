@@ -139,8 +139,8 @@ $checkStep2 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
                         'width' => '100px',
                         'format' => 'raw',
                         'value' => function($model){
-                            $class = $model['type'] == 'Chung cư' ? 'bg-info' : 'bg-warning';
-                            return "<span class='badge $class text-dark'>{$model['type']}</span>";
+                            $class = $model['type'] == 'Chung cư' ? 'bg-info text-white' : 'bg-warning text-dark';
+                            return "<span class='badge $class'>{$model['type']}</span>";
                         }
                     ],
                     [
@@ -175,6 +175,45 @@ $checkStep2 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
             </div>
         </div>
         <?= Html::endForm() ?>
+    </div>
+</div>
+
+<!-- Modal chi tiết các dự án / đợt đăng ký đang chọn trùng căn hộ / nền đất -->
+<div class="modal fade" id="modal-unit-duplicates" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-warning bg-opacity-25">
+                <h5 class="modal-title fw-bold text-dark">
+                    <i class="fa fa-exclamation-triangle text-warning me-2"></i>
+                    Danh sách dự án / đợt đăng ký đã chọn trước — <span id="dup-modal-unit-code" class="text-primary"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-light border border-start border-4 border-warning py-2 px-3 small mb-3">
+                    <i class="fa fa-info-circle text-warning me-1"></i>
+                    Các dự án và đợt đăng ký bên dưới hiện <strong>đang hoạt động</strong> và đã đưa <span id="dup-modal-unit-type">căn hộ/nền đất</span> này vào danh sách chọn (ngoài đợt hiện tại). Vui lòng cân nhắc trước khi chọn trùng.
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-sm align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width: 50px;">STT</th>
+                                <th style="width: 190px;">Phường / Xã</th>
+                                <th>Dự án ĐTC</th>
+                                <th style="width: 220px;">Đợt đăng ký</th>
+                                <th class="text-center" style="width: 115px;">Thời hạn đợt</th>
+                                <th class="text-center" style="width: 115px;">Ngày chọn</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dup-modal-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer bg-light py-2">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -429,6 +468,17 @@ $(document).ready(function() {
         }
     });
 
+    var unitsDupCache = {};
+
+    function escapeHtml(str) {
+        return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     function renderUnitsSubtable(gridId, parentRow, subRow, res) {
         var type = res.type;
         var typeLabel = res.type_label;
@@ -438,15 +488,34 @@ $(document).ready(function() {
 
         var inputName = (type === 'cc' ? 'canho_ids' : 'nendat_ids') + '[' + gridId + '][]';
 
+        var countClean = 0;
+        var countDup = 0;
+        units.forEach(function(u) {
+            var dupCnt = parseInt(u.other_dots_count || 0, 10);
+            if (dupCnt > 0) countDup++; else countClean++;
+            unitsDupCache[gridId + ':' + u.id] = {
+                code: u.code,
+                typeLabel: typeLabel,
+                other_dots: u.other_dots || []
+            };
+        });
+
         var html = '<div class="units-container p-3 border-start border-4 border-primary rounded bg-white shadow-sm m-2">';
         html += '  <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom flex-wrap gap-2">';
         html += '    <div>';
-        html += '      <strong class="text-primary fs-sm"><i class="fa fa-list me-1"></i> Danh sách ' + typeLabel + ' (' + units.length + ')</strong>';
-        html += '      <small class="text-muted ms-2"><i class="fa fa-info-circle me-1"></i>Tick chọn các ' + typeLabel + ' muốn đưa vào đợt đăng ký</small>';
+        html += '      <strong class="text-primary fs-sm"><i class="fa fa-list me-1"></i> Danh sách ' + escapeHtml(typeLabel) + ' (' + units.length + ')</strong>';
+        html += '      <small class="text-muted ms-2"><i class="fa fa-info-circle me-1"></i>Tick chọn các ' + escapeHtml(typeLabel) + ' muốn đưa vào đợt đăng ký</small>';
         html += '    </div>';
-        html += '    <div>';
-        html += '      <button type="button" class="btn btn-sm btn-outline-primary btn-select-all-units me-1 py-1 px-2 fs-xs" data-id="' + gridId + '"><i class="fa fa-check-square me-1"></i>Chọn tất cả</button>';
-        html += '      <button type="button" class="btn btn-sm btn-outline-secondary btn-deselect-all-units py-1 px-2 fs-xs" data-id="' + gridId + '"><i class="fa fa-square me-1"></i>Bỏ chọn</button>';
+        html += '    <div class="d-flex align-items-center flex-wrap gap-2">';
+        html += '      <div class="btn-group btn-group-sm" role="group" aria-label="Lọc trùng">';
+        html += '        <button type="button" class="btn btn-outline-secondary active btn-filter-dup py-1 px-2 fs-xs" data-id="' + gridId + '" data-filter="all">Tất cả (' + units.length + ')</button>';
+        html += '        <button type="button" class="btn btn-outline-success btn-filter-dup py-1 px-2 fs-xs" data-id="' + gridId + '" data-filter="clean">Chưa trùng (' + countClean + ')</button>';
+        html += '        <button type="button" class="btn btn-outline-warning btn-filter-dup py-1 px-2 fs-xs" data-id="' + gridId + '" data-filter="dup">Đã trùng (' + countDup + ')</button>';
+        html += '      </div>';
+        html += '      <div>';
+        html += '        <button type="button" class="btn btn-sm btn-outline-primary btn-select-all-units me-1 py-1 px-2 fs-xs" data-id="' + gridId + '" title="Chọn tất cả các dòng đang hiển thị"><i class="fa fa-check-square me-1"></i>Chọn tất cả</button>';
+        html += '        <button type="button" class="btn btn-sm btn-outline-secondary btn-deselect-all-units py-1 px-2 fs-xs" data-id="' + gridId + '" title="Bỏ chọn các dòng đang hiển thị"><i class="fa fa-square me-1"></i>Bỏ chọn</button>';
+        html += '      </div>';
         html += '    </div>';
         html += '  </div>';
 
@@ -459,6 +528,7 @@ $(document).ready(function() {
         html += '          <th>Vị trí / Phân bổ</th>';
         html += '          <th class="text-center">Diện tích</th>';
         html += '          <th class="text-center">Tình trạng</th>';
+        html += '          <th class="text-center" style="width: 175px;">Đã chọn ở đợt khác</th>';
         html += '          <th class="text-end">Giá trị</th>';
         html += '        </tr>';
         html += '      </thead>';
@@ -476,13 +546,28 @@ $(document).ready(function() {
             }
             if (isChecked) checkedInSub++;
 
-            html += '<tr>';
+            var dupCnt = parseInt(u.other_dots_count || 0, 10);
+            var dupCell = '';
+            if (dupCnt <= 0) {
+                dupCell = '<span class="badge bg-success-light text-success border border-success-subtle"><i class="fa fa-check-circle me-1"></i>Chưa trùng</span>';
+            } else {
+                var btnCls = dupCnt === 1 ? 'btn-warning text-dark' : 'btn-danger text-white';
+                var cacheKey = gridId + ':' + u.id;
+                dupCell = '<button type="button" class="btn btn-sm ' + btnCls + ' py-0 px-2 fs-xs fw-semibold btn-view-unit-dups" data-cache-key="' + escapeHtml(cacheKey) + '" title="Bấm để xem danh sách dự án/đợt đang chọn trùng">'
+                        + '<i class="fa fa-exclamation-triangle me-1"></i>Trùng ' + dupCnt + ' đợt</button>';
+                if (dupCnt === 1 && u.other_dots && u.other_dots[0] && u.other_dots[0].phuongxa_ten) {
+                    dupCell += '<small class="d-block text-muted text-truncate mt-1" style="max-width: 165px;" title="' + escapeHtml(u.other_dots[0].phuongxa_ten) + '">' + escapeHtml(u.other_dots[0].phuongxa_ten) + '</small>';
+                }
+            }
+
+            html += '<tr class="unit-item-row" data-dup="' + (dupCnt > 0 ? '1' : '0') + '">';
             html += '  <td class="text-center"><input type="checkbox" class="form-check-input unit-checkbox" name="' + inputName + '" value="' + u.id + '" data-grid-id="' + gridId + '" data-type="' + type + '" ' + (isChecked ? 'checked' : '') + '></td>';
-            html += '  <td><strong class="text-primary">' + u.code + '</strong></td>';
-            html += '  <td><small class="text-muted">' + u.sub_info + '</small></td>';
-            html += '  <td class="text-center">' + u.dientich + '</td>';
-            html += '  <td class="text-center"><span class="badge bg-secondary">' + u.tinhtrang + '</span></td>';
-            html += '  <td class="text-end text-success fw-semibold">' + u.gia + '</td>';
+            html += '  <td><strong class="text-primary">' + escapeHtml(u.code) + '</strong></td>';
+            html += '  <td><small class="text-muted">' + escapeHtml(u.sub_info) + '</small></td>';
+            html += '  <td class="text-center">' + escapeHtml(u.dientich) + '</td>';
+            html += '  <td class="text-center"><span class="badge bg-secondary">' + escapeHtml(u.tinhtrang) + '</span></td>';
+            html += '  <td class="text-center">' + dupCell + '</td>';
+            html += '  <td class="text-end text-success fw-semibold">' + escapeHtml(u.gia) + '</td>';
             html += '</tr>';
         });
 
@@ -496,6 +581,56 @@ $(document).ready(function() {
         subRow.find('.check-all-units-header').prop('checked', units.length > 0 && checkedInSub === units.length);
         subRow.find('.check-all-units-header').prop('indeterminate', checkedInSub > 0 && checkedInSub < units.length);
     }
+
+    // Lọc nhanh Chưa trùng / Đã trùng ngay trong bảng con
+    $(document).on('click', '.btn-filter-dup', function() {
+        var btn = $(this);
+        var gridId = btn.attr('data-id');
+        var filter = btn.attr('data-filter');
+        btn.closest('.btn-group').find('.btn-filter-dup').removeClass('active');
+        btn.addClass('active');
+
+        var subRow = $('#units-subrow-' + gridId);
+        subRow.find('tr.unit-item-row').each(function() {
+            var isDup = $(this).attr('data-dup') === '1';
+            var show = (filter === 'all') || (filter === 'clean' && !isDup) || (filter === 'dup' && isDup);
+            $(this).toggleClass('d-none', !show);
+        });
+    });
+
+    // Mở Modal chi tiết các dự án / đợt đang chọn trùng
+    $(document).on('click', '.btn-view-unit-dups', function() {
+        var key = $(this).attr('data-cache-key');
+        var info = unitsDupCache[key];
+        if (!info) return;
+
+        $('#dup-modal-unit-code').text(info.code || '');
+        $('#dup-modal-unit-type').text(info.typeLabel || 'căn hộ/nền đất');
+
+        var rowsHtml = '';
+        var list = info.other_dots || [];
+        if (list.length === 0) {
+            rowsHtml = '<tr><td colspan="6" class="text-center text-muted py-3">Không có dự án/đợt nào khác đang chọn.</td></tr>';
+        } else {
+            list.forEach(function(item, idx) {
+                var specialBadge = item.duan_dacbiet ? ' <span class="badge bg-danger ms-1">Đặc biệt</span>' : '';
+                var maText = item.duan_ma ? '<div class="small text-muted">Mã: ' + escapeHtml(item.duan_ma) + '</div>' : '';
+                rowsHtml += '<tr>'
+                    + '<td class="text-center fw-semibold">' + (idx + 1) + '</td>'
+                    + '<td><span class="badge bg-info text-white">' + escapeHtml(item.phuongxa_ten) + '</span></td>'
+                    + '<td><a href="' + escapeHtml(item.duan_url) + '" target="_blank" class="fw-semibold text-primary text-decoration-none">' + escapeHtml(item.duan_ten) + ' <i class="fa fa-external-link-alt small text-muted ms-1"></i></a>' + specialBadge + maText + '</td>'
+                    + '<td><a href="' + escapeHtml(item.dot_url) + '" target="_blank" class="text-dark text-decoration-none">' + escapeHtml(item.dot_ten) + ' <i class="fa fa-external-link-alt small text-muted ms-1"></i></a></td>'
+                    + '<td class="text-center">' + escapeHtml(item.dot_thoihan) + '</td>'
+                    + '<td class="text-center text-muted">' + escapeHtml(item.selected_at) + '</td>'
+                    + '</tr>';
+            });
+        }
+        $('#dup-modal-tbody').html(rowsHtml);
+
+        var modalEl = document.getElementById('modal-unit-duplicates');
+        var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        modal.show();
+    });
 
     // Đồng bộ trạng thái khi checkbox con thay đổi
     function syncUnitState(gridId) {
@@ -542,19 +677,19 @@ $(document).ready(function() {
     $(document).on('change', '.check-all-units-header', function() {
         var gridId = $(this).attr('data-id');
         var isChecked = $(this).is(':checked');
-        $('#units-subrow-' + gridId + ' .unit-checkbox').prop('checked', isChecked);
+        $('#units-subrow-' + gridId + ' tr.unit-item-row:not(.d-none) .unit-checkbox').prop('checked', isChecked);
         syncUnitState(gridId);
     });
 
     $(document).on('click', '.btn-select-all-units', function() {
         var gridId = $(this).attr('data-id');
-        $('#units-subrow-' + gridId + ' .unit-checkbox').prop('checked', true);
+        $('#units-subrow-' + gridId + ' tr.unit-item-row:not(.d-none) .unit-checkbox').prop('checked', true);
         syncUnitState(gridId);
     });
 
     $(document).on('click', '.btn-deselect-all-units', function() {
         var gridId = $(this).attr('data-id');
-        $('#units-subrow-' + gridId + ' .unit-checkbox').prop('checked', false);
+        $('#units-subrow-' + gridId + ' tr.unit-item-row:not(.d-none) .unit-checkbox').prop('checked', false);
         syncUnitState(gridId);
     });
 
