@@ -22,57 +22,222 @@ $this->params['breadcrumbs'][] = $this->title;
 
 CrudAsset::register($this);
 
+$danhmuc = DanhmucServices::getDanhmuc();
+$phuongxaList = ArrayHelper::map($danhmuc['phuongxa'] ?? [], 'id', 'ten');
+$trangthaiDaList = ArrayHelper::map($danhmuc['trangthai_da'] ?? [], 'id', 'ten');
+$yesNoOptions = ['1' => 'Có', '0' => 'Không'];
 ?>
-<div class="duan-dtc-index block">
-    <div class="block block-themed">
+<div class="duan-dtc-index">
+    <div class="block block-themed mb-4">
         <div class="block-header bg-primary-dark">
-            <h3 class="block-title">
+            <h3 class="block-title m-0">
                 <i class="fa fa-search me-2"></i> Tìm kiếm
             </h3>
         </div>
-        <div class="block-content">
+        <div class="block-content py-3">
             <?php $form = ActiveForm::begin([
                 'action' => ['index'],
                 'method' => 'get',
                 'options' => [
-                    'data-pjax' => 1
+                    'data-pjax' => 1,
+                    'id' => 'duan-dtc-search-form',
                 ],
             ]); ?>
-            <?php
-                $phuongxaList = ArrayHelper::map(DanhmucServices::getDanhmuc()['phuongxa'], 'id', 'ten');
-            ?>
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <?= $form->field($searchModel, 'ten')->textInput(['placeholder' => 'Tên dự án...']) ?>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <?= $form->field($searchModel, 'ma')->textInput(['placeholder' => 'Mã dự án...']) ?>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <?= $form->field($searchModel, 'chudautu')->textInput(['placeholder' => 'Chủ đầu tư...']) ?>
-                </div>
 
-                <div class="col-md-6 mb-3">
-                    <?= $form->field($searchModel, 'phuongxa_ids')->widget(Select2::class, [
-                        'data' => $phuongxaList,
-                        'options' => [
-                            'placeholder' => '-- Chọn phường/xã --',
-                            'multiple' => true,
-                        ],
-                        'pluginOptions' => [
-                            'allowClear' => true,
-                        ],
-                    ])->label('Phường/Xã') ?>
+            <!-- CARD 1: TÌM KIẾM CƠ BẢN -->
+            <div class="card mb-3 search-card-block border-top border-3 border-primary shadow-sm">
+                <div class="card-header bg-light py-2">
+                    <h6 class="card-title m-0 fw-bold text-primary">
+                        <i class="fa fa-project-diagram me-1"></i> Tìm kiếm cơ bản
+                    </h6>
                 </div>
-                
-                <div class="col-md-12 pb-3">
-                    <?= Html::submitButton('<i class="fa fa-search"></i> Tìm kiếm', ['class' => 'btn btn-primary btn-sm']) ?>
-                    <?= Html::a('<i class="fa fa-sync"></i> Làm mới', ['index'], ['class' => 'btn btn-secondary btn-sm']) ?>
+                <div class="card-body pb-0 pt-3">
+                    <div class="row">
+                        <div class="col-md-6 mb-3 search-field-col" data-field-key="ten">
+                            <?= $form->field($searchModel, 'ten')->textInput(['placeholder' => 'Tên dự án...']) ?>
+                        </div>
+                        <div class="col-md-3 mb-3 search-field-col" data-field-key="ma">
+                            <?= $form->field($searchModel, 'ma')->textInput(['placeholder' => 'Mã dự án...']) ?>
+                        </div>
+                        <div class="col-md-3 mb-3 search-field-col" data-field-key="chudautu">
+                            <?= $form->field($searchModel, 'chudautu')->textInput(['placeholder' => 'Chủ đầu tư...']) ?>
+                        </div>
+                        <div class="col-md-6 mb-3 search-field-col" data-field-key="phuongxa_ids">
+                            <?= $form->field($searchModel, 'phuongxa_ids')->widget(Select2::class, [
+                                'data' => $phuongxaList,
+                                'options' => [
+                                    'placeholder' => '-- Chọn phường/xã --',
+                                    'multiple' => true,
+                                ],
+                                'pluginOptions' => ['allowClear' => true],
+                            ])->label('Phường/Xã') ?>
+                        </div>
+                    </div>
                 </div>
+            </div>
+
+            <!-- CARD 2: TÌM KIẾM NÂNG CAO -->
+            <div class="card mb-3 search-card-block border-top border-3 border-info shadow-sm d-none">
+                <div class="card-header bg-light py-2">
+                    <h6 class="card-title m-0 fw-bold text-info">
+                        <i class="fa fa-sliders-h me-1"></i> Tìm kiếm nâng cao
+                    </h6>
+                </div>
+                <div class="card-body pb-0 pt-3">
+                    <div class="row">
+                        <div class="col-md-4 mb-3 search-field-col d-none" data-field-key="diachi">
+                            <?= $form->field($searchModel, 'diachi')->textInput(['placeholder' => 'Địa chỉ dự án...']) ?>
+                        </div>
+                        <div class="col-md-4 mb-3 search-field-col d-none" data-field-key="diadiem_phanbo">
+                            <?= $form->field($searchModel, 'diadiem_phanbo')->textInput(['placeholder' => 'Địa điểm phân bổ...']) ?>
+                        </div>
+                        <div class="col-md-4 mb-3 search-field-col d-none" data-field-key="nguonvon_dautu">
+                            <?= $form->field($searchModel, 'nguonvon_dautu')->textInput(['placeholder' => 'Nguồn vốn đầu tư...']) ?>
+                        </div>
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="soho_anhhuong">
+                            <label class="control-label fw-bold small mb-2">Tổng số trường hợp bị ảnh hưởng</label>
+                            <div class="input-group">
+                                <?= Html::activeTextInput($searchModel, 'soho_anhhuong_from', ['class' => 'form-control', 'type' => 'number', 'min' => 0, 'placeholder' => 'Từ']) ?>
+                                <span class="input-group-text">-</span>
+                                <?= Html::activeTextInput($searchModel, 'soho_anhhuong_to', ['class' => 'form-control', 'type' => 'number', 'min' => 0, 'placeholder' => 'Đến']) ?>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="nhucau_canho">
+                            <label class="control-label fw-bold small mb-2">Nhu cầu căn hộ TĐC</label>
+                            <div class="input-group">
+                                <?= Html::activeTextInput($searchModel, 'nhucau_canho_from', ['class' => 'form-control', 'type' => 'number', 'min' => 0, 'placeholder' => 'Từ']) ?>
+                                <span class="input-group-text">-</span>
+                                <?= Html::activeTextInput($searchModel, 'nhucau_canho_to', ['class' => 'form-control', 'type' => 'number', 'min' => 0, 'placeholder' => 'Đến']) ?>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="nhucau_nendat">
+                            <label class="control-label fw-bold small mb-2">Nhu cầu nền đất TĐC</label>
+                            <div class="input-group">
+                                <?= Html::activeTextInput($searchModel, 'nhucau_nendat_from', ['class' => 'form-control', 'type' => 'number', 'min' => 0, 'placeholder' => 'Từ']) ?>
+                                <span class="input-group-text">-</span>
+                                <?= Html::activeTextInput($searchModel, 'nhucau_nendat_to', ['class' => 'form-control', 'type' => 'number', 'min' => 0, 'placeholder' => 'Đến']) ?>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="co_dot_dk">
+                            <?= $form->field($searchModel, 'co_dot_dk')->dropDownList(
+                                ['1' => 'Đã lập đợt ĐK', '0' => 'Chưa lập đợt ĐK'],
+                                ['prompt' => '-- Tất cả --', 'class' => 'form-select']
+                            )->label('Tình trạng lập Đợt ĐK') ?>
+                        </div>
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="so_qd_phaply">
+                            <?= $form->field($searchModel, 'so_qd_phaply')->textInput(['placeholder' => 'Số QĐ pháp lý...']) ?>
+                        </div>
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="trangthai_id">
+                            <?= $form->field($searchModel, 'trangthai_id')->widget(Select2::class, [
+                                'data' => $trangthaiDaList,
+                                'options' => ['placeholder' => '-- Chọn trạng thái --'],
+                                'pluginOptions' => ['allowClear' => true],
+                            ])->label('Trạng thái dự án') ?>
+                        </div>
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="tien_do">
+                            <?= $form->field($searchModel, 'tien_do')->textInput(['placeholder' => 'Tiến độ thực hiện...']) ?>
+                        </div>
+                        <div class="col-md-3 mb-3 search-field-col d-none" data-field-key="tyle_hoanthanh">
+                            <label class="control-label fw-bold small mb-2">Tỷ lệ hoàn thành (%)</label>
+                            <div class="input-group">
+                                <?= Html::activeTextInput($searchModel, 'tyle_hoanthanh_from', ['class' => 'form-control', 'type' => 'number', 'min' => 0, 'max' => 100, 'placeholder' => 'Từ']) ?>
+                                <span class="input-group-text">-</span>
+                                <?= Html::activeTextInput($searchModel, 'tyle_hoanthanh_to', ['class' => 'form-control', 'type' => 'number', 'min' => 0, 'max' => 100, 'placeholder' => 'Đến']) ?>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3 search-field-col d-none" data-field-key="ngay_khoicong">
+                            <label class="control-label fw-bold small mb-2">Ngày khởi công</label>
+                            <div class="input-group">
+                                <?= Html::activeInput('date', $searchModel, 'ngay_khoicong_from', ['class' => 'form-control']) ?>
+                                <span class="input-group-text">-</span>
+                                <?= Html::activeInput('date', $searchModel, 'ngay_khoicong_to', ['class' => 'form-control']) ?>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3 search-field-col d-none" data-field-key="ngay_hoanthanh">
+                            <label class="control-label fw-bold small mb-2">Ngày hoàn thành</label>
+                            <div class="input-group">
+                                <?= Html::activeInput('date', $searchModel, 'ngay_hoanthanh_from', ['class' => 'form-control']) ?>
+                                <span class="input-group-text">-</span>
+                                <?= Html::activeInput('date', $searchModel, 'ngay_hoanthanh_to', ['class' => 'form-control']) ?>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3 search-field-col d-none" data-field-key="ghichu">
+                            <?= $form->field($searchModel, 'ghichu')->textInput(['placeholder' => 'Ghi chú...']) ?>
+                        </div>
+                        <div class="col-md-4 mb-3 search-field-col d-none" data-field-key="trong_diem">
+                            <?= $form->field($searchModel, 'trong_diem')->dropDownList($yesNoOptions, ['prompt' => '-- Tất cả --', 'class' => 'form-select'])->label('Dự án trọng điểm') ?>
+                        </div>
+                        <div class="col-md-4 mb-3 search-field-col d-none" data-field-key="theotuyen">
+                            <?= $form->field($searchModel, 'theotuyen')->dropDownList($yesNoOptions, ['prompt' => '-- Tất cả --', 'class' => 'form-select'])->label('Dự án theo tuyến') ?>
+                        </div>
+                        <div class="col-md-4 mb-3 search-field-col d-none" data-field-key="truonghop_dacbiet">
+                            <?= $form->field($searchModel, 'truonghop_dacbiet')->dropDownList($yesNoOptions, ['prompt' => '-- Tất cả --', 'class' => 'form-select'])->label('Trường hợp đặc biệt') ?>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <?= Html::submitButton('<i class="fa fa-search me-1"></i> Tìm kiếm', ['class' => 'btn btn-primary btn-sm']) ?>
+                <?= Html::a('<i class="fa fa-sync me-1"></i> Làm mới', ['index'], ['class' => 'btn btn-secondary btn-sm']) ?>
+                <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#searchFieldsModal">
+                    <i class="fa fa-sliders-h me-1"></i> Tìm kiếm nâng cao
+                </button>
             </div>
             <?php ActiveForm::end(); ?>
         </div>
     </div>
+
+    <?= $this->render('@app/modules/quanly/views/common/_advanced_search_modal', [
+        'storageKey' => 'duan_dtc_search_visible_fields',
+        'modelFormName' => 'DuanDtcSearch',
+        'defaultFields' => ['ten', 'ma', 'chudautu', 'phuongxa_ids'],
+        'rangeFieldMap' => [
+            'soho_anhhuong_from' => 'soho_anhhuong', 'soho_anhhuong_to' => 'soho_anhhuong',
+            'nhucau_canho_from' => 'nhucau_canho', 'nhucau_canho_to' => 'nhucau_canho',
+            'nhucau_nendat_from' => 'nhucau_nendat', 'nhucau_nendat_to' => 'nhucau_nendat',
+            'tyle_hoanthanh_from' => 'tyle_hoanthanh', 'tyle_hoanthanh_to' => 'tyle_hoanthanh',
+            'ngay_khoicong_from' => 'ngay_khoicong', 'ngay_khoicong_to' => 'ngay_khoicong',
+            'ngay_hoanthanh_from' => 'ngay_hoanthanh', 'ngay_hoanthanh_to' => 'ngay_hoanthanh',
+        ],
+        'groups' => [
+            [
+                'title' => 'Tìm kiếm cơ bản',
+                'icon' => 'fa fa-project-diagram',
+                'color' => 'text-primary',
+                'fields' => [
+                    ['key' => 'ten', 'label' => 'Tên dự án', 'default' => true],
+                    ['key' => 'ma', 'label' => 'Mã dự án', 'default' => true],
+                    ['key' => 'chudautu', 'label' => 'Chủ đầu tư', 'default' => true],
+                    ['key' => 'phuongxa_ids', 'label' => 'Phường/Xã', 'default' => true],
+                ],
+            ],
+            [
+                'title' => 'Tìm kiếm nâng cao',
+                'icon' => 'fa fa-sliders-h',
+                'color' => 'text-info',
+                'fields' => [
+                    ['key' => 'diachi', 'label' => 'Địa chỉ dự án'],
+                    ['key' => 'diadiem_phanbo', 'label' => 'Địa điểm phân bổ'],
+                    ['key' => 'nguonvon_dautu', 'label' => 'Nguồn vốn đầu tư'],
+                    ['key' => 'soho_anhhuong', 'label' => 'Tổng số trường hợp bị ảnh hưởng (Từ - Đến)'],
+                    ['key' => 'nhucau_canho', 'label' => 'Nhu cầu căn hộ TĐC (Từ - Đến)'],
+                    ['key' => 'nhucau_nendat', 'label' => 'Nhu cầu nền đất TĐC (Từ - Đến)'],
+                    ['key' => 'co_dot_dk', 'label' => 'Tình trạng lập Đợt đăng ký'],
+                    ['key' => 'so_qd_phaply', 'label' => 'Số QĐ pháp lý'],
+                    ['key' => 'trangthai_id', 'label' => 'Trạng thái dự án'],
+                    ['key' => 'tien_do', 'label' => 'Tiến độ thực hiện'],
+                    ['key' => 'tyle_hoanthanh', 'label' => 'Tỷ lệ hoàn thành % (Từ - Đến)'],
+                    ['key' => 'ngay_khoicong', 'label' => 'Ngày khởi công (Từ - Đến)'],
+                    ['key' => 'ngay_hoanthanh', 'label' => 'Ngày hoàn thành (Từ - Đến)'],
+                    ['key' => 'trong_diem', 'label' => 'Dự án trọng điểm'],
+                    ['key' => 'theotuyen', 'label' => 'Dự án theo tuyến'],
+                    ['key' => 'truonghop_dacbiet', 'label' => 'Trường hợp đặc biệt'],
+                    ['key' => 'ghichu', 'label' => 'Ghi chú'],
+                ],
+            ],
+        ],
+    ]) ?>
 
     <div id="ajaxCrudDatatable">
         <?php $fullExportMenu = ExportMenu::widget([

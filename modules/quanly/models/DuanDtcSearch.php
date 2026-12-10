@@ -12,15 +12,33 @@ use app\modules\quanly\models\DuanDtc;
  */
 class DuanDtcSearch extends DuanDtc
 {
+    public $soho_anhhuong_from;
+    public $soho_anhhuong_to;
+    public $nhucau_canho_from;
+    public $nhucau_canho_to;
+    public $nhucau_nendat_from;
+    public $nhucau_nendat_to;
+    public $tyle_hoanthanh_from;
+    public $tyle_hoanthanh_to;
+    public $ngay_khoicong_from;
+    public $ngay_khoicong_to;
+    public $ngay_hoanthanh_from;
+    public $ngay_hoanthanh_to;
+    public $co_dot_dk;
+
     /**
      * @inheritdoc
      */
     public function rules()
     {
         return [
-            [['id', 'soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by'], 'integer'],
-            [['ten', 'ma', 'chudautu', 'diachi', 'tien_do', 'so_qd_phaply', 'ngay_khoicong', 'ngay_hoanthanh', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'geom_geojson', 'diachi_full', 'diadiem_phanbo', 'geom', 'phuongxa_ids', 'nguonvon_dautu'], 'safe'],
-            [['trong_diem','theotuyen', 'truonghop_dacbiet'], 'boolean'],
+            [['id', 'soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'tyle_hoanthanh', 'trangthai_id', 'status', 'created_by', 'updated_by',
+              'soho_anhhuong_from', 'soho_anhhuong_to', 'nhucau_canho_from', 'nhucau_canho_to',
+              'nhucau_nendat_from', 'nhucau_nendat_to', 'tyle_hoanthanh_from', 'tyle_hoanthanh_to'], 'integer'],
+            [['ten', 'ma', 'chudautu', 'diachi', 'tien_do', 'so_qd_phaply', 'ngay_khoicong', 'ngay_hoanthanh',
+              'ngay_khoicong_from', 'ngay_khoicong_to', 'ngay_hoanthanh_from', 'ngay_hoanthanh_to',
+              'hinhanh', 'ghichu', 'created_at', 'updated_at', 'geom_geojson', 'diachi_full', 'diadiem_phanbo',
+              'geom', 'phuongxa_ids', 'nguonvon_dautu', 'trong_diem', 'theotuyen', 'truonghop_dacbiet', 'co_dot_dk'], 'safe'],
             [['lat', 'long'], 'number'],
         ];
     }
@@ -52,39 +70,55 @@ class DuanDtcSearch extends DuanDtc
         $this->load($params);
 
         if (!$this->validate()) {
-            // uncomment the following line if you do not want to return any records when validation fails
-            // $query->where('0=1');
             return $dataProvider;
         }
 
         $query->andFilterWhere([
-            'id' => $this->id,
-            'soho_anhhuong' => $this->soho_anhhuong,
-            'nhucau_canho' => $this->nhucau_canho,
-            'nhucau_nendat' => $this->nhucau_nendat,
-            'trong_diem' => $this->trong_diem,
-            'theotuyen' => $this->theotuyen,
-            'ngay_khoicong' => $this->ngay_khoicong,
-            'ngay_hoanthanh' => $this->ngay_hoanthanh,
-            'tyle_hoanthanh' => $this->tyle_hoanthanh,
-            'created_by' => $this->created_by,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
-            'updated_by' => $this->updated_by,
-            'lat' => $this->lat,
-            'long' => $this->long,
+            'duan_dtc.id' => $this->id,
+            'duan_dtc.soho_anhhuong' => $this->soho_anhhuong,
+            'duan_dtc.nhucau_canho' => $this->nhucau_canho,
+            'duan_dtc.nhucau_nendat' => $this->nhucau_nendat,
+            'duan_dtc.trangthai_id' => $this->trangthai_id,
+            'duan_dtc.ngay_khoicong' => $this->ngay_khoicong,
+            'duan_dtc.ngay_hoanthanh' => $this->ngay_hoanthanh,
+            'duan_dtc.tyle_hoanthanh' => $this->tyle_hoanthanh,
+            'duan_dtc.created_by' => $this->created_by,
+            'duan_dtc.created_at' => $this->created_at,
+            'duan_dtc.updated_at' => $this->updated_at,
+            'duan_dtc.updated_by' => $this->updated_by,
+            'duan_dtc.lat' => $this->lat,
+            'duan_dtc.long' => $this->long,
         ]);
 
-        if ($this->truonghop_dacbiet !== null && $this->truonghop_dacbiet !== '') {
-            $isSpecial = ($this->truonghop_dacbiet === true || $this->truonghop_dacbiet === '1' || $this->truonghop_dacbiet == 1);
-            if ($isSpecial) {
-                $query->andWhere(['duan_dtc.truonghop_dacbiet' => true]);
-            } else {
-                $query->andWhere(['or', 
-                    ['duan_dtc.truonghop_dacbiet' => false], 
-                    ['is', 'duan_dtc.truonghop_dacbiet', null]
-                ]);
+        foreach (['trong_diem', 'theotuyen', 'truonghop_dacbiet'] as $boolCol) {
+            if ($this->$boolCol !== null && $this->$boolCol !== '') {
+                $isTrue = ($this->$boolCol === true || $this->$boolCol === '1' || $this->$boolCol == 1);
+                if ($isTrue) {
+                    $query->andWhere(['duan_dtc.' . $boolCol => true]);
+                } else {
+                    $query->andWhere(['or', ['duan_dtc.' . $boolCol => false], ['is', 'duan_dtc.' . $boolCol, null]]);
+                }
             }
+        }
+
+        // Lọc khoảng số lượng / tỷ lệ
+        $query->andFilterWhere(['>=', 'duan_dtc.soho_anhhuong', $this->soho_anhhuong_from])
+            ->andFilterWhere(['<=', 'duan_dtc.soho_anhhuong', $this->soho_anhhuong_to])
+            ->andFilterWhere(['>=', 'duan_dtc.nhucau_canho', $this->nhucau_canho_from])
+            ->andFilterWhere(['<=', 'duan_dtc.nhucau_canho', $this->nhucau_canho_to])
+            ->andFilterWhere(['>=', 'duan_dtc.nhucau_nendat', $this->nhucau_nendat_from])
+            ->andFilterWhere(['<=', 'duan_dtc.nhucau_nendat', $this->nhucau_nendat_to])
+            ->andFilterWhere(['>=', 'duan_dtc.tyle_hoanthanh', $this->tyle_hoanthanh_from])
+            ->andFilterWhere(['<=', 'duan_dtc.tyle_hoanthanh', $this->tyle_hoanthanh_to])
+            ->andFilterWhere(['>=', 'duan_dtc.ngay_khoicong', $this->ngay_khoicong_from])
+            ->andFilterWhere(['<=', 'duan_dtc.ngay_khoicong', $this->ngay_khoicong_to])
+            ->andFilterWhere(['>=', 'duan_dtc.ngay_hoanthanh', $this->ngay_hoanthanh_from])
+            ->andFilterWhere(['<=', 'duan_dtc.ngay_hoanthanh', $this->ngay_hoanthanh_to]);
+
+        if ($this->co_dot_dk === '1' || $this->co_dot_dk === 1) {
+            $query->andWhere(['exists', (new \yii\db\Query())->from('dot_dangky')->where('dot_dangky.duan_id = duan_dtc.id AND dot_dangky.status = 1')]);
+        } elseif ($this->co_dot_dk === '0' || $this->co_dot_dk === 0) {
+            $query->andWhere(['not exists', (new \yii\db\Query())->from('dot_dangky')->where('dot_dangky.duan_id = duan_dtc.id AND dot_dangky.status = 1')]);
         }
 
         $pxIds = is_array($this->phuongxa_ids) ? array_filter($this->phuongxa_ids) : $this->phuongxa_ids;
@@ -97,19 +131,19 @@ class DuanDtcSearch extends DuanDtc
             ]);
         }
 
-        $query->andFilterWhere(['ilike', 'ten', $this->ten])
-            ->andFilterWhere(['ilike', 'ma', $this->ma])
-            ->andFilterWhere(['ilike', 'chudautu', $this->chudautu])
-            ->andFilterWhere(['ilike', 'diachi', $this->diachi])
-            ->andFilterWhere(['ilike', 'diadiem_phanbo', $this->diadiem_phanbo])
-            ->andFilterWhere(['ilike', 'nguonvon_dautu', $this->nguonvon_dautu])
-            ->andFilterWhere(['ilike', 'tien_do', $this->tien_do])
-            ->andFilterWhere(['ilike', 'so_qd_phaply', $this->so_qd_phaply])
-            ->andFilterWhere(['ilike', 'hinhanh', $this->hinhanh])
-            ->andFilterWhere(['ilike', 'ghichu', $this->ghichu])
-            ->andFilterWhere(['ilike', 'geom_geojson', $this->geom_geojson])
-            ->andFilterWhere(['ilike', 'diachi_full', $this->diachi_full])
-            ->andFilterWhere(['ilike', 'geom', $this->geom]);
+        $query->andFilterWhere(['ilike', 'duan_dtc.ten', $this->ten])
+            ->andFilterWhere(['ilike', 'duan_dtc.ma', $this->ma])
+            ->andFilterWhere(['ilike', 'duan_dtc.chudautu', $this->chudautu])
+            ->andFilterWhere(['ilike', 'duan_dtc.diachi', $this->diachi])
+            ->andFilterWhere(['ilike', 'duan_dtc.diadiem_phanbo', $this->diadiem_phanbo])
+            ->andFilterWhere(['ilike', 'duan_dtc.nguonvon_dautu', $this->nguonvon_dautu])
+            ->andFilterWhere(['ilike', 'duan_dtc.tien_do', $this->tien_do])
+            ->andFilterWhere(['ilike', 'duan_dtc.so_qd_phaply', $this->so_qd_phaply])
+            ->andFilterWhere(['ilike', 'duan_dtc.hinhanh', $this->hinhanh])
+            ->andFilterWhere(['ilike', 'duan_dtc.ghichu', $this->ghichu])
+            ->andFilterWhere(['ilike', 'duan_dtc.geom_geojson', $this->geom_geojson])
+            ->andFilterWhere(['ilike', 'duan_dtc.diachi_full', $this->diachi_full])
+            ->andFilterWhere(['ilike', 'duan_dtc.geom', $this->geom]);
 
         return $dataProvider;
     }

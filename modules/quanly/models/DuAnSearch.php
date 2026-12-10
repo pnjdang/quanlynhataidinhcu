@@ -12,15 +12,32 @@ use app\modules\quanly\models\DuAn;
  */
 class DuAnSearch extends DuAn
 {
+    public $soho_anhhuong_from;
+    public $soho_anhhuong_to;
+    public $nhucau_canho_from;
+    public $nhucau_canho_to;
+    public $nhucau_nendat_from;
+    public $nhucau_nendat_to;
+    public $tyle_hoanthanh_from;
+    public $tyle_hoanthanh_to;
+    public $ngay_khoicong_from;
+    public $ngay_khoicong_to;
+    public $ngay_hoanthanh_from;
+    public $ngay_hoanthanh_to;
+
     /**
      * @inheritdoc
      */
     public function rules()
     {
         return [
-            [['id', 'phuongxa_id', 'soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'trangthai_id', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by'], 'integer'],
-            [['ten', 'ma', 'chudautu', 'diachi', 'tien_do', 'so_qd_phaply', 'ngay_khoicong', 'ngay_hoanthanh', 'hinhanh', 'ghichu', 'created_at', 'updated_at', 'geom', 'geom_geojson', 'diachi_full'], 'safe'],
-            [['trong_diem'], 'boolean'],
+            [['id', 'phuongxa_id', 'soho_anhhuong', 'nhucau_canho', 'nhucau_nendat', 'trangthai_id', 'tyle_hoanthanh', 'status', 'created_by', 'updated_by',
+              'soho_anhhuong_from', 'soho_anhhuong_to', 'nhucau_canho_from', 'nhucau_canho_to',
+              'nhucau_nendat_from', 'nhucau_nendat_to', 'tyle_hoanthanh_from', 'tyle_hoanthanh_to'], 'integer'],
+            [['ten', 'ma', 'chudautu', 'diachi', 'tien_do', 'so_qd_phaply', 'ngay_khoicong', 'ngay_hoanthanh',
+              'ngay_khoicong_from', 'ngay_khoicong_to', 'ngay_hoanthanh_from', 'ngay_hoanthanh_to',
+              'hinhanh', 'ghichu', 'created_at', 'updated_at', 'geom', 'geom_geojson', 'diachi_full',
+              'so_nha', 'ten_duong', 'ten_cc_tdc', 'block', 'ten_px_cu', 'ten_qh_cu', 'ten_tp_cu', 'loai', 'trong_diem'], 'safe'],
             [['lat', 'long'], 'number'],
         ];
     }
@@ -52,8 +69,6 @@ class DuAnSearch extends DuAn
         $this->load($params);
 
         if (!$this->validate()) {
-            // uncomment the following line if you do not want to return any records when validation fails
-            // $query->where('0=1');
             return $dataProvider;
         }
 
@@ -63,7 +78,6 @@ class DuAnSearch extends DuAn
             'soho_anhhuong' => $this->soho_anhhuong,
             'nhucau_canho' => $this->nhucau_canho,
             'nhucau_nendat' => $this->nhucau_nendat,
-            'trong_diem' => $this->trong_diem,
             'trangthai_id' => $this->trangthai_id,
             'ngay_khoicong' => $this->ngay_khoicong,
             'ngay_hoanthanh' => $this->ngay_hoanthanh,
@@ -77,6 +91,28 @@ class DuAnSearch extends DuAn
             'long' => $this->long,
         ]);
 
+        if ($this->trong_diem !== null && $this->trong_diem !== '') {
+            $isTrue = ($this->trong_diem === true || $this->trong_diem === '1' || $this->trong_diem == 1);
+            if ($isTrue) {
+                $query->andWhere(['trong_diem' => true]);
+            } else {
+                $query->andWhere(['or', ['trong_diem' => false], ['is', 'trong_diem', null]]);
+            }
+        }
+
+        $query->andFilterWhere(['>=', 'soho_anhhuong', $this->soho_anhhuong_from])
+            ->andFilterWhere(['<=', 'soho_anhhuong', $this->soho_anhhuong_to])
+            ->andFilterWhere(['>=', 'nhucau_canho', $this->nhucau_canho_from])
+            ->andFilterWhere(['<=', 'nhucau_canho', $this->nhucau_canho_to])
+            ->andFilterWhere(['>=', 'nhucau_nendat', $this->nhucau_nendat_from])
+            ->andFilterWhere(['<=', 'nhucau_nendat', $this->nhucau_nendat_to])
+            ->andFilterWhere(['>=', 'tyle_hoanthanh', $this->tyle_hoanthanh_from])
+            ->andFilterWhere(['<=', 'tyle_hoanthanh', $this->tyle_hoanthanh_to])
+            ->andFilterWhere(['>=', 'ngay_khoicong', $this->ngay_khoicong_from])
+            ->andFilterWhere(['<=', 'ngay_khoicong', $this->ngay_khoicong_to])
+            ->andFilterWhere(['>=', 'ngay_hoanthanh', $this->ngay_hoanthanh_from])
+            ->andFilterWhere(['<=', 'ngay_hoanthanh', $this->ngay_hoanthanh_to]);
+
         $query->andFilterWhere(['ilike', 'ten', $this->ten])
             ->andFilterWhere(['ilike', 'ma', $this->ma])
             ->andFilterWhere(['ilike', 'chudautu', $this->chudautu])
@@ -85,7 +121,15 @@ class DuAnSearch extends DuAn
             ->andFilterWhere(['ilike', 'so_qd_phaply', $this->so_qd_phaply])
             ->andFilterWhere(['ilike', 'hinhanh', $this->hinhanh])
             ->andFilterWhere(['ilike', 'ghichu', $this->ghichu])
-            ->andFilterWhere(['ilike', 'diachi_full', $this->diachi_full]);
+            ->andFilterWhere(['ilike', 'diachi_full', $this->diachi_full])
+            ->andFilterWhere(['ilike', 'so_nha', $this->so_nha])
+            ->andFilterWhere(['ilike', 'ten_duong', $this->ten_duong])
+            ->andFilterWhere(['ilike', 'ten_cc_tdc', $this->ten_cc_tdc])
+            ->andFilterWhere(['ilike', 'block', $this->block])
+            ->andFilterWhere(['ilike', 'ten_px_cu', $this->ten_px_cu])
+            ->andFilterWhere(['ilike', 'ten_qh_cu', $this->ten_qh_cu])
+            ->andFilterWhere(['ilike', 'ten_tp_cu', $this->ten_tp_cu])
+            ->andFilterWhere(['ilike', 'loai', $this->loai]);
 
         return $dataProvider;
     }
