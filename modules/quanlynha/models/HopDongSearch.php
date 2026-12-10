@@ -20,6 +20,8 @@ class HopDongSearch extends Model
     public $search_phuong_xa;
     public $search_chungcu;
     public $search_canho;
+    public $search_khoi;
+    public $search_tang;
     public $search_khu_tdc;
     public $search_nendat;
     public $search_chuho;
@@ -35,6 +37,8 @@ class HopDongSearch extends Model
                 'search_phuong_xa',
                 'search_chungcu',
                 'search_canho',
+                'search_khoi',
+                'search_tang',
                 'search_khu_tdc',
                 'search_nendat',
                 'search_chuho',
@@ -95,6 +99,12 @@ class HopDongSearch extends Model
         }
         if (!empty($this->search_canho)) {
             $query->andWhere(['ilike', 'ch.sohieu_can', trim($this->search_canho)]);
+        }
+        if ($this->search_khoi !== '' && $this->search_khoi !== null) {
+            $query->andWhere(['ilike', 'ch.khoi', trim($this->search_khoi)]);
+        }
+        if ($this->search_tang !== '' && $this->search_tang !== null) {
+            $query->andWhere(['ilike', 'ch.tang', trim($this->search_tang)]);
         }
         if (!empty($this->search_chuho)) {
             $kw = trim($this->search_chuho);

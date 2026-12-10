@@ -103,6 +103,26 @@ $tiendoFilter = [
                             },
                         ],
                         [
+                            'attribute' => 'search_khoi',
+                            'label' => 'Khối',
+                            'hAlign' => 'center',
+                            'width' => '90px',
+                            'filter' => Html::activeTextInput($searchModelCanho, 'search_khoi', ['class' => 'form-control form-control-sm', 'placeholder' => 'Khối...']),
+                            'value' => function ($m) {
+                                return ($m->khoi !== null && $m->khoi !== '') ? $m->khoi : '-';
+                            },
+                        ],
+                        [
+                            'attribute' => 'search_tang',
+                            'label' => 'Tầng',
+                            'hAlign' => 'center',
+                            'width' => '80px',
+                            'filter' => Html::activeTextInput($searchModelCanho, 'search_tang', ['class' => 'form-control form-control-sm', 'placeholder' => 'Tầng...']),
+                            'value' => function ($m) {
+                                return ($m->tang !== null && $m->tang !== '') ? $m->tang : '-';
+                            },
+                        ],
+                        [
                             'attribute' => 'search_chungcu',
                             'label' => 'Chung cư & Địa bàn',
                             'format' => 'raw',
@@ -167,15 +187,16 @@ $tiendoFilter = [
                         [
                             'label' => 'Thao tác',
                             'hAlign' => 'center',
-                            'width' => '170px',
+                            'width' => '95px',
                             'format' => 'raw',
                             'value' => function ($m) use ($canEditCanHo) {
                                 $btns = [];
                                 if ($canEditCanHo) {
-                                    $btns[] = Html::button('<i class="fa fa-edit me-1"></i>Hành động', [
+                                    $btns[] = Html::button('<i class="fa fa-edit"></i>', [
                                         'class' => 'btn btn-sm btn-primary btn-open-hopdong',
                                         'data-url' => Url::to(['update-canho', 'id' => $m->id]),
                                         'data-title' => 'Hợp đồng & Bàn giao Căn hộ ' . ($m->sohieu_can ?: '#' . $m->id),
+                                        'title' => 'Hành động',
                                         'data-pjax' => 0,
                                     ]);
                                 }
@@ -298,15 +319,16 @@ $tiendoFilter = [
                         [
                             'label' => 'Thao tác',
                             'hAlign' => 'center',
-                            'width' => '170px',
+                            'width' => '95px',
                             'format' => 'raw',
                             'value' => function ($m) use ($canEditNenDat) {
                                 $btns = [];
                                 if ($canEditNenDat && AuthService::canEditHopDongNenDat($m)) {
-                                    $btns[] = Html::button('<i class="fa fa-edit me-1"></i>Hành động', [
+                                    $btns[] = Html::button('<i class="fa fa-edit"></i>', [
                                         'class' => 'btn btn-sm btn-primary btn-open-hopdong',
                                         'data-url' => Url::to(['update-nendat', 'id' => $m->id]),
                                         'data-title' => 'Hợp đồng & Bàn giao Nền đất ' . ($m->sohieu_can ?: '#' . $m->id),
+                                        'title' => 'Hành động',
                                         'data-pjax' => 0,
                                     ]);
                                 }
