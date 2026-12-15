@@ -43,12 +43,23 @@ return [
     ],
     [
         'class'=>'\kartik\grid\DataColumn',
-        'headerOptions'=>['class' => 'text-center'],
+        'headerOptions'=>['class' => 'text-center', 'style' => 'min-width: 240px;'],
         'attribute'=>'duan_id',
         'label' => 'Tên dự án',
         'format' => 'raw',
+        'filterType' => \kartik\grid\GridView::FILTER_SELECT2,
         'filter' => $projectList,
-        'filterInputOptions' => ['class' => 'form-select form-select-sm', 'prompt' => 'Tất cả dự án'],
+        'filterWidgetOptions' => [
+            'size' => \kartik\select2\Select2::SMALL,
+            'pluginOptions' => [
+                'allowClear' => true,
+                'minimumResultsForSearch' => 0,
+            ],
+        ],
+        'filterInputOptions' => [
+            'placeholder' => 'Tất cả dự án...',
+            'id' => 'grid-dot-filter-duan-id',
+        ],
         'value' => function($model) {
             $duanId = null;
             $duanTen = null;
@@ -174,7 +185,7 @@ return [
         'class' => 'kartik\grid\ActionColumn',
         'dropdown' => false,
         'vAlign' => 'middle',
-        'width' => '150px',
+        'width' => '175px',
         'urlCreator' => function ($action, $model, $key, $index) {
             $id = is_array($model) ? $model['id'] : $model->id;
             return Url::to(['/quanly/dot-dangky/' . $action, 'id' => $id, 'from' => 'phuongxa']);
@@ -183,6 +194,7 @@ return [
             (AuthService::canRoute('/quanly/dot-dangky/view') || AuthService::canRoute('/phuongxa/duan-dtc/view')) ? '{view}' : null,
             AuthService::canRoute('/quanly/dot-dangky/update') ? '{update}' : null,
             AuthService::canRoute('/quanly/dot-dangky/select-boctham') ? '{boctham}' : null,
+            AuthService::canRoute('/quanly/dot-dangky/delete') ? '{delete}' : null,
         ])) . '</div>',
         'buttons' => [
             'view' => function ($url, $model, $key) {
@@ -207,6 +219,15 @@ return [
                     'class' => 'btn btn-primary btn-sm action-button',
                     'data-pjax' => 0,
                     'title' => 'Bốc thăm & Ban hành QĐ',
+                ]);
+            },
+            'delete' => function ($url, $model, $key) {
+                $id = is_array($model) ? $model['id'] : $model->id;
+                return Html::a('<span class="fa fa-trash"></span>', ['/quanly/dot-dangky/delete', 'id' => $id, 'from' => 'phuongxa'], [
+                    'class' => 'btn btn-danger btn-sm action-button',
+                    'role' => 'modal-remote',
+                    'data-pjax' => 0,
+                    'title' => 'Xóa đợt đăng ký',
                 ]);
             },
         ],

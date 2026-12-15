@@ -74,29 +74,51 @@ use yii\helpers\Url;
                 </div>
             </div>
         </div>
-        <div class="row mb-3 mt-3">
-            <div class="col-lg-12">
+    </div>
+</div>
+<?php
+$backUrl = method_exists($this->context, 'getBackListUrl') ? $this->context->getBackListUrl() : ['index'];
+$ctxParams = (!$model->isNewRecord && method_exists($this->context, 'withContextParams'))
+    ? $this->context->withContextParams(['id' => $model->id])
+    : ['id' => $model->id];
+?>
+<div class="dot-sticky-spacer"></div>
+<div class="dot-sticky-action-bar">
+    <div class="content py-0">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <a href="<?= Url::to($backUrl) ?>" class="btn btn-secondary">
+                <i class="fa fa-arrow-left me-1"></i> Quay lại
+            </a>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <?= Html::submitButton("<i class='fa fa-save me-1'></i>Lưu và thoát", ['class' => 'btn btn-primary', 'name' => 'save-and-exit', 'value' => '1']) ?>
                 <?php if ($model->isNewRecord): ?>
-                    <div class="text-end">
-                        <?= Html::submitButton("Tiếp tục <i class='fa fa-arrow-right'></i>", ['class' => 'btn btn-primary']) ?>
-                    </div>
+                    <?= Html::submitButton("Tiếp tục Bước 2 <i class='fa fa-arrow-right ms-1'></i>", ['class' => 'btn btn-success', 'name' => 'save-and-continue', 'value' => '1']) ?>
                 <?php else: ?>
-                    <div class="d-flex justify-content-between">
-                        <?php
-                        $backUrl = method_exists($this->context, 'getBackListUrl') ? $this->context->getBackListUrl() : ['index'];
-                        $ctxParams = method_exists($this->context, 'withContextParams') ? $this->context->withContextParams(['id' => $model->id]) : ['id' => $model->id];
-                        ?>
-                        <a href="<?= Url::to($backUrl) ?>" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> Quay lại</a>
-                        <div>
-                            <?= Html::submitButton("Lưu và tiếp tục", ['class' => 'btn btn-primary', 'name' => 'save-and-continue', 'value' => '1']) ?>
-                            <a href="<?= Url::to(array_merge(['select-ccktdc'], $ctxParams)) ?>" class="btn btn-success">Tiếp tục Bước 2 <i class="fa fa-arrow-right"></i></a>
-                        </div>
-                    </div>
+                    <a href="<?= Url::to(array_merge(['select-ccktdc'], $ctxParams)) ?>" class="btn btn-success">
+                        Tiếp tục Bước 2 <i class="fa fa-arrow-right ms-1"></i>
+                    </a>
                 <?php endif; ?>
             </div>
         </div>
     </div>
 </div>
+<style>
+    .dot-sticky-action-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 1030;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(8px);
+        border-top: 1px solid #dee2e6;
+        box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+        padding: 0.75rem 0;
+    }
+    .dot-sticky-spacer {
+        height: 76px;
+    }
+</style>
 <?php ActiveForm::end(); ?>
 
 <?php

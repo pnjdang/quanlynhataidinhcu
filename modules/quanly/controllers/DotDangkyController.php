@@ -267,6 +267,10 @@ class DotDangkyController extends BaseController
                 );
             } catch (\Throwable $e) {
             }
+            Yii::$app->session->setFlash('success', 'Tạo đợt đăng ký thành công.');
+            if ($request->post('save-and-exit')) {
+                return $this->redirect($this->getBackListUrl());
+            }
             return $this->redirect($this->withContextParams(['/quanly/dot-dangky/select-ccktdc', 'id' => $model->id]));
         }
 
@@ -1246,7 +1250,10 @@ class DotDangkyController extends BaseController
                 $extraMsg = $removedFromOtherDotsCount > 0 
                     ? " (Đã tự động loại bỏ $removedFromOtherDotsCount vị trí khỏi các đợt khác để ưu tiên duy nhất cho dự án đặc biệt)" 
                     : "";
-                if ($submitType === 'complete') {
+                if ($submitType === 'exit') {
+                    Yii::$app->session->setFlash('success', 'Đã lưu danh mục căn hộ/nền đất được chọn.' . $extraMsg);
+                    return $this->redirect($this->getBackListUrl());
+                } elseif ($submitType === 'complete') {
                     Yii::$app->session->setFlash('success', 'Đã lưu danh mục căn hộ/nền đất được chọn và hoàn tất đợt đăng ký.' . $extraMsg);
                     return $this->redirect($this->withContextParams(['view', 'id' => $id]));
                 } else {
@@ -2116,6 +2123,9 @@ class DotDangkyController extends BaseController
                 }
             }
             Yii::$app->session->setFlash('success', 'Cập nhật thành công.');
+            if ($request->post('save-and-exit')) {
+                return $this->redirect($this->getBackListUrl());
+            }
             if ($request->post('save-and-continue')) {
                 return $this->redirect($this->withContextParams(['select-ccktdc', 'id' => $model->id]));
             }
@@ -2140,30 +2150,62 @@ class DotDangkyController extends BaseController
     {
         $request = Yii::$app->request;
         $model = $this->findModel($id);
+        $this->isFromPhuongXa();
+        $bocthamSummary = DotDangky::getBocThamSummary($model->id);
+        $canhoCount = (int) (new \yii\db\Query())->from('dot_canho')->where(['dot_id' => $model->id])->count();
+        $nendatCount = (int) (new \yii\db\Query())->from('dot_nendat')->where(['dot_id' => $model->id])->count();
+        $fileCount = (int) SysFiles::find()->where(['object_id' => $model->id, 'object_type' => DotDangky::class])->count();
 
         if ($request->isAjax) {
             Yii::$app->response->format = Response::FORMAT_JSON;
+
+            // Chặn xóa nếu đợt đã có căn hộ / nền đất bốc thăm hoặc đã ban hành QĐ ở Bước 3
+            if ($bocthamSummary['has_boctham']) {
+                $step3Url = Url::to($this->withContextParams(['select-boctham', 'id' => $model->id]));
+                return [
+                    'title' => '<i class="fa fa-ban text-danger me-1"></i> Không thể xóa Đợt đăng ký #' . $id,
+                    'content' => $this->renderAjax('delete', [
+                        'model' => $model,
+                        'blocked' => true,
+                        'bocthamSummary' => $bocthamSummary,
+                        'canhoCount' => $canhoCount,
+                        'nendatCount' => $nendatCount,
+                        'fileCount' => $fileCount,
+                    ]),
+                    'footer' => Html::a('<i class="fa fa-dice me-1"></i> Đi tới Bước 3 (Bỏ bốc thăm)', $step3Url, [
+                            'class' => 'btn btn-primary float-start',
+                            'data-pjax' => 0,
+                        ]) .
+                        Html::button('Đóng', ['class' => 'btn btn-light float-end', 'data-bs-dismiss' => "modal"])
+                ];
+            }
+
             if ($request->isPost) {
                 DotDangky::softDeleteWithCascade($model, Yii::$app->user->id ?? null);
+                Yii::$app->session->setFlash('success', 'Đã xóa đợt đăng ký "' . $model->ten . '" và làm sạch dữ liệu liên quan.');
                 return [
                     'forcedClose' => true,
                     'redirect' => Url::to($this->getBackListUrl()),
                 ];
             } else {
-                $canhoCount = (int) (new \yii\db\Query())->from('dot_canho')->where(['dot_id' => $model->id])->count();
-                $nendatCount = (int) (new \yii\db\Query())->from('dot_nendat')->where(['dot_id' => $model->id])->count();
                 return [
                     'title' => "Xoá Đợt đăng ký #" . $id,
                     'content' => $this->renderAjax('delete', [
                         'model' => $model,
+                        'blocked' => false,
+                        'bocthamSummary' => $bocthamSummary,
                         'canhoCount' => $canhoCount,
                         'nendatCount' => $nendatCount,
+                        'fileCount' => $fileCount,
                     ]),
-                    'footer' => Html::button('Xóa', ['class' => 'btn btn-danger float-start', 'type' => "submit"]) .
+                    'footer' => Html::button('<i class="fa fa-trash me-1"></i> Xác nhận xóa', ['class' => 'btn btn-danger float-start', 'type' => "submit"]) .
                         Html::button('Đóng', ['class' => 'btn btn-light float-end', 'data-bs-dismiss' => "modal"])
                 ];
             }
         } else {
+            if ($bocthamSummary['has_boctham']) {
+                Yii::$app->session->setFlash('danger', 'Không thể xóa đợt đăng ký "' . $model->ten . '" vì đã có căn hộ/nền đất bốc thăm trong đợt. Vui lòng bỏ hết bốc thăm trước khi xóa.');
+            }
             return $this->redirect($this->getBackListUrl());
         }
     }

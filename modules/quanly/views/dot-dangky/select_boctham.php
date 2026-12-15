@@ -306,13 +306,18 @@ $percentBoctham = $totalUnits > 0 ? round(($totalDaBoctham / $totalUnits) * 100)
             </div>
         </div>
 
-        <div class="block-content block-content-full bg-body-light d-flex justify-content-between align-items-center">
-            <a href="<?= Url::to(array_merge(['select-ccktdc'], $ctxParams)) ?>" class="btn btn-secondary">
-                <i class="fa fa-arrow-left me-1"></i> Quay lại Bước 2
-            </a>
-            <a href="<?= Url::to(array_merge(['view'], $ctxParams)) ?>" class="btn btn-success px-4">
-                <i class="fa fa-check me-1"></i> Hoàn tất &amp; Xem chi tiết đợt
-            </a>
+        <div class="dot-sticky-spacer"></div>
+        <div class="dot-sticky-action-bar">
+            <div class="content py-0">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <a href="<?= Url::to(array_merge(['select-ccktdc'], $ctxParams)) ?>" class="btn btn-secondary">
+                        <i class="fa fa-arrow-left me-1"></i> Quay lại Bước 2
+                    </a>
+                    <a href="<?= Url::to(array_merge(['view'], $ctxParams)) ?>" class="btn btn-success px-4">
+                        <i class="fa fa-check me-1"></i> Hoàn tất &amp; Xem chi tiết đợt
+                    </a>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -348,6 +353,21 @@ $this->registerCss(<<<CSS
 .stat-card { border-radius: .65rem; transition: transform .15s ease-in-out, box-shadow .15s ease-in-out; }
 .stat-card:hover { transform: translateY(-2px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.08) !important; }
 .stat-icon { width: 56px; height: 56px; display: inline-flex; align-items: center; justify-content: center; }
+.dot-sticky-action-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1030;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid #dee2e6;
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    padding: 0.75rem 0;
+}
+.dot-sticky-spacer {
+    height: 76px;
+}
 .unit-row:hover { background-color: #f8faff !important; }
 #modal-boctham .modal-dialog { max-width: 95vw !important; width: 95vw !important; }
 @media (min-width: 1400px) {

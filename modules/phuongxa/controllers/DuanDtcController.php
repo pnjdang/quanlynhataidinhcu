@@ -131,14 +131,20 @@ class DuanDtcController extends BaseController
             ->where(['dot_id' => $dotIds])
             ->column());
 
-        // Các dự án đã có đợt đăng ký (dùng cho _columns1), không phụ thuộc ô tìm kiếm đợt
+        // Các dự án đã có đợt đăng ký: map [duan_id => dot_id mới nhất] (dùng cho _columns1), không phụ thuộc ô tìm kiếm đợt
         $duanIdsTrang = \yii\helpers\ArrayHelper::getColumn($dataProvider->getModels(), 'id');
-        $duanCoDot = empty($duanIdsTrang) ? [] : array_flip((new Query())
-            ->select('duan_id')
-            ->distinct()
-            ->from('dot_dangky')
-            ->where(['duan_id' => $duanIdsTrang, 'status' => 1])
-            ->column());
+        $duanCoDot = [];
+        if (!empty($duanIdsTrang)) {
+            $rowsCoDot = (new Query())
+                ->select(['duan_id', 'dot_id' => 'MAX(id)'])
+                ->from('dot_dangky')
+                ->where(['duan_id' => $duanIdsTrang, 'status' => 1])
+                ->groupBy('duan_id')
+                ->all();
+            foreach ($rowsCoDot as $r) {
+                $duanCoDot[(int)$r['duan_id']] = (int)$r['dot_id'];
+            }
+        }
 
         $data2 = [];
         foreach ($models2 as $m) {

@@ -58,11 +58,28 @@ return [
         'class' => 'kartik\grid\ActionColumn',
         'dropdown' => false,
         'vAlign' => 'middle',
-        'width' => AuthService::canRoute('/quanly/dot-dangky/create') ? '200px' : '0px',
-        'template' => AuthService::canRoute('/quanly/dot-dangky/create') ? '{tao-dot-dang-ky}' : '',
+        'width' => (AuthService::canRoute('/quanly/dot-dangky/create') || AuthService::canRoute('/quanly/dot-dangky/view')) ? '200px' : '0px',
+        'template' => (AuthService::canRoute('/quanly/dot-dangky/create') || AuthService::canRoute('/quanly/dot-dangky/view')) ? '{tao-dot-dang-ky}' : '',
         'buttons' => [
-            'tao-dot-dang-ky' => function ($url, $model, $key) {
+            'tao-dot-dang-ky' => function ($url, $model, $key) use ($duanCoDot) {
                 $id = is_array($model) ? ($model['id'] ?? null) : ($model->id ?? null);
+                if ($id && isset($duanCoDot[$id])) {
+                    if (!AuthService::canRoute('/quanly/dot-dangky/view')) {
+                        return '';
+                    }
+                    return Html::a(
+                        '<i class="fa fa-info-circle me-1"></i>Chi tiết đợt',
+                        ['/quanly/dot-dangky/view', 'id' => $duanCoDot[$id], 'from' => 'phuongxa'],
+                        [
+                            'class' => 'btn btn-info btn-sm text-white',
+                            'data-pjax' => 0,
+                            'title' => 'Xem chi tiết đợt đăng ký tái định cư'
+                        ]
+                    );
+                }
+                if (!AuthService::canRoute('/quanly/dot-dangky/create')) {
+                    return '';
+                }
                 return Html::a(
                     'Tạo đợt đăng ký TĐC',
                     ['/quanly/dot-dangky/create', 'duan_id' => $id, 'from' => 'phuongxa'],

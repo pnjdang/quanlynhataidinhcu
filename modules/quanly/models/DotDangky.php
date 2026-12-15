@@ -182,13 +182,74 @@ class DotDangky extends \app\modules\base\BaseModel
     }
 
     /**
-     * Gỡ toàn bộ căn hộ / nền đất / hộ dân ra khỏi Đợt đăng ký trước khi xóa mềm Đợt (status = 0).
-     * Đảm bảo chỉ reset cờ bốc thăm cho các căn/nền chưa có QĐ/bàn giao (tiendo_id = 1 hoặc null)
-     * và không thuộc bất kỳ đợt đăng ký đang hoạt động nào khác.
+     * Kiểm tra trong đợt đăng ký có căn hộ hoặc nền đất nào đã thực hiện bốc thăm
+     * (hoặc đã ban hành QĐ bố trí / bàn giao ở Bước 3) hay chưa.
+     *
+     * @param int $dotId
+     * @return array{
+     *     canho_items: array<int, array<string, mixed>>,
+     *     nendat_items: array<int, array<string, mixed>>,
+     *     canho_count: int,
+     *     nendat_count: int,
+     *     total: int,
+     *     has_boctham: bool
+     * }
+     */
+    public static function getBocThamSummary($dotId)
+    {
+        $dotId = (int) $dotId;
+
+        $canhoItems = (new \yii\db\Query())
+            ->select(['ch.id', 'ch.sohieu_can', 'ch.trangthai_boctham', 'ch.tiendo_id'])
+            ->distinct()
+            ->from('dot_canho dc')
+            ->innerJoin('can_ho ch', 'ch.id = dc.canho_id')
+            ->where(['dc.dot_id' => $dotId, 'ch.status' => 1])
+            ->andWhere(['or', ['dc.status' => 1], ['dc.status' => null]])
+            ->andWhere([
+                'or',
+                new \yii\db\Expression('ch.trangthai_boctham IS TRUE'),
+                ['ch.tiendo_id' => [2, 3]],
+            ])
+            ->orderBy(['ch.sohieu_can' => SORT_ASC, 'ch.id' => SORT_ASC])
+            ->all();
+
+        $nendatItems = (new \yii\db\Query())
+            ->select(['nd.id', 'nd.sohieu_can', 'nd.trangthai_boctham', 'nd.tiendo_id'])
+            ->distinct()
+            ->from('dot_nendat dn')
+            ->innerJoin('nen_dat nd', 'nd.id = dn.nendat_id')
+            ->where(['dn.dot_id' => $dotId, 'nd.status' => 1])
+            ->andWhere(['or', ['dn.status' => 1], ['dn.status' => null]])
+            ->andWhere([
+                'or',
+                new \yii\db\Expression('nd.trangthai_boctham IS TRUE'),
+                ['nd.tiendo_id' => [2, 3]],
+            ])
+            ->orderBy(['nd.sohieu_can' => SORT_ASC, 'nd.id' => SORT_ASC])
+            ->all();
+
+        $chCount = count($canhoItems);
+        $ndCount = count($nendatItems);
+
+        return [
+            'canho_items' => $canhoItems,
+            'nendat_items' => $nendatItems,
+            'canho_count' => $chCount,
+            'nendat_count' => $ndCount,
+            'total' => $chCount + $ndCount,
+            'has_boctham' => ($chCount + $ndCount) > 0,
+        ];
+    }
+
+    /**
+     * Gỡ toàn bộ dữ liệu Bước 1 & Bước 2 (căn hộ, nền đất, hộ dân, tài liệu đính kèm, thông báo)
+     * ra khỏi Đợt đăng ký trước khi xóa mềm Đợt (status = 0).
+     * Đảm bảo không làm ảnh hưởng thống kê và không xóa nhầm dữ liệu của các dự án/đợt khác.
      *
      * @param self $dot
      * @param int|null $userId
-     * @return array{canho_detached:int, nendat_detached:int}
+     * @return array{canho_detached:int, nendat_detached:int, files_deleted:int}
      */
     public static function softDeleteWithCascade(self $dot, $userId = null)
     {
@@ -212,22 +273,51 @@ class DotDangky extends \app\modules\base\BaseModel
                 ->where(['dot_id' => $dot->id])
                 ->column())));
 
-            // 1. Gỡ căn hộ / nền đất (và hộ dân nếu có) ra khỏi đợt trước khi xóa đợt
+            // 1. Làm sạch dữ liệu Bước 2: gỡ căn hộ / nền đất (và dữ liệu hộ dân / tiến trình cũ nếu có) ra khỏi đợt
             $db->createCommand()->delete('dot_canho', ['dot_id' => $dot->id])->execute();
             $db->createCommand()->delete('dot_nendat', ['dot_id' => $dot->id])->execute();
             if ($db->getTableSchema('dot_hodan', true) !== null) {
                 $db->createCommand()->delete('dot_hodan', ['dot_id' => $dot->id])->execute();
             }
+            if ($db->getTableSchema('resettlement_process', true) !== null) {
+                $db->createCommand()->delete('resettlement_process', ['dot_id' => $dot->id])->execute();
+            }
 
-            // 2. Xóa mềm đợt đăng ký
+            // 2. Làm sạch dữ liệu Bước 1: tài liệu đính kèm của đợt & thông báo gắn với đợt đã xóa
+            $filesDeleted = 0;
+            $attachedFiles = \app\modules\commons\models\SysFiles::find()
+                ->where(['object_id' => $dot->id, 'object_type' => self::class])
+                ->all();
+            foreach ($attachedFiles as $file) {
+                if (!empty($file->file_path)) {
+                    $absPath = Yii::getAlias('@webroot') . '/' . ltrim($file->file_path, '/');
+                    if (is_file($absPath)) {
+                        @unlink($absPath);
+                    }
+                }
+                if ($file->delete()) {
+                    $filesDeleted++;
+                }
+            }
+            if ($db->getTableSchema('sys_notifications', true) !== null) {
+                $db->createCommand()->delete('sys_notifications', [
+                    'ref_table' => 'dot_dangky',
+                    'ref_id' => $dot->id,
+                ])->execute();
+            }
+
+            // 3. Xóa mềm đợt đăng ký & làm sạch tọa độ lọc bản đồ của đợt
             $dot->status = 0;
+            $dot->filter_lat = null;
+            $dot->filter_lng = null;
+            $dot->filter_radius = null;
             $dot->updated_at = date('Y-m-d H:i:s');
             if ($userId !== null) {
                 $dot->updated_by = (int) $userId;
             }
             $dot->save(false);
 
-            // 3. Reset cờ bốc thăm cho những căn hộ/nền đất chưa có QĐ/bàn giao và không còn thuộc đợt hoạt động nào khác
+            // 4. Reset cờ trên căn hộ/nền đất chưa có QĐ/bàn giao và không còn thuộc đợt hoạt động nào khác
             if (!empty($canhoIds)) {
                 $stillActiveCh = array_map('intval', (new \yii\db\Query())
                     ->select('dc.canho_id')
@@ -248,6 +338,23 @@ class DotDangky extends \app\modules\base\BaseModel
                         ['id' => $toResetCh],
                         ['or', ['tiendo_id' => null], ['tiendo_id' => 1]],
                     ])->execute();
+                } elseif ($isDuanDacBiet) {
+                    $stillSpecialCh = array_map('intval', (new \yii\db\Query())
+                        ->select('dc.canho_id')
+                        ->from('dot_canho dc')
+                        ->innerJoin('dot_dangky d', 'd.id = dc.dot_id AND d.status = 1')
+                        ->innerJoin('duan_dtc da', 'da.id = d.duan_id AND da.status = 1 AND da.truonghop_dacbiet IS TRUE')
+                        ->where(['dc.canho_id' => $canhoIds])
+                        ->andWhere(['or', ['dc.status' => 1], ['dc.status' => null]])
+                        ->column());
+                    $resetSpecialCh = array_values(array_diff($canhoIds, $stillSpecialCh));
+                    if (!empty($resetSpecialCh)) {
+                        $db->createCommand()->update('can_ho', ['trangthai_dacbiet' => false], [
+                            'and',
+                            ['id' => $resetSpecialCh],
+                            ['or', ['tiendo_id' => null], ['tiendo_id' => 1]],
+                        ])->execute();
+                    }
                 }
             }
 
@@ -271,6 +378,23 @@ class DotDangky extends \app\modules\base\BaseModel
                         ['id' => $toResetNd],
                         ['or', ['tiendo_id' => null], ['tiendo_id' => 1]],
                     ])->execute();
+                } elseif ($isDuanDacBiet) {
+                    $stillSpecialNd = array_map('intval', (new \yii\db\Query())
+                        ->select('dn.nendat_id')
+                        ->from('dot_nendat dn')
+                        ->innerJoin('dot_dangky d', 'd.id = dn.dot_id AND d.status = 1')
+                        ->innerJoin('duan_dtc da', 'da.id = d.duan_id AND da.status = 1 AND da.truonghop_dacbiet IS TRUE')
+                        ->where(['dn.nendat_id' => $nendatIds])
+                        ->andWhere(['or', ['dn.status' => 1], ['dn.status' => null]])
+                        ->column());
+                    $resetSpecialNd = array_values(array_diff($nendatIds, $stillSpecialNd));
+                    if (!empty($resetSpecialNd)) {
+                        $db->createCommand()->update('nen_dat', ['trangthai_dacbiet' => false], [
+                            'and',
+                            ['id' => $resetSpecialNd],
+                            ['or', ['tiendo_id' => null], ['tiendo_id' => 1]],
+                        ])->execute();
+                    }
                 }
             }
 
@@ -281,6 +405,7 @@ class DotDangky extends \app\modules\base\BaseModel
             return [
                 'canho_detached' => count($canhoIds),
                 'nendat_detached' => count($nendatIds),
+                'files_deleted' => $filesDeleted,
             ];
         } catch (\Throwable $e) {
             if ($ownsTx && $tx && $tx->getIsActive()) {

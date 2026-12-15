@@ -167,11 +167,18 @@ $checkStep2 = \app\modules\quanly\models\DotNendat::find()->where(['dot_id' => $
             ]); ?>
         </div>
 
-        <div class="block-content block-content-full bg-body-light d-flex justify-content-between">
-            <a href="<?= Url::to(array_merge(['update'], $ctxParams)) ?>" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> Quay lại Bước 1</a>
-            <div>
-                <?= Html::submitButton("Lưu và Tiếp tục <i class='fa fa-arrow-right'></i>", ['class' => 'btn btn-primary', 'name' => 'submit_type', 'value' => 'continue']) ?>
-                <?= Html::submitButton("Lưu và Hoàn tất <i class='fa fa-check'></i>", ['class' => 'btn btn-success ms-2', 'name' => 'submit_type', 'value' => 'complete']) ?>
+        <div class="dot-sticky-spacer"></div>
+        <div class="dot-sticky-action-bar">
+            <div class="content py-0">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <a href="<?= Url::to(array_merge(['update'], $ctxParams)) ?>" class="btn btn-secondary">
+                        <i class="fa fa-arrow-left me-1"></i> Quay lại Bước 1
+                    </a>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <?= Html::submitButton("<i class='fa fa-save me-1'></i>Lưu và thoát", ['class' => 'btn btn-primary', 'name' => 'submit_type', 'value' => 'exit']) ?>
+                        <?= Html::submitButton("Tiếp tục bước 3 <i class='fa fa-arrow-right ms-1'></i>", ['class' => 'btn btn-success', 'name' => 'submit_type', 'value' => 'continue']) ?>
+                    </div>
+                </div>
             </div>
         </div>
         <?= Html::endForm() ?>
@@ -831,4 +838,19 @@ $this->registerJs($js);
     .units-subrow > td { background-color: #fcfcfd !important; }
     .units-container { background: #fff; }
     .sticky-top { top: 0; z-index: 10; }
+    .dot-sticky-action-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 1030;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(8px);
+        border-top: 1px solid #dee2e6;
+        box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+        padding: 0.75rem 0;
+    }
+    .dot-sticky-spacer {
+        height: 76px;
+    }
 </style>
