@@ -456,89 +456,192 @@ $countNenDatDaBoTri = (int) ($nenDatByTiendo[3] ?? 0);
                     </div>
                 <?php endif; ?>
 
-        <div class="duan-list-index">
-            <?= GridView::widget([
-                'dataProvider' => $dataProvider,
-                'filterModel' => $searchModel,
-                'filterUrl' => Url::current(['page' => null]),
-                'columns' => require(__DIR__ . '/_columns1.php'),
-                'striped' => true,
-                'condensed' => true,
-                'responsive' => false,
-                'panelPrefix' => 'block ',
-                'panel' => [
-                    'type' => ' block-themed',
-                    'headingOptions' => ['class' => 'block-header d-block'],
-                    'heading' => '<i class="fa fa-list"></i> ' .  'Danh sách dự án có nhu cầu tái định cư',
-                    'footerOptions' => ['class' => 'ps-4 pb-3'],
-                    'before' => '<span class="me-3"><i class="fa fa-square me-1" style="color: #fd7e14;"></i>Chưa có đợt đăng ký</span>'
-                        . '<span><i class="fa fa-square me-1 text-primary"></i>Đã có đợt đăng ký</span>',
-                ]
-            ]) ?>
+        <?php
+        $activeTab = $activeTab ?? 'dot';
+        $countDotTab = (int) $dataProvider2->getTotalCount();
+        $countChuaTaoTab = (int) $dataProvider->getTotalCount();
+        ?>
+        <!-- Khối gộp 2 Tab: Đợt đăng ký TĐC & Dự án chưa tạo đợt -->
+        <div class="block block-rounded shadow-sm mb-4" id="section-dangky">
+            <ul class="nav nav-tabs nav-tabs-block bg-body-light" id="duan-dot-tabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link py-3 px-4 fw-semibold <?= $activeTab === 'dot' ? 'active' : '' ?>"
+                            id="tab-btn-dot"
+                            data-bs-toggle="tab"
+                            data-bs-target="#pane-dot"
+                            data-tab-key="dot"
+                            type="button"
+                            role="tab"
+                            aria-controls="pane-dot"
+                            aria-selected="<?= $activeTab === 'dot' ? 'true' : 'false' ?>">
+                        <i class="fa fa-clipboard-list me-2 text-primary"></i>
+                        Đợt đăng ký tái định cư
+                        <span class="badge bg-primary text-white ms-1"><?= number_format($countDotTab) ?></span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link py-3 px-4 fw-semibold <?= $activeTab === 'chua-tao' ? 'active' : '' ?>"
+                            id="tab-btn-chua-tao"
+                            data-bs-toggle="tab"
+                            data-bs-target="#pane-chua-tao"
+                            data-tab-key="chua-tao"
+                            type="button"
+                            role="tab"
+                            aria-controls="pane-chua-tao"
+                            aria-selected="<?= $activeTab === 'chua-tao' ? 'true' : 'false' ?>">
+                        <i class="fa fa-folder-plus me-2 text-warning"></i>
+                        Dự án chưa có đợt đăng ký
+                        <span class="badge bg-warning text-dark ms-1"><?= number_format($countChuaTaoTab) ?></span>
+                    </button>
+                </li>
+            </ul>
+
+            <div class="block-content tab-content p-3">
+                <!-- Tab 1: Danh sách đợt đăng ký tái định cư -->
+                <div class="tab-pane fade <?= $activeTab === 'dot' ? 'show active' : '' ?>" id="pane-dot" role="tabpanel" aria-labelledby="tab-btn-dot">
+                    <div class="dangky-list-index">
+                        <?= GridView::widget([
+                            'id' => 'grid-dot-dangky',
+                            'dataProvider' => $dataProvider2,
+                            'filterModel' => $searchModelDot,
+                            'filterUrl' => Url::current(['page-dot' => null, 'tab' => 'dot']),
+                            'pjax' => true,
+                            'pjaxSettings' => [
+                                'neverTimeout' => true,
+                                'options' => [
+                                    'id' => 'pjax-dot-dangky',
+                                    'enablePushState' => false,
+                                ],
+                            ],
+                            'columns' => require(__DIR__ . '/_columns2.php'),
+                            'striped' => true,
+                            'condensed' => true,
+                            'responsive' => false,
+                            'panelPrefix' => 'block ',
+                            'panel' => [
+                                'type' => 'block-bordered mb-0',
+                                'heading' => false,
+                                'footerOptions' => ['class' => 'ps-3 pb-2'],
+                                'before' => '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-1">' .
+                                    '<form method="get" action="' . Url::to(['index', '#' => 'section-dangky']) . '" class="search-form-ajax search-form-dot d-flex align-items-center gap-2 mb-0">' .
+                                        Html::hiddenInput('tab', 'dot') .
+                                        ($phuongId ? Html::hiddenInput('phuongxa_id', $phuongId) : '') .
+                                        (!empty($searchChungCu) ? Html::hiddenInput('search_chungcu', $searchChungCu) : '') .
+                                        (!empty($searchKhuTdc) ? Html::hiddenInput('search_khutdc', $searchKhuTdc) : '') .
+                                        '<div class="input-group input-group-sm" style="min-width: 300px; max-width: 440px;">' .
+                                            '<span class="input-group-text bg-white text-muted"><i class="fa fa-search"></i></span>' .
+                                            Html::textInput('search_dot', $searchDot, [
+                                                'class' => 'form-control',
+                                                'placeholder' => 'Tìm tên đợt, tên dự án...',
+                                                'autocomplete' => 'off',
+                                            ]) .
+                                            (!empty($searchDot) ? Html::a('<i class="fa fa-times"></i>', Url::to(['index', 'tab' => 'dot', 'phuongxa_id' => $phuongId, '#' => 'section-dangky']), [
+                                                'class' => 'btn btn-outline-secondary btn-reset-search',
+                                                'title' => 'Xóa tìm kiếm'
+                                            ]) : '') .
+                                            '<button type="submit" class="btn btn-primary"><i class="fa fa-search me-1"></i> Tìm kiếm</button>' .
+                                        '</div>' .
+                                        (!empty($searchDot) ? '<span class="badge bg-info text-white"><i class="fa fa-filter me-1"></i> Đang lọc: "' . Html::encode($searchDot) . '"</span>' : '') .
+                                    '</form>' .
+                                    '<div class="text-muted small">' .
+                                        'Tổng số: <strong>' . number_format($countDotTab) . '</strong> đợt đang triển khai' .
+                                    '</div>' .
+                                '</div>'
+                            ]
+                        ]) ?>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Danh sách dự án chưa có đợt đăng ký -->
+                <div class="tab-pane fade <?= $activeTab === 'chua-tao' ? 'show active' : '' ?>" id="pane-chua-tao" role="tabpanel" aria-labelledby="tab-btn-chua-tao">
+                    <div class="duan-list-index">
+                        <?= GridView::widget([
+                            'id' => 'grid-duan-chuatao',
+                            'dataProvider' => $dataProvider,
+                            'filterModel' => $searchModel,
+                            'filterUrl' => Url::current(['page' => null, 'tab' => 'chua-tao']),
+                            'pjax' => true,
+                            'pjaxSettings' => [
+                                'neverTimeout' => true,
+                                'options' => [
+                                    'id' => 'pjax-duan-chuatao',
+                                    'enablePushState' => false,
+                                ],
+                            ],
+                            'columns' => require(__DIR__ . '/_columns1.php'),
+                            'striped' => true,
+                            'condensed' => true,
+                            'responsive' => false,
+                            'panelPrefix' => 'block ',
+                            'panel' => [
+                                'type' => 'block-bordered mb-0',
+                                'heading' => false,
+                                'footerOptions' => ['class' => 'ps-3 pb-2'],
+                                'before' => '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-1">' .
+                                    '<div class="small text-muted">' .
+                                        '<i class="fa fa-info-circle text-warning me-1"></i>' .
+                                        'Danh sách các dự án đầu tư công có nhu cầu TĐC nhưng <strong>chưa khởi tạo đợt đăng ký</strong>. Bấm <strong>Tạo đợt đăng ký TĐC</strong> để bắt đầu.' .
+                                    '</div>' .
+                                    '<div class="text-muted small">' .
+                                        'Tổng số: <strong>' . number_format($countChuaTaoTab) . '</strong> dự án chưa tạo đợt' .
+                                    '</div>' .
+                                '</div>',
+                            ]
+                        ]) ?>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <div class="chungcu-list-index mb-4">
+        <?php
+        $activeFundTab = $activeFundTab ?? 'chungcu';
+        $countChungCuTab = (int) $dataProviderChungCu->getTotalCount();
+        $countKhuTdcTab = (int) $dataProviderKhuTdc->getTotalCount();
+        ?>
+        <!-- Khối gộp 2 Tab: Danh sách Chung cư & Danh sách Khu hạ tầng kỹ thuật -->
+        <div class="block block-rounded shadow-sm mb-4" id="section-quynhadat">
+            <ul class="nav nav-tabs nav-tabs-block bg-body-light" id="quynhadat-tabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link py-3 px-4 fw-semibold <?= $activeFundTab === 'chungcu' ? 'active' : '' ?>"
+                            id="tab-btn-chungcu"
+                            data-bs-toggle="tab"
+                            data-bs-target="#pane-chungcu"
+                            data-fund-tab="chungcu"
+                            type="button"
+                            role="tab"
+                            aria-controls="pane-chungcu"
+                            aria-selected="<?= $activeFundTab === 'chungcu' ? 'true' : 'false' ?>">
+                        <i class="fa fa-building me-2 text-primary"></i>
+                        Danh sách Chung cư
+                        <span class="badge bg-primary text-white ms-1"><?= number_format($countChungCuTab) ?></span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link py-3 px-4 fw-semibold <?= $activeFundTab === 'khutdc' ? 'active' : '' ?>"
+                            id="tab-btn-khutdc"
+                            data-bs-toggle="tab"
+                            data-bs-target="#pane-khutdc"
+                            data-fund-tab="khutdc"
+                            type="button"
+                            role="tab"
+                            aria-controls="pane-khutdc"
+                            aria-selected="<?= $activeFundTab === 'khutdc' ? 'true' : 'false' ?>">
+                        <i class="fa fa-map-marked-alt me-2 text-warning"></i>
+                        Danh sách Khu hạ tầng kỹ thuật
+                        <span class="badge bg-warning text-dark ms-1"><?= number_format($countKhuTdcTab) ?></span>
+                    </button>
+                </li>
+            </ul>
 
-        <div class="dangky-list-index mb-4" id="section-dangky">
-            <?= GridView::widget([
-                'id' => 'grid-dot-dangky',
-                'dataProvider' => $dataProvider2,
-                'filterModel' => $searchModelDot,
-                'filterUrl' => Url::current(['page-dot' => null]),
-                'pjax' => true,
-                'pjaxSettings' => [
-                    'neverTimeout' => true,
-                    'options' => [
-                        'id' => 'pjax-dot-dangky',
-                        'enablePushState' => false,
-                    ],
-                ],
-                'columns' => require(__DIR__ . '/_columns2.php'),
-                'striped' => true,
-                'condensed' => true,
-                'responsive' => false,
-                'panelPrefix' => 'block ',
-                'panel' => [
-                    'type' => ' block-themed',
-                    'headingOptions' => ['class' => 'block-header d-block'],
-                    'heading' => '<i class="fa fa-list me-2"></i> ' .  'Danh sách đợt đăng ký tái định cư (' . number_format($dataProvider2->getTotalCount()) . ')',
-                    'footerOptions' => ['class' => 'ps-4 pb-3'],
-                    'before' => '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-1">' .
-                        '<form method="get" action="' . Url::to(['index', '#' => 'section-dangky']) . '" class="search-form-ajax search-form-dot d-flex align-items-center gap-2 mb-0">' .
-                            ($phuongId ? Html::hiddenInput('phuongxa_id', $phuongId) : '') .
-                            (!empty($searchChungCu) ? Html::hiddenInput('search_chungcu', $searchChungCu) : '') .
-                            (!empty($searchKhuTdc) ? Html::hiddenInput('search_khutdc', $searchKhuTdc) : '') .
-                            '<div class="input-group input-group-sm" style="min-width: 300px; max-width: 440px;">' .
-                                '<span class="input-group-text bg-white text-muted"><i class="fa fa-search"></i></span>' .
-                                Html::textInput('search_dot', $searchDot, [
-                                    'class' => 'form-control',
-                                    'placeholder' => 'Tìm tên đợt, tên dự án...',
-                                    'autocomplete' => 'off',
-                                ]) .
-                                (!empty($searchDot) ? Html::a('<i class="fa fa-times"></i>', Url::to(['index', 'phuongxa_id' => $phuongId, '#' => 'section-dangky']), [
-                                    'class' => 'btn btn-outline-secondary btn-reset-search',
-                                    'title' => 'Xóa tìm kiếm'
-                                ]) : '') .
-                                '<button type="submit" class="btn btn-primary"><i class="fa fa-search me-1"></i> Tìm kiếm</button>' .
-                            '</div>' .
-                            (!empty($searchDot) ? '<span class="badge bg-info text-dark"><i class="fa fa-filter me-1"></i> Đang lọc: "' . Html::encode($searchDot) . '"</span>' : '') .
-                        '</form>' .
-                        '<div class="text-muted small">' .
-                            'Tổng số: <strong>' . number_format($dataProvider2->getTotalCount()) . '</strong> đợt' .
-                        '</div>' .
-                    '</div>'
-                ]
-            ]) ?>
-        </div>
-
-        <div class="row mb-4">
-                <div class="col-lg-6"> 
-                    <div class="chungcu-list-index mb-4" id="section-chungcu">
+            <div class="block-content tab-content p-3">
+                <!-- Tab 1: Danh sách Chung cư -->
+                <div class="tab-pane fade <?= $activeFundTab === 'chungcu' ? 'show active' : '' ?>" id="pane-chungcu" role="tabpanel" aria-labelledby="tab-btn-chungcu">
+                    <div class="chungcu-list-index" id="section-chungcu">
                         <?= GridView::widget([
                             'id' => 'grid-chungcu',
                             'dataProvider' => $dataProviderChungCu,
                             'filterModel' => $searchModelChungCu,
-                            'filterUrl' => Url::current(['page-cc' => null]),
+                            'filterUrl' => Url::current(['page-cc' => null, 'fund_tab' => 'chungcu']),
                             'pjax' => true,
                             'pjaxSettings' => [
                                 'neverTimeout' => true,
@@ -548,87 +651,186 @@ $countNenDatDaBoTri = (int) ($nenDatByTiendo[3] ?? 0);
                                 ],
                             ],
                             'columns' => [
-                                ['class' => 'kartik\grid\SerialColumn'],
+                                ['class' => 'kartik\grid\SerialColumn', 'width' => '45px'],
+                                [
+                                    'attribute' => 'ma_dinhdanh',
+                                    'label' => 'Mã định danh',
+                                    'hAlign' => 'center',
+                                    'width' => '130px',
+                                    'filterInputOptions' => ['class' => 'form-control form-control-sm', 'placeholder' => 'Mã ĐD...'],
+                                    'value' => function ($model) {
+                                        return $model->ma_dinhdanh ?: '-';
+                                    },
+                                ],
                                 [
                                     'attribute' => 'ten_chungcu',
-                                    'label' => 'Tên Chung cư',
+                                    'label' => 'Tên Chung cư & Địa chỉ',
+                                    'format' => 'raw',
+                                    'filterInputOptions' => ['class' => 'form-control form-control-sm', 'placeholder' => 'Tên hoặc địa chỉ...'],
+                                    'value' => function ($model) {
+                                        $title = Html::a(Html::encode($model->ten_chungcu ?: ('Chung cư #' . $model->id)), ['/quanly/chung-cu/view', 'id' => $model->id], [
+                                            'target' => '_blank',
+                                            'data-pjax' => 0,
+                                            'class' => 'fw-semibold text-primary text-decoration-none',
+                                        ]);
+                                        $meta = [];
+                                        if (!empty($model->block)) $meta[] = 'Khối: ' . Html::encode($model->block);
+                                        if (!empty($model->sotang)) $meta[] = Html::encode($model->sotang) . ' tầng';
+                                        $metaHtml = !empty($meta) ? ' <span class="badge bg-light text-secondary border ms-1 fw-normal">' . implode(' · ', $meta) . '</span>' : '';
+                                        $dc = !empty($model->diachi) ? '<div class="small text-muted mt-1"><i class="fa fa-map-marker-alt me-1"></i>' . Html::encode($model->diachi) . '</div>' : '';
+                                        return '<div>' . $title . $metaHtml . '</div>' . $dc;
+                                    },
                                 ],
                                 [
-                                    'attribute' => 'diachi',
-                                    'label' => 'Địa chỉ',
-                                ],
-                                [
-                                    'label' => 'Tổng số căn',
+                                    'label' => 'Phường/Xã',
                                     'hAlign' => 'center',
+                                    'width' => '145px',
+                                    'filter' => false,
+                                    'value' => function ($model) {
+                                        return $model->phuongxa ? $model->phuongxa->ten : '-';
+                                    },
+                                ],
+                                [
+                                    'attribute' => 'donvi_quanly',
+                                    'label' => 'Đơn vị quản lý',
+                                    'width' => '180px',
+                                    'filterInputOptions' => ['class' => 'form-control form-control-sm', 'placeholder' => 'Đơn vị QL...'],
+                                    'value' => function ($model) {
+                                        return $model->donvi_quanly ?: '-';
+                                    },
+                                ],
+                                [
+                                    'label' => 'Tổng căn',
+                                    'hAlign' => 'center',
+                                    'width' => '90px',
+                                    'format' => 'raw',
                                     'filter' => false,
                                     'value' => function ($model) use ($canhoStatsByChungCu) {
-                                        return (int) ($canhoStatsByChungCu[$model->id]['tong'] ?? 0);
-                                    }
+                                        $val = (int) ($canhoStatsByChungCu[$model->id]['tong'] ?? 0);
+                                        return Html::a('<strong>' . number_format($val) . '</strong>', ['/quanly/can-ho/index', 'CanHoSearch[chungcu_id]' => $model->id], [
+                                            'target' => '_blank',
+                                            'data-pjax' => 0,
+                                            'class' => 'text-dark text-decoration-none',
+                                            'title' => 'Xem tất cả căn hộ thuộc chung cư này',
+                                        ]);
+                                    },
                                 ],
                                 [
-                                    'label' => 'Còn trống',
+                                    'label' => 'Chưa bố trí',
                                     'hAlign' => 'center',
+                                    'width' => '100px',
+                                    'format' => 'raw',
                                     'filter' => false,
                                     'value' => function ($model) use ($canhoStatsByChungCu) {
-                                        return (int) ($canhoStatsByChungCu[$model->id]['con_trong'] ?? 0);
-                                    }
+                                        $val = (int) ($canhoStatsByChungCu[$model->id]['chua_botri'] ?? 0);
+                                        $cls = $val > 0 ? 'bg-danger text-white' : 'bg-light text-muted border';
+                                        return Html::a('<span class="badge ' . $cls . ' px-2 py-1">' . number_format($val) . '</span>', ['/quanly/can-ho/index', 'CanHoSearch[chungcu_id]' => $model->id, 'CanHoSearch[tiendo_id]' => 1], [
+                                            'target' => '_blank',
+                                            'data-pjax' => 0,
+                                            'title' => 'Xem căn hộ chưa bố trí (sẵn sàng chọn vào đợt)',
+                                        ]);
+                                    },
+                                ],
+                                [
+                                    'label' => 'Đã có QĐ',
+                                    'hAlign' => 'center',
+                                    'width' => '95px',
+                                    'format' => 'raw',
+                                    'filter' => false,
+                                    'value' => function ($model) use ($canhoStatsByChungCu) {
+                                        $val = (int) ($canhoStatsByChungCu[$model->id]['da_co_qd'] ?? 0);
+                                        $cls = $val > 0 ? 'bg-primary text-white' : 'bg-light text-muted border';
+                                        return Html::a('<span class="badge ' . $cls . ' px-2 py-1">' . number_format($val) . '</span>', ['/quanly/can-ho/index', 'CanHoSearch[chungcu_id]' => $model->id, 'CanHoSearch[tiendo_id]' => 3], [
+                                            'target' => '_blank',
+                                            'data-pjax' => 0,
+                                            'title' => 'Xem căn hộ đã ban hành QĐ bố trí',
+                                        ]);
+                                    },
+                                ],
+                                [
+                                    'label' => 'Đã bàn giao',
+                                    'hAlign' => 'center',
+                                    'width' => '100px',
+                                    'format' => 'raw',
+                                    'filter' => false,
+                                    'value' => function ($model) use ($canhoStatsByChungCu) {
+                                        $val = (int) ($canhoStatsByChungCu[$model->id]['da_bangiao'] ?? 0);
+                                        $cls = $val > 0 ? 'bg-success text-white' : 'bg-light text-muted border';
+                                        return Html::a('<span class="badge ' . $cls . ' px-2 py-1">' . number_format($val) . '</span>', ['/quanly/can-ho/index', 'CanHoSearch[chungcu_id]' => $model->id, 'CanHoSearch[tiendo_id]' => 2], [
+                                            'target' => '_blank',
+                                            'data-pjax' => 0,
+                                            'title' => 'Xem căn hộ đã bàn giao cho người dân',
+                                        ]);
+                                    },
                                 ],
                                 [
                                     'class' => 'kartik\grid\ActionColumn',
-                                    'template' => '{view}',
+                                    'header' => 'Thao tác',
+                                    'template' => '<div class="btn-group btn-group-sm" role="group">{view} {canho}</div>',
                                     'width' => '100px',
                                     'buttons' => [
                                         'view' => function ($url, $model) {
                                             return Html::a('<i class="fa fa-eye"></i>', ['/quanly/chung-cu/view', 'id' => $model->id], [
-                                                'class' => 'btn btn-sm btn-info',
-                                                'title' => 'Xem chi tiết',
+                                                'class' => 'btn btn-sm btn-info text-white',
+                                                'title' => 'Xem chi tiết chung cư',
                                                 'target' => '_blank',
-                                                'data-pjax' => 0
+                                                'data-pjax' => 0,
                                             ]);
-                                        }
-                                    ]
-                                ]
+                                        },
+                                        'canho' => function ($url, $model) {
+                                            return Html::a('<i class="fa fa-door-open"></i>', ['/quanly/can-ho/index', 'CanHoSearch[chungcu_id]' => $model->id], [
+                                                'class' => 'btn btn-sm btn-outline-primary',
+                                                'title' => 'Xem danh sách căn hộ thuộc chung cư',
+                                                'target' => '_blank',
+                                                'data-pjax' => 0,
+                                            ]);
+                                        },
+                                    ],
+                                ],
                             ],
                             'striped' => true,
                             'condensed' => true,
                             'responsive' => false,
                             'panelPrefix' => 'block ',
                             'panel' => [
-                                'type' => ' block-themed',
-                                'headingOptions' => ['class' => 'block-header d-block bg-primary-dark'],
-                                'heading' => '<i class="fa fa-building me-2"></i> Danh sách Chung cư (' . number_format($dataProviderChungCu->getTotalCount()) . ')',
-                                'footerOptions' => ['class' => 'ps-4 pb-3'],
+                                'type' => 'block-bordered mb-0',
+                                'heading' => false,
+                                'footerOptions' => ['class' => 'ps-3 pb-2'],
                                 'before' => '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-1">' .
-                                    '<form method="get" action="' . Url::to(['index', '#' => 'section-chungcu']) . '" class="search-form-ajax search-form-cc d-flex align-items-center gap-2 mb-0 w-100">' .
+                                    '<form method="get" action="' . Url::to(['index', '#' => 'section-quynhadat']) . '" class="search-form-ajax search-form-cc d-flex align-items-center gap-2 mb-0">' .
+                                        Html::hiddenInput('fund_tab', 'chungcu') .
                                         ($phuongId ? Html::hiddenInput('phuongxa_id', $phuongId) : '') .
                                         (!empty($searchDot) ? Html::hiddenInput('search_dot', $searchDot) : '') .
                                         (!empty($searchKhuTdc) ? Html::hiddenInput('search_khutdc', $searchKhuTdc) : '') .
-                                        '<div class="input-group input-group-sm flex-grow-1">' .
+                                        '<div class="input-group input-group-sm" style="min-width: 300px; max-width: 440px;">' .
                                             '<span class="input-group-text bg-white text-muted"><i class="fa fa-search"></i></span>' .
                                             Html::textInput('search_chungcu', $searchChungCu, [
                                                 'class' => 'form-control',
-                                                'placeholder' => 'Tìm tên chung cư, địa chỉ...',
+                                                'placeholder' => 'Tìm mã, tên chung cư, địa chỉ, đơn vị QL...',
                                                 'autocomplete' => 'off',
                                             ]) .
-                                            (!empty($searchChungCu) ? Html::a('<i class="fa fa-times"></i>', Url::to(['index', 'phuongxa_id' => $phuongId, '#' => 'section-chungcu']), [
+                                            (!empty($searchChungCu) ? Html::a('<i class="fa fa-times"></i>', Url::to(['index', 'fund_tab' => 'chungcu', 'phuongxa_id' => $phuongId, '#' => 'section-quynhadat']), [
                                                 'class' => 'btn btn-outline-secondary btn-reset-search',
-                                                'title' => 'Xóa tìm kiếm'
+                                                'title' => 'Xóa tìm kiếm',
                                             ]) : '') .
                                             '<button type="submit" class="btn btn-primary"><i class="fa fa-search me-1"></i> Tìm</button>' .
                                         '</div>' .
                                     '</form>' .
-                                '</div>'
-                            ]
+                                    '<div class="text-muted small">Tổng số: <strong>' . number_format($countChungCuTab) . '</strong> chung cư</div>' .
+                                '</div>',
+                            ],
                         ]) ?>
                     </div>
                 </div>
-                <div class="col-lg-6">
-                    <div class="khutdc-list-index mb-4" id="section-khutdc">
+
+                <!-- Tab 2: Danh sách Khu hạ tầng kỹ thuật -->
+                <div class="tab-pane fade <?= $activeFundTab === 'khutdc' ? 'show active' : '' ?>" id="pane-khutdc" role="tabpanel" aria-labelledby="tab-btn-khutdc">
+                    <div class="khutdc-list-index" id="section-khutdc">
                         <?= GridView::widget([
                             'id' => 'grid-khutdc',
                             'dataProvider' => $dataProviderKhuTdc,
                             'filterModel' => $searchModelKhuTdc,
-                            'filterUrl' => Url::current(['page-ktdc' => null]),
+                            'filterUrl' => Url::current(['page-ktdc' => null, 'fund_tab' => 'khutdc']),
                             'pjax' => true,
                             'pjaxSettings' => [
                                 'neverTimeout' => true,
@@ -638,80 +840,175 @@ $countNenDatDaBoTri = (int) ($nenDatByTiendo[3] ?? 0);
                                 ],
                             ],
                             'columns' => [
-                                ['class' => 'kartik\grid\SerialColumn'],
+                                ['class' => 'kartik\grid\SerialColumn', 'width' => '45px'],
+                                [
+                                    'attribute' => 'ma_dinhdanh',
+                                    'label' => 'Mã định danh',
+                                    'hAlign' => 'center',
+                                    'width' => '130px',
+                                    'filterInputOptions' => ['class' => 'form-control form-control-sm', 'placeholder' => 'Mã ĐD...'],
+                                    'value' => function ($model) {
+                                        return $model->ma_dinhdanh ?: '-';
+                                    },
+                                ],
                                 [
                                     'attribute' => 'ten_khu',
-                                    'label' => 'Tên Khu hạ tầng kỹ thuật',
+                                    'label' => 'Tên Khu HTKT & Địa chỉ',
+                                    'format' => 'raw',
+                                    'filterInputOptions' => ['class' => 'form-control form-control-sm', 'placeholder' => 'Tên hoặc địa chỉ...'],
+                                    'value' => function ($model) {
+                                        $title = Html::a(Html::encode($model->ten_khu ?: ('Khu HTKT #' . $model->id)), ['/quanly/khu-tdc/view', 'id' => $model->id], [
+                                            'target' => '_blank',
+                                            'data-pjax' => 0,
+                                            'class' => 'fw-semibold text-primary text-decoration-none',
+                                        ]);
+                                        $metaHtml = !empty($model->nam_bangiao) ? ' <span class="badge bg-light text-secondary border ms-1 fw-normal">Năm BG: ' . Html::encode($model->nam_bangiao) . '</span>' : '';
+                                        $dc = !empty($model->diachi) ? '<div class="small text-muted mt-1"><i class="fa fa-map-marker-alt me-1"></i>' . Html::encode($model->diachi) . '</div>' : '';
+                                        return '<div>' . $title . $metaHtml . '</div>' . $dc;
+                                    },
                                 ],
                                 [
-                                    'attribute' => 'diachi',
-                                    'label' => 'Địa chỉ',
-                                ],
-                                [
-                                    'label' => 'Tổng số nền',
+                                    'label' => 'Phường/Xã',
                                     'hAlign' => 'center',
+                                    'width' => '145px',
+                                    'filter' => false,
+                                    'value' => function ($model) {
+                                        return $model->phuongxa ? $model->phuongxa->ten : '-';
+                                    },
+                                ],
+                                [
+                                    'attribute' => 'donvi_quanly',
+                                    'label' => 'Đơn vị quản lý',
+                                    'width' => '180px',
+                                    'filterInputOptions' => ['class' => 'form-control form-control-sm', 'placeholder' => 'Đơn vị QL...'],
+                                    'value' => function ($model) {
+                                        return $model->donvi_quanly ?: '-';
+                                    },
+                                ],
+                                [
+                                    'label' => 'Tổng nền',
+                                    'hAlign' => 'center',
+                                    'width' => '90px',
+                                    'format' => 'raw',
                                     'filter' => false,
                                     'value' => function ($model) use ($nendatStatsByKhuTdc) {
-                                        return (int) ($nendatStatsByKhuTdc[$model->id]['tong'] ?? 0);
-                                    }
+                                        $val = (int) ($nendatStatsByKhuTdc[$model->id]['tong'] ?? 0);
+                                        return Html::a('<strong>' . number_format($val) . '</strong>', ['/quanly/nen-dat/index', 'NenDatSearch[khu_tdc_id]' => $model->id], [
+                                            'target' => '_blank',
+                                            'data-pjax' => 0,
+                                            'class' => 'text-dark text-decoration-none',
+                                            'title' => 'Xem tất cả nền đất thuộc khu HTKT này',
+                                        ]);
+                                    },
                                 ],
                                 [
-                                    'label' => 'Còn trống',
+                                    'label' => 'Chưa bố trí',
                                     'hAlign' => 'center',
+                                    'width' => '100px',
+                                    'format' => 'raw',
                                     'filter' => false,
                                     'value' => function ($model) use ($nendatStatsByKhuTdc) {
-                                        return (int) ($nendatStatsByKhuTdc[$model->id]['con_trong'] ?? 0);
-                                    }
+                                        $val = (int) ($nendatStatsByKhuTdc[$model->id]['chua_botri'] ?? 0);
+                                        $cls = $val > 0 ? 'bg-danger text-white' : 'bg-light text-muted border';
+                                        return Html::a('<span class="badge ' . $cls . ' px-2 py-1">' . number_format($val) . '</span>', ['/quanly/nen-dat/index', 'NenDatSearch[khu_tdc_id]' => $model->id, 'NenDatSearch[tiendo_id]' => 1], [
+                                            'target' => '_blank',
+                                            'data-pjax' => 0,
+                                            'title' => 'Xem nền đất chưa bố trí (sẵn sàng chọn vào đợt)',
+                                        ]);
+                                    },
+                                ],
+                                [
+                                    'label' => 'Đã có QĐ',
+                                    'hAlign' => 'center',
+                                    'width' => '95px',
+                                    'format' => 'raw',
+                                    'filter' => false,
+                                    'value' => function ($model) use ($nendatStatsByKhuTdc) {
+                                        $val = (int) ($nendatStatsByKhuTdc[$model->id]['da_co_qd'] ?? 0);
+                                        $cls = $val > 0 ? 'bg-primary text-white' : 'bg-light text-muted border';
+                                        return Html::a('<span class="badge ' . $cls . ' px-2 py-1">' . number_format($val) . '</span>', ['/quanly/nen-dat/index', 'NenDatSearch[khu_tdc_id]' => $model->id, 'NenDatSearch[tiendo_id]' => 3], [
+                                            'target' => '_blank',
+                                            'data-pjax' => 0,
+                                            'title' => 'Xem nền đất đã ban hành QĐ bố trí',
+                                        ]);
+                                    },
+                                ],
+                                [
+                                    'label' => 'Đã bàn giao',
+                                    'hAlign' => 'center',
+                                    'width' => '100px',
+                                    'format' => 'raw',
+                                    'filter' => false,
+                                    'value' => function ($model) use ($nendatStatsByKhuTdc) {
+                                        $val = (int) ($nendatStatsByKhuTdc[$model->id]['da_bangiao'] ?? 0);
+                                        $cls = $val > 0 ? 'bg-success text-white' : 'bg-light text-muted border';
+                                        return Html::a('<span class="badge ' . $cls . ' px-2 py-1">' . number_format($val) . '</span>', ['/quanly/nen-dat/index', 'NenDatSearch[khu_tdc_id]' => $model->id, 'NenDatSearch[tiendo_id]' => 2], [
+                                            'target' => '_blank',
+                                            'data-pjax' => 0,
+                                            'title' => 'Xem nền đất đã bàn giao cho người dân',
+                                        ]);
+                                    },
                                 ],
                                 [
                                     'class' => 'kartik\grid\ActionColumn',
-                                    'template' => '{view}',
+                                    'header' => 'Thao tác',
+                                    'template' => '<div class="btn-group btn-group-sm" role="group">{view} {nendat}</div>',
                                     'width' => '100px',
                                     'buttons' => [
                                         'view' => function ($url, $model) {
                                             return Html::a('<i class="fa fa-eye"></i>', ['/quanly/khu-tdc/view', 'id' => $model->id], [
-                                                'class' => 'btn btn-sm btn-info',
-                                                'title' => 'Xem chi tiết',
+                                                'class' => 'btn btn-sm btn-info text-white',
+                                                'title' => 'Xem chi tiết khu HTKT',
                                                 'target' => '_blank',
-                                                'data-pjax' => 0
+                                                'data-pjax' => 0,
                                             ]);
-                                        }
-                                    ]
-                                ]
+                                        },
+                                        'nendat' => function ($url, $model) {
+                                            return Html::a('<i class="fa fa-th-large"></i>', ['/quanly/nen-dat/index', 'NenDatSearch[khu_tdc_id]' => $model->id], [
+                                                'class' => 'btn btn-sm btn-outline-success',
+                                                'title' => 'Xem danh sách nền đất thuộc khu HTKT',
+                                                'target' => '_blank',
+                                                'data-pjax' => 0,
+                                            ]);
+                                        },
+                                    ],
+                                ],
                             ],
                             'striped' => true,
                             'condensed' => true,
                             'responsive' => false,
                             'panelPrefix' => 'block ',
                             'panel' => [
-                                'type' => ' block-themed',
-                                'headingOptions' => ['class' => 'block-header d-block bg-warning'],
-                                'heading' => '<i class="fa fa-map me-2"></i> Danh sách Khu hạ tầng kỹ thuật (' . number_format($dataProviderKhuTdc->getTotalCount()) . ')',
-                                'footerOptions' => ['class' => 'ps-4 pb-3'],
+                                'type' => 'block-bordered mb-0',
+                                'heading' => false,
+                                'footerOptions' => ['class' => 'ps-3 pb-2'],
                                 'before' => '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-1">' .
-                                    '<form method="get" action="' . Url::to(['index', '#' => 'section-khutdc']) . '" class="search-form-ajax search-form-ktdc d-flex align-items-center gap-2 mb-0 w-100">' .
+                                    '<form method="get" action="' . Url::to(['index', '#' => 'section-quynhadat']) . '" class="search-form-ajax search-form-ktdc d-flex align-items-center gap-2 mb-0">' .
+                                        Html::hiddenInput('fund_tab', 'khutdc') .
                                         ($phuongId ? Html::hiddenInput('phuongxa_id', $phuongId) : '') .
                                         (!empty($searchDot) ? Html::hiddenInput('search_dot', $searchDot) : '') .
                                         (!empty($searchChungCu) ? Html::hiddenInput('search_chungcu', $searchChungCu) : '') .
-                                        '<div class="input-group input-group-sm flex-grow-1">' .
+                                        '<div class="input-group input-group-sm" style="min-width: 300px; max-width: 440px;">' .
                                             '<span class="input-group-text bg-white text-muted"><i class="fa fa-search"></i></span>' .
                                             Html::textInput('search_khutdc', $searchKhuTdc, [
                                                 'class' => 'form-control',
-                                                'placeholder' => 'Tìm tên khu TĐC, địa chỉ...',
+                                                'placeholder' => 'Tìm mã, tên khu HTKT, địa chỉ, đơn vị QL...',
                                                 'autocomplete' => 'off',
                                             ]) .
-                                            (!empty($searchKhuTdc) ? Html::a('<i class="fa fa-times"></i>', Url::to(['index', 'phuongxa_id' => $phuongId, '#' => 'section-khutdc']), [
+                                            (!empty($searchKhuTdc) ? Html::a('<i class="fa fa-times"></i>', Url::to(['index', 'fund_tab' => 'khutdc', 'phuongxa_id' => $phuongId, '#' => 'section-quynhadat']), [
                                                 'class' => 'btn btn-outline-secondary btn-reset-search',
-                                                'title' => 'Xóa tìm kiếm'
+                                                'title' => 'Xóa tìm kiếm',
                                             ]) : '') .
                                             '<button type="submit" class="btn btn-primary"><i class="fa fa-search me-1"></i> Tìm</button>' .
                                         '</div>' .
                                     '</form>' .
-                                '</div>'
-                            ]
+                                    '<div class="text-muted small">Tổng số: <strong>' . number_format($countKhuTdcTab) . '</strong> khu hạ tầng kỹ thuật</div>' .
+                                '</div>',
+                            ],
                         ]) ?>
                     </div>
                 </div>
+            </div>
         </div>
     </div>
 </div>
@@ -891,10 +1188,8 @@ $js = <<<JS
             var params = new URLSearchParams(window.location.search);
             if (params.has('search_dot') || params.has('DotDangkySearch') || params.has('page-dot')) {
                 target = $('#section-dangky');
-            } else if (params.has('search_chungcu') || params.has('ChungCuSearch') || params.has('page-cc')) {
-                target = $('#section-chungcu');
-            } else if (params.has('search_khutdc') || params.has('KhuTdcSearch') || params.has('page-ktdc')) {
-                target = $('#section-khutdc');
+            } else if (params.has('search_chungcu') || params.has('ChungCuSearch') || params.has('page-cc') || params.has('search_khutdc') || params.has('KhuTdcSearch') || params.has('page-ktdc') || params.has('fund_tab')) {
+                target = $('#section-quynhadat');
             }
         }
 
@@ -911,6 +1206,24 @@ $js = <<<JS
         scrollToSearchTarget();
     });
 
+    // Đồng bộ query ?tab=... và ?fund_tab=... khi bấm chuyển Tab
+    $(document).on('shown.bs.tab', '#duan-dot-tabs button[data-bs-toggle="tab"]', function(e) {
+        var tabKey = $(e.target).data('tab-key');
+        if (tabKey && window.history && window.history.replaceState) {
+            var url = new URL(window.location.href);
+            url.searchParams.set('tab', tabKey);
+            window.history.replaceState(null, '', url.toString());
+        }
+    });
+    $(document).on('shown.bs.tab', '#quynhadat-tabs button[data-bs-toggle="tab"]', function(e) {
+        var fundTab = $(e.target).data('fund-tab');
+        if (fundTab && window.history && window.history.replaceState) {
+            var url = new URL(window.location.href);
+            url.searchParams.set('fund_tab', fundTab);
+            window.history.replaceState(null, '', url.toString());
+        }
+    });
+
     // Handle AJAX search without reloading the page
     $(document).on('submit', '.search-form-ajax', function(e) {
         e.preventDefault();
@@ -919,10 +1232,10 @@ $js = <<<JS
         var hashTarget = 'section-dangky';
         if (form.hasClass('search-form-cc')) {
             targetId = 'pjax-chungcu';
-            hashTarget = 'section-chungcu';
+            hashTarget = 'section-quynhadat';
         } else if (form.hasClass('search-form-ktdc')) {
             targetId = 'pjax-khutdc';
-            hashTarget = 'section-khutdc';
+            hashTarget = 'section-quynhadat';
         }
 
         var actionUrl = form.attr('action') || window.location.href;
@@ -958,10 +1271,10 @@ $js = <<<JS
         var hashTarget = 'section-dangky';
         if (form.hasClass('search-form-cc')) {
             targetId = 'pjax-chungcu';
-            hashTarget = 'section-chungcu';
+            hashTarget = 'section-quynhadat';
         } else if (form.hasClass('search-form-ktdc')) {
             targetId = 'pjax-khutdc';
-            hashTarget = 'section-khutdc';
+            hashTarget = 'section-quynhadat';
         }
 
         var targetUrl = link.attr('href') || window.location.href;

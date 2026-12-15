@@ -77,6 +77,11 @@ class DuanDtcController extends BaseController
                 ->andWhere(['duantdc_px.status' => 1]);
         }
 
+        // Tab "Dự án chưa tạo đợt": chỉ liệt kê các dự án chưa có đợt đăng ký đang hoạt động (tránh trùng lặp với Tab Đợt đăng ký)
+        $dataProvider->query->andWhere(
+            new \yii\db\Expression('NOT EXISTS (SELECT 1 FROM dot_dangky d_chk WHERE d_chk.duan_id = duan_dtc.id AND d_chk.status = 1)')
+        );
+
         $searchModelDot = new DotDangkySearch();
         $searchDot = Yii::$app->request->get('search_dot');
         $params = Yii::$app->request->queryParams;
@@ -195,7 +200,7 @@ class DuanDtcController extends BaseController
         $searchChungCu = Yii::$app->request->get('search_chungcu');
         $searchModelChungCu->load($params);
 
-        $queryChungCuList = ChungCu::find()->where(['status' => 1]);
+        $queryChungCuList = ChungCu::find()->with(['phuongxa', 'duan'])->where(['status' => 1]);
         if ($phuongId && $phuongId > 0) {
             $queryChungCuList->andWhere(['phuongxa_id' => $phuongId]);
         }
@@ -204,13 +209,23 @@ class DuanDtcController extends BaseController
                 ['ilike', 'ten_chungcu', $searchChungCu],
                 ['ilike', 'diachi', $searchChungCu],
                 ['ilike', 'ma_dinhdanh', $searchChungCu],
+                ['ilike', 'donvi_quanly', $searchChungCu],
             ]);
         }
+        if (!empty($searchModelChungCu->ma_dinhdanh)) {
+            $queryChungCuList->andWhere(['ilike', 'ma_dinhdanh', $searchModelChungCu->ma_dinhdanh]);
+        }
         if (!empty($searchModelChungCu->ten_chungcu)) {
-            $queryChungCuList->andWhere(['ilike', 'ten_chungcu', $searchModelChungCu->ten_chungcu]);
+            $queryChungCuList->andWhere(['or',
+                ['ilike', 'ten_chungcu', $searchModelChungCu->ten_chungcu],
+                ['ilike', 'diachi', $searchModelChungCu->ten_chungcu],
+            ]);
         }
         if (!empty($searchModelChungCu->diachi)) {
             $queryChungCuList->andWhere(['ilike', 'diachi', $searchModelChungCu->diachi]);
+        }
+        if (!empty($searchModelChungCu->donvi_quanly)) {
+            $queryChungCuList->andWhere(['ilike', 'donvi_quanly', $searchModelChungCu->donvi_quanly]);
         }
 
         $dataProviderChungCu = new ActiveDataProvider([
@@ -223,7 +238,7 @@ class DuanDtcController extends BaseController
         $searchKhuTdc = Yii::$app->request->get('search_khutdc');
         $searchModelKhuTdc->load($params);
 
-        $queryKhuTdcList = KhuTdc::find()->where(['status' => 1]);
+        $queryKhuTdcList = KhuTdc::find()->with(['phuongxa', 'duan'])->where(['status' => 1]);
         if ($phuongId && $phuongId > 0) {
             $queryKhuTdcList->andWhere(['phuongxa_id' => $phuongId]);
         }
@@ -232,13 +247,23 @@ class DuanDtcController extends BaseController
                 ['ilike', 'ten_khu', $searchKhuTdc],
                 ['ilike', 'diachi', $searchKhuTdc],
                 ['ilike', 'ma_dinhdanh', $searchKhuTdc],
+                ['ilike', 'donvi_quanly', $searchKhuTdc],
             ]);
         }
+        if (!empty($searchModelKhuTdc->ma_dinhdanh)) {
+            $queryKhuTdcList->andWhere(['ilike', 'ma_dinhdanh', $searchModelKhuTdc->ma_dinhdanh]);
+        }
         if (!empty($searchModelKhuTdc->ten_khu)) {
-            $queryKhuTdcList->andWhere(['ilike', 'ten_khu', $searchModelKhuTdc->ten_khu]);
+            $queryKhuTdcList->andWhere(['or',
+                ['ilike', 'ten_khu', $searchModelKhuTdc->ten_khu],
+                ['ilike', 'diachi', $searchModelKhuTdc->ten_khu],
+            ]);
         }
         if (!empty($searchModelKhuTdc->diachi)) {
             $queryKhuTdcList->andWhere(['ilike', 'diachi', $searchModelKhuTdc->diachi]);
+        }
+        if (!empty($searchModelKhuTdc->donvi_quanly)) {
+            $queryKhuTdcList->andWhere(['ilike', 'donvi_quanly', $searchModelKhuTdc->donvi_quanly]);
         }
 
         $dataProviderKhuTdc = new ActiveDataProvider([
@@ -247,12 +272,15 @@ class DuanDtcController extends BaseController
             'sort' => ['defaultOrder' => ['id' => SORT_DESC], 'sortParam' => 'sort-ktdc'],
         ]);
 
-        // Thống kê số căn hộ / nền đất theo chung cư, khu TĐC của trang hiện tại (tránh 3 query count mỗi dòng)
+        // Thống kê chi tiết số căn hộ / nền đất theo tiến độ của trang hiện tại (1 query GROUP BY)
         $chungCuIds = $dataProviderChungCu->getKeys();
         $canhoStatsByChungCu = empty($chungCuIds) ? [] : \yii\helpers\ArrayHelper::index((new Query())
             ->select([
                 'chungcu_id',
                 'tong' => 'COUNT(*)',
+                'chua_botri' => 'COUNT(*) FILTER (WHERE tiendo_id = 1)',
+                'da_co_qd' => 'COUNT(*) FILTER (WHERE tiendo_id = 3)',
+                'da_bangiao' => 'COUNT(*) FILTER (WHERE tiendo_id = 2)',
                 'con_trong' => 'COUNT(*) FILTER (WHERE tiendo_id IN (1, 3, 4))',
             ])
             ->from('can_ho')
@@ -265,6 +293,9 @@ class DuanDtcController extends BaseController
             ->select([
                 'khu_tdc_id',
                 'tong' => 'COUNT(*)',
+                'chua_botri' => 'COUNT(*) FILTER (WHERE tiendo_id = 1)',
+                'da_co_qd' => 'COUNT(*) FILTER (WHERE tiendo_id = 3)',
+                'da_bangiao' => 'COUNT(*) FILTER (WHERE tiendo_id = 2)',
                 'con_trong' => 'COUNT(*) FILTER (WHERE tiendo_id IN (1, 3, 4))',
             ])
             ->from('nen_dat')
@@ -411,7 +442,33 @@ class DuanDtcController extends BaseController
             usort($chartDataByWard, function($a, $b) { return strcmp($a['ten_phuong'], $b['ten_phuong']); });
         }
 
+        // Xác định tab đang mở (mặc định là Tab Đợt đăng ký; tự động chuyển sang Tab Chưa tạo đợt khi lọc/phân trang bảng dự án hoặc khi chưa có đợt nào)
+        $tabParam = Yii::$app->request->get('tab');
+        if (in_array($tabParam, ['dot', 'chua-tao'], true)) {
+            $activeTab = $tabParam;
+        } elseif (Yii::$app->request->get('DuanDtcSearch') !== null || Yii::$app->request->get('page') !== null) {
+            $activeTab = 'chua-tao';
+        } elseif ($dataProvider2->getTotalCount() === 0 && $dataProvider->getTotalCount() > 0) {
+            $activeTab = 'chua-tao';
+        } else {
+            $activeTab = 'dot';
+        }
+
+        // Xác định tab Quỹ Chung cư / Khu HTKT đang mở
+        $fundTabParam = Yii::$app->request->get('fund_tab');
+        if (in_array($fundTabParam, ['chungcu', 'khutdc'], true)) {
+            $activeFundTab = $fundTabParam;
+        } elseif (Yii::$app->request->get('search_khutdc') !== null || Yii::$app->request->get('KhuTdcSearch') !== null || Yii::$app->request->get('page-ktdc') !== null) {
+            $activeFundTab = 'khutdc';
+        } elseif ($dataProviderChungCu->getTotalCount() === 0 && $dataProviderKhuTdc->getTotalCount() > 0) {
+            $activeFundTab = 'khutdc';
+        } else {
+            $activeFundTab = 'chungcu';
+        }
+
         return $this->render('index', [
+            'activeTab' => $activeTab,
+            'activeFundTab' => $activeFundTab,
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
             'searchModelDot' => $searchModelDot,
