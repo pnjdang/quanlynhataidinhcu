@@ -308,6 +308,22 @@ $yesNoOptions = ['1' => 'Có', '0' => 'Không'];
         ])?>
     </div>
 </div>
+<?php
+$this->registerJs(<<<JS
+function initDuanDtcTooltips() {
+    if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
+        document.querySelectorAll('#crud-datatable [data-bs-toggle="tooltip"]').forEach(function(el) {
+            if (!bootstrap.Tooltip.getInstance(el)) {
+                new bootstrap.Tooltip(el);
+            }
+        });
+    }
+}
+initDuanDtcTooltips();
+$(document).on('pjax:end', initDuanDtcTooltips);
+JS
+);
+?>
 <?php Modal::begin([
     "id"=>"ajaxCrudModal",
     "size" => Modal::SIZE_LARGE,
