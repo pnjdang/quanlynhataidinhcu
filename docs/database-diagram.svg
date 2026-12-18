@@ -1,0 +1,211 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1103" height="1400" viewBox="0 0 1103 1400" font-family="'Segoe UI', Arial, sans-serif">
+<style>
+  .tn { font-size: 16px; font-weight: 700; fill: #0f172a; font-family: Consolas, 'Cascadia Mono', 'Segoe UI', monospace; }
+  .tc { font-size: 13px; fill: #475569; }
+  .lg { font-size: 14px; fill: #334155; }
+  .tt { font-size: 26px; font-weight: 700; fill: #0f172a; letter-spacing: 0.3px; }
+  .st { font-size: 15px; fill: #64748b; }
+</style>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g><path d="M374,102 L374,227" stroke="#2563eb" stroke-opacity="0.85" stroke-width="1.8" fill="none"/>
+<path d="M306,102 L306,120 Q306,130 296,130 L152,130 Q142,130 142,140 L142,227" stroke="#2563eb" stroke-opacity="0.85" stroke-width="1.8" fill="none"/>
+<path d="M889,102 L889,307 Q889,317 899,317 L951,317 Q961,317 961,327 L961,414" stroke="#2563eb" stroke-opacity="0.85" stroke-width="1.8" fill="none"/>
+<path d="M767,102 L767,120 Q767,130 757,130 L706,130 Q696,130 696,140 L696,227" stroke="#2563eb" stroke-opacity="0.85" stroke-width="1.8" fill="none"/>
+<path d="M848,102 L848,601" stroke="#2563eb" stroke-opacity="0.85" stroke-width="1.8" fill="none"/>
+<path d="M808,102 L808,494 Q808,504 798,504 L677,504 Q667,504 667,514 L667,601" stroke="#2563eb" stroke-opacity="0.85" stroke-width="1.8" fill="none"/>
+<path d="M425,289 L425,307 Q425,317 435,317 L606,317 Q616,317 616,327 L616,601" stroke="#059669" stroke-opacity="0.85" stroke-width="1.8" fill="none"/>
+<path d="M323,289 L323,307 Q323,317 313,317 L169,317 Q159,317 159,327 L159,494 Q159,504 169,504 L211,504 Q221,504 221,514 L221,601" stroke="#059669" stroke-opacity="0.85" stroke-width="1.8" fill="none"/>
+<path d="M374,289 L374,317 Q374,327 364,327 L282,327 Q272,327 272,337 L272,414" stroke="#059669" stroke-opacity="0.85" stroke-width="1.8" fill="none"/>
+<path d="M142,289 L142,681 Q142,691 152,691 L241,691 Q251,691 251,701 L251,788" stroke="#059669" stroke-opacity="0.85" stroke-width="1.8" fill="none"/>
+<path d="M565,476 L565,601" stroke="#d97706" stroke-opacity="0.85" stroke-width="1.8" fill="none"/>
+<path d="M443,476 L443,494 Q443,504 433,504 L299,504 Q289,504 289,514 L289,601" stroke="#d97706" stroke-opacity="0.85" stroke-width="1.8" fill="none"/>
+<path d="M565,663 L565,681 Q565,691 555,691 L452,691 Q442,691 442,701 L442,868 Q442,878 432,878 L357,878 Q347,878 347,888 L347,975" stroke="#059669" stroke-opacity="0.85" stroke-width="1.8" fill="none"/>
+<path d="M251,850 L251,868 Q251,878 261,878 L269,878 Q279,878 279,888 L279,975" stroke="#059669" stroke-opacity="0.85" stroke-width="1.8" fill="none"/>
+<path d="M787,663 L787,691 Q787,701 777,701 L599,701 Q589,701 589,711 L589,788" stroke="#d97706" stroke-opacity="0.85" stroke-width="1.8" fill="none"/>
+<path d="M484,476 L484,504 Q484,514 474,514 L418,514 Q408,514 408,524 L408,691 Q408,701 418,701 L511,701 Q521,701 521,711 L521,788" stroke="#d97706" stroke-opacity="0.85" stroke-width="1.8" fill="none"/>
+<path d="M828,663 L828,684 Q828,691 821,691 L821,691 Q814,691 814,698 L814,788" stroke="#d97706" stroke-opacity="0.85" stroke-width="1.8" fill="none"/>
+<path d="M667,663 L667,681 Q667,691 677,691 L736,691 Q746,691 746,701 L746,788" stroke="#059669" stroke-opacity="0.85" stroke-width="1.8" fill="none"/>
+<path d="M868,663 L868,681 Q868,691 878,691 L882,691 Q892,691 892,701 L892,868 Q892,878 882,878 L599,878 Q589,878 589,888 L589,975" stroke="#d97706" stroke-opacity="0.85" stroke-width="1.8" fill="none"/>
+<path d="M302,850 L302,878 Q302,888 312,888 L511,888 Q521,888 521,898 L521,975" stroke="#059669" stroke-opacity="0.85" stroke-width="1.8" fill="none"/>
+<path d="M909,663 L909,1065 Q909,1075 899,1075 L516,1075 Q506,1075 506,1085 L506,1162" stroke="#d97706" stroke-opacity="0.85" stroke-width="1.8" fill="none"/>
+<path d="M524,476 L524,514 Q524,524 514,524 L435,524 Q425,524 425,534 L425,1162" stroke="#d97706" stroke-opacity="0.85" stroke-width="1.8" fill="none"/>
+<path d="M616,663 L616,701 Q616,711 626,711 L657,711 Q667,711 667,721 L667,1055 Q667,1065 657,1065 L475,1065 Q465,1065 465,1075 L465,1162" stroke="#059669" stroke-opacity="0.85" stroke-width="1.8" fill="none"/>
+<path d="M200,850 L200,1055 Q200,1065 210,1065 L374,1065 Q384,1065 384,1075 L384,1162" stroke="#059669" stroke-opacity="0.85" stroke-width="1.8" fill="none"/></g>
+<g><g stroke="#2563eb" stroke-width="1.8"><line x1="381" y1="112" x2="367" y2="112"/><line x1="381" y1="117" x2="367" y2="117"/></g>
+<g stroke="#2563eb" stroke-width="1.8" fill="none"><line x1="374" y1="214" x2="382" y2="227"/><line x1="374" y1="214" x2="374" y2="227"/><line x1="374" y1="214" x2="366" y2="227"/><circle cx="374" cy="207" r="4.5" fill="#fff"/></g>
+<g stroke="#2563eb" stroke-width="1.8"><line x1="313" y1="112" x2="299" y2="112"/><line x1="313" y1="117" x2="299" y2="117"/></g>
+<g stroke="#2563eb" stroke-width="1.8" fill="none"><line x1="142" y1="214" x2="150" y2="227"/><line x1="142" y1="214" x2="142" y2="227"/><line x1="142" y1="214" x2="134" y2="227"/><circle cx="142" cy="207" r="4.5" fill="#fff"/></g>
+<g stroke="#2563eb" stroke-width="1.8"><line x1="896" y1="112" x2="882" y2="112"/><line x1="896" y1="117" x2="882" y2="117"/></g>
+<g stroke="#2563eb" stroke-width="1.8" fill="none"><line x1="961" y1="401" x2="969" y2="414"/><line x1="961" y1="401" x2="961" y2="414"/><line x1="961" y1="401" x2="953" y2="414"/><circle cx="961" cy="394" r="4.5" fill="#fff"/></g>
+<g stroke="#2563eb" stroke-width="1.8"><line x1="774" y1="112" x2="760" y2="112"/><line x1="774" y1="117" x2="760" y2="117"/></g>
+<g stroke="#2563eb" stroke-width="1.8" fill="none"><line x1="696" y1="214" x2="704" y2="227"/><line x1="696" y1="214" x2="696" y2="227"/><line x1="696" y1="214" x2="688" y2="227"/><circle cx="696" cy="207" r="4.5" fill="#fff"/></g>
+<g stroke="#2563eb" stroke-width="1.8"><line x1="855" y1="112" x2="841" y2="112"/><line x1="855" y1="117" x2="841" y2="117"/></g>
+<g stroke="#2563eb" stroke-width="1.8" fill="none"><line x1="848" y1="588" x2="856" y2="601"/><line x1="848" y1="588" x2="848" y2="601"/><line x1="848" y1="588" x2="840" y2="601"/><circle cx="848" cy="581" r="4.5" fill="#fff"/></g>
+<g stroke="#2563eb" stroke-width="1.8"><line x1="815" y1="112" x2="801" y2="112"/><line x1="815" y1="117" x2="801" y2="117"/></g>
+<g stroke="#2563eb" stroke-width="1.8" fill="none"><line x1="667" y1="588" x2="675" y2="601"/><line x1="667" y1="588" x2="667" y2="601"/><line x1="667" y1="588" x2="659" y2="601"/><circle cx="667" cy="581" r="4.5" fill="#fff"/></g>
+<g stroke="#059669" stroke-width="1.8"><line x1="432" y1="299" x2="418" y2="299"/><line x1="432" y1="304" x2="418" y2="304"/></g>
+<g stroke="#059669" stroke-width="1.8" fill="none"><line x1="616" y1="588" x2="624" y2="601"/><line x1="616" y1="588" x2="616" y2="601"/><line x1="616" y1="588" x2="608" y2="601"/><circle cx="616" cy="581" r="4.5" fill="#fff"/></g>
+<g stroke="#059669" stroke-width="1.8"><line x1="330" y1="299" x2="316" y2="299"/><line x1="330" y1="304" x2="316" y2="304"/></g>
+<g stroke="#059669" stroke-width="1.8" fill="none"><line x1="221" y1="588" x2="229" y2="601"/><line x1="221" y1="588" x2="221" y2="601"/><line x1="221" y1="588" x2="213" y2="601"/><circle cx="221" cy="581" r="4.5" fill="#fff"/></g>
+<g stroke="#059669" stroke-width="1.8"><line x1="381" y1="299" x2="367" y2="299"/><line x1="381" y1="304" x2="367" y2="304"/></g>
+<g stroke="#059669" stroke-width="1.8" fill="none"><line x1="272" y1="401" x2="280" y2="414"/><line x1="272" y1="401" x2="272" y2="414"/><line x1="272" y1="401" x2="264" y2="414"/><circle cx="272" cy="394" r="4.5" fill="#fff"/></g>
+<g stroke="#059669" stroke-width="1.8"><line x1="149" y1="299" x2="135" y2="299"/><line x1="149" y1="304" x2="135" y2="304"/></g>
+<g stroke="#059669" stroke-width="1.8" fill="none"><line x1="251" y1="775" x2="259" y2="788"/><line x1="251" y1="775" x2="251" y2="788"/><line x1="251" y1="775" x2="243" y2="788"/><circle cx="251" cy="768" r="4.5" fill="#fff"/></g>
+<g stroke="#d97706" stroke-width="1.8"><line x1="572" y1="486" x2="558" y2="486"/><line x1="572" y1="491" x2="558" y2="491"/></g>
+<g stroke="#d97706" stroke-width="1.8" fill="none"><line x1="565" y1="588" x2="573" y2="601"/><line x1="565" y1="588" x2="565" y2="601"/><line x1="565" y1="588" x2="557" y2="601"/><circle cx="565" cy="581" r="4.5" fill="#fff"/></g>
+<g stroke="#d97706" stroke-width="1.8"><line x1="450" y1="486" x2="436" y2="486"/><line x1="450" y1="491" x2="436" y2="491"/></g>
+<g stroke="#d97706" stroke-width="1.8" fill="none"><line x1="289" y1="588" x2="297" y2="601"/><line x1="289" y1="588" x2="289" y2="601"/><line x1="289" y1="588" x2="281" y2="601"/><circle cx="289" cy="581" r="4.5" fill="#fff"/></g>
+<g stroke="#059669" stroke-width="1.8"><line x1="572" y1="673" x2="558" y2="673"/><line x1="572" y1="678" x2="558" y2="678"/></g>
+<g stroke="#059669" stroke-width="1.8" fill="none"><line x1="347" y1="962" x2="355" y2="975"/><line x1="347" y1="962" x2="347" y2="975"/><line x1="347" y1="962" x2="339" y2="975"/><circle cx="347" cy="955" r="4.5" fill="#fff"/></g>
+<g stroke="#059669" stroke-width="1.8"><line x1="258" y1="860" x2="244" y2="860"/><line x1="258" y1="865" x2="244" y2="865"/></g>
+<g stroke="#059669" stroke-width="1.8" fill="none"><line x1="279" y1="962" x2="287" y2="975"/><line x1="279" y1="962" x2="279" y2="975"/><line x1="279" y1="962" x2="271" y2="975"/><circle cx="279" cy="955" r="4.5" fill="#fff"/></g>
+<g stroke="#d97706" stroke-width="1.8"><line x1="794" y1="673" x2="780" y2="673"/><line x1="794" y1="678" x2="780" y2="678"/></g>
+<g stroke="#d97706" stroke-width="1.8" fill="none"><line x1="589" y1="775" x2="597" y2="788"/><line x1="589" y1="775" x2="589" y2="788"/><line x1="589" y1="775" x2="581" y2="788"/><circle cx="589" cy="768" r="4.5" fill="#fff"/></g>
+<g stroke="#d97706" stroke-width="1.8"><line x1="491" y1="486" x2="477" y2="486"/><line x1="491" y1="491" x2="477" y2="491"/></g>
+<g stroke="#d97706" stroke-width="1.8" fill="none"><line x1="521" y1="775" x2="529" y2="788"/><line x1="521" y1="775" x2="521" y2="788"/><line x1="521" y1="775" x2="513" y2="788"/><circle cx="521" cy="768" r="4.5" fill="#fff"/></g>
+<g stroke="#d97706" stroke-width="1.8"><line x1="835" y1="673" x2="821" y2="673"/><line x1="835" y1="678" x2="821" y2="678"/></g>
+<g stroke="#d97706" stroke-width="1.8" fill="none"><line x1="814" y1="775" x2="822" y2="788"/><line x1="814" y1="775" x2="814" y2="788"/><line x1="814" y1="775" x2="806" y2="788"/><circle cx="814" cy="768" r="4.5" fill="#fff"/></g>
+<g stroke="#059669" stroke-width="1.8"><line x1="674" y1="673" x2="660" y2="673"/><line x1="674" y1="678" x2="660" y2="678"/></g>
+<g stroke="#059669" stroke-width="1.8" fill="none"><line x1="746" y1="775" x2="754" y2="788"/><line x1="746" y1="775" x2="746" y2="788"/><line x1="746" y1="775" x2="738" y2="788"/><circle cx="746" cy="768" r="4.5" fill="#fff"/></g>
+<g stroke="#d97706" stroke-width="1.8"><line x1="875" y1="673" x2="861" y2="673"/><line x1="875" y1="678" x2="861" y2="678"/></g>
+<g stroke="#d97706" stroke-width="1.8" fill="none"><line x1="589" y1="962" x2="597" y2="975"/><line x1="589" y1="962" x2="589" y2="975"/><line x1="589" y1="962" x2="581" y2="975"/><circle cx="589" cy="955" r="4.5" fill="#fff"/></g>
+<g stroke="#059669" stroke-width="1.8"><line x1="309" y1="860" x2="295" y2="860"/><line x1="309" y1="865" x2="295" y2="865"/></g>
+<g stroke="#059669" stroke-width="1.8" fill="none"><line x1="521" y1="962" x2="529" y2="975"/><line x1="521" y1="962" x2="521" y2="975"/><line x1="521" y1="962" x2="513" y2="975"/><circle cx="521" cy="955" r="4.5" fill="#fff"/></g>
+<g stroke="#d97706" stroke-width="1.8"><line x1="916" y1="673" x2="902" y2="673"/><line x1="916" y1="678" x2="902" y2="678"/></g>
+<g stroke="#d97706" stroke-width="1.8" fill="none"><line x1="506" y1="1149" x2="514" y2="1162"/><line x1="506" y1="1149" x2="506" y2="1162"/><line x1="506" y1="1149" x2="498" y2="1162"/><circle cx="506" cy="1142" r="4.5" fill="#fff"/></g>
+<g stroke="#d97706" stroke-width="1.8"><line x1="531" y1="486" x2="517" y2="486"/><line x1="531" y1="491" x2="517" y2="491"/></g>
+<g stroke="#d97706" stroke-width="1.8" fill="none"><line x1="425" y1="1149" x2="433" y2="1162"/><line x1="425" y1="1149" x2="425" y2="1162"/><line x1="425" y1="1149" x2="417" y2="1162"/><circle cx="425" cy="1142" r="4.5" fill="#fff"/></g>
+<g stroke="#059669" stroke-width="1.8"><line x1="623" y1="673" x2="609" y2="673"/><line x1="623" y1="678" x2="609" y2="678"/></g>
+<g stroke="#059669" stroke-width="1.8" fill="none"><line x1="465" y1="1149" x2="473" y2="1162"/><line x1="465" y1="1149" x2="465" y2="1162"/><line x1="465" y1="1149" x2="457" y2="1162"/><circle cx="465" cy="1142" r="4.5" fill="#fff"/></g>
+<g stroke="#059669" stroke-width="1.8"><line x1="207" y1="860" x2="193" y2="860"/><line x1="207" y1="865" x2="193" y2="865"/></g>
+<g stroke="#059669" stroke-width="1.8" fill="none"><line x1="384" y1="1149" x2="392" y2="1162"/><line x1="384" y1="1149" x2="384" y2="1162"/><line x1="384" y1="1149" x2="376" y2="1162"/><circle cx="384" cy="1142" r="4.5" fill="#fff"/></g></g>
+<g>
+  <rect x="238" y="43" width="204" height="62" rx="10" fill="#0f172a" opacity="0.06"/>
+  <rect x="238" y="40" width="204" height="62" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.8" />
+  <rect x="238" y="40" width="8" height="62" rx="4" fill="#2563eb" />
+  <text x="344" y="68" text-anchor="middle" class="tn">du_an</text>
+  <text x="344" y="88" text-anchor="middle" class="tc">Dự án tái định cư</text>
+</g>
+<g>
+  <rect x="726" y="43" width="204" height="62" rx="10" fill="#0f172a" opacity="0.06"/>
+  <rect x="726" y="40" width="204" height="62" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.8" />
+  <rect x="726" y="40" width="8" height="62" rx="4" fill="#2563eb" />
+  <text x="832" y="68" text-anchor="middle" class="tn">duan_dtc</text>
+  <text x="832" y="88" text-anchor="middle" class="tc">Dự án đầu tư công</text>
+</g>
+<g>
+  <rect x="859" y="417" width="204" height="62" rx="10" fill="#0f172a" opacity="0.06"/>
+  <rect x="859" y="414" width="204" height="62" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <rect x="859" y="414" width="8" height="62" rx="4" fill="#2563eb" opacity="0.55"/>
+  <text x="965" y="442" text-anchor="middle" class="tn">duantdc_px</text>
+  <text x="965" y="462" text-anchor="middle" class="tc">Dự án ĐTC – Phường/xã</text>
+</g>
+<g>
+  <rect x="594" y="230" width="204" height="62" rx="10" fill="#0f172a" opacity="0.06"/>
+  <rect x="594" y="227" width="204" height="62" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <rect x="594" y="227" width="8" height="62" rx="4" fill="#2563eb" opacity="0.55"/>
+  <text x="700" y="255" text-anchor="middle" class="tn">duandtc_tiendo</text>
+  <text x="700" y="275" text-anchor="middle" class="tc">Tiến độ dự án ĐTC</text>
+</g>
+<g>
+  <rect x="272" y="230" width="204" height="62" rx="10" fill="#0f172a" opacity="0.06"/>
+  <rect x="272" y="227" width="204" height="62" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.8" />
+  <rect x="272" y="227" width="8" height="62" rx="4" fill="#059669" />
+  <text x="378" y="255" text-anchor="middle" class="tn">chung_cu</text>
+  <text x="378" y="275" text-anchor="middle" class="tc">Chung cư</text>
+</g>
+<g>
+  <rect x="170" y="417" width="204" height="62" rx="10" fill="#0f172a" opacity="0.06"/>
+  <rect x="170" y="414" width="204" height="62" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <rect x="170" y="414" width="8" height="62" rx="4" fill="#059669" opacity="0.55"/>
+  <text x="276" y="442" text-anchor="middle" class="tn">chungcu_tag</text>
+  <text x="276" y="462" text-anchor="middle" class="tc">Nhãn chung cư</text>
+</g>
+<g>
+  <rect x="40" y="230" width="204" height="62" rx="10" fill="#0f172a" opacity="0.06"/>
+  <rect x="40" y="227" width="204" height="62" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.8" />
+  <rect x="40" y="227" width="8" height="62" rx="4" fill="#059669" />
+  <text x="146" y="255" text-anchor="middle" class="tn">khu_tdc</text>
+  <text x="146" y="275" text-anchor="middle" class="tc">Khu tái định cư</text>
+</g>
+<g>
+  <rect x="514" y="604" width="204" height="62" rx="10" fill="#0f172a" opacity="0.06"/>
+  <rect x="514" y="601" width="204" height="62" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.8" />
+  <rect x="514" y="601" width="8" height="62" rx="4" fill="#059669" />
+  <text x="620" y="629" text-anchor="middle" class="tn">can_ho</text>
+  <text x="620" y="649" text-anchor="middle" class="tc">Căn hộ tái định cư</text>
+</g>
+<g>
+  <rect x="153" y="604" width="204" height="62" rx="10" fill="#0f172a" opacity="0.06"/>
+  <rect x="153" y="601" width="204" height="62" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.8" />
+  <rect x="153" y="601" width="8" height="62" rx="4" fill="#059669" />
+  <text x="259" y="629" text-anchor="middle" class="tn">can_ho_noxh</text>
+  <text x="259" y="649" text-anchor="middle" class="tc">Căn hộ nhà ở xã hội</text>
+</g>
+<g>
+  <rect x="149" y="791" width="204" height="62" rx="10" fill="#0f172a" opacity="0.06"/>
+  <rect x="149" y="788" width="204" height="62" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.8" />
+  <rect x="149" y="788" width="8" height="62" rx="4" fill="#059669" />
+  <text x="255" y="816" text-anchor="middle" class="tn">nen_dat</text>
+  <text x="255" y="836" text-anchor="middle" class="tc">Nền đất tái định cư</text>
+</g>
+<g>
+  <rect x="211" y="978" width="204" height="62" rx="10" fill="#0f172a" opacity="0.06"/>
+  <rect x="211" y="975" width="204" height="62" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.8" />
+  <rect x="211" y="975" width="8" height="62" rx="4" fill="#059669" />
+  <text x="317" y="1003" text-anchor="middle" class="tn">chuho</text>
+  <text x="317" y="1023" text-anchor="middle" class="tc">Chủ hộ</text>
+</g>
+<g>
+  <rect x="402" y="417" width="204" height="62" rx="10" fill="#0f172a" opacity="0.06"/>
+  <rect x="402" y="414" width="204" height="62" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.8" />
+  <rect x="402" y="414" width="8" height="62" rx="4" fill="#d97706" />
+  <text x="508" y="442" text-anchor="middle" class="tn">ho_dan</text>
+  <text x="508" y="462" text-anchor="middle" class="tc">Hộ dân bị giải tỏa</text>
+</g>
+<g>
+  <rect x="746" y="604" width="204" height="62" rx="10" fill="#0f172a" opacity="0.06"/>
+  <rect x="746" y="601" width="204" height="62" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.8" />
+  <rect x="746" y="601" width="8" height="62" rx="4" fill="#d97706" />
+  <text x="852" y="629" text-anchor="middle" class="tn">dot_dangky</text>
+  <text x="852" y="649" text-anchor="middle" class="tc">Đợt đăng ký</text>
+</g>
+<g>
+  <rect x="453" y="791" width="204" height="62" rx="10" fill="#0f172a" opacity="0.06"/>
+  <rect x="453" y="788" width="204" height="62" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <rect x="453" y="788" width="8" height="62" rx="4" fill="#d97706" opacity="0.55"/>
+  <text x="559" y="816" text-anchor="middle" class="tn">dot_hodan</text>
+  <text x="559" y="836" text-anchor="middle" class="tc">Đợt – Hộ dân</text>
+</g>
+<g>
+  <rect x="678" y="791" width="204" height="62" rx="10" fill="#0f172a" opacity="0.06"/>
+  <rect x="678" y="788" width="204" height="62" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <rect x="678" y="788" width="8" height="62" rx="4" fill="#d97706" opacity="0.55"/>
+  <text x="784" y="816" text-anchor="middle" class="tn">dot_canho</text>
+  <text x="784" y="836" text-anchor="middle" class="tc">Đợt – Căn hộ</text>
+</g>
+<g>
+  <rect x="453" y="978" width="204" height="62" rx="10" fill="#0f172a" opacity="0.06"/>
+  <rect x="453" y="975" width="204" height="62" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <rect x="453" y="975" width="8" height="62" rx="4" fill="#d97706" opacity="0.55"/>
+  <text x="559" y="1003" text-anchor="middle" class="tn">dot_nendat</text>
+  <text x="559" y="1023" text-anchor="middle" class="tc">Đợt – Nền đất</text>
+</g>
+<g>
+  <rect x="343" y="1165" width="204" height="62" rx="10" fill="#0f172a" opacity="0.06"/>
+  <rect x="343" y="1162" width="204" height="62" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.8" />
+  <rect x="343" y="1162" width="8" height="62" rx="4" fill="#d97706" />
+  <text x="449" y="1190" text-anchor="middle" class="tn">resettlement_process</text>
+  <text x="449" y="1210" text-anchor="middle" class="tc">Quy trình bố trí TĐC</text>
+</g>
+<line x1="40" y1="1260" x2="1063" y2="1260" stroke="#e2e8f0"/>
+<rect x="40" y="1279" width="34" height="22" rx="5" fill="#fff" stroke="#2563eb" stroke-width="1.8"/><rect x="40" y="1279" width="7" height="22" rx="3" fill="#2563eb"/>
+<text x="86" y="1295" class="lg">Dự án</text>
+<rect x="551.5" y="1279" width="34" height="22" rx="5" fill="#fff" stroke="#059669" stroke-width="1.8"/><rect x="551.5" y="1279" width="7" height="22" rx="3" fill="#059669"/>
+<text x="597.5" y="1295" class="lg">Quỹ nhà, đất tái định cư</text>
+<rect x="40" y="1313" width="34" height="22" rx="5" fill="#fff" stroke="#d97706" stroke-width="1.8"/><rect x="40" y="1313" width="7" height="22" rx="3" fill="#d97706"/>
+<text x="86" y="1329" class="lg">Hộ dân &amp; đăng ký bố trí</text>
+<rect x="551.5" y="1313" width="34" height="22" rx="5" fill="#f8fafc" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5 3"/>
+<text x="597.5" y="1329" class="lg">Bảng trung gian (liên kết n–n)</text>
+<line x1="40" y1="1364" x2="140" y2="1364" stroke="#475569" stroke-width="1.8"/><g stroke="#475569" stroke-width="1.8"><line x1="50" y1="1357" x2="50" y2="1371"/><line x1="55" y1="1357" x2="55" y2="1371"/></g><g stroke="#475569" stroke-width="1.8" fill="none"><line x1="127" y1="1364" x2="140" y2="1356"/><line x1="127" y1="1364" x2="140" y2="1364"/><line x1="127" y1="1364" x2="140" y2="1372"/><circle cx="120" cy="1364" r="4.5" fill="#fff"/></g><text x="156" y="1369" class="lg">Quan hệ 1 – nhiều (màu đường theo nhóm của bảng cha)</text>
+</svg>
