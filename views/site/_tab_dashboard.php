@@ -199,8 +199,13 @@ $phuongXaList = ArrayHelper::map($danhmuc['phuongxa'], 'id', 'ten');
                 </div>
             </div>
 
-            <div id="map-container" style="height: 700px; overflow: hidden;">
-                <iframe src="https://tdc.hmcic.io.vn/" style="width: 100%; height: calc(100% + 52px); border: none; margin-top: -52px;" allowfullscreen></iframe>
+            <div id="map-container">
+                <?= $this->render('_native_dashboard_map', [
+                    'mapId' => 'tab-dashboard-map',
+                    'height' => '700px',
+                    'showRanking' => false,
+                    'defaultMode' => 'combined',
+                ]) ?>
             </div>
         </div>
     </div>

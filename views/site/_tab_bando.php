@@ -7,7 +7,12 @@
             </button>
         </div>
     </div>
-    <div id="map-container" style="height: 600px; overflow: hidden;">
-        <iframe src="https://tdc.hmcic.io.vn/" style="width: 100%; height: calc(100% + 52px); border: none; margin-top: -52px;" allowfullscreen></iframe>
+    <div id="map-container">
+        <?= $this->render('_native_dashboard_map', [
+            'mapId' => 'tab-bando-map',
+            'height' => '600px',
+            'showRanking' => false,
+            'defaultMode' => 'combined',
+        ]) ?>
     </div>
 </div>

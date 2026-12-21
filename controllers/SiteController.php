@@ -34,7 +34,7 @@ class SiteController extends Controller
                         'allow' => true,
                     ],
                     [
-                        'actions' => ['logout', 'index', 'search', 'heatmap-nhucau'],
+                        'actions' => ['logout', 'index', 'search', 'heatmap-nhucau', 'dashboard-map-data', 'dashboard-map-detail'],
                         'allow' => true,
                         'roles' => (isset(Yii::$app->params['require_login']) && Yii::$app->params['require_login']) ? ['@'] : ['?', '@'],
                     ],
@@ -558,6 +558,398 @@ class SiteController extends Controller
     //     //$this->layout = false;
     //     return $this->render('thongke');
     // }
+
+    /**
+     * API JSON dữ liệu tổng hợp 3 lớp bản đồ Dashboard:
+     * - Căn hộ trống (chung_cu + can_ho)
+     * - Nền đất trống (khu_tdc + nen_dat)
+     * - Nhà ở xã hội (noxh)
+     */
+    public function actionDashboardMapData()
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $db = Yii::$app->db;
+
+        // 1. Chung cư / Căn hộ trống
+        $canhoRows = $db->createCommand("
+            SELECT
+                cc.id,
+                cc.ma_dinhdanh,
+                cc.ten_chungcu AS name,
+                cc.diachi,
+                px.ten AS phuongxa,
+                COALESCE(cc.lat, ST_Y(ST_Centroid(cc.geom))) AS lat,
+                COALESCE(cc.long, ST_X(ST_Centroid(cc.geom))) AS lng,
+                COUNT(ch.id) AS tong,
+                COUNT(ch.id) FILTER (WHERE ch.tiendo_id IN (1, 3)) AS trong,
+                COUNT(ch.id) FILTER (WHERE ch.tiendo_id = 1) AS chua_botri,
+                COUNT(ch.id) FILTER (WHERE ch.tiendo_id = 3) AS da_co_qd,
+                COUNT(ch.id) FILTER (WHERE ch.tiendo_id = 2) AS da_bangiao
+            FROM chung_cu cc
+            LEFT JOIN phuongxa px ON px.id = cc.phuongxa_id
+            INNER JOIN can_ho ch ON ch.chungcu_id = cc.id AND ch.status = 1
+            WHERE cc.status = 1
+            GROUP BY cc.id, px.ten
+            HAVING COALESCE(cc.lat, ST_Y(ST_Centroid(cc.geom))) IS NOT NULL
+               AND COALESCE(cc.long, ST_X(ST_Centroid(cc.geom))) IS NOT NULL
+            ORDER BY trong DESC, tong DESC
+        ")->queryAll();
+
+        $canhoList = [];
+        $totalCanhoTrong = 0;
+        $totalCanhoTong = 0;
+        foreach ($canhoRows as $r) {
+            $lat = (float) $r['lat'];
+            $lng = (float) $r['lng'];
+            if ($lat < 8 || $lat > 13 || $lng < 104 || $lng > 109) {
+                continue;
+            }
+            $trong = (int) $r['trong'];
+            $tong = (int) $r['tong'];
+            $totalCanhoTrong += $trong;
+            $totalCanhoTong += $tong;
+            $canhoList[] = [
+                'id' => (int) $r['id'],
+                'type' => 'canho',
+                'code' => $r['ma_dinhdanh'] ?: ('#' . $r['id']),
+                'name' => $r['name'] ?: ('Chung cư #' . $r['id']),
+                'diachi' => $r['diachi'] ?: '',
+                'phuongxa' => $r['phuongxa'] ?: '',
+                'lat' => $lat,
+                'lng' => $lng,
+                'trong' => $trong,
+                'tong' => $tong,
+            ];
+        }
+
+        // 2. Khu HTKT / Nền đất trống
+        $nendatRows = $db->createCommand("
+            SELECT
+                k.id,
+                k.ma_dinhdanh,
+                k.ten_khu AS name,
+                k.diachi,
+                px.ten AS phuongxa,
+                COALESCE(k.lat, ST_Y(ST_Centroid(k.geom))) AS lat,
+                COALESCE(k.long, ST_X(ST_Centroid(k.geom))) AS lng,
+                COUNT(nd.id) AS tong,
+                COUNT(nd.id) FILTER (WHERE nd.tiendo_id IN (1, 3)) AS trong,
+                COUNT(nd.id) FILTER (WHERE nd.tiendo_id = 1) AS chua_botri,
+                COUNT(nd.id) FILTER (WHERE nd.tiendo_id = 3) AS da_co_qd,
+                COUNT(nd.id) FILTER (WHERE nd.tiendo_id = 2) AS da_bangiao,
+                COUNT(nd.id) FILTER (WHERE nd.tiendo_id IS NULL) AS chua_tiendo
+            FROM khu_tdc k
+            LEFT JOIN phuongxa px ON px.id = k.phuongxa_id
+            INNER JOIN nen_dat nd ON nd.khu_tdc_id = k.id AND nd.status = 1
+            WHERE k.status = 1
+            GROUP BY k.id, px.ten
+            HAVING COALESCE(k.lat, ST_Y(ST_Centroid(k.geom))) IS NOT NULL
+               AND COALESCE(k.long, ST_X(ST_Centroid(k.geom))) IS NOT NULL
+            ORDER BY trong DESC, tong DESC
+        ")->queryAll();
+
+        $nendatList = [];
+        $totalNendatTrong = 0;
+        $totalNendatTong = 0;
+        foreach ($nendatRows as $r) {
+            $lat = (float) $r['lat'];
+            $lng = (float) $r['lng'];
+            if ($lat < 8 || $lat > 13 || $lng < 104 || $lng > 109) {
+                continue;
+            }
+            $trong = (int) $r['trong'];
+            $tong = (int) $r['tong'];
+            $totalNendatTrong += $trong;
+            $totalNendatTong += $tong;
+            $nendatList[] = [
+                'id' => (int) $r['id'],
+                'type' => 'nendat',
+                'code' => $r['ma_dinhdanh'] ?: ('#khu-' . $r['id']),
+                'name' => $r['name'] ?: ('Khu HTKT #' . $r['id']),
+                'diachi' => $r['diachi'] ?: '',
+                'phuongxa' => $r['phuongxa'] ?: '',
+                'lat' => $lat,
+                'lng' => $lng,
+                'trong' => $trong,
+                'tong' => $tong,
+            ];
+        }
+
+        // 3. Nhà ở xã hội (bảng noxh)
+        $noxhList = [];
+        $totalNoxh = 0;
+        if ($db->getTableSchema('noxh', true) !== null) {
+            $noxhRows = $db->createCommand("
+                SELECT
+                    n.id,
+                    n.ten_da AS name,
+                    n.dia_diem,
+                    n.chu_dautu,
+                    px.ten AS phuongxa,
+                    COALESCE(n.tong_ch_noxh, 0) AS tong,
+                    COALESCE(n.tong_ch_du_dk_moban, 0) AS du_dk_count,
+                    n.du_dk_moban,
+                    n.dang_tiepnhan_hs,
+                    COALESCE(n.lat, ST_Y(ST_Centroid(n.geom))) AS lat,
+                    COALESCE(n.long, ST_X(ST_Centroid(n.geom))) AS lng
+                FROM noxh n
+                LEFT JOIN phuongxa px ON px.id = n.phuongxa_id
+                WHERE (n.status = 1 OR n.status IS NULL)
+                ORDER BY COALESCE(n.tong_ch_noxh, 0) DESC, n.id ASC
+            ")->queryAll();
+
+            foreach ($noxhRows as $r) {
+                if ($r['lat'] === null || $r['lng'] === null) {
+                    continue;
+                }
+                $lat = (float) $r['lat'];
+                $lng = (float) $r['lng'];
+                if ($lat < 8 || $lat > 13 || $lng < 104 || $lng > 109) {
+                    continue;
+                }
+                $tong = (int) $r['tong'];
+                $totalNoxh += $tong;
+                $noxhList[] = [
+                    'id' => (int) $r['id'],
+                    'type' => 'noxh',
+                    'code' => 'NOXH-' . $r['id'],
+                    'name' => $r['name'] ?: ('Dự án NOXH #' . $r['id']),
+                    'diachi' => $r['dia_diem'] ?: '',
+                    'phuongxa' => $r['phuongxa'] ?: '',
+                    'chu_dautu' => $r['chu_dautu'] ?: '',
+                    'lat' => $lat,
+                    'lng' => $lng,
+                    'tong' => $tong,
+                    'du_dk_count' => (int) $r['du_dk_count'],
+                    'du_dk_moban' => (bool) $r['du_dk_moban'],
+                    'dang_tiepnhan_hs' => (bool) $r['dang_tiepnhan_hs'],
+                ];
+            }
+        }
+
+        // Tính tổng thực tế toàn TP (bao gồm cả điểm chưa có tọa độ nếu có) để khớp thẻ thống kê
+        $grandCanhoTrong = (int) $db->createCommand("SELECT COUNT(*) FROM can_ho WHERE status = 1 AND tiendo_id IN (1, 3)")->queryScalar();
+        $grandNendatTrong = (int) $db->createCommand("SELECT COUNT(*) FROM nen_dat WHERE status = 1 AND tiendo_id IN (1, 3)")->queryScalar();
+
+        return [
+            'success' => true,
+            'totals' => [
+                'canho_trong' => $grandCanhoTrong,
+                'canho_tong' => $totalCanhoTong,
+                'nendat_trong' => $grandNendatTrong,
+                'nendat_tong' => $totalNendatTong,
+                'noxh_tong' => $totalNoxh,
+            ],
+            'layers' => [
+                'canho' => $canhoList,
+                'nendat' => $nendatList,
+                'noxh' => $noxhList,
+            ],
+        ];
+    }
+
+    /**
+     * API JSON chi tiết 1 điểm trên bản đồ Dashboard (mở panel trượt bên trái).
+     */
+    public function actionDashboardMapDetail($type, $id)
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $db = Yii::$app->db;
+        $id = (int) $id;
+        $baseUrl = rtrim(Yii::$app->request->baseUrl, '/');
+
+        if ($type === 'canho') {
+            $cc = $db->createCommand("
+                SELECT cc.*, px.ten AS phuongxa_ten
+                FROM chung_cu cc
+                LEFT JOIN phuongxa px ON px.id = cc.phuongxa_id
+                WHERE cc.id = :id AND cc.status = 1
+            ", [':id' => $id])->queryOne();
+            if (!$cc) {
+                return ['success' => false, 'message' => 'Không tìm thấy chung cư.'];
+            }
+
+            $stats = $db->createCommand("
+                SELECT
+                    COUNT(*) AS tong,
+                    COUNT(*) FILTER (WHERE tiendo_id IN (1, 3)) AS trong,
+                    COUNT(*) FILTER (WHERE tiendo_id = 1) AS chua_botri,
+                    COUNT(*) FILTER (WHERE tiendo_id = 3) AS da_co_qd,
+                    COUNT(*) FILTER (WHERE tiendo_id = 2) AS da_bangiao
+                FROM can_ho
+                WHERE status = 1 AND chungcu_id = :id
+            ", [':id' => $id])->queryOne();
+
+            $byArea = $db->createCommand("
+                SELECT
+                    ROUND(COALESCE(dientich, 0)::numeric, 0) AS dientich,
+                    COUNT(*) AS tong,
+                    COUNT(*) FILTER (WHERE tiendo_id IN (1, 3)) AS trong
+                FROM can_ho
+                WHERE status = 1 AND chungcu_id = :id
+                GROUP BY ROUND(COALESCE(dientich, 0)::numeric, 0)
+                ORDER BY COUNT(*) DESC, dientich ASC
+                LIMIT 12
+            ", [':id' => $id])->queryAll();
+
+            $files = $db->createCommand("
+                SELECT file_path, file_name
+                FROM sys_files
+                WHERE object_id = :id AND object_type = :otype AND group_code = 'CHUNG_CU_HINHANH'
+                ORDER BY id ASC
+                LIMIT 8
+            ", [':id' => $id, ':otype' => ChungCu::class])->queryAll();
+
+            $photos = [];
+            foreach ($files as $f) {
+                if (!empty($f['file_path'])) {
+                    $photos[] = $baseUrl . '/' . ltrim($f['file_path'], '/');
+                }
+            }
+
+            return [
+                'success' => true,
+                'type' => 'canho',
+                'data' => [
+                    'id' => $id,
+                    'code' => $cc['ma_dinhdanh'] ?: ('#' . $id),
+                    'name' => $cc['ten_chungcu'] ?: ('Chung cư #' . $id),
+                    'phuongxa' => $cc['phuongxa_ten'] ?: '',
+                    'diachi' => $cc['diachi'] ?: ($cc['diachi_full'] ?: ''),
+                    'donvi_quanly' => $cc['donvi_quanly'] ?: '',
+                    'block' => $cc['block'] ?: '',
+                    'sotang' => $cc['sotang'] ?: '',
+                    'nam_bangiao' => $cc['nam_bangiao'] ?: '',
+                    'tienich' => $cc['tienich'] ?: '',
+                    'ghichu' => $cc['ghichu'] ?: '',
+                    'photos' => $photos,
+                    'stats' => [
+                        'tong' => (int) ($stats['tong'] ?? 0),
+                        'trong' => (int) ($stats['trong'] ?? 0),
+                        'chua_botri' => (int) ($stats['chua_botri'] ?? 0),
+                        'da_co_qd' => (int) ($stats['da_co_qd'] ?? 0),
+                        'da_bangiao' => (int) ($stats['da_bangiao'] ?? 0),
+                    ],
+                    'by_area' => array_map(function ($r) {
+                        return [
+                            'dientich' => (float) $r['dientich'],
+                            'tong' => (int) $r['tong'],
+                            'trong' => (int) $r['trong'],
+                        ];
+                    }, $byArea),
+                    'view_url' => Url::to(['/quanly/chung-cu/view', 'id' => $id]),
+                    'list_url' => Url::to(['/quanly/can-ho/index', 'CanHoSearch[chungcu_id]' => $id]),
+                ],
+            ];
+        }
+
+        if ($type === 'nendat') {
+            $k = $db->createCommand("
+                SELECT k.*, px.ten AS phuongxa_ten
+                FROM khu_tdc k
+                LEFT JOIN phuongxa px ON px.id = k.phuongxa_id
+                WHERE k.id = :id AND k.status = 1
+            ", [':id' => $id])->queryOne();
+            if (!$k) {
+                return ['success' => false, 'message' => 'Không tìm thấy khu hạ tầng kỹ thuật.'];
+            }
+
+            $stats = $db->createCommand("
+                SELECT
+                    COUNT(*) AS tong,
+                    COUNT(*) FILTER (WHERE tiendo_id IN (1, 3)) AS trong,
+                    COUNT(*) FILTER (WHERE tiendo_id = 1) AS chua_botri,
+                    COUNT(*) FILTER (WHERE tiendo_id = 3) AS da_co_qd,
+                    COUNT(*) FILTER (WHERE tiendo_id = 2) AS da_bangiao,
+                    COUNT(*) FILTER (WHERE tiendo_id IS NULL) AS chua_tiendo
+                FROM nen_dat
+                WHERE status = 1 AND khu_tdc_id = :id
+            ", [':id' => $id])->queryOne();
+
+            $files = $db->createCommand("
+                SELECT file_path, file_name
+                FROM sys_files
+                WHERE object_id = :id AND object_type = :otype AND group_code = 'KHU_TDC_HINHANH'
+                ORDER BY id ASC
+                LIMIT 8
+            ", [':id' => $id, ':otype' => KhuTdc::class])->queryAll();
+
+            $photos = [];
+            foreach ($files as $f) {
+                if (!empty($f['file_path'])) {
+                    $photos[] = $baseUrl . '/' . ltrim($f['file_path'], '/');
+                }
+            }
+
+            return [
+                'success' => true,
+                'type' => 'nendat',
+                'data' => [
+                    'id' => $id,
+                    'code' => $k['ma_dinhdanh'] ?: ('#khu-' . $id),
+                    'name' => $k['ten_khu'] ?: ('Khu HTKT #' . $id),
+                    'phuongxa' => $k['phuongxa_ten'] ?: '',
+                    'diachi' => $k['diachi'] ?: ($k['diachi_full'] ?: ''),
+                    'donvi_quanly' => $k['donvi_quanly'] ?: '',
+                    'nam_bangiao' => $k['nam_bangiao'] ?: '',
+                    'ghichu' => $k['ghichu'] ?: '',
+                    'photos' => $photos,
+                    'stats' => [
+                        'tong' => (int) ($stats['tong'] ?? 0),
+                        'trong' => (int) ($stats['trong'] ?? 0),
+                        'chua_botri' => (int) ($stats['chua_botri'] ?? 0),
+                        'da_co_qd' => (int) ($stats['da_co_qd'] ?? 0),
+                        'da_bangiao' => (int) ($stats['da_bangiao'] ?? 0),
+                        'chua_tiendo' => (int) ($stats['chua_tiendo'] ?? 0),
+                    ],
+                    'view_url' => Url::to(['/quanly/khu-tdc/view', 'id' => $id]),
+                    'list_url' => Url::to(['/quanly/nen-dat/index', 'NenDatSearch[khu_tdc_id]' => $id]),
+                ],
+            ];
+        }
+
+        if ($type === 'noxh' && $db->getTableSchema('noxh', true) !== null) {
+            $n = $db->createCommand("
+                SELECT n.*, px.ten AS phuongxa_ten
+                FROM noxh n
+                LEFT JOIN phuongxa px ON px.id = n.phuongxa_id
+                WHERE n.id = :id AND (n.status = 1 OR n.status IS NULL)
+            ", [':id' => $id])->queryOne();
+            if (!$n) {
+                return ['success' => false, 'message' => 'Không tìm thấy dự án Nhà ở xã hội.'];
+            }
+
+            return [
+                'success' => true,
+                'type' => 'noxh',
+                'data' => [
+                    'id' => $id,
+                    'name' => $n['ten_da'] ?: ('Dự án NOXH #' . $id),
+                    'dia_diem' => $n['dia_diem'] ?: '',
+                    'phuongxa' => $n['phuongxa_ten'] ?: '',
+                    'chu_dautu' => $n['chu_dautu'] ?: '',
+                    'tong_ch_noxh' => (int) ($n['tong_ch_noxh'] ?? 0),
+                    'tong_ch_du_dk_moban' => (int) ($n['tong_ch_du_dk_moban'] ?? 0),
+                    'dieukien_moban' => $n['dieukien_moban'] ?: '',
+                    'du_dk_moban' => (bool) $n['du_dk_moban'],
+                    'dang_tiepnhan_hs' => (bool) $n['dang_tiepnhan_hs'],
+                    'so_ch_mua_thuemua' => $n['so_ch_mua_thuemua'] !== null ? (int) $n['so_ch_mua_thuemua'] : null,
+                    'so_ch_thue' => $n['so_ch_thue'] !== null ? (int) $n['so_ch_thue'] : null,
+                    'gia_mua_thuemua_text' => $n['gia_mua_thuemua_text'] ?: '',
+                    'gia_mua_thuemua_min' => $n['gia_mua_thuemua_min'] !== null ? (float) $n['gia_mua_thuemua_min'] : null,
+                    'gia_mua_thuemua_max' => $n['gia_mua_thuemua_max'] !== null ? (float) $n['gia_mua_thuemua_max'] : null,
+                    'gia_thue' => $n['gia_thue'] !== null ? (float) $n['gia_thue'] : null,
+                    'thoigian_tiepnhan_hs' => $n['thoigian_tiepnhan_hs'] ?: '',
+                    'tiepnhan_tu' => $n['tiepnhan_tu'] ?: '',
+                    'tiepnhan_den' => $n['tiepnhan_den'] ?: '',
+                    'vanban_quyetdinh' => $n['vanban_quyetdinh'] ?: '',
+                    'ghichu' => $n['ghichu'] ?: '',
+                ],
+            ];
+        }
+
+        return ['success' => false, 'message' => 'Loại đối tượng không hợp lệ.'];
+    }
 
     /**
      * Login action.

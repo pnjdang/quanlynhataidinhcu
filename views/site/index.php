@@ -221,9 +221,6 @@ $(document).ready(function () {
     // Load charts on document ready
     setTimeout(function() {
         initDashboardCharts();
-        if (typeof loadHeatmapNhucau === 'function') {
-            loadHeatmapNhucau('dot_dangky');
-        }
     }, 200);
 
     // Resize map when fullscreen is toggled
@@ -338,163 +335,6 @@ function initDashboardCharts() {
     initOrResizeChart('chart-nhucau', optionNhuCau);
 }
 
-// =========================================================================
-// MUC 4: BIEU DO NHIET (HEATMAP) NHU CAU THEO 168 PHUONG/XA TP.HCM
-// =========================================================================
-var heatmapState = {
-    chart: null,
-    mapRegistered: false,
-    metric: 'dot_dangky',
-    tab: 'top',
-    lastData: null
-};
-
-window.loadHeatmapNhucau = function(metric) {
-    metric = metric || heatmapState.metric || 'dot_dangky';
-    heatmapState.metric = metric;
-
-    $('.hm-metric-btn').removeClass('btn-danger active').addClass('btn-outline-secondary');
-    $('.hm-metric-btn[data-metric="' + metric + '"]').removeClass('btn-outline-secondary').addClass('btn-danger active');
-
-    var dom = document.getElementById('chart-heatmap-nhucau');
-    if (!dom) return;
-
-    $('#hm-loading').removeClass('d-none');
-    var includeGeo = heatmapState.mapRegistered ? '0' : '1';
-    var apiUrl = window.HEATMAP_API_URL + (window.HEATMAP_API_URL.indexOf('?') !== -1 ? '&' : '?') + 'metric=' + encodeURIComponent(metric) + '&includeGeo=' + includeGeo;
-
-    $.getJSON(apiUrl, function(res) {
-        $('#hm-loading').addClass('d-none');
-        if (!res) return;
-
-        if (res.geojson && !heatmapState.mapRegistered) {
-            echarts.registerMap('tphcm_phuongxa', res.geojson);
-            heatmapState.mapRegistered = true;
-        }
-        heatmapState.lastData = res;
-
-        $('#hm-total-val').text(Number(res.summary.total || 0).toLocaleString('vi-VN'));
-        $('#hm-total-unit').text(res.unit || '');
-        $('#hm-active-wards').text((res.summary.active_wards || 0) + ' / ' + (res.summary.total_wards || 168));
-        $('#hm-zero-wards').text(res.summary.zero_wards || 0);
-
-        if (!heatmapState.chart) {
-            heatmapState.chart = echarts.init(dom);
-            window.addEventListener('resize', function() {
-                if (heatmapState.chart) heatmapState.chart.resize();
-            });
-        }
-
-        heatmapState.chart.setOption({
-            tooltip: {
-                trigger: 'item',
-                backgroundColor: 'rgba(15, 23, 42, 0.94)',
-                borderColor: '#334155',
-                textStyle: { color: '#f8fafc', fontSize: 13 },
-                formatter: function(params) {
-                    var d = params.data || {};
-                    var val = Number(d.value || 0).toLocaleString('vi-VN');
-                    var html = '<div style="font-weight:700;font-size:14px;margin-bottom:4px;">' + (params.name || '') + '</div>';
-                    html += '<div>' + res.label + ': <strong style="color:#fde047;">' + val + ' ' + res.unit + '</strong></div>';
-                    if (res.metric === 'dot_dangky' && d.value > 0) {
-                        html += '<div class="small" style="color:#cbd5e1;margin-top:3px;">• Căn hộ: ' + Number(d.nhucau_canho || 0).toLocaleString('vi-VN') + ' | Nền đất: ' + Number(d.nhucau_nendat || 0).toLocaleString('vi-VN') + ' (' + (d.so_dot || 0) + ' đợt)</div>';
-                    } else if (res.metric === 'soho_anhhuong' && d.so_duan) {
-                        html += '<div class="small" style="color:#cbd5e1;margin-top:3px;">• Số dự án liên quan: ' + d.so_duan + '</div>';
-                    } else if (res.metric === 'so_duan' && d.soho_anhhuong !== undefined) {
-                        html += '<div class="small" style="color:#cbd5e1;margin-top:3px;">• Tổng hộ ảnh hưởng: ' + Number(d.soho_anhhuong || 0).toLocaleString('vi-VN') + '</div>';
-                    }
-                    return html;
-                }
-            },
-            visualMap: {
-                min: 0,
-                max: Math.max(1, res.max || 1),
-                left: 14,
-                bottom: 14,
-                text: ['Cao (' + Number(res.max || 0).toLocaleString('vi-VN') + ')', 'Thấp (0)'],
-                calculable: true,
-                inRange: {
-                    color: ['#f1f5f9', '#fef08a', '#fb923c', '#ef4444', '#991b1b']
-                },
-                textStyle: { color: '#334155', fontSize: 12 }
-            },
-            series: [{
-                name: res.label,
-                type: 'map',
-                map: 'tphcm_phuongxa',
-                roam: true,
-                center: [106.70, 10.80],
-                zoom: 2.5,
-                emphasis: {
-                    label: { show: true, color: '#0f172a', fontWeight: 'bold', fontSize: 11 },
-                    itemStyle: { areaColor: '#38bdf8', borderColor: '#0369a1', borderWidth: 1.5 }
-                },
-                itemStyle: {
-                    borderColor: '#cbd5e1',
-                    borderWidth: 0.7
-                },
-                data: res.data || []
-            }]
-        }, true);
-
-        renderHeatmapRanking();
-    }).fail(function() {
-        $('#hm-loading').addClass('d-none');
-    });
-};
-
-function renderHeatmapRanking() {
-    var res = heatmapState.lastData;
-    if (!res) return;
-    var list = (heatmapState.tab === 'bottom') ? (res.bottom10 || []) : (res.top10 || []);
-    var maxVal = Math.max(1, res.max || 1);
-    var box = $('#hm-rank-list');
-    if (!list.length) {
-        box.html('<div class="text-center text-muted py-4 small">Chưa có dữ liệu phát sinh cho chỉ tiêu này.</div>');
-        return;
-    }
-    var html = '<div class="list-group list-group-flush">';
-    list.forEach(function(item, idx) {
-        var pct = Math.min(100, Math.round((item.value / maxVal) * 100));
-        var barColor = heatmapState.tab === 'bottom' ? 'bg-info' : (pct > 65 ? 'bg-danger' : 'bg-warning');
-        html += '<div class="list-group-item px-2 py-2 hm-rank-row" data-ward="' + $('<div>').text(item.name).html() + '">' +
-            '<div class="d-flex justify-content-between align-items-center mb-1">' +
-            '<span class="small fw-semibold text-dark"><span class="badge bg-light text-dark border me-1">' + (idx + 1) + '</span>' + $('<div>').text(item.name).html() + '</span>' +
-            '<span class="small fw-bold text-danger">' + Number(item.value || 0).toLocaleString('vi-VN') + ' ' + res.unit + '</span>' +
-            '</div>' +
-            '<div class="progress" style="height: 5px;"><div class="progress-bar ' + barColor + '" style="width: ' + pct + '%"></div></div>' +
-            '</div>';
-    });
-    html += '</div>';
-    box.html(html);
-}
-
-$(document).on('click', '.hm-metric-btn', function() {
-    loadHeatmapNhucau($(this).data('metric'));
-});
-
-$(document).on('click', '.hm-rank-tab', function() {
-    $('.hm-rank-tab').removeClass('active');
-    $(this).addClass('active');
-    heatmapState.tab = $(this).data('tab');
-    renderHeatmapRanking();
-});
-
-$(document).on('click', '#hm-reset-zoom', function() {
-    if (heatmapState.chart) {
-        heatmapState.chart.setOption({ series: [{ zoom: 2.5, center: [106.70, 10.80] }] });
-    }
-});
-
-$(document).on('click', '.hm-rank-row', function() {
-    var wardName = $(this).data('ward');
-    if (heatmapState.chart && wardName) {
-        heatmapState.chart.dispatchAction({ type: 'downplay', seriesIndex: 0 });
-        heatmapState.chart.dispatchAction({ type: 'highlight', seriesIndex: 0, name: wardName });
-        heatmapState.chart.dispatchAction({ type: 'showTip', seriesIndex: 0, name: wardName });
-    }
-});
-
 // Xử lý tìm kiếm bằng AJAX Modal Fullscreen
 $('#global-search-form').on('submit', function(e) {
     e.preventDefault();
@@ -588,75 +428,6 @@ JS
                     <div class="card shadow-sm border-0 rounded-4 h-100">
                         <div class="card-body">
                             <div id="chart-nhucau" style="height: 350px;"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- MỤC 4: BẢN ĐỒ NHIỆT (HEATMAP) NHU CẦU TÁI ĐỊNH CƯ THEO 168 PHƯỜNG/XÃ -->
-            <script>window.HEATMAP_API_URL = <?= \yii\helpers\Json::encode(Url::to(['/site/heatmap-nhucau'])) ?>;</script>
-            <h4 class="section-title-modern mt-4">Bản đồ nhiệt (Heatmap) Nhu cầu Tái định cư theo Phường/Xã TP.HCM</h4>
-            <div class="card shadow-sm border-0 rounded-4 mt-2 mb-4">
-                <div class="card-header bg-white border-bottom py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <div class="btn-group flex-wrap" role="group" aria-label="Bộ lọc chỉ tiêu Heatmap">
-                        <button type="button" class="btn btn-sm btn-danger active hm-metric-btn" data-metric="dot_dangky">
-                            <i class="fa fa-clipboard-list me-1"></i> Nhu cầu từ Đợt đăng ký
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary hm-metric-btn" data-metric="soho_anhhuong">
-                            <i class="fa fa-users me-1"></i> Số hộ ảnh hưởng (Dự án ĐTC)
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary hm-metric-btn" data-metric="so_duan">
-                            <i class="fa fa-building me-1"></i> Số dự án có nhu cầu TĐC
-                        </button>
-                    </div>
-                    <button type="button" class="btn btn-sm btn-outline-primary" id="hm-reset-zoom">
-                        <i class="fa fa-compress-arrows-alt me-1"></i> Mặc định khung nhìn
-                    </button>
-                </div>
-                <div class="card-body">
-                    <div class="row g-3">
-                        <div class="col-lg-8 position-relative">
-                            <div id="hm-loading" class="text-center py-5 position-absolute top-50 start-50 translate-middle d-none" style="z-index: 10;">
-                                <div class="spinner-border text-danger" role="status"></div>
-                                <div class="small text-muted mt-1">Đang tải dữ liệu bản đồ nhiệt 168 Phường/Xã...</div>
-                            </div>
-                            <div id="chart-heatmap-nhucau" style="height: 520px; width: 100%; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;"></div>
-                        </div>
-                        <div class="col-lg-4 d-flex flex-column">
-                            <div class="row g-2 mb-3">
-                                <div class="col-6">
-                                    <div class="p-2 rounded bg-light border text-center">
-                                        <div class="small text-muted fw-semibold">Tổng toàn TP</div>
-                                        <div class="fs-5 fw-bold text-danger" id="hm-total-val">0</div>
-                                        <div class="small text-muted" id="hm-total-unit">-</div>
-                                    </div>
-                                </div>
-                                <div class="col-6">
-                                    <div class="p-2 rounded bg-light border text-center">
-                                        <div class="small text-muted fw-semibold">Phường/Xã có nhu cầu</div>
-                                        <div class="fs-5 fw-bold text-primary" id="hm-active-wards">0 / 168</div>
-                                        <div class="small text-muted">Chưa phát sinh: <span id="hm-zero-wards">0</span></div>
-                                    </div>
-                                </div>
-                            </div>
-                            <ul class="nav nav-pills nav-fill mb-2 small">
-                                <li class="nav-item">
-                                    <button type="button" class="nav-link active py-1 hm-rank-tab" data-tab="top">
-                                        <i class="fa fa-arrow-up text-danger me-1"></i> Cao nhất (Top 10)
-                                    </button>
-                                </li>
-                                <li class="nav-item">
-                                    <button type="button" class="nav-link py-1 hm-rank-tab" data-tab="bottom">
-                                        <i class="fa fa-arrow-down text-info me-1"></i> Thấp nhất (&gt;0)
-                                    </button>
-                                </li>
-                            </ul>
-                            <div id="hm-rank-list" class="border rounded flex-grow-1" style="max-height: 390px; overflow-y: auto; background: #fff;">
-                                <div class="text-center text-muted py-4 small">Đang tổng hợp bảng xếp hạng...</div>
-                            </div>
-                            <div class="small text-muted mt-2 fst-italic">
-                                <i class="fa fa-hand-pointer me-1"></i> Bấm vào tên Phường/Xã để định vị nhanh trên bản đồ.
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -1022,8 +793,14 @@ JS
                 </div>
             </div> -->
 
-            <div id="map-container" class="mt-5" style="height: 700px; overflow: hidden;">
-                <iframe src="https://taidinhcu.hcmgis.vn/bando/quanly?embed" style="width: 100%; height: calc(100% + 0px); border: none; margin-top: 0px;" allowfullscreen></iframe>
+            <h4 class="section-title-modern mt-5">Bản đồ Tổng hợp Cung – Cầu Tái định cư &amp; NOXH TP.HCM</h4>
+            <div id="map-container" class="mt-2">
+                <?= $this->render('_native_dashboard_map', [
+                    'mapId' => 'dashboard-main-map',
+                    'height' => '680px',
+                    'showRanking' => true,
+                    'defaultMode' => 'combined',
+                ]) ?>
             </div>
         </div>
     </div>
