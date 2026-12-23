@@ -246,14 +246,26 @@ class DuanDtcController extends BaseController
 
     private function handleUpload($model)
     {
+        $files = UploadedFile::getInstances($model, 'file_tailieu');
+        $files_bando = UploadedFile::getInstancesByName('file_bando');
+        if (empty($files) && empty($files_bando)) {
+            return;
+        }
+
         $path = 'uploads/duan-dtc/' . $model->id . '/';
         if (!is_dir($path)) {
-            mkdir($path, 0777, true);
+            \yii\helpers\FileHelper::createDirectory($path, 0775, true);
         }
 
         $saveUploadedFile = function (UploadedFile $file, $groupCode) use ($model, $path) {
-            // Add uniqid to prevent filename collision when uploading multiple files at the same time
-            $fileName = time() . '_' . uniqid() . '_' . $file->baseName . '.' . $file->extension;
+            // Làm sạch tên file an toàn cho Windows NTFS (loại ký tự cấm và dấu chấm cuối khi file không có đuôi)
+            $safeBase = preg_replace('/[\\\\\/:*?"<>|\r\n\t]+/', '_', (string) $file->baseName);
+            $safeBase = trim($safeBase, " .\t\n\r\0\x0B");
+            if ($safeBase === '') {
+                $safeBase = 'file';
+            }
+            $ext = preg_replace('/[^a-zA-Z0-9]/', '', (string) $file->extension);
+            $fileName = time() . '_' . uniqid() . '_' . $safeBase . ($ext !== '' ? '.' . $ext : '');
             if ($file->saveAs($path . $fileName)) {
                 $sysFile = new SysFiles();
                 $sysFile->object_id = $model->id;
@@ -261,7 +273,7 @@ class DuanDtcController extends BaseController
                 $sysFile->group_code = $groupCode;
                 $sysFile->file_name = $file->name;
                 $sysFile->file_path = $path . $fileName;
-                $sysFile->file_ext = $file->extension;
+                $sysFile->file_ext = $ext;
                 $sysFile->file_mime = $file->type;
                 $sysFile->file_size = $file->size;
                 $sysFile->created_at = date('Y-m-d H:i:s');
@@ -271,13 +283,11 @@ class DuanDtcController extends BaseController
         };
 
         // Handle legal documents (multiple)
-        $files = UploadedFile::getInstances($model, 'file_tailieu');
         foreach ($files as $file) {
             $saveUploadedFile($file, 'DUAN_DTC_TAILIEU');
         }
 
         // Handle map files (multiple)
-        $files_bando = UploadedFile::getInstancesByName('file_bando');
         foreach ($files_bando as $file_bando) {
             $saveUploadedFile($file_bando, 'DUAN_DTC_BANDO');
         }
