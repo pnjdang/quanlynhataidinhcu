@@ -43,8 +43,9 @@ $this->params['breadcrumbs'][] = 'Tìm kiếm';
                         'value' => function ($model) {
                             $badgeClass = 'bg-secondary';
                             if (strpos($model['type'], 'Hộ dân') !== false) $badgeClass = 'bg-success';
-                            if (strpos($model['type'], 'Căn hộ') !== false || strpos($model['type'], 'Nền đất') !== false) $badgeClass = 'bg-info';
-                            if (strpos($model['type'], 'Dự án') !== false || strpos($model['type'], 'Chung cư') !== false) $badgeClass = 'bg-primary';
+                            elseif (strpos($model['type'], 'Căn hộ') !== false || strpos($model['type'], 'Nền đất') !== false) $badgeClass = 'bg-info text-white';
+                            elseif (strpos($model['type'], 'Đợt đăng ký') !== false) $badgeClass = 'bg-warning text-dark';
+                            elseif (strpos($model['type'], 'Dự án') !== false || strpos($model['type'], 'Chung cư') !== false || strpos($model['type'], 'Khu') !== false) $badgeClass = 'bg-primary';
                             return "<span class='badge {$badgeClass}'>" . Html::encode($model['type']) . "</span>";
                         },
                         'contentOptions' => ['style' => 'width: 15%; text-align: center;'],

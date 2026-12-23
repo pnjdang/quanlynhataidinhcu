@@ -464,19 +464,74 @@ class SiteController extends Controller
         $qTrim = trim($q);
 
         if (!empty($qTrim)) {
-            // 1. Tìm kiếm Dự án
-            $duans = DuAn::find()->where(['status' => 1])->andWhere(['or', ['ilike', 'ten', $qTrim], ['ilike', 'ma', $qTrim]])->all();
+            // 1. Tìm kiếm Dự án có nhu cầu tái định cư (Dự án đầu tư công - duan_dtc)
+            $duanDtcs = DuanDtc::find()
+                ->where(['status' => 1])
+                ->andWhere(['or',
+                    ['ilike', 'ten', $qTrim],
+                    ['ilike', 'ma', $qTrim],
+                    ['ilike', 'chudautu', $qTrim],
+                    ['ilike', 'so_qd_phaply', $qTrim],
+                    ['ilike', 'diachi', $qTrim],
+                ])
+                ->limit(50)
+                ->all();
+            foreach ($duanDtcs as $d) {
+                $results[] = [
+                    'type' => 'Dự án có nhu cầu TĐC',
+                    'title' => $d->ten ?: ('Dự án #' . $d->id),
+                    'description' => 'Mã dự án: ' . ($d->ma ?: '-') . ' | Chủ đầu tư: ' . ($d->chudautu ?: 'Chưa xác định'),
+                    'url' => Url::to(['/quanly/duan-dtc/view', 'id' => $d->id])
+                ];
+            }
+
+            // 2. Tìm kiếm Khu tái định cư (du_an)
+            $duans = DuAn::find()
+                ->where(['status' => 1])
+                ->andWhere(['or',
+                    ['ilike', 'ten', $qTrim],
+                    ['ilike', 'ma', $qTrim],
+                    ['ilike', 'chudautu', $qTrim],
+                    ['ilike', 'diachi', $qTrim],
+                ])
+                ->limit(50)
+                ->all();
             foreach ($duans as $d) {
                 $results[] = [
-                    'type' => 'Dự án',
-                    'title' => $d->ten,
-                    'description' => 'Mã dự án: ' . $d->ma . ' | Chủ đầu tư: ' . ($d->chudautu ?: 'Chưa xác định'),
+                    'type' => 'Khu tái định cư',
+                    'title' => $d->ten ?: ('Khu TĐC #' . $d->id),
+                    'description' => 'Mã: ' . ($d->ma ?: '-') . ' | Chủ đầu tư: ' . ($d->chudautu ?: 'Chưa xác định'),
                     'url' => Url::to(['/quanly/du-an/view', 'id' => $d->id])
                 ];
             }
 
-            // 2. Tìm kiếm Chung cư
-            $chungcus = ChungCu::find()->where(['status' => 1])->andWhere(['or', ['ilike', 'ten_chungcu', $qTrim], ['ilike', 'ma_dinhdanh', $qTrim], ['ilike', 'diachi', $qTrim]])->all();
+            // 3. Tìm kiếm Đợt đăng ký TĐC
+            $dots = DotDangky::find()
+                ->alias('dd')
+                ->innerJoin('duan_dtc da', 'da.id = dd.duan_id AND da.status = 1')
+                ->with('duanDtc')
+                ->where(['dd.status' => 1])
+                ->andWhere(['or',
+                    ['ilike', 'dd.ten', $qTrim],
+                    ['ilike', 'da.ten', $qTrim],
+                ])
+                ->limit(30)
+                ->all();
+            foreach ($dots as $dot) {
+                $results[] = [
+                    'type' => 'Đợt đăng ký TĐC',
+                    'title' => $dot->ten ?: ('Đợt #' . $dot->id),
+                    'description' => 'Dự án: ' . ($dot->duanDtc ? $dot->duanDtc->ten : '-'),
+                    'url' => Url::to(['/quanly/dot-dangky/view', 'id' => $dot->id])
+                ];
+            }
+
+            // 4. Tìm kiếm Chung cư
+            $chungcus = ChungCu::find()
+                ->where(['status' => 1])
+                ->andWhere(['or', ['ilike', 'ten_chungcu', $qTrim], ['ilike', 'ma_dinhdanh', $qTrim], ['ilike', 'diachi', $qTrim]])
+                ->limit(50)
+                ->all();
             foreach ($chungcus as $c) {
                 $results[] = [
                     'type' => 'Chung cư',
@@ -486,42 +541,60 @@ class SiteController extends Controller
                 ];
             }
 
-            // 3. Tìm kiếm Căn hộ
-            $canhos = CanHo::find()->where(['status' => 1])->andWhere(['or', ['ilike', 'sohieu_can', $qTrim], ['ilike', 'ch_madinhdanh', $qTrim]])->all();
+            // 5. Tìm kiếm Căn hộ
+            $canhos = CanHo::find()
+                ->with('chungcu')
+                ->where(['status' => 1])
+                ->andWhere(['or', ['ilike', 'sohieu_can', $qTrim], ['ilike', 'ch_madinhdanh', $qTrim], ['ilike', 'chuho_1', $qTrim], ['ilike', 'so_hd', $qTrim]])
+                ->limit(50)
+                ->all();
             foreach ($canhos as $c) {
                 $results[] = [
                     'type' => 'Căn hộ',
-                    'title' => 'Số hiệu: ' . $c->sohieu_can,
-                    'description' => 'Thuộc chung cư: ' . ($c->chungcu ? $c->chungcu->ten_chungcu : 'Chưa xác định'),
+                    'title' => 'Số hiệu: ' . ($c->sohieu_can ?: ('#' . $c->id)),
+                    'description' => 'Mã ĐD: ' . ($c->ch_madinhdanh ?: '-') . ' | Chung cư: ' . ($c->chungcu ? $c->chungcu->ten_chungcu : 'Chưa xác định'),
                     'url' => Url::to(['/quanly/can-ho/view', 'id' => $c->id])
                 ];
             }
 
-            // 4. Tìm kiếm Khu TĐC
-            $khutdcs = KhuTdc::find()->where(['status' => 1])->andWhere(['or', ['ilike', 'ten_khu', $qTrim], ['ilike', 'ma_dinhdanh', $qTrim], ['ilike', 'diachi', $qTrim]])->all();
+            // 6. Tìm kiếm Khu hạ tầng kỹ thuật
+            $khutdcs = KhuTdc::find()
+                ->where(['status' => 1])
+                ->andWhere(['or', ['ilike', 'ten_khu', $qTrim], ['ilike', 'ma_dinhdanh', $qTrim], ['ilike', 'diachi', $qTrim]])
+                ->limit(50)
+                ->all();
             foreach ($khutdcs as $k) {
                 $results[] = [
-                    'type' => 'Khu TĐC',
+                    'type' => 'Khu HTKT',
                     'title' => $k->ten_khu,
                     'description' => 'Địa chỉ: ' . ($k->diachi ?: 'Chưa xác định'),
                     'url' => Url::to(['/quanly/khu-tdc/view', 'id' => $k->id])
                 ];
             }
 
-            // 5. Tìm kiếm Nền đất
-            $nendats = NenDat::find()->where(['status' => 1])->andWhere(['or', ['ilike', 'sohieu_can', $qTrim], ['ilike', 'nd_madinhdanh', $qTrim]])->all();
+            // 7. Tìm kiếm Nền đất
+            $nendats = NenDat::find()
+                ->with('khuTdc')
+                ->where(['status' => 1])
+                ->andWhere(['or', ['ilike', 'sohieu_can', $qTrim], ['ilike', 'nd_madinhdanh', $qTrim], ['ilike', 'chuho_1', $qTrim], ['ilike', 'so_hd', $qTrim]])
+                ->limit(50)
+                ->all();
             foreach ($nendats as $n) {
                 $results[] = [
                     'type' => 'Nền đất',
-                    'title' => 'Mã định danh: ' . $n->ma_dinhdanh,
-                    'description' => 'Thuộc khu: ' . ($n->khuTdc ? $n->khuTdc->ten_khu : 'Chưa xác định'),
+                    'title' => 'Số hiệu: ' . ($n->sohieu_can ?: ($n->nd_madinhdanh ?: ('#' . $n->id))),
+                    'description' => 'Mã ĐD: ' . ($n->nd_madinhdanh ?: '-') . ' | Khu HTKT: ' . ($n->khuTdc ? $n->khuTdc->ten_khu : 'Chưa xác định'),
                     'url' => Url::to(['/quanly/nen-dat/view', 'id' => $n->id])
                 ];
             }
 
-            // 6. Tìm kiếm Hộ dân (Dựa theo dữ liệu có thể liên quan của hệ thống)
+            // 8. Tìm kiếm Hộ dân (Dựa theo dữ liệu có thể liên quan của hệ thống)
             if (class_exists('app\modules\quanly\models\HoDan')) {
-                $hodans = \app\modules\quanly\models\HoDan::find()->where(['status' => 1])->andWhere(['or', ['ilike', 'ten', $qTrim], ['ilike', 'cccd', $qTrim]])->all();
+                $hodans = \app\modules\quanly\models\HoDan::find()
+                    ->where(['status' => 1])
+                    ->andWhere(['or', ['ilike', 'ten', $qTrim], ['ilike', 'cccd', $qTrim]])
+                    ->limit(50)
+                    ->all();
                 foreach ($hodans as $h) {
                     $results[] = [
                         'type' => 'Hộ dân',
